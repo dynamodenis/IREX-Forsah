@@ -1,0 +1,26 @@
+{
+  "irexForsahApp": {
+    "replyDetails": {
+      "home": {
+        "title": "Reply Details",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Reply Details",
+        "createOrEditLabel": "Create or edit a Reply Details",
+        "notFound": "No Reply Details found"
+      },
+      "created": "A new Reply Details is created with identifier {{ param }}",
+      "updated": "A Reply Details is updated with identifier {{ param }}",
+      "deleted": "A Reply Details is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Reply Details {{ id }}?"
+      },
+      "detail": {
+        "title": "Reply Details"
+      },
+      "id": "ID",
+      "replyTxt": "Reply Txt",
+      "reply": "Reply",
+      "question": "Question"
+    }
+  }
+}

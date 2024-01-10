@@ -1,0 +1,27 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191724"
+  },
+  "applications": "*",
+  "entityTableName": "surveys",
+  "fields": [
+    {
+      "documentation": "'code' is the unique identifier of the survey\\nwe can have multiple versions of the same survey",
+      "fieldName": "code",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "version",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "versionDate",
+      "fieldType": "LocalDate"
+    }
+  ],
+  "name": "Survey",
+  "relationships": [],
+  "searchEngine": "no"
+}

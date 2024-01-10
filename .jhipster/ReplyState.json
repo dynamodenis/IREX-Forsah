@@ -1,0 +1,23 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191524"
+  },
+  "applications": "*",
+  "documentation": "Represents the state of a user's Reply",
+  "entityTableName": "reply_states",
+  "fields": [
+    {
+      "fieldName": "name",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "active",
+      "fieldType": "Boolean",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "ReplyState",
+  "relationships": [],
+  "searchEngine": "no"
+}

@@ -1,0 +1,29 @@
+{
+  "irexForsahApp": {
+    "survey": {
+      "home": {
+        "title": "Surveys",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Survey",
+        "createOrEditLabel": "Create or edit a Survey",
+        "notFound": "No Surveys found"
+      },
+      "created": "A new Survey is created with identifier {{ param }}",
+      "updated": "A Survey is updated with identifier {{ param }}",
+      "deleted": "A Survey is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Survey {{ id }}?"
+      },
+      "detail": {
+        "title": "Survey"
+      },
+      "id": "ID",
+      "code": "Code",
+      "version": "Version",
+      "versionDate": "Version Date",
+      "help": {
+        "code": "&#39;code&#39; is the unique identifier of the survey\nwe can have multiple versions of the same survey"
+      }
+    }
+  }
+}

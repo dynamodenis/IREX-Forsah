@@ -1,0 +1,30 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191924"
+  },
+  "applications": "*",
+  "documentation": "It represents the possible values of a question when\\nthe reply type is SelectOne or SelectMulti",
+  "entityTableName": "question_possible_values",
+  "fields": [
+    {
+      "fieldName": "value",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "order",
+      "fieldType": "Integer"
+    }
+  ],
+  "name": "QuestionPossibleValue",
+  "relationships": [
+    {
+      "otherEntityName": "question",
+      "otherEntityRelationshipName": "possibleValues",
+      "relationshipName": "question",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

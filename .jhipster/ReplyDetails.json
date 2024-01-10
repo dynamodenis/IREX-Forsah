@@ -1,0 +1,30 @@
+{
+  "annotations": {
+    "changelogDate": "20240109192124"
+  },
+  "applications": "*",
+  "entityTableName": "reply_details",
+  "fields": [
+    {
+      "fieldName": "replyTxt",
+      "fieldType": "String"
+    }
+  ],
+  "name": "ReplyDetails",
+  "relationships": [
+    {
+      "otherEntityName": "reply",
+      "otherEntityRelationshipName": "replyDetails",
+      "relationshipName": "reply",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "question",
+      "relationshipName": "question",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

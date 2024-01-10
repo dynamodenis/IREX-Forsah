@@ -48,6 +48,16 @@ public class CacheConfiguration {
             createCache(cm, org.irex.forsah.domain.User.class.getName());
             createCache(cm, org.irex.forsah.domain.Authority.class.getName());
             createCache(cm, org.irex.forsah.domain.User.class.getName() + ".authorities");
+            createCache(cm, org.irex.forsah.domain.ReplyState.class.getName());
+            createCache(cm, org.irex.forsah.domain.QuestionReplyType.class.getName());
+            createCache(cm, org.irex.forsah.domain.Survey.class.getName());
+            createCache(cm, org.irex.forsah.domain.Question.class.getName());
+            createCache(cm, org.irex.forsah.domain.QuestionPossibleValue.class.getName());
+            createCache(cm, org.irex.forsah.domain.Reply.class.getName());
+            createCache(cm, org.irex.forsah.domain.Reply.class.getName() + ".replyDetails");
+            createCache(cm, org.irex.forsah.domain.ReplyDetails.class.getName());
+            createCache(cm, org.irex.forsah.domain.ApplicationUser.class.getName());
+            createCache(cm, org.irex.forsah.domain.Question.class.getName() + ".possibleValues");
             // jhipster-needle-ehcache-add-entry
         };
     }

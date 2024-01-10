@@ -1,0 +1,225 @@
+package org.irex.forsah.domain;
+
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
+
+/**
+ * A Reply.
+ */
+@Entity
+@Table(name = "replies")
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+@SuppressWarnings("common-java:DuplicatedBlocks")
+public class Reply implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "sequenceGenerator")
+    @SequenceGenerator(name = "sequenceGenerator")
+    @Column(name = "id")
+    private Long id;
+
+    @NotNull
+    @Column(name = "date", nullable = false)
+    private LocalDate date;
+
+    @Column(name = "review_date")
+    private LocalDate reviewDate;
+
+    @Column(name = "review_comment")
+    private String reviewComment;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Survey survey;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private ReplyState state;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties(value = { "internalUser" }, allowSetters = true)
+    private ApplicationUser authorUser;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties(value = { "internalUser" }, allowSetters = true)
+    private ApplicationUser reviewUser;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "reply")
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "reply", "question" }, allowSetters = true)
+    private Set<ReplyDetails> replyDetails = new HashSet<>();
+
+    // jhipster-needle-entity-add-field - JHipster will add fields here
+
+    public Long getId() {
+        return this.id;
+    }
+
+    public Reply id(Long id) {
+        this.setId(id);
+        return this;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public LocalDate getDate() {
+        return this.date;
+    }
+
+    public Reply date(LocalDate date) {
+        this.setDate(date);
+        return this;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public LocalDate getReviewDate() {
+        return this.reviewDate;
+    }
+
+    public Reply reviewDate(LocalDate reviewDate) {
+        this.setReviewDate(reviewDate);
+        return this;
+    }
+
+    public void setReviewDate(LocalDate reviewDate) {
+        this.reviewDate = reviewDate;
+    }
+
+    public String getReviewComment() {
+        return this.reviewComment;
+    }
+
+    public Reply reviewComment(String reviewComment) {
+        this.setReviewComment(reviewComment);
+        return this;
+    }
+
+    public void setReviewComment(String reviewComment) {
+        this.reviewComment = reviewComment;
+    }
+
+    public Survey getSurvey() {
+        return this.survey;
+    }
+
+    public void setSurvey(Survey survey) {
+        this.survey = survey;
+    }
+
+    public Reply survey(Survey survey) {
+        this.setSurvey(survey);
+        return this;
+    }
+
+    public ReplyState getState() {
+        return this.state;
+    }
+
+    public void setState(ReplyState replyState) {
+        this.state = replyState;
+    }
+
+    public Reply state(ReplyState replyState) {
+        this.setState(replyState);
+        return this;
+    }
+
+    public ApplicationUser getAuthorUser() {
+        return this.authorUser;
+    }
+
+    public void setAuthorUser(ApplicationUser applicationUser) {
+        this.authorUser = applicationUser;
+    }
+
+    public Reply authorUser(ApplicationUser applicationUser) {
+        this.setAuthorUser(applicationUser);
+        return this;
+    }
+
+    public ApplicationUser getReviewUser() {
+        return this.reviewUser;
+    }
+
+    public void setReviewUser(ApplicationUser applicationUser) {
+        this.reviewUser = applicationUser;
+    }
+
+    public Reply reviewUser(ApplicationUser applicationUser) {
+        this.setReviewUser(applicationUser);
+        return this;
+    }
+
+    public Set<ReplyDetails> getReplyDetails() {
+        return this.replyDetails;
+    }
+
+    public void setReplyDetails(Set<ReplyDetails> replyDetails) {
+        if (this.replyDetails != null) {
+            this.replyDetails.forEach(i -> i.setReply(null));
+        }
+        if (replyDetails != null) {
+            replyDetails.forEach(i -> i.setReply(this));
+        }
+        this.replyDetails = replyDetails;
+    }
+
+    public Reply replyDetails(Set<ReplyDetails> replyDetails) {
+        this.setReplyDetails(replyDetails);
+        return this;
+    }
+
+    public Reply addReplyDetails(ReplyDetails replyDetails) {
+        this.replyDetails.add(replyDetails);
+        replyDetails.setReply(this);
+        return this;
+    }
+
+    public Reply removeReplyDetails(ReplyDetails replyDetails) {
+        this.replyDetails.remove(replyDetails);
+        replyDetails.setReply(null);
+        return this;
+    }
+
+    // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof Reply)) {
+            return false;
+        }
+        return getId() != null && getId().equals(((Reply) o).getId());
+    }
+
+    @Override
+    public int hashCode() {
+        // see https://vladmihalcea.com/how-to-implement-equals-and-hashcode-using-the-jpa-entity-identifier/
+        return getClass().hashCode();
+    }
+
+    // prettier-ignore
+    @Override
+    public String toString() {
+        return "Reply{" +
+            "id=" + getId() +
+            ", date='" + getDate() + "'" +
+            ", reviewDate='" + getReviewDate() + "'" +
+            ", reviewComment='" + getReviewComment() + "'" +
+            "}";
+    }
+}

@@ -1,0 +1,78 @@
+
+/**
+* Represents the state of a user's Reply
+*/
+entity ReplyState (ReplyStates) {
+    name String required
+    active Boolean required
+}
+
+/**
+* Values: Text, Number, Date, File, SelectOne, SelectMulti
+*/
+entity QuestionReplyType {
+    name String required
+    description String
+}
+
+entity Survey (Surveys) {
+    /**
+     * 'code' is the unique identifier of the survey
+     * we can have multiple versions of the same survey
+     */
+    code String required
+    version String required
+    versionDate LocalDate
+}
+
+entity Question (Questions) {
+    question String required
+    description String
+    order Integer
+
+    /**
+     * 'koboXPath' is the unique identifier of the question in KoboToolbox
+     */
+    koboXPath String
+    koboName String
+}
+
+/**
+* It represents the possible values of a question when
+* the reply type is SelectOne or SelectMulti
+*/
+entity QuestionPossibleValue (QuestionPossibleValues) {
+    value String required
+    order Integer
+}
+
+entity Reply (Replies) {
+    date LocalDate required
+    reviewDate LocalDate
+    reviewComment String
+}
+
+entity ReplyDetails {
+    replyTxt String
+}
+
+entity ApplicationUser {
+    token String
+}
+
+relationship OneToOne {
+    ApplicationUser{internalUser} to User with builtInEntity
+}
+
+relationship ManyToOne {
+    Question{survey} to Survey
+    Question{questionReplyType} to QuestionReplyType
+    QuestionPossibleValue{question} to Question{possibleValues}
+    Reply{survey} to Survey
+    Reply{state} to ReplyState
+    ReplyDetails to Reply
+    ReplyDetails{question} to Question
+
+    Reply{authorUser} to ApplicationUser
+    Reply{reviewUser} to ApplicationUser
+}

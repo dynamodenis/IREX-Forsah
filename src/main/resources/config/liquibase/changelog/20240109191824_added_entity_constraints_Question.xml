@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Added the constraints for entity Question.
+    -->
+    <changeSet id="20240109191824-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="survey_id"
+                                 baseTableName="questions"
+                                 constraintName="fk_questions__survey_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="surveys"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="question_reply_type_id"
+                                 baseTableName="questions"
+                                 constraintName="fk_questions__question_reply_type_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="question_reply_type"
+                                 />
+    </changeSet>
+</databaseChangeLog>
