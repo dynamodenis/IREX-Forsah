@@ -32,8 +32,8 @@ spring:
       indent-output: true
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:postgresql://192.168.1.4:5432/irex_forsah
-    username: postgres
+    url: jdbc:postgresql://localhost:5432/irex_forsah
+    username: forsah
     password: PGSql123
     hikari:
       poolName: Hikari
