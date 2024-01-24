@@ -5,10 +5,12 @@ import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Reply;
 import org.irex.forsah.repository.ReplyRepository;
+import org.irex.forsah.service.ReplyService;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,6 +60,15 @@ public class ReplyResource {
             .created(new URI("/api/replies/" + result.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
             .body(result);
+    }
+
+    @PostMapping(value = "/new-reply-from-kobo", consumes = { "application/json", "application/merge-patch+json" })
+    public ResponseEntity<List<String>> saveReplyFromKobo(@Valid @RequestBody Map<String, Object> jsonRequest) throws URISyntaxException {
+        ReplyService replyService = new ReplyService();
+        List<String> fileNames = replyService.processJsonFromKobo(jsonRequest);
+
+        ResponseEntity<List<String>> response = ResponseEntity.ok(fileNames);
+        return response;
     }
 
     /**
