@@ -1,0 +1,26 @@
+{
+  "irexForsahApp": {
+    "surveyVersion": {
+      "home": {
+        "title": "Survey Versions",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Survey Version",
+        "createOrEditLabel": "Create or edit a Survey Version",
+        "notFound": "No Survey Versions found"
+      },
+      "created": "A new Survey Version is created with identifier {{ param }}",
+      "updated": "A Survey Version is updated with identifier {{ param }}",
+      "deleted": "A Survey Version is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Survey Version {{ id }}?"
+      },
+      "detail": {
+        "title": "Survey Version"
+      },
+      "id": "ID",
+      "version": "Version",
+      "versionDate": "Version Date",
+      "survey": "Survey"
+    }
+  }
+}

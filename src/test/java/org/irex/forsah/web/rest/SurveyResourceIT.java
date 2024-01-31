@@ -6,8 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import jakarta.persistence.EntityManager;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
@@ -31,14 +29,8 @@ import org.springframework.transaction.annotation.Transactional;
 @WithMockUser
 class SurveyResourceIT {
 
-    private static final String DEFAULT_CODE = "AAAAAAAAAA";
-    private static final String UPDATED_CODE = "BBBBBBBBBB";
-
-    private static final String DEFAULT_VERSION = "AAAAAAAAAA";
-    private static final String UPDATED_VERSION = "BBBBBBBBBB";
-
-    private static final LocalDate DEFAULT_VERSION_DATE = LocalDate.ofEpochDay(0L);
-    private static final LocalDate UPDATED_VERSION_DATE = LocalDate.now(ZoneId.systemDefault());
+    private static final String DEFAULT_ID_CODE = "AAAAAAAAAA";
+    private static final String UPDATED_ID_CODE = "BBBBBBBBBB";
 
     private static final String ENTITY_API_URL = "/api/surveys";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
@@ -64,7 +56,7 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createEntity(EntityManager em) {
-        Survey survey = new Survey().code(DEFAULT_CODE).version(DEFAULT_VERSION).versionDate(DEFAULT_VERSION_DATE);
+        Survey survey = new Survey().idCode(DEFAULT_ID_CODE);
         return survey;
     }
 
@@ -75,7 +67,7 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createUpdatedEntity(EntityManager em) {
-        Survey survey = new Survey().code(UPDATED_CODE).version(UPDATED_VERSION).versionDate(UPDATED_VERSION_DATE);
+        Survey survey = new Survey().idCode(UPDATED_ID_CODE);
         return survey;
     }
 
@@ -97,9 +89,7 @@ class SurveyResourceIT {
         List<Survey> surveyList = surveyRepository.findAll();
         assertThat(surveyList).hasSize(databaseSizeBeforeCreate + 1);
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getCode()).isEqualTo(DEFAULT_CODE);
-        assertThat(testSurvey.getVersion()).isEqualTo(DEFAULT_VERSION);
-        assertThat(testSurvey.getVersionDate()).isEqualTo(DEFAULT_VERSION_DATE);
+        assertThat(testSurvey.getIdCode()).isEqualTo(DEFAULT_ID_CODE);
     }
 
     @Test
@@ -122,27 +112,10 @@ class SurveyResourceIT {
 
     @Test
     @Transactional
-    void checkCodeIsRequired() throws Exception {
+    void checkIdCodeIsRequired() throws Exception {
         int databaseSizeBeforeTest = surveyRepository.findAll().size();
         // set the field null
-        survey.setCode(null);
-
-        // Create the Survey, which fails.
-
-        restSurveyMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(survey)))
-            .andExpect(status().isBadRequest());
-
-        List<Survey> surveyList = surveyRepository.findAll();
-        assertThat(surveyList).hasSize(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
-    void checkVersionIsRequired() throws Exception {
-        int databaseSizeBeforeTest = surveyRepository.findAll().size();
-        // set the field null
-        survey.setVersion(null);
+        survey.setIdCode(null);
 
         // Create the Survey, which fails.
 
@@ -166,9 +139,7 @@ class SurveyResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(survey.getId().intValue())))
-            .andExpect(jsonPath("$.[*].code").value(hasItem(DEFAULT_CODE)))
-            .andExpect(jsonPath("$.[*].version").value(hasItem(DEFAULT_VERSION)))
-            .andExpect(jsonPath("$.[*].versionDate").value(hasItem(DEFAULT_VERSION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].idCode").value(hasItem(DEFAULT_ID_CODE)));
     }
 
     @Test
@@ -183,9 +154,7 @@ class SurveyResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(survey.getId().intValue()))
-            .andExpect(jsonPath("$.code").value(DEFAULT_CODE))
-            .andExpect(jsonPath("$.version").value(DEFAULT_VERSION))
-            .andExpect(jsonPath("$.versionDate").value(DEFAULT_VERSION_DATE.toString()));
+            .andExpect(jsonPath("$.idCode").value(DEFAULT_ID_CODE));
     }
 
     @Test
@@ -207,7 +176,7 @@ class SurveyResourceIT {
         Survey updatedSurvey = surveyRepository.findById(survey.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedSurvey are not directly saved in db
         em.detach(updatedSurvey);
-        updatedSurvey.code(UPDATED_CODE).version(UPDATED_VERSION).versionDate(UPDATED_VERSION_DATE);
+        updatedSurvey.idCode(UPDATED_ID_CODE);
 
         restSurveyMockMvc
             .perform(
@@ -221,9 +190,7 @@ class SurveyResourceIT {
         List<Survey> surveyList = surveyRepository.findAll();
         assertThat(surveyList).hasSize(databaseSizeBeforeUpdate);
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getCode()).isEqualTo(UPDATED_CODE);
-        assertThat(testSurvey.getVersion()).isEqualTo(UPDATED_VERSION);
-        assertThat(testSurvey.getVersionDate()).isEqualTo(UPDATED_VERSION_DATE);
+        assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
     }
 
     @Test
@@ -294,7 +261,7 @@ class SurveyResourceIT {
         Survey partialUpdatedSurvey = new Survey();
         partialUpdatedSurvey.setId(survey.getId());
 
-        partialUpdatedSurvey.code(UPDATED_CODE);
+        partialUpdatedSurvey.idCode(UPDATED_ID_CODE);
 
         restSurveyMockMvc
             .perform(
@@ -308,9 +275,7 @@ class SurveyResourceIT {
         List<Survey> surveyList = surveyRepository.findAll();
         assertThat(surveyList).hasSize(databaseSizeBeforeUpdate);
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getCode()).isEqualTo(UPDATED_CODE);
-        assertThat(testSurvey.getVersion()).isEqualTo(DEFAULT_VERSION);
-        assertThat(testSurvey.getVersionDate()).isEqualTo(DEFAULT_VERSION_DATE);
+        assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
     }
 
     @Test
@@ -325,7 +290,7 @@ class SurveyResourceIT {
         Survey partialUpdatedSurvey = new Survey();
         partialUpdatedSurvey.setId(survey.getId());
 
-        partialUpdatedSurvey.code(UPDATED_CODE).version(UPDATED_VERSION).versionDate(UPDATED_VERSION_DATE);
+        partialUpdatedSurvey.idCode(UPDATED_ID_CODE);
 
         restSurveyMockMvc
             .perform(
@@ -339,9 +304,7 @@ class SurveyResourceIT {
         List<Survey> surveyList = surveyRepository.findAll();
         assertThat(surveyList).hasSize(databaseSizeBeforeUpdate);
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getCode()).isEqualTo(UPDATED_CODE);
-        assertThat(testSurvey.getVersion()).isEqualTo(UPDATED_VERSION);
-        assertThat(testSurvey.getVersionDate()).isEqualTo(UPDATED_VERSION_DATE);
+        assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
     }
 
     @Test

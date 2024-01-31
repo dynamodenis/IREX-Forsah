@@ -25,7 +25,8 @@
       "otherEntityName": "survey",
       "relationshipName": "survey",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
     },
     {
       "otherEntityName": "replyState",

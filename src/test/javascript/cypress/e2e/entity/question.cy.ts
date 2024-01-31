@@ -18,15 +18,50 @@ describe('Question e2e test', () => {
   const questionSample = { question: 'but despite mmm' };
 
   let question;
+  let survey;
 
   beforeEach(() => {
     cy.login(username, password);
   });
 
   beforeEach(() => {
+    // create an instance at the required relationship entity:
+    cy.authenticatedRequest({
+      method: 'POST',
+      url: '/api/surveys',
+      body: { idCode: 'preload' },
+    }).then(({ body }) => {
+      survey = body;
+    });
+  });
+
+  beforeEach(() => {
     cy.intercept('GET', '/api/questions+(?*|)').as('entitiesRequest');
     cy.intercept('POST', '/api/questions').as('postEntityRequest');
     cy.intercept('DELETE', '/api/questions/*').as('deleteEntityRequest');
+  });
+
+  beforeEach(() => {
+    // Simulate relationships api for better performance and reproducibility.
+    cy.intercept('GET', '/api/surveys', {
+      statusCode: 200,
+      body: [survey],
+    });
+
+    cy.intercept('GET', '/api/question-reply-types', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/indicators', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/question-possible-values', {
+      statusCode: 200,
+      body: [],
+    });
   });
 
   afterEach(() => {
@@ -36,6 +71,17 @@ describe('Question e2e test', () => {
         url: `/api/questions/${question.id}`,
       }).then(() => {
         question = undefined;
+      });
+    }
+  });
+
+  afterEach(() => {
+    if (survey) {
+      cy.authenticatedRequest({
+        method: 'DELETE',
+        url: `/api/surveys/${survey.id}`,
+      }).then(() => {
+        survey = undefined;
       });
     }
   });
@@ -79,7 +125,10 @@ describe('Question e2e test', () => {
         cy.authenticatedRequest({
           method: 'POST',
           url: '/api/questions',
-          body: questionSample,
+          body: {
+            ...questionSample,
+            survey: survey,
+          },
         }).then(({ body }) => {
           question = body;
 
@@ -173,6 +222,8 @@ describe('Question e2e test', () => {
 
       cy.get(`[data-cy="koboName"]`).type('consequently synergy');
       cy.get(`[data-cy="koboName"]`).should('have.value', 'consequently synergy');
+
+      cy.get(`[data-cy="survey"]`).select(1);
 
       cy.get(entityCreateSaveButtonSelector).click();
 

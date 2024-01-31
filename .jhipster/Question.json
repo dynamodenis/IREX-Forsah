@@ -34,11 +34,18 @@
       "otherEntityName": "survey",
       "relationshipName": "survey",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
     },
     {
       "otherEntityName": "questionReplyType",
       "relationshipName": "questionReplyType",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "indicator",
+      "relationshipName": "indicator",
       "relationshipSide": "left",
       "relationshipType": "many-to-one"
     },

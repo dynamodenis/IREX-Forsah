@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Table } from 'reactstrap';
-import { Translate, TextFormat, getSortState } from 'react-jhipster';
+import { Translate, getSortState } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
-import { APP_DATE_FORMAT, APP_LOCAL_DATE_FORMAT } from 'app/config/constants';
 import { ASC, DESC, SORT } from 'app/shared/util/pagination.constants';
 import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
@@ -88,17 +87,12 @@ export const Survey = () => {
                 <th className="hand" onClick={sort('id')}>
                   <Translate contentKey="irexForsahApp.survey.id">ID</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('id')} />
                 </th>
-                <th className="hand" onClick={sort('code')}>
-                  <Translate contentKey="irexForsahApp.survey.code">Code</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('code')} />
+                <th className="hand" onClick={sort('idCode')}>
+                  <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('idCode')} />
                 </th>
-                <th className="hand" onClick={sort('version')}>
-                  <Translate contentKey="irexForsahApp.survey.version">Version</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('version')} />
-                </th>
-                <th className="hand" onClick={sort('versionDate')}>
-                  <Translate contentKey="irexForsahApp.survey.versionDate">Version Date</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('versionDate')} />
+                <th>
+                  <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th />
               </tr>
@@ -111,11 +105,8 @@ export const Survey = () => {
                       {survey.id}
                     </Button>
                   </td>
-                  <td>{survey.code}</td>
-                  <td>{survey.version}</td>
-                  <td>
-                    {survey.versionDate ? <TextFormat type="date" value={survey.versionDate} format={APP_LOCAL_DATE_FORMAT} /> : null}
-                  </td>
+                  <td>{survey.idCode}</td>
+                  <td>{survey.institution ? <Link to={`/institution/${survey.institution.id}`}>{survey.institution.id}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/survey/${survey.id}`} color="info" size="sm" data-cy="entityDetailsButton">

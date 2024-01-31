@@ -125,14 +125,8 @@ public class SurveyResource {
         Optional<Survey> result = surveyRepository
             .findById(survey.getId())
             .map(existingSurvey -> {
-                if (survey.getCode() != null) {
-                    existingSurvey.setCode(survey.getCode());
-                }
-                if (survey.getVersion() != null) {
-                    existingSurvey.setVersion(survey.getVersion());
-                }
-                if (survey.getVersionDate() != null) {
-                    existingSurvey.setVersionDate(survey.getVersionDate());
+                if (survey.getIdCode() != null) {
+                    existingSurvey.setIdCode(survey.getIdCode());
                 }
 
                 return existingSurvey;

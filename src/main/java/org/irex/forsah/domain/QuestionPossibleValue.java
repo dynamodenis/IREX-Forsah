@@ -35,7 +35,7 @@ public class QuestionPossibleValue implements Serializable {
     private Integer order;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "survey", "questionReplyType", "possibleValues" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "survey", "questionReplyType", "indicator", "possibleValues" }, allowSetters = true)
     private Question question;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here

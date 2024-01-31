@@ -5,7 +5,7 @@ export interface IReplyDetails {
   id?: number;
   replyTxt?: string | null;
   reply?: IReply | null;
-  question?: IQuestion | null;
+  question?: IQuestion;
 }
 
 export const defaultValue: Readonly<IReplyDetails> = {};

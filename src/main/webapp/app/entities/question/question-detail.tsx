@@ -72,6 +72,10 @@ export const QuestionDetail = () => {
             <Translate contentKey="irexForsahApp.question.questionReplyType">Question Reply Type</Translate>
           </dt>
           <dd>{questionEntity.questionReplyType ? questionEntity.questionReplyType.id : ''}</dd>
+          <dt>
+            <Translate contentKey="irexForsahApp.question.indicator">Indicator</Translate>
+          </dt>
+          <dd>{questionEntity.indicator ? questionEntity.indicator.id : ''}</dd>
         </dl>
         <Button tag={Link} to="/question" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

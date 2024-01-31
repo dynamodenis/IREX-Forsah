@@ -1,6 +1,7 @@
 package org.irex.forsah.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.irex.forsah.domain.IndicatorTestSamples.*;
 import static org.irex.forsah.domain.QuestionPossibleValueTestSamples.*;
 import static org.irex.forsah.domain.QuestionReplyTypeTestSamples.*;
 import static org.irex.forsah.domain.QuestionTestSamples.*;
@@ -49,6 +50,18 @@ class QuestionTest {
 
         question.questionReplyType(null);
         assertThat(question.getQuestionReplyType()).isNull();
+    }
+
+    @Test
+    void indicatorTest() throws Exception {
+        Question question = getQuestionRandomSampleGenerator();
+        Indicator indicatorBack = getIndicatorRandomSampleGenerator();
+
+        question.setIndicator(indicatorBack);
+        assertThat(question.getIndicator()).isEqualTo(indicatorBack);
+
+        question.indicator(null);
+        assertThat(question.getIndicator()).isNull();
     }
 
     @Test

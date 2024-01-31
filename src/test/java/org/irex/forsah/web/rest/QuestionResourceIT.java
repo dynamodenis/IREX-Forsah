@@ -11,6 +11,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.irex.forsah.IntegrationTest;
 import org.irex.forsah.domain.Question;
+import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.QuestionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -74,6 +75,16 @@ class QuestionResourceIT {
             .order(DEFAULT_ORDER)
             .koboXPath(DEFAULT_KOBO_X_PATH)
             .koboName(DEFAULT_KOBO_NAME);
+        // Add required entity
+        Survey survey;
+        if (TestUtil.findAll(em, Survey.class).isEmpty()) {
+            survey = SurveyResourceIT.createEntity(em);
+            em.persist(survey);
+            em.flush();
+        } else {
+            survey = TestUtil.findAll(em, Survey.class).get(0);
+        }
+        question.setSurvey(survey);
         return question;
     }
 
@@ -90,6 +101,16 @@ class QuestionResourceIT {
             .order(UPDATED_ORDER)
             .koboXPath(UPDATED_KOBO_X_PATH)
             .koboName(UPDATED_KOBO_NAME);
+        // Add required entity
+        Survey survey;
+        if (TestUtil.findAll(em, Survey.class).isEmpty()) {
+            survey = SurveyResourceIT.createUpdatedEntity(em);
+            em.persist(survey);
+            em.flush();
+        } else {
+            survey = TestUtil.findAll(em, Survey.class).get(0);
+        }
+        question.setSurvey(survey);
         return question;
     }
 

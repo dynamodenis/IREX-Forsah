@@ -37,7 +37,9 @@ public class Reply implements Serializable {
     @Column(name = "review_comment")
     private String reviewComment;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
+    @NotNull
+    @JsonIgnoreProperties(value = { "institution" }, allowSetters = true)
     private Survey survey;
 
     @ManyToOne(fetch = FetchType.LAZY)
