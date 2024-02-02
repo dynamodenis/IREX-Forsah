@@ -41,9 +41,11 @@ public class ReplyResource {
     private String applicationName;
 
     private final ReplyRepository replyRepository;
+    private final ReplyService replyService;
 
-    public ReplyResource(ReplyRepository replyRepository) {
+    public ReplyResource(ReplyRepository replyRepository, ReplyService replyService) {
         this.replyRepository = replyRepository;
+        this.replyService = replyService;
     }
 
     /**
@@ -68,7 +70,6 @@ public class ReplyResource {
 
     @PostMapping(value = "/new-reply-from-kobo", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<List<String>> saveReplyFromKobo(@Valid @RequestBody Map<String, Object> jsonRequest) throws URISyntaxException {
-        ReplyService replyService = new ReplyService();
 
         ReplyFromKoboDTO replyFromKoboDTO = replyService.saveNewReplyFromKobo(jsonRequest);
 
