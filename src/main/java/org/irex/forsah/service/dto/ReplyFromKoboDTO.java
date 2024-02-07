@@ -1,0 +1,65 @@
+package org.irex.forsah.service.dto;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * A DTO representing a user, with only the public attributes.
+ */
+public class ReplyFromKoboDTO implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private String surveyId;
+
+    private String surveyVersion;
+
+    private List<Map<String, String>> calculatedFields;
+
+    private List<Map<String, String>> replies;
+
+    private List<KoboAttachmentDTO> attachments;
+
+    public ReplyFromKoboDTO() {
+        // Empty constructor needed for Jackson.
+    }
+
+    public String getSurveyId() { return surveyId; }
+
+    public void setSurveyId(String pSurveyId) { this.surveyId = pSurveyId; }
+
+    public String getSurveyVersion() { return surveyVersion; }
+
+    public void setSurveyVersion(String pSurveyVersion) { this.surveyVersion = pSurveyVersion; }
+
+    public List<Map<String, String>> getCalculatedFields() {  return calculatedFields; }
+
+    public void setCalculatedFields(List<Map<String, String>> pCalculatedFields) {
+        this.calculatedFields = pCalculatedFields;
+    }
+
+    public List<Map<String, String>> getReplies() {  return replies; }
+
+    public void setReplies(List<Map<String, String>> pReplies) {
+        this.replies = pReplies;
+    }
+
+    public List<KoboAttachmentDTO> getAttachments() { return attachments; }
+
+    public void setAttachments(List<KoboAttachmentDTO> pAttachments) {
+        this.attachments = pAttachments;
+    }
+
+
+
+    // prettier-ignore
+    // @Override
+    // public String toString() {
+    //     return "KoboFieldDTO{" +
+    //         "key='" + getKey() + "'" +
+    //         ", value='" + getValue() + "'" +
+    //         ", type='" + getType() + "'" +
+    //         "}";
+    // }
+}

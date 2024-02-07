@@ -8,6 +8,8 @@ import { convertDateTimeFromServer, convertDateTimeToServer, displayDefaultDateT
 import { mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
+import { IInstitution } from 'app/shared/model/institution.model';
+import { getEntities as getInstitutions } from 'app/entities/institution/institution.reducer';
 import { ISurvey } from 'app/shared/model/survey.model';
 import { getEntity, updateEntity, createEntity, reset } from './survey.reducer';
 
@@ -19,6 +21,7 @@ export const SurveyUpdate = () => {
   const { id } = useParams<'id'>();
   const isNew = id === undefined;
 
+  const institutions = useAppSelector(state => state.institution.entities);
   const surveyEntity = useAppSelector(state => state.survey.entity);
   const loading = useAppSelector(state => state.survey.loading);
   const updating = useAppSelector(state => state.survey.updating);
@@ -34,6 +37,8 @@ export const SurveyUpdate = () => {
     } else {
       dispatch(getEntity(id));
     }
+
+    dispatch(getInstitutions({}));
   }, []);
 
   useEffect(() => {
@@ -51,6 +56,7 @@ export const SurveyUpdate = () => {
     const entity = {
       ...surveyEntity,
       ...values,
+      institution: institutions.find(it => it.id.toString() === values.institution.toString()),
     };
 
     if (isNew) {
@@ -65,6 +71,7 @@ export const SurveyUpdate = () => {
       ? {}
       : {
           ...surveyEntity,
+          institution: surveyEntity?.institution?.id,
         };
 
   return (
@@ -93,35 +100,34 @@ export const SurveyUpdate = () => {
                 />
               ) : null}
               <ValidatedField
-                label={translate('irexForsahApp.survey.code')}
-                id="survey-code"
-                name="code"
-                data-cy="code"
+                label={translate('irexForsahApp.survey.idCode')}
+                id="survey-idCode"
+                name="idCode"
+                data-cy="idCode"
                 type="text"
                 validate={{
                   required: { value: true, message: translate('entity.validation.required') },
                 }}
               />
-              <UncontrolledTooltip target="codeLabel">
-                <Translate contentKey="irexForsahApp.survey.help.code" />
+              <UncontrolledTooltip target="idCodeLabel">
+                <Translate contentKey="irexForsahApp.survey.help.idCode" />
               </UncontrolledTooltip>
               <ValidatedField
-                label={translate('irexForsahApp.survey.version')}
-                id="survey-version"
-                name="version"
-                data-cy="version"
-                type="text"
-                validate={{
-                  required: { value: true, message: translate('entity.validation.required') },
-                }}
-              />
-              <ValidatedField
-                label={translate('irexForsahApp.survey.versionDate')}
-                id="survey-versionDate"
-                name="versionDate"
-                data-cy="versionDate"
-                type="date"
-              />
+                id="survey-institution"
+                name="institution"
+                data-cy="institution"
+                label={translate('irexForsahApp.survey.institution')}
+                type="select"
+              >
+                <option value="" key="0" />
+                {institutions
+                  ? institutions.map(otherEntity => (
+                      <option value={otherEntity.id} key={otherEntity.id}>
+                        {otherEntity.id}
+                      </option>
+                    ))
+                  : null}
+              </ValidatedField>
               <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/survey" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
                 &nbsp;

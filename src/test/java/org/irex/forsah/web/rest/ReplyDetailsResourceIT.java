@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.irex.forsah.IntegrationTest;
+import org.irex.forsah.domain.Question;
 import org.irex.forsah.domain.ReplyDetails;
 import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,6 +58,16 @@ class ReplyDetailsResourceIT {
      */
     public static ReplyDetails createEntity(EntityManager em) {
         ReplyDetails replyDetails = new ReplyDetails().replyTxt(DEFAULT_REPLY_TXT);
+        // Add required entity
+        Question question;
+        if (TestUtil.findAll(em, Question.class).isEmpty()) {
+            question = QuestionResourceIT.createEntity(em);
+            em.persist(question);
+            em.flush();
+        } else {
+            question = TestUtil.findAll(em, Question.class).get(0);
+        }
+        replyDetails.setQuestion(question);
         return replyDetails;
     }
 
@@ -68,6 +79,16 @@ class ReplyDetailsResourceIT {
      */
     public static ReplyDetails createUpdatedEntity(EntityManager em) {
         ReplyDetails replyDetails = new ReplyDetails().replyTxt(UPDATED_REPLY_TXT);
+        // Add required entity
+        Question question;
+        if (TestUtil.findAll(em, Question.class).isEmpty()) {
+            question = QuestionResourceIT.createUpdatedEntity(em);
+            em.persist(question);
+            em.flush();
+        } else {
+            question = TestUtil.findAll(em, Question.class).get(0);
+        }
+        replyDetails.setQuestion(question);
         return replyDetails;
     }
 

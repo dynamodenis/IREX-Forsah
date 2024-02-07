@@ -15,19 +15,49 @@ describe('ReplyDetails e2e test', () => {
   const replyDetailsPageUrlPattern = new RegExp('/reply-details(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const replyDetailsSample = {};
+  // const replyDetailsSample = {};
 
   let replyDetails;
+  // let question;
 
   beforeEach(() => {
     cy.login(username, password);
   });
+
+  /* Disabled due to incompatibility
+  beforeEach(() => {
+    // create an instance at the required relationship entity:
+    cy.authenticatedRequest({
+      method: 'POST',
+      url: '/api/questions',
+      body: {"question":"minus quaintly instead","description":"broadly ugh","order":15449,"koboXPath":"shyly vegetate starve","koboName":"ugh wildcat slurp"},
+    }).then(({ body }) => {
+      question = body;
+    });
+  });
+   */
 
   beforeEach(() => {
     cy.intercept('GET', '/api/reply-details+(?*|)').as('entitiesRequest');
     cy.intercept('POST', '/api/reply-details').as('postEntityRequest');
     cy.intercept('DELETE', '/api/reply-details/*').as('deleteEntityRequest');
   });
+
+  /* Disabled due to incompatibility
+  beforeEach(() => {
+    // Simulate relationships api for better performance and reproducibility.
+    cy.intercept('GET', '/api/replies', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/questions', {
+      statusCode: 200,
+      body: [question],
+    });
+
+  });
+   */
 
   afterEach(() => {
     if (replyDetails) {
@@ -39,6 +69,19 @@ describe('ReplyDetails e2e test', () => {
       });
     }
   });
+
+  /* Disabled due to incompatibility
+  afterEach(() => {
+    if (question) {
+      cy.authenticatedRequest({
+        method: 'DELETE',
+        url: `/api/questions/${question.id}`,
+      }).then(() => {
+        question = undefined;
+      });
+    }
+  });
+   */
 
   it('ReplyDetails menu should load ReplyDetails page', () => {
     cy.visit('/');
@@ -75,11 +118,15 @@ describe('ReplyDetails e2e test', () => {
     });
 
     describe('with existing value', () => {
+      /* Disabled due to incompatibility
       beforeEach(() => {
         cy.authenticatedRequest({
           method: 'POST',
           url: '/api/reply-details',
-          body: replyDetailsSample,
+          body: {
+            ...replyDetailsSample,
+            question: question,
+          },
         }).then(({ body }) => {
           replyDetails = body;
 
@@ -92,13 +139,24 @@ describe('ReplyDetails e2e test', () => {
             {
               statusCode: 200,
               body: [replyDetails],
-            },
+            }
           ).as('entitiesRequestInternal');
         });
 
         cy.visit(replyDetailsPageUrl);
 
         cy.wait('@entitiesRequestInternal');
+      });
+       */
+
+      beforeEach(function () {
+        cy.visit(replyDetailsPageUrl);
+
+        cy.wait('@entitiesRequest').then(({ response }) => {
+          if (response.body.length === 0) {
+            this.skip();
+          }
+        });
       });
 
       it('detail button click should load details ReplyDetails page', () => {
@@ -132,7 +190,7 @@ describe('ReplyDetails e2e test', () => {
         cy.url().should('match', replyDetailsPageUrlPattern);
       });
 
-      it('last delete button click should delete instance of ReplyDetails', () => {
+      it.skip('last delete button click should delete instance of ReplyDetails', () => {
         cy.intercept('GET', '/api/reply-details/*').as('dialogDeleteRequest');
         cy.get(entityDeleteButtonSelector).last().click();
         cy.wait('@dialogDeleteRequest');
@@ -158,9 +216,11 @@ describe('ReplyDetails e2e test', () => {
       cy.getEntityCreateUpdateHeading('ReplyDetails');
     });
 
-    it('should create an instance of ReplyDetails', () => {
+    it.skip('should create an instance of ReplyDetails', () => {
       cy.get(`[data-cy="replyTxt"]`).type('before hourly into');
       cy.get(`[data-cy="replyTxt"]`).should('have.value', 'before hourly into');
+
+      cy.get(`[data-cy="question"]`).select(1);
 
       cy.get(entityCreateSaveButtonSelector).click();
 

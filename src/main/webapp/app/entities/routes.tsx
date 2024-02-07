@@ -11,6 +11,9 @@ import QuestionPossibleValue from './question-possible-value';
 import Reply from './reply';
 import ReplyDetails from './reply-details';
 import ApplicationUser from './application-user';
+import Institution from './institution';
+import SurveyVersion from './survey-version';
+import Indicator from './indicator';
 /* jhipster-needle-add-route-import - JHipster will add routes here */
 
 export default () => {
@@ -26,6 +29,9 @@ export default () => {
         <Route path="reply/*" element={<Reply />} />
         <Route path="reply-details/*" element={<ReplyDetails />} />
         <Route path="application-user/*" element={<ApplicationUser />} />
+        <Route path="institution/*" element={<Institution />} />
+        <Route path="survey-version/*" element={<SurveyVersion />} />
+        <Route path="indicator/*" element={<Indicator />} />
         {/* jhipster-needle-add-route-path - JHipster will add routes here */}
       </ErrorBoundaryRoutes>
     </div>

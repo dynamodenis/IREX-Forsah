@@ -18,15 +18,50 @@ describe('Reply e2e test', () => {
   const replySample = { date: '2024-01-09' };
 
   let reply;
+  let survey;
 
   beforeEach(() => {
     cy.login(username, password);
   });
 
   beforeEach(() => {
+    // create an instance at the required relationship entity:
+    cy.authenticatedRequest({
+      method: 'POST',
+      url: '/api/surveys',
+      body: { idCode: 'blaring blah onto' },
+    }).then(({ body }) => {
+      survey = body;
+    });
+  });
+
+  beforeEach(() => {
     cy.intercept('GET', '/api/replies+(?*|)').as('entitiesRequest');
     cy.intercept('POST', '/api/replies').as('postEntityRequest');
     cy.intercept('DELETE', '/api/replies/*').as('deleteEntityRequest');
+  });
+
+  beforeEach(() => {
+    // Simulate relationships api for better performance and reproducibility.
+    cy.intercept('GET', '/api/surveys', {
+      statusCode: 200,
+      body: [survey],
+    });
+
+    cy.intercept('GET', '/api/reply-states', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/application-users', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/reply-details', {
+      statusCode: 200,
+      body: [],
+    });
   });
 
   afterEach(() => {
@@ -36,6 +71,17 @@ describe('Reply e2e test', () => {
         url: `/api/replies/${reply.id}`,
       }).then(() => {
         reply = undefined;
+      });
+    }
+  });
+
+  afterEach(() => {
+    if (survey) {
+      cy.authenticatedRequest({
+        method: 'DELETE',
+        url: `/api/surveys/${survey.id}`,
+      }).then(() => {
+        survey = undefined;
       });
     }
   });
@@ -79,7 +125,10 @@ describe('Reply e2e test', () => {
         cy.authenticatedRequest({
           method: 'POST',
           url: '/api/replies',
-          body: replySample,
+          body: {
+            ...replySample,
+            survey: survey,
+          },
         }).then(({ body }) => {
           reply = body;
 
@@ -169,6 +218,8 @@ describe('Reply e2e test', () => {
 
       cy.get(`[data-cy="reviewComment"]`).type('knobby pish grip');
       cy.get(`[data-cy="reviewComment"]`).should('have.value', 'knobby pish grip');
+
+      cy.get(`[data-cy="survey"]`).select(1);
 
       cy.get(entityCreateSaveButtonSelector).click();
 

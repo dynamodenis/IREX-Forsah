@@ -19,7 +19,10 @@
     "enableSwaggerCodegen": false,
     "enableTranslation": true,
     "entities": [
+      "SurveyVersion",
+      "Institution",
       "ReplyState",
+      "Indicator",
       "QuestionReplyType",
       "Survey",
       "Question",

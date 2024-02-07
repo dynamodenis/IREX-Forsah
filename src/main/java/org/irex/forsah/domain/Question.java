@@ -47,11 +47,16 @@ public class Question implements Serializable {
     @Column(name = "kobo_name")
     private String koboName;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
+    @NotNull
+    @JsonIgnoreProperties(value = { "institution" }, allowSetters = true)
     private Survey survey;
 
     @ManyToOne(fetch = FetchType.LAZY)
     private QuestionReplyType questionReplyType;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Indicator indicator;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "question")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
@@ -161,6 +166,19 @@ public class Question implements Serializable {
 
     public Question questionReplyType(QuestionReplyType questionReplyType) {
         this.setQuestionReplyType(questionReplyType);
+        return this;
+    }
+
+    public Indicator getIndicator() {
+        return this.indicator;
+    }
+
+    public void setIndicator(Indicator indicator) {
+        this.indicator = indicator;
+    }
+
+    public Question indicator(Indicator indicator) {
+        this.setIndicator(indicator);
         return this;
     }
 

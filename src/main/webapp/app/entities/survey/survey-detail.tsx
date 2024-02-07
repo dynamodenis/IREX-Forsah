@@ -1,10 +1,9 @@
 import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button, UncontrolledTooltip, Row, Col } from 'reactstrap';
-import { Translate, TextFormat } from 'react-jhipster';
+import { Translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { APP_DATE_FORMAT, APP_LOCAL_DATE_FORMAT } from 'app/config/constants';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntity } from './survey.reducer';
@@ -33,28 +32,18 @@ export const SurveyDetail = () => {
           </dt>
           <dd>{surveyEntity.id}</dd>
           <dt>
-            <span id="code">
-              <Translate contentKey="irexForsahApp.survey.code">Code</Translate>
+            <span id="idCode">
+              <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>
             </span>
-            <UncontrolledTooltip target="code">
-              <Translate contentKey="irexForsahApp.survey.help.code" />
+            <UncontrolledTooltip target="idCode">
+              <Translate contentKey="irexForsahApp.survey.help.idCode" />
             </UncontrolledTooltip>
           </dt>
-          <dd>{surveyEntity.code}</dd>
+          <dd>{surveyEntity.idCode}</dd>
           <dt>
-            <span id="version">
-              <Translate contentKey="irexForsahApp.survey.version">Version</Translate>
-            </span>
+            <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate>
           </dt>
-          <dd>{surveyEntity.version}</dd>
-          <dt>
-            <span id="versionDate">
-              <Translate contentKey="irexForsahApp.survey.versionDate">Version Date</Translate>
-            </span>
-          </dt>
-          <dd>
-            {surveyEntity.versionDate ? <TextFormat value={surveyEntity.versionDate} type="date" format={APP_LOCAL_DATE_FORMAT} /> : null}
-          </dd>
+          <dd>{surveyEntity.institution ? surveyEntity.institution.id : ''}</dd>
         </dl>
         <Button tag={Link} to="/survey" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

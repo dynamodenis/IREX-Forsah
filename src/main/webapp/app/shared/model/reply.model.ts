@@ -9,7 +9,7 @@ export interface IReply {
   date?: dayjs.Dayjs;
   reviewDate?: dayjs.Dayjs | null;
   reviewComment?: string | null;
-  survey?: ISurvey | null;
+  survey?: ISurvey;
   state?: IReplyState | null;
   authorUser?: IApplicationUser | null;
   reviewUser?: IApplicationUser | null;

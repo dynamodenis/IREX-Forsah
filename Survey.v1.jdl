@@ -17,10 +17,12 @@ entity QuestionReplyType {
 
 entity Survey (Surveys) {
     /**
-     * 'code' is the unique identifier of the survey
-     * we can have multiple versions of the same survey
+     * 'IdCode' is the unique identifier of the survey in KoboToolbox
      */
-    code String required
+    IdCode String required
+}
+
+entity SurveyVersion (SurveyVersions) {
     version String required
     versionDate LocalDate
 }
@@ -60,19 +62,36 @@ entity ApplicationUser {
     token String
 }
 
+entity Institution (Institutions) {
+    name String required
+    comment String
+}
+
+entity Indicator (Indicators) {
+    name String required
+    code String
+    description String
+}
+
 relationship OneToOne {
     ApplicationUser{internalUser} to User with builtInEntity
 }
 
 relationship ManyToOne {
-    Question{survey} to Survey
+    Question{survey required} to Survey
     Question{questionReplyType} to QuestionReplyType
+    Question{indicator} to Indicator
     QuestionPossibleValue{question} to Question{possibleValues}
-    Reply{survey} to Survey
+    Reply{survey required} to Survey
     Reply{state} to ReplyState
     ReplyDetails to Reply
-    ReplyDetails{question} to Question
+    ReplyDetails{question required} to Question
 
     Reply{authorUser} to ApplicationUser
     Reply{reviewUser} to ApplicationUser
+
+    Institution{responsibleUser} to ApplicationUser
+    Survey{institution} to Institution
+
+    SurveyVersion{survey required} to Survey
 }

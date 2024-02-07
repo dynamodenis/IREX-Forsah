@@ -21,5 +21,12 @@
                                  referencedColumnNames="id"
                                  referencedTableName="question_reply_type"
                                  />
+
+        <addForeignKeyConstraint baseColumnNames="indicator_id"
+                                 baseTableName="questions"
+                                 constraintName="fk_questions__indicator_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="indicators"
+                                 />
     </changeSet>
 </databaseChangeLog>

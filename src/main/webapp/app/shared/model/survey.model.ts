@@ -1,10 +1,9 @@
-import dayjs from 'dayjs';
+import { IInstitution } from 'app/shared/model/institution.model';
 
 export interface ISurvey {
   id?: number;
-  code?: string;
-  version?: string;
-  versionDate?: dayjs.Dayjs | null;
+  idCode?: string;
+  institution?: IInstitution | null;
 }
 
 export const defaultValue: Readonly<ISurvey> = {};

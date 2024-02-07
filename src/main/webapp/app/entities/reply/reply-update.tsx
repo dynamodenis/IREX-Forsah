@@ -143,6 +143,7 @@ export const ReplyUpdate = () => {
                 data-cy="survey"
                 label={translate('irexForsahApp.reply.survey')}
                 type="select"
+                required
               >
                 <option value="" key="0" />
                 {surveys
@@ -153,6 +154,9 @@ export const ReplyUpdate = () => {
                     ))
                   : null}
               </ValidatedField>
+              <FormText>
+                <Translate contentKey="entity.validation.required">This field is required.</Translate>
+              </FormText>
               <ValidatedField id="reply-state" name="state" data-cy="state" label={translate('irexForsahApp.reply.state')} type="select">
                 <option value="" key="0" />
                 {replyStates

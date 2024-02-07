@@ -13,6 +13,7 @@ import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.irex.forsah.IntegrationTest;
 import org.irex.forsah.domain.Reply;
+import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.ReplyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -65,6 +66,16 @@ class ReplyResourceIT {
      */
     public static Reply createEntity(EntityManager em) {
         Reply reply = new Reply().date(DEFAULT_DATE).reviewDate(DEFAULT_REVIEW_DATE).reviewComment(DEFAULT_REVIEW_COMMENT);
+        // Add required entity
+        Survey survey;
+        if (TestUtil.findAll(em, Survey.class).isEmpty()) {
+            survey = SurveyResourceIT.createEntity(em);
+            em.persist(survey);
+            em.flush();
+        } else {
+            survey = TestUtil.findAll(em, Survey.class).get(0);
+        }
+        reply.setSurvey(survey);
         return reply;
     }
 
@@ -76,6 +87,16 @@ class ReplyResourceIT {
      */
     public static Reply createUpdatedEntity(EntityManager em) {
         Reply reply = new Reply().date(UPDATED_DATE).reviewDate(UPDATED_REVIEW_DATE).reviewComment(UPDATED_REVIEW_COMMENT);
+        // Add required entity
+        Survey survey;
+        if (TestUtil.findAll(em, Survey.class).isEmpty()) {
+            survey = SurveyResourceIT.createUpdatedEntity(em);
+            em.persist(survey);
+            em.flush();
+        } else {
+            survey = TestUtil.findAll(em, Survey.class).get(0);
+        }
+        reply.setSurvey(survey);
         return reply;
     }
 

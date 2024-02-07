@@ -2,6 +2,7 @@ package org.irex.forsah.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.io.Serializable;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
@@ -30,8 +31,9 @@ public class ReplyDetails implements Serializable {
     @JsonIgnoreProperties(value = { "survey", "state", "authorUser", "reviewUser", "replyDetails" }, allowSetters = true)
     private Reply reply;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "survey", "questionReplyType", "possibleValues" }, allowSetters = true)
+    @ManyToOne(optional = false)
+    @NotNull
+    @JsonIgnoreProperties(value = { "survey", "questionReplyType", "indicator", "possibleValues" }, allowSetters = true)
     private Question question;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here

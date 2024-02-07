@@ -1,5 +1,7 @@
 package org.irex.forsah.web.rest;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -46,7 +48,7 @@ public class ReplyDetailsResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
-    public ResponseEntity<ReplyDetails> createReplyDetails(@RequestBody ReplyDetails replyDetails) throws URISyntaxException {
+    public ResponseEntity<ReplyDetails> createReplyDetails(@Valid @RequestBody ReplyDetails replyDetails) throws URISyntaxException {
         log.debug("REST request to save ReplyDetails : {}", replyDetails);
         if (replyDetails.getId() != null) {
             throw new BadRequestAlertException("A new replyDetails cannot already have an ID", ENTITY_NAME, "idexists");
@@ -71,7 +73,7 @@ public class ReplyDetailsResource {
     @PutMapping("/{id}")
     public ResponseEntity<ReplyDetails> updateReplyDetails(
         @PathVariable(value = "id", required = false) final Long id,
-        @RequestBody ReplyDetails replyDetails
+        @Valid @RequestBody ReplyDetails replyDetails
     ) throws URISyntaxException {
         log.debug("REST request to update ReplyDetails : {}, {}", id, replyDetails);
         if (replyDetails.getId() == null) {
@@ -106,7 +108,7 @@ public class ReplyDetailsResource {
     @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<ReplyDetails> partialUpdateReplyDetails(
         @PathVariable(value = "id", required = false) final Long id,
-        @RequestBody ReplyDetails replyDetails
+        @NotNull @RequestBody ReplyDetails replyDetails
     ) throws URISyntaxException {
         log.debug("REST request to partial update ReplyDetails partially : {}, {}", id, replyDetails);
         if (replyDetails.getId() == null) {
