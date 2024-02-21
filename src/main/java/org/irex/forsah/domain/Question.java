@@ -35,7 +35,7 @@ public class Question implements Serializable {
     private String description;
 
     @Column(name = "jhi_order")
-    private Integer order;
+    private Integer order; //TODO: delete this prop.
 
     /**
      * 'koboXPath' is the unique identifier of the question in KoboToolbox
@@ -53,7 +53,7 @@ public class Question implements Serializable {
     private Survey survey;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private QuestionReplyType questionReplyType;
+    private QuestionReplyType questionReplyType; //TODO: delete this prop and class
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Indicator indicator;
@@ -61,7 +61,7 @@ public class Question implements Serializable {
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "question")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "question" }, allowSetters = true)
-    private Set<QuestionPossibleValue> possibleValues = new HashSet<>();
+    private Set<QuestionPossibleValue> possibleValues = new HashSet<>(); //TODO: delete this prop and class.
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 

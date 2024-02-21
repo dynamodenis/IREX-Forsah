@@ -29,6 +29,7 @@ import java.util.regex.Matcher;
 
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
 import org.irex.forsah.service.dto.ReplyFromKoboDTO;
+import org.irex.forsah.service.dto.SurveyFromKoboDTO;
 
 /**
  * Service for sending emails asynchronously.
@@ -128,8 +129,10 @@ public class ReplyService {
         Optional<Survey> survey = surveyService.getByIdCode(replyFromKoboDTO.getSurveyId());
                
         if (survey.isEmpty()) {
-            String surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
+            SurveyFromKoboDTO surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
+            Survey newSurvey = surveyService.saveNewSurvey(surveyStructure);
         } 
+        //TODO: if you have survey but not the version reported, look for the version data.
 
 
         return replyFromKoboDTO;

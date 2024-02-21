@@ -3,7 +3,7 @@ package org.irex.forsah.service.dto;
 import java.io.Serializable;
 
 /**
- * A DTO representing a user, with only the public attributes.
+ * A DTO representing a question structure of Kobo
  */
 public class KoboQuestionStructureDTO implements Serializable {
 

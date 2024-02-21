@@ -1,6 +1,7 @@
 package org.irex.forsah.service.dto;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -16,6 +17,8 @@ public class SurveyFromKoboDTO implements Serializable {
     private String surveyVersion;
 
     private List<KoboQuestionStructureDTO> questions;
+
+    private String institutionName;
 
     public SurveyFromKoboDTO() {
         // Empty constructor needed for Jackson.
@@ -34,6 +37,15 @@ public class SurveyFromKoboDTO implements Serializable {
     public void setQuestions(List<KoboQuestionStructureDTO> pQuestions) {
         this.questions = pQuestions;
     }
+
+    public void addQuestion (KoboQuestionStructureDTO pQuestion) {
+        if (questions == null) questions = new ArrayList<KoboQuestionStructureDTO>();
+        questions.add(pQuestion);
+    }
+
+    public String getInstitutionName() { return institutionName; }
+
+    public void setInstitutionName(String pInstitutionName) { this.institutionName = pInstitutionName; }
 
 
 }
