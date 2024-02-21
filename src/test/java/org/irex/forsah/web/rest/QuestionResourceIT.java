@@ -36,9 +36,6 @@ class QuestionResourceIT {
     private static final String DEFAULT_DESCRIPTION = "AAAAAAAAAA";
     private static final String UPDATED_DESCRIPTION = "BBBBBBBBBB";
 
-    private static final Integer DEFAULT_ORDER = 1;
-    private static final Integer UPDATED_ORDER = 2;
-
     private static final String DEFAULT_KOBO_X_PATH = "AAAAAAAAAA";
     private static final String UPDATED_KOBO_X_PATH = "BBBBBBBBBB";
 
@@ -72,7 +69,6 @@ class QuestionResourceIT {
         Question question = new Question()
             .question(DEFAULT_QUESTION)
             .description(DEFAULT_DESCRIPTION)
-            .order(DEFAULT_ORDER)
             .koboXPath(DEFAULT_KOBO_X_PATH)
             .koboName(DEFAULT_KOBO_NAME);
         // Add required entity
@@ -98,7 +94,6 @@ class QuestionResourceIT {
         Question question = new Question()
             .question(UPDATED_QUESTION)
             .description(UPDATED_DESCRIPTION)
-            .order(UPDATED_ORDER)
             .koboXPath(UPDATED_KOBO_X_PATH)
             .koboName(UPDATED_KOBO_NAME);
         // Add required entity
@@ -134,7 +129,6 @@ class QuestionResourceIT {
         Question testQuestion = questionList.get(questionList.size() - 1);
         assertThat(testQuestion.getQuestion()).isEqualTo(DEFAULT_QUESTION);
         assertThat(testQuestion.getDescription()).isEqualTo(DEFAULT_DESCRIPTION);
-        assertThat(testQuestion.getOrder()).isEqualTo(DEFAULT_ORDER);
         assertThat(testQuestion.getKoboXPath()).isEqualTo(DEFAULT_KOBO_X_PATH);
         assertThat(testQuestion.getKoboName()).isEqualTo(DEFAULT_KOBO_NAME);
     }
@@ -188,7 +182,6 @@ class QuestionResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(question.getId().intValue())))
             .andExpect(jsonPath("$.[*].question").value(hasItem(DEFAULT_QUESTION)))
             .andExpect(jsonPath("$.[*].description").value(hasItem(DEFAULT_DESCRIPTION)))
-            .andExpect(jsonPath("$.[*].order").value(hasItem(DEFAULT_ORDER)))
             .andExpect(jsonPath("$.[*].koboXPath").value(hasItem(DEFAULT_KOBO_X_PATH)))
             .andExpect(jsonPath("$.[*].koboName").value(hasItem(DEFAULT_KOBO_NAME)));
     }
@@ -207,7 +200,6 @@ class QuestionResourceIT {
             .andExpect(jsonPath("$.id").value(question.getId().intValue()))
             .andExpect(jsonPath("$.question").value(DEFAULT_QUESTION))
             .andExpect(jsonPath("$.description").value(DEFAULT_DESCRIPTION))
-            .andExpect(jsonPath("$.order").value(DEFAULT_ORDER))
             .andExpect(jsonPath("$.koboXPath").value(DEFAULT_KOBO_X_PATH))
             .andExpect(jsonPath("$.koboName").value(DEFAULT_KOBO_NAME));
     }
@@ -234,7 +226,6 @@ class QuestionResourceIT {
         updatedQuestion
             .question(UPDATED_QUESTION)
             .description(UPDATED_DESCRIPTION)
-            .order(UPDATED_ORDER)
             .koboXPath(UPDATED_KOBO_X_PATH)
             .koboName(UPDATED_KOBO_NAME);
 
@@ -252,7 +243,6 @@ class QuestionResourceIT {
         Question testQuestion = questionList.get(questionList.size() - 1);
         assertThat(testQuestion.getQuestion()).isEqualTo(UPDATED_QUESTION);
         assertThat(testQuestion.getDescription()).isEqualTo(UPDATED_DESCRIPTION);
-        assertThat(testQuestion.getOrder()).isEqualTo(UPDATED_ORDER);
         assertThat(testQuestion.getKoboXPath()).isEqualTo(UPDATED_KOBO_X_PATH);
         assertThat(testQuestion.getKoboName()).isEqualTo(UPDATED_KOBO_NAME);
     }
@@ -341,7 +331,6 @@ class QuestionResourceIT {
         Question testQuestion = questionList.get(questionList.size() - 1);
         assertThat(testQuestion.getQuestion()).isEqualTo(UPDATED_QUESTION);
         assertThat(testQuestion.getDescription()).isEqualTo(DEFAULT_DESCRIPTION);
-        assertThat(testQuestion.getOrder()).isEqualTo(DEFAULT_ORDER);
         assertThat(testQuestion.getKoboXPath()).isEqualTo(DEFAULT_KOBO_X_PATH);
         assertThat(testQuestion.getKoboName()).isEqualTo(DEFAULT_KOBO_NAME);
     }
@@ -361,7 +350,6 @@ class QuestionResourceIT {
         partialUpdatedQuestion
             .question(UPDATED_QUESTION)
             .description(UPDATED_DESCRIPTION)
-            .order(UPDATED_ORDER)
             .koboXPath(UPDATED_KOBO_X_PATH)
             .koboName(UPDATED_KOBO_NAME);
 
@@ -379,7 +367,6 @@ class QuestionResourceIT {
         Question testQuestion = questionList.get(questionList.size() - 1);
         assertThat(testQuestion.getQuestion()).isEqualTo(UPDATED_QUESTION);
         assertThat(testQuestion.getDescription()).isEqualTo(UPDATED_DESCRIPTION);
-        assertThat(testQuestion.getOrder()).isEqualTo(UPDATED_ORDER);
         assertThat(testQuestion.getKoboXPath()).isEqualTo(UPDATED_KOBO_X_PATH);
         assertThat(testQuestion.getKoboName()).isEqualTo(UPDATED_KOBO_NAME);
     }

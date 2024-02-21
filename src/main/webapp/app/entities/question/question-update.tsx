@@ -10,8 +10,6 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { ISurvey } from 'app/shared/model/survey.model';
 import { getEntities as getSurveys } from 'app/entities/survey/survey.reducer';
-import { IQuestionReplyType } from 'app/shared/model/question-reply-type.model';
-import { getEntities as getQuestionReplyTypes } from 'app/entities/question-reply-type/question-reply-type.reducer';
 import { IIndicator } from 'app/shared/model/indicator.model';
 import { getEntities as getIndicators } from 'app/entities/indicator/indicator.reducer';
 import { IQuestion } from 'app/shared/model/question.model';
@@ -26,7 +24,6 @@ export const QuestionUpdate = () => {
   const isNew = id === undefined;
 
   const surveys = useAppSelector(state => state.survey.entities);
-  const questionReplyTypes = useAppSelector(state => state.questionReplyType.entities);
   const indicators = useAppSelector(state => state.indicator.entities);
   const questionEntity = useAppSelector(state => state.question.entity);
   const loading = useAppSelector(state => state.question.loading);
@@ -45,7 +42,6 @@ export const QuestionUpdate = () => {
     }
 
     dispatch(getSurveys({}));
-    dispatch(getQuestionReplyTypes({}));
     dispatch(getIndicators({}));
   }, []);
 
@@ -60,15 +56,11 @@ export const QuestionUpdate = () => {
     if (values.id !== undefined && typeof values.id !== 'number') {
       values.id = Number(values.id);
     }
-    if (values.order !== undefined && typeof values.order !== 'number') {
-      values.order = Number(values.order);
-    }
 
     const entity = {
       ...questionEntity,
       ...values,
       survey: surveys.find(it => it.id.toString() === values.survey.toString()),
-      questionReplyType: questionReplyTypes.find(it => it.id.toString() === values.questionReplyType.toString()),
       indicator: indicators.find(it => it.id.toString() === values.indicator.toString()),
     };
 
@@ -85,7 +77,6 @@ export const QuestionUpdate = () => {
       : {
           ...questionEntity,
           survey: questionEntity?.survey?.id,
-          questionReplyType: questionEntity?.questionReplyType?.id,
           indicator: questionEntity?.indicator?.id,
         };
 
@@ -132,13 +123,6 @@ export const QuestionUpdate = () => {
                 type="text"
               />
               <ValidatedField
-                label={translate('irexForsahApp.question.order')}
-                id="question-order"
-                name="order"
-                data-cy="order"
-                type="text"
-              />
-              <ValidatedField
                 label={translate('irexForsahApp.question.koboXPath')}
                 id="question-koboXPath"
                 name="koboXPath"
@@ -175,22 +159,6 @@ export const QuestionUpdate = () => {
               <FormText>
                 <Translate contentKey="entity.validation.required">This field is required.</Translate>
               </FormText>
-              <ValidatedField
-                id="question-questionReplyType"
-                name="questionReplyType"
-                data-cy="questionReplyType"
-                label={translate('irexForsahApp.question.questionReplyType')}
-                type="select"
-              >
-                <option value="" key="0" />
-                {questionReplyTypes
-                  ? questionReplyTypes.map(otherEntity => (
-                      <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
-                      </option>
-                    ))
-                  : null}
-              </ValidatedField>
               <ValidatedField
                 id="question-indicator"
                 name="indicator"

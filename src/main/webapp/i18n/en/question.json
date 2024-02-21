@@ -20,11 +20,9 @@
       "id": "ID",
       "question": "Question",
       "description": "Description",
-      "order": "Order",
       "koboXPath": "Kobo X Path",
       "koboName": "Kobo Name",
       "survey": "Survey",
-      "questionReplyType": "Question Reply Type",
       "indicator": "Indicator",
       "possibleValues": "Possible Values",
       "help": {

@@ -95,10 +95,6 @@ export const Question = () => {
                   <Translate contentKey="irexForsahApp.question.description">Description</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('description')} />
                 </th>
-                <th className="hand" onClick={sort('order')}>
-                  <Translate contentKey="irexForsahApp.question.order">Order</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('order')} />
-                </th>
                 <th className="hand" onClick={sort('koboXPath')}>
                   <Translate contentKey="irexForsahApp.question.koboXPath">Kobo X Path</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('koboXPath')} />
@@ -109,10 +105,6 @@ export const Question = () => {
                 </th>
                 <th>
                   <Translate contentKey="irexForsahApp.question.survey">Survey</Translate> <FontAwesomeIcon icon="sort" />
-                </th>
-                <th>
-                  <Translate contentKey="irexForsahApp.question.questionReplyType">Question Reply Type</Translate>{' '}
-                  <FontAwesomeIcon icon="sort" />
                 </th>
                 <th>
                   <Translate contentKey="irexForsahApp.question.indicator">Indicator</Translate> <FontAwesomeIcon icon="sort" />
@@ -130,17 +122,9 @@ export const Question = () => {
                   </td>
                   <td>{question.question}</td>
                   <td>{question.description}</td>
-                  <td>{question.order}</td>
                   <td>{question.koboXPath}</td>
                   <td>{question.koboName}</td>
                   <td>{question.survey ? <Link to={`/survey/${question.survey.id}`}>{question.survey.id}</Link> : ''}</td>
-                  <td>
-                    {question.questionReplyType ? (
-                      <Link to={`/question-reply-type/${question.questionReplyType.id}`}>{question.questionReplyType.id}</Link>
-                    ) : (
-                      ''
-                    )}
-                  </td>
                   <td>{question.indicator ? <Link to={`/indicator/${question.indicator.id}`}>{question.indicator.id}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">

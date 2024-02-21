@@ -7,14 +7,6 @@ entity ReplyState (ReplyStates) {
     active Boolean required
 }
 
-/**
-* Values: Text, Number, Date, File, SelectOne, SelectMulti
-*/
-entity QuestionReplyType {
-    name String required
-    description String
-}
-
 entity Survey (Surveys) {
     /**
      * 'IdCode' is the unique identifier of the survey in KoboToolbox
@@ -30,22 +22,12 @@ entity SurveyVersion (SurveyVersions) {
 entity Question (Questions) {
     question String required
     description String
-    order Integer
 
     /**
      * 'koboXPath' is the unique identifier of the question in KoboToolbox
      */
     koboXPath String
     koboName String
-}
-
-/**
-* It represents the possible values of a question when
-* the reply type is SelectOne or SelectMulti
-*/
-entity QuestionPossibleValue (QuestionPossibleValues) {
-    value String required
-    order Integer
 }
 
 entity Reply (Replies) {
@@ -79,13 +61,11 @@ relationship OneToOne {
 
 relationship ManyToOne {
     Question{survey required} to Survey
-    Question{questionReplyType} to QuestionReplyType
     Question{indicator} to Indicator
-    QuestionPossibleValue{question} to Question{possibleValues}
     Reply{survey required} to Survey
     Reply{state} to ReplyState
     ReplyDetails to Reply
-    ReplyDetails{question required} to Question
+    ReplyDetails{question} to Question
 
     Reply{authorUser} to ApplicationUser
     Reply{reviewUser} to ApplicationUser
