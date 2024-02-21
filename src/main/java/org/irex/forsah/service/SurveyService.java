@@ -14,6 +14,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Scanner;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyVersion;
@@ -42,7 +44,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 /**
- * Service for Surveys operations.
+ * Service for Surveys operations (and versions of surveys).
  */
 @Service
 public class SurveyService {
@@ -174,7 +176,7 @@ public class SurveyService {
         //endregion
 
         //region - Version
-        Optional<SurveyVersion> srvVersion = surveyVersionRepository.findByVersion(pSurveyStructure.getSurveyVersion());
+        Optional<SurveyVersion> srvVersion = getSurveyVersionByVersion(pSurveyStructure.getSurveyVersion());
         if (srvVersion.isPresent() == false) {
             SurveyVersion newSurveyVersion = new SurveyVersion();
             newSurveyVersion.setVersion(pSurveyStructure.getSurveyVersion());
@@ -210,4 +212,63 @@ public class SurveyService {
 
         return newSurvey;
     }
+
+
+
+    @Transactional(rollbackFor = Exception.class)
+    public SurveyVersion saveNewVersion(SurveyFromKoboDTO pSurveyStructure, Survey pSurvey) {
+        SurveyVersion newSurveyVersion;
+
+        //region - Version
+        newSurveyVersion = new SurveyVersion();
+        newSurveyVersion.setVersion(pSurveyStructure.getSurveyVersion());
+        newSurveyVersion.setVersionDate(LocalDate.now());
+        newSurveyVersion.setSurvey(pSurvey);
+
+        try {
+            newSurveyVersion = surveyVersionRepository.save(newSurveyVersion);
+        } catch (Exception e) {
+            // TODO: handle exception
+            System.out.println("Error ocurred: " + e.toString());
+        }        
+        //endregion
+
+        //region - Questions
+        List<Question> questionsDB = questionRepository.findBySurveyId(pSurvey.getId());
+
+        Set<String> xpathSet = questionsDB.stream()
+            .map(Question::getKoboXPath)
+            .collect(Collectors.toSet());
+
+        List<KoboQuestionStructureDTO> dtosWithoutXpathInQuestions = pSurveyStructure.getQuestions().stream()
+            .filter(dto -> !xpathSet.contains(dto.getXpath()))
+            .collect(Collectors.toList());
+
+        for (KoboQuestionStructureDTO questionDto : dtosWithoutXpathInQuestions) {
+            Question newQuestion = new Question();
+            newQuestion.setSurvey(pSurvey);
+            newQuestion.setQuestion(questionDto.getLabel());
+            newQuestion.setKoboXPath(questionDto.getXpath());
+            newQuestion.setKoboName(questionDto.getName());
+
+            try {
+                questionRepository.save(newQuestion);
+            } catch (Exception e) {
+                // TODO: handle exception
+                System.out.println("Error ocurred: " + e.toString());
+            }
+        }
+        //endregion
+
+        return newSurveyVersion;
+    }
+
+
+    //region Survey Version
+
+    public Optional<SurveyVersion> getSurveyVersionByVersion(String pVersion) {
+        return surveyVersionRepository.findByVersion(pVersion);
+    }
+
+    //endregion
 }
