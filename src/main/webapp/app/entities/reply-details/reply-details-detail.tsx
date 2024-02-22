@@ -38,6 +38,12 @@ export const ReplyDetailsDetail = () => {
           </dt>
           <dd>{replyDetailsEntity.replyTxt}</dd>
           <dt>
+            <span id="questionXPath">
+              <Translate contentKey="irexForsahApp.replyDetails.questionXPath">Question X Path</Translate>
+            </span>
+          </dt>
+          <dd>{replyDetailsEntity.questionXPath}</dd>
+          <dt>
             <Translate contentKey="irexForsahApp.replyDetails.reply">Reply</Translate>
           </dt>
           <dd>{replyDetailsEntity.reply ? replyDetailsEntity.reply.id : ''}</dd>

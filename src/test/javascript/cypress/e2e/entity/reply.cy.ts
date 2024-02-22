@@ -62,6 +62,11 @@ describe('Reply e2e test', () => {
       statusCode: 200,
       body: [],
     });
+
+    cy.intercept('GET', '/api/reply-attachments', {
+      statusCode: 200,
+      body: [],
+    });
   });
 
   afterEach(() => {

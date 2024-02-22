@@ -126,6 +126,9 @@ public class ReplyDetailsResource {
                 if (replyDetails.getReplyTxt() != null) {
                     existingReplyDetails.setReplyTxt(replyDetails.getReplyTxt());
                 }
+                if (replyDetails.getQuestionXPath() != null) {
+                    existingReplyDetails.setQuestionXPath(replyDetails.getQuestionXPath());
+                }
 
                 return existingReplyDetails;
             })

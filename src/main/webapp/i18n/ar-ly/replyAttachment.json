@@ -1,0 +1,26 @@
+{
+  "irexForsahApp": {
+    "replyAttachment": {
+      "home": {
+        "title": "Reply Attachments",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Reply Attachment",
+        "createOrEditLabel": "Create or edit a Reply Attachment",
+        "notFound": "No Reply Attachments found"
+      },
+      "created": "A new Reply Attachment is created with identifier {{ param }}",
+      "updated": "A Reply Attachment is updated with identifier {{ param }}",
+      "deleted": "A Reply Attachment is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Reply Attachment {{ id }}?"
+      },
+      "detail": {
+        "title": "Reply Attachment"
+      },
+      "id": "ID",
+      "fileName": "File Name",
+      "url": "Url",
+      "reply": "Reply"
+    }
+  }
+}

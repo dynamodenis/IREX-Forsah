@@ -24,7 +24,6 @@
       "koboName": "Kobo Name",
       "survey": "Survey",
       "indicator": "Indicator",
-      "possibleValues": "Possible Values",
       "help": {
         "koboXPath": "&#39;koboXPath&#39; is the unique identifier of the question in KoboToolbox"
       }

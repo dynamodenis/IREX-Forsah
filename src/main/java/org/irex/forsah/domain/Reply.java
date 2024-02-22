@@ -58,6 +58,11 @@ public class Reply implements Serializable {
     @JsonIgnoreProperties(value = { "reply", "question" }, allowSetters = true)
     private Set<ReplyDetails> replyDetails = new HashSet<>();
 
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "reply")
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "reply" }, allowSetters = true)
+    private Set<ReplyAttachment> replyAttachments = new HashSet<>();
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {
@@ -192,6 +197,37 @@ public class Reply implements Serializable {
     public Reply removeReplyDetails(ReplyDetails replyDetails) {
         this.replyDetails.remove(replyDetails);
         replyDetails.setReply(null);
+        return this;
+    }
+
+    public Set<ReplyAttachment> getReplyAttachments() {
+        return this.replyAttachments;
+    }
+
+    public void setReplyAttachments(Set<ReplyAttachment> replyAttachments) {
+        if (this.replyAttachments != null) {
+            this.replyAttachments.forEach(i -> i.setReply(null));
+        }
+        if (replyAttachments != null) {
+            replyAttachments.forEach(i -> i.setReply(this));
+        }
+        this.replyAttachments = replyAttachments;
+    }
+
+    public Reply replyAttachments(Set<ReplyAttachment> replyAttachments) {
+        this.setReplyAttachments(replyAttachments);
+        return this;
+    }
+
+    public Reply addReplyAttachment(ReplyAttachment replyAttachment) {
+        this.replyAttachments.add(replyAttachment);
+        replyAttachment.setReply(this);
+        return this;
+    }
+
+    public Reply removeReplyAttachment(ReplyAttachment replyAttachment) {
+        this.replyAttachments.remove(replyAttachment);
+        replyAttachment.setReply(null);
         return this;
     }
 

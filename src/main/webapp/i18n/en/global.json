@@ -16,7 +16,8 @@
         "applicationUser": "Application User",
         "institution": "Institution",
         "surveyVersion": "Survey Version",
-        "indicator": "Indicator"
+        "indicator": "Indicator",
+        "replyAttachment": "Reply Attachment"
       },
       "account": {
         "main": "Account",

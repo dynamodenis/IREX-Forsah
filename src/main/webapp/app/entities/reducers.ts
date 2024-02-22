@@ -7,6 +7,7 @@ import applicationUser from 'app/entities/application-user/application-user.redu
 import institution from 'app/entities/institution/institution.reducer';
 import surveyVersion from 'app/entities/survey-version/survey-version.reducer';
 import indicator from 'app/entities/indicator/indicator.reducer';
+import replyAttachment from 'app/entities/reply-attachment/reply-attachment.reducer';
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
 
 const entitiesReducers = {
@@ -19,6 +20,7 @@ const entitiesReducers = {
   institution,
   surveyVersion,
   indicator,
+  replyAttachment,
   /* jhipster-needle-add-reducer-combine - JHipster will add reducer here */
 };
 

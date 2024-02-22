@@ -92,6 +92,10 @@ export const ReplyDetails = () => {
                   <Translate contentKey="irexForsahApp.replyDetails.replyTxt">Reply Txt</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('replyTxt')} />
                 </th>
+                <th className="hand" onClick={sort('questionXPath')}>
+                  <Translate contentKey="irexForsahApp.replyDetails.questionXPath">Question X Path</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('questionXPath')} />
+                </th>
                 <th>
                   <Translate contentKey="irexForsahApp.replyDetails.reply">Reply</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
@@ -110,6 +114,7 @@ export const ReplyDetails = () => {
                     </Button>
                   </td>
                   <td>{replyDetails.replyTxt}</td>
+                  <td>{replyDetails.questionXPath}</td>
                   <td>{replyDetails.reply ? <Link to={`/reply/${replyDetails.reply.id}`}>{replyDetails.reply.id}</Link> : ''}</td>
                   <td>
                     {replyDetails.question ? <Link to={`/question/${replyDetails.question.id}`}>{replyDetails.question.id}</Link> : ''}

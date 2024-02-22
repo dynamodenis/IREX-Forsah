@@ -25,7 +25,8 @@
       "state": "State",
       "authorUser": "Author User",
       "reviewUser": "Review User",
-      "replyDetails": "Reply Details"
+      "replyDetails": "Reply Details",
+      "replyAttachment": "Reply Attachment"
     }
   }
 }

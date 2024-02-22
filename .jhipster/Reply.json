@@ -52,6 +52,13 @@
       "relationshipName": "replyDetails",
       "relationshipSide": "right",
       "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "replyAttachment",
+      "otherEntityRelationshipName": "reply",
+      "relationshipName": "replyAttachment",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-many"
     }
   ],
   "searchEngine": "no"
