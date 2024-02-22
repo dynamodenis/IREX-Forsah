@@ -20,9 +20,6 @@
             <column name="description" type="varchar(255)">
                 <constraints nullable="true" />
             </column>
-            <column name="jhi_order" type="integer">
-                <constraints nullable="true" />
-            </column>
             <column name="kobo_x_path" type="varchar(255)" remarks="&apos;koboXPath&apos; is the unique identifier of the question in KoboToolbox">
                 <constraints nullable="true" />
             </column>
@@ -31,9 +28,6 @@
             </column>
             <column name="survey_id" type="bigint">
                 <constraints nullable="false" />
-            </column>
-            <column name="question_reply_type_id" type="bigint">
-                <constraints nullable="true" />
             </column>
             <column name="indicator_id" type="bigint">
                 <constraints nullable="true" />
@@ -61,7 +55,6 @@
             <column name="id" type="numeric"/>
             <column name="question" type="string"/>
             <column name="description" type="string"/>
-            <column name="jhi_order" type="numeric"/>
             <column name="kobo_x_path" type="string"/>
             <column name="kobo_name" type="string"/>
             <column name="survey_id" type="numeric"/>

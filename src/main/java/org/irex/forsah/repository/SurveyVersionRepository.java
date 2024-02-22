@@ -1,5 +1,7 @@
 package org.irex.forsah.repository;
 
+import java.util.Optional;
+
 import org.irex.forsah.domain.SurveyVersion;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
@@ -9,4 +11,6 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface SurveyVersionRepository extends JpaRepository<SurveyVersion, Long> {}
+public interface SurveyVersionRepository extends JpaRepository<SurveyVersion, Long> {
+    Optional<SurveyVersion> findByVersion(String version);
+}

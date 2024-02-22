@@ -10,17 +10,11 @@ const EntitiesMenu = () => {
       <MenuItem icon="asterisk" to="/reply-state">
         <Translate contentKey="global.menu.entities.replyState" />
       </MenuItem>
-      <MenuItem icon="asterisk" to="/question-reply-type">
-        <Translate contentKey="global.menu.entities.questionReplyType" />
-      </MenuItem>
       <MenuItem icon="asterisk" to="/survey">
         <Translate contentKey="global.menu.entities.survey" />
       </MenuItem>
       <MenuItem icon="asterisk" to="/question">
         <Translate contentKey="global.menu.entities.question" />
-      </MenuItem>
-      <MenuItem icon="asterisk" to="/question-possible-value">
-        <Translate contentKey="global.menu.entities.questionPossibleValue" />
       </MenuItem>
       <MenuItem icon="asterisk" to="/reply">
         <Translate contentKey="global.menu.entities.reply" />

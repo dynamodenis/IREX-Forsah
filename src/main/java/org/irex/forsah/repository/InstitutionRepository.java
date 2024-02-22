@@ -1,5 +1,6 @@
 package org.irex.forsah.repository;
 
+import java.util.Optional;
 import org.irex.forsah.domain.Institution;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
@@ -9,4 +10,6 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface InstitutionRepository extends JpaRepository<Institution, Long> {}
+public interface InstitutionRepository extends JpaRepository<Institution, Long> {
+    Optional<Institution> findByName(String name);
+}

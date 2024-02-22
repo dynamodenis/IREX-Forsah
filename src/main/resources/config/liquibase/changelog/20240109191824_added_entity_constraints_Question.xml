@@ -15,13 +15,6 @@
                                  referencedTableName="surveys"
                                  />
 
-        <addForeignKeyConstraint baseColumnNames="question_reply_type_id"
-                                 baseTableName="questions"
-                                 constraintName="fk_questions__question_reply_type_id"
-                                 referencedColumnNames="id"
-                                 referencedTableName="question_reply_type"
-                                 />
-
         <addForeignKeyConstraint baseColumnNames="indicator_id"
                                  baseTableName="questions"
                                  constraintName="fk_questions__indicator_id"

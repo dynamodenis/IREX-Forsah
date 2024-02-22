@@ -23,10 +23,8 @@
       "Institution",
       "ReplyState",
       "Indicator",
-      "QuestionReplyType",
       "Survey",
       "Question",
-      "QuestionPossibleValue",
       "Reply",
       "ReplyDetails",
       "ApplicationUser"

@@ -15,7 +15,7 @@ describe('Question e2e test', () => {
   const questionPageUrlPattern = new RegExp('/question(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const questionSample = { question: 'but despite mmm' };
+  const questionSample = { question: 'nearly versus' };
 
   let question;
   let survey;
@@ -46,11 +46,6 @@ describe('Question e2e test', () => {
     cy.intercept('GET', '/api/surveys', {
       statusCode: 200,
       body: [survey],
-    });
-
-    cy.intercept('GET', '/api/question-reply-types', {
-      statusCode: 200,
-      body: [],
     });
 
     cy.intercept('GET', '/api/indicators', {
@@ -208,20 +203,17 @@ describe('Question e2e test', () => {
     });
 
     it('should create an instance of Question', () => {
-      cy.get(`[data-cy="question"]`).type('suspiciously');
-      cy.get(`[data-cy="question"]`).should('have.value', 'suspiciously');
+      cy.get(`[data-cy="question"]`).type('beast heartwood kneejerk');
+      cy.get(`[data-cy="question"]`).should('have.value', 'beast heartwood kneejerk');
 
-      cy.get(`[data-cy="description"]`).type('because reignite');
-      cy.get(`[data-cy="description"]`).should('have.value', 'because reignite');
+      cy.get(`[data-cy="description"]`).type('protest though');
+      cy.get(`[data-cy="description"]`).should('have.value', 'protest though');
 
-      cy.get(`[data-cy="order"]`).type('31734');
-      cy.get(`[data-cy="order"]`).should('have.value', '31734');
+      cy.get(`[data-cy="koboXPath"]`).type('whenever nervously but');
+      cy.get(`[data-cy="koboXPath"]`).should('have.value', 'whenever nervously but');
 
-      cy.get(`[data-cy="koboXPath"]`).type('ew');
-      cy.get(`[data-cy="koboXPath"]`).should('have.value', 'ew');
-
-      cy.get(`[data-cy="koboName"]`).type('consequently synergy');
-      cy.get(`[data-cy="koboName"]`).should('have.value', 'consequently synergy');
+      cy.get(`[data-cy="koboName"]`).type('nibble ruddy');
+      cy.get(`[data-cy="koboName"]`).should('have.value', 'nibble ruddy');
 
       cy.get(`[data-cy="survey"]`).select(1);
 

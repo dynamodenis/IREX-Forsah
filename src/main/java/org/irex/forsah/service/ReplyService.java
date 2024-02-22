@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import org.irex.forsah.domain.Survey;
+import org.irex.forsah.domain.SurveyVersion;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.SurveyRepository;
 import org.slf4j.Logger;
@@ -29,6 +30,7 @@ import java.util.regex.Matcher;
 
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
 import org.irex.forsah.service.dto.ReplyFromKoboDTO;
+import org.irex.forsah.service.dto.SurveyFromKoboDTO;
 
 /**
  * Service for sending emails asynchronously.
@@ -123,13 +125,24 @@ public class ReplyService {
 
 
     public ReplyFromKoboDTO saveNewReplyFromKobo(Map<String, Object> pJsonRequest) {
-
+        SurveyFromKoboDTO surveyStructure = null;
         ReplyFromKoboDTO replyFromKoboDTO = processJsonFromKobo(pJsonRequest);
-        Optional<Survey> survey = surveyService.getByIdCode(replyFromKoboDTO.getSurveyId());
+        Optional<Survey> optionalSurvey = surveyService.getByIdCode(replyFromKoboDTO.getSurveyId());
+        Survey survey;
                
-        if (survey.isEmpty()) {
-            String surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
-        } 
+        if (optionalSurvey.isEmpty()) {
+            surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
+            survey = surveyService.saveNewSurvey(surveyStructure);
+        } else {
+            survey = optionalSurvey.get();
+            Optional<SurveyVersion> srvVersion = surveyService.getSurveyVersionByVersion(replyFromKoboDTO.getSurveyVersion());
+            if (srvVersion.isEmpty()) {
+                if (surveyStructure == null) {
+                    surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
+                    surveyService.saveNewVersion(surveyStructure, survey);
+                }
+            }
+        }
 
 
         return replyFromKoboDTO;
