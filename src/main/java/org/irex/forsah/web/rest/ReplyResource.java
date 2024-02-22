@@ -72,7 +72,6 @@ public class ReplyResource {
     public ResponseEntity<List<String>> saveReplyFromKobo(@Valid @RequestBody Map<String, Object> jsonRequest) throws URISyntaxException {
 
         ReplyFromKoboDTO replyFromKoboDTO = replyService.saveNewReplyFromKobo(jsonRequest);
-
         List<String> fieldListStr = new ArrayList<>();
 
         fieldListStr.add("ID FORM: " + replyFromKoboDTO.getSurveyId());
