@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -136,6 +137,7 @@ public class ReplyService {
 
 
     @Transactional(rollbackFor = Exception.class)
+    @SuppressModernizer
     public ReplyFromKoboDTO saveNewReplyFromKobo(Map<String, Object> pJsonRequest) {
         SurveyFromKoboDTO surveyStructure = null;
         ReplyFromKoboDTO replyFromKoboDTO = processJsonFromKobo(pJsonRequest);

@@ -146,12 +146,11 @@ public class SurveyService {
         //region - Survey
         tmpSurvey.setIdCode(pSurveyStructure.getSurveyId());
 
-        Optional<Institution> institution;
+        Institution institution;
         if (pSurveyStructure.getInstitutionName() == null || pSurveyStructure.getInstitutionName() == "") {
-            institution = institutionRepository.findByName("Institution Test");
-            if (institution.isPresent()) {
-                tmpSurvey.setInstitution(institution.get());
-            }  
+            institution = institutionRepository.findByName("Institution Test")
+                                               .orElseThrow(() -> new RuntimeException("Institution not found with name: Institution Test"));
+            tmpSurvey.setInstitution(institution);
         }
         
         try {
