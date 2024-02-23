@@ -87,7 +87,7 @@ public class ReplyService {
                 } else if ("_attachments".equals(key)) { // <-- Attachments
                     List<Map<String, Object>> attachments = (List<Map<String, Object>>) value;
                     int counter = 1;
-                    
+
                     for (Map<String, Object> attachment : attachments) {
                         String filename = (String) attachment.get("filename");
                         String downloadUrl = (String) attachment.get("download_url");
@@ -143,7 +143,7 @@ public class ReplyService {
         ReplyFromKoboDTO replyFromKoboDTO = processJsonFromKobo(pJsonRequest);
         Optional<Survey> optionalSurvey = surveyService.getByIdCode(replyFromKoboDTO.getSurveyId());
         Survey survey;
-               
+      
         //region Survey
         if (optionalSurvey.isEmpty()) {
             surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
