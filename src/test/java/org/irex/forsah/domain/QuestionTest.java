@@ -5,8 +5,6 @@ import static org.irex.forsah.domain.IndicatorTestSamples.*;
 import static org.irex.forsah.domain.QuestionTestSamples.*;
 import static org.irex.forsah.domain.SurveyTestSamples.*;
 
-import java.util.HashSet;
-import java.util.Set;
 import org.irex.forsah.web.rest.TestUtil;
 import org.junit.jupiter.api.Test;
 

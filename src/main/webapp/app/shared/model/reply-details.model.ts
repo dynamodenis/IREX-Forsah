@@ -4,6 +4,7 @@ import { IQuestion } from 'app/shared/model/question.model';
 export interface IReplyDetails {
   id?: number;
   replyTxt?: string | null;
+  questionXPath?: string | null;
   reply?: IReply | null;
   question?: IQuestion | null;
 }

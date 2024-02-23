@@ -38,6 +38,12 @@ entity Reply (Replies) {
 
 entity ReplyDetails {
     replyTxt String
+    questionXPath String
+}
+
+entity ReplyAttachment (ReplyAttachments) {
+    fileName String
+    url String
 }
 
 entity ApplicationUser {
@@ -65,6 +71,7 @@ relationship ManyToOne {
     Reply{survey required} to Survey
     Reply{state} to ReplyState
     ReplyDetails to Reply
+    ReplyAttachment to Reply
     ReplyDetails{question} to Question
 
     Reply{authorUser} to ApplicationUser

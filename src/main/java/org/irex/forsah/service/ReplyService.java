@@ -1,31 +1,32 @@
 package org.irex.forsah.service;
 
-import jakarta.mail.MessagingException;
-import jakarta.mail.internet.MimeMessage;
-import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
+import org.irex.forsah.domain.Question;
+import org.irex.forsah.domain.Reply;
+import org.irex.forsah.domain.ReplyAttachment;
+import org.irex.forsah.domain.ReplyDetails;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyVersion;
-import org.irex.forsah.domain.User;
-import org.irex.forsah.repository.SurveyRepository;
+import org.irex.forsah.repository.QuestionRepository;
+import org.irex.forsah.repository.ReplyAttachmentRepository;
+import org.irex.forsah.repository.ReplyDetailsRepository;
+import org.irex.forsah.repository.ReplyRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.context.MessageSource;
-import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.thymeleaf.context.Context;
-import org.thymeleaf.spring6.SpringTemplateEngine;
-import tech.jhipster.config.JHipsterProperties;
+import org.springframework.transaction.annotation.Transactional;
+import org.gaul.modernizer_maven_annotations.SuppressModernizer;
+
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
@@ -43,10 +44,22 @@ public class ReplyService {
     private final Logger log = LoggerFactory.getLogger(ReplyService.class);
 
 
+    private final ReplyRepository replyRepository;
+    private final ReplyDetailsRepository replyDetailsRepository;
+    private final ReplyAttachmentRepository replyAttachmentRepository;
     private final SurveyService surveyService;
+    private final QuestionRepository questionRepository;
 
-    public ReplyService(SurveyService surveyService) {
+    public ReplyService(SurveyService surveyService,
+                        QuestionRepository questionRepository,
+                        ReplyRepository replyRepository,
+                        ReplyDetailsRepository replyDetailsRepository,
+                        ReplyAttachmentRepository replyAttachmentRepository) {
         this.surveyService = surveyService;
+        this.questionRepository = questionRepository;
+        this.replyRepository = replyRepository;
+        this.replyDetailsRepository = replyDetailsRepository;
+        this.replyAttachmentRepository = replyAttachmentRepository;
     }
 
     //public ReplyService() {}
@@ -123,13 +136,15 @@ public class ReplyService {
     }
 
 
-
+    @Transactional(rollbackFor = Exception.class)
+    @SuppressModernizer
     public ReplyFromKoboDTO saveNewReplyFromKobo(Map<String, Object> pJsonRequest) {
         SurveyFromKoboDTO surveyStructure = null;
         ReplyFromKoboDTO replyFromKoboDTO = processJsonFromKobo(pJsonRequest);
         Optional<Survey> optionalSurvey = surveyService.getByIdCode(replyFromKoboDTO.getSurveyId());
         Survey survey;
-
+      
+        //region Survey
         if (optionalSurvey.isEmpty()) {
             surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
             survey = surveyService.saveNewSurvey(surveyStructure);
@@ -143,7 +158,95 @@ public class ReplyService {
                 }
             }
         }
+        //endregion
 
+        //region Reply
+        Reply reply = new Reply();
+        reply.setDate(LocalDate.now());
+        reply.setSurvey(survey);
+
+        try {
+            reply = replyRepository.save(reply);
+        } catch (Exception e) {
+            // TODO: handle exception
+            System.out.println("Error ocurred: " + e.toString());
+        }
+        //endregion
+
+        //region Reply Details
+        List<Question> questionsDB = questionRepository.findBySurveyId(survey.getId());
+        Set<Map.Entry<String, Question>> xpathQuestionSet = questionsDB.stream()
+                                                                .map(question -> Map.entry(question.getKoboXPath(), question))
+                                                                .collect(Collectors.toSet());
+        // Text replies
+        for (Map<String, String> replyMap : replyFromKoboDTO.getReplies()) {
+            for (Map.Entry<String, String> entry : replyMap.entrySet()) {
+                String questionXPath = entry.getKey();
+                String replyValue = entry.getValue();
+
+                Optional<Map.Entry<String, Question>> pairOptional = xpathQuestionSet.stream()
+                                                                    .filter(entryOptional -> entryOptional.getKey().equals(questionXPath))
+                                                                    .findFirst();
+
+                Question questionDB = pairOptional.map(Map.Entry::getValue).orElse(null);
+
+                ReplyDetails replyDetails = new ReplyDetails();
+                replyDetails.setReply(reply);
+                replyDetails.setQuestion(questionDB);
+                replyDetails.setReplyTxt(replyValue);
+                replyDetails.setQuestionXPath(questionXPath);
+
+                try {
+                    replyDetails = replyDetailsRepository.save(replyDetails);
+                } catch (Exception e) {
+                    // TODO: handle exception
+                    System.out.println("Error ocurred: " + e.toString());
+                }
+            } 
+        }
+
+        // Calculated fields
+        for (Map<String, String> replyMap : replyFromKoboDTO.getCalculatedFields()) {
+            for (Map.Entry<String, String> entry : replyMap.entrySet()) {
+                String questionXPath = entry.getKey();
+                String replyValue = entry.getValue();
+
+                Optional<Map.Entry<String, Question>> pairOptional = xpathQuestionSet.stream()
+                                                                    .filter(entryOptional -> entryOptional.getKey().equals(questionXPath))
+                                                                    .findFirst();
+
+                Question questionDB = pairOptional.map(Map.Entry::getValue).orElse(null);
+
+                ReplyDetails replyDetails = new ReplyDetails();
+                replyDetails.setReply(reply);
+                replyDetails.setQuestion(questionDB);
+                replyDetails.setReplyTxt(replyValue);
+                replyDetails.setQuestionXPath(questionXPath);
+
+                try {
+                    replyDetails = replyDetailsRepository.save(replyDetails);
+                } catch (Exception e) {
+                    // TODO: handle exception
+                    System.out.println("Error ocurred: " + e.toString());
+                }
+            } 
+        }
+
+        //Attachments
+        for (KoboAttachmentDTO attachmentDTO : replyFromKoboDTO.getAttachments()) {
+            ReplyAttachment replyAttachment = new ReplyAttachment();
+            replyAttachment.setReply(reply);
+            replyAttachment.setFileName(attachmentDTO.getName());
+            replyAttachment.setUrl(attachmentDTO.getUrlDownload());
+
+            try {
+                replyAttachmentRepository.save(replyAttachment);
+            } catch (Exception e) {
+                // TODO: handle exception
+                System.out.println("Error ocurred: " + e.toString());
+            }
+        }        
+        //enregion
 
         return replyFromKoboDTO;
     }

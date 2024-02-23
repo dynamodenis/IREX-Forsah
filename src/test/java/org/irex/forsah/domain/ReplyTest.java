@@ -2,6 +2,7 @@ package org.irex.forsah.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.irex.forsah.domain.ApplicationUserTestSamples.*;
+import static org.irex.forsah.domain.ReplyAttachmentTestSamples.*;
 import static org.irex.forsah.domain.ReplyDetailsTestSamples.*;
 import static org.irex.forsah.domain.ReplyStateTestSamples.*;
 import static org.irex.forsah.domain.ReplyTestSamples.*;
@@ -96,5 +97,27 @@ class ReplyTest {
         reply.setReplyDetails(new HashSet<>());
         assertThat(reply.getReplyDetails()).doesNotContain(replyDetailsBack);
         assertThat(replyDetailsBack.getReply()).isNull();
+    }
+
+    @Test
+    void replyAttachmentTest() throws Exception {
+        Reply reply = getReplyRandomSampleGenerator();
+        ReplyAttachment replyAttachmentBack = getReplyAttachmentRandomSampleGenerator();
+
+        reply.addReplyAttachment(replyAttachmentBack);
+        assertThat(reply.getReplyAttachments()).containsOnly(replyAttachmentBack);
+        assertThat(replyAttachmentBack.getReply()).isEqualTo(reply);
+
+        reply.removeReplyAttachment(replyAttachmentBack);
+        assertThat(reply.getReplyAttachments()).doesNotContain(replyAttachmentBack);
+        assertThat(replyAttachmentBack.getReply()).isNull();
+
+        reply.replyAttachments(new HashSet<>(Set.of(replyAttachmentBack)));
+        assertThat(reply.getReplyAttachments()).containsOnly(replyAttachmentBack);
+        assertThat(replyAttachmentBack.getReply()).isEqualTo(reply);
+
+        reply.setReplyAttachments(new HashSet<>());
+        assertThat(reply.getReplyAttachments()).doesNotContain(replyAttachmentBack);
+        assertThat(replyAttachmentBack.getReply()).isNull();
     }
 }

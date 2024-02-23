@@ -113,6 +113,13 @@ export const ReplyDetailsUpdate = () => {
                 type="text"
               />
               <ValidatedField
+                label={translate('irexForsahApp.replyDetails.questionXPath')}
+                id="reply-details-questionXPath"
+                name="questionXPath"
+                data-cy="questionXPath"
+                type="text"
+              />
+              <ValidatedField
                 id="reply-details-reply"
                 name="reply"
                 data-cy="reply"

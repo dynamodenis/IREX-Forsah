@@ -3,17 +3,12 @@ package org.irex.forsah.service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Scanner;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -30,16 +25,8 @@ import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.thymeleaf.context.Context;
-import org.thymeleaf.spring6.SpringTemplateEngine;
-import tech.jhipster.config.JHipsterProperties;
-
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpHeaders;
-import org.springframework.stereotype.Service;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 
@@ -159,12 +146,11 @@ public class SurveyService {
         //region - Survey
         tmpSurvey.setIdCode(pSurveyStructure.getSurveyId());
 
-        Optional<Institution> institution;
+        Institution institution;
         if (pSurveyStructure.getInstitutionName() == null || pSurveyStructure.getInstitutionName() == "") {
-            institution = institutionRepository.findByName("Institution Test");
-            if (institution.isPresent()) {
-                tmpSurvey.setInstitution(institution.get());
-            }  
+            institution = institutionRepository.findByName("Institution Test")
+                                               .orElseThrow(() -> new RuntimeException("Institution not found with name: Institution Test"));
+            tmpSurvey.setInstitution(institution);
         }
         
         try {

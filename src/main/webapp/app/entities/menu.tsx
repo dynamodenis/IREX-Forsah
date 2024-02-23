@@ -34,6 +34,9 @@ const EntitiesMenu = () => {
       <MenuItem icon="asterisk" to="/indicator">
         <Translate contentKey="global.menu.entities.indicator" />
       </MenuItem>
+      <MenuItem icon="asterisk" to="/reply-attachment">
+        <Translate contentKey="global.menu.entities.replyAttachment" />
+      </MenuItem>
       {/* jhipster-needle-add-entity-to-menu - JHipster will add entities to the menu here */}
     </>
   );

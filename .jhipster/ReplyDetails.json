@@ -8,6 +8,10 @@
     {
       "fieldName": "replyTxt",
       "fieldType": "String"
+    },
+    {
+      "fieldName": "questionXPath",
+      "fieldType": "String"
     }
   ],
   "name": "ReplyDetails",
