@@ -837,7 +837,7 @@
                 <!-- default Spring profiles -->
                 <spring.profiles.active>dev${profile.tls}${profile.no-liquibase}</spring.profiles.active>
                 <profile.test>testdev</profile.test>
-                <liquibase-plugin.url>jdbc:postgresql://localhost:5432/irex_forsah</liquibase-plugin.url>
+                <liquibase-plugin.url>jdbc:postgresql://localhost:5433/irex_forsah</liquibase-plugin.url>
                 <liquibase-plugin.username>forsah</liquibase-plugin.username>
                 <liquibase-plugin.password/>
             </properties>
@@ -970,7 +970,7 @@
                 <!-- default Spring profiles -->
                 <spring.profiles.active>prod${profile.api-docs}${profile.tls}${profile.e2e}${profile.no-liquibase}</spring.profiles.active>
                 <profile.test>testprod</profile.test>
-                <liquibase-plugin.url>jdbc:postgresql://localhost:5432/irex_forsah</liquibase-plugin.url>
+                <liquibase-plugin.url>jdbc:postgresql://localhost:5433/irex_forsah</liquibase-plugin.url>
                 <liquibase-plugin.username>forsah</liquibase-plugin.username>
                 <liquibase-plugin.password/>
             </properties>
