@@ -18,7 +18,7 @@ import org.irex.forsah.service.dto.RESTServResponseDTO;
 @Service
 public class RESTService {
 
-    private final Logger log = LoggerFactory.getLogger(SurveyService.class);
+    private final Logger log = LoggerFactory.getLogger(RESTService.class);
 
     public RESTService() {}
 
