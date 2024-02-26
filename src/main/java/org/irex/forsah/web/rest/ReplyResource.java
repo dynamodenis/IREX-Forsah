@@ -5,7 +5,6 @@ import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
-import java.util.ArrayList;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -22,8 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
-import org.irex.forsah.service.dto.KoboAttachmentDTO;
-import org.irex.forsah.service.dto.ReplyFromKoboDTO;
+import org.irex.forsah.service.dto.ResponseDTO;
 
 /**
  * REST controller for managing {@link org.irex.forsah.domain.Reply}.
@@ -69,36 +67,15 @@ public class ReplyResource {
     }
 
     @PostMapping(value = "/new-reply-from-kobo", consumes = { "application/json", "application/merge-patch+json" })
-    public ResponseEntity<List<String>> saveReplyFromKobo(@Valid @RequestBody Map<String, Object> jsonRequest) throws URISyntaxException {
-
-        ReplyFromKoboDTO replyFromKoboDTO = replyService.saveNewReplyFromKobo(jsonRequest);
-        List<String> fieldListStr = new ArrayList<>();
-
-        fieldListStr.add("ID FORM: " + replyFromKoboDTO.getSurveyId());
-        fieldListStr.add("VERSION FORM: " + replyFromKoboDTO.getSurveyVersion());
-
-        for (KoboAttachmentDTO attachmentDTO : replyFromKoboDTO.getAttachments()) {
-            fieldListStr.add("NAME: " + attachmentDTO.getName() + "  |  URL: " + attachmentDTO.getUrlDownload());
-        }
-
-        if (replyFromKoboDTO.getCalculatedFields() != null) {
-            for (Map<String, String> calculatedMap : replyFromKoboDTO.getCalculatedFields()) {
-                for (Map.Entry<String, String> entry : calculatedMap.entrySet()) {
-                    fieldListStr.add("KEY: " + entry.getKey() + "  |  VALUE: " + entry.getValue());
-                }
-            }
-        }        
-
-        if (replyFromKoboDTO.getReplies() != null) {
-            for (Map<String, String> repliesMap : replyFromKoboDTO.getReplies()) {
-                for (Map.Entry<String, String> entry : repliesMap.entrySet()) {
-                    fieldListStr.add("KEY: " + entry.getKey() + "  |  VALUE: " + entry.getValue());
-                }
-            }
-        }        
-
-        ResponseEntity<List<String>> response = ResponseEntity.ok(fieldListStr);
-        return response;
+    public ResponseEntity<ResponseDTO> saveReplyFromKobo(@Valid @RequestBody Map<String, Object> jsonRequest) throws URISyntaxException {
+        ResponseDTO response = replyService.saveNewReplyFromKobo(jsonRequest);
+        
+        if (response.getIsError()) {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, response.getMessage()))
+                .body(response);
+        } else return ResponseEntity.ok(response);
     }
 
     /**

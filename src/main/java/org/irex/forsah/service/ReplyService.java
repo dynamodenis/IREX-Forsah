@@ -31,6 +31,7 @@ import java.util.regex.Matcher;
 
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
 import org.irex.forsah.service.dto.ReplyFromKoboDTO;
+import org.irex.forsah.service.dto.ResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
 
 /**
@@ -138,11 +139,17 @@ public class ReplyService {
 
     @Transactional(rollbackFor = Exception.class)
     @SuppressModernizer
-    public ReplyFromKoboDTO saveNewReplyFromKobo(Map<String, Object> pJsonRequest) {
+    public ResponseDTO saveNewReplyFromKobo(Map<String, Object> pJsonRequest) {
+        ResponseDTO response;
         SurveyFromKoboDTO surveyStructure = null;
         ReplyFromKoboDTO replyFromKoboDTO = processJsonFromKobo(pJsonRequest);
         Optional<Survey> optionalSurvey = surveyService.getByIdCode(replyFromKoboDTO.getSurveyId());
         Survey survey;
+
+        if (!replyFromKoboDTO.hasSurveyId()) {
+            response = new ResponseDTO("Survey ID is required", null, true);
+            return response;
+        }
       
         //region Survey
         if (optionalSurvey.isEmpty()) {
@@ -168,8 +175,8 @@ public class ReplyService {
         try {
             reply = replyRepository.save(reply);
         } catch (Exception e) {
-            // TODO: handle exception
-            System.out.println("Error ocurred: " + e.toString());
+            response = new ResponseDTO("An error has occurred: " + e.toString(), null, true);
+            return response;
         }
         //endregion
 
@@ -199,8 +206,8 @@ public class ReplyService {
                 try {
                     replyDetails = replyDetailsRepository.save(replyDetails);
                 } catch (Exception e) {
-                    // TODO: handle exception
-                    System.out.println("Error ocurred: " + e.toString());
+                    response = new ResponseDTO("An error has occurred: " + e.toString(), null, true);
+                    return response;
                 }
             } 
         }
@@ -226,8 +233,8 @@ public class ReplyService {
                 try {
                     replyDetails = replyDetailsRepository.save(replyDetails);
                 } catch (Exception e) {
-                    // TODO: handle exception
-                    System.out.println("Error ocurred: " + e.toString());
+                    response = new ResponseDTO("An error has occurred: " + e.toString(), null, true);
+                    return response;
                 }
             } 
         }
@@ -242,13 +249,14 @@ public class ReplyService {
             try {
                 replyAttachmentRepository.save(replyAttachment);
             } catch (Exception e) {
-                // TODO: handle exception
-                System.out.println("Error ocurred: " + e.toString());
+                response = new ResponseDTO("An error has occurred: " + e.toString(), null, true);
+                return response;
             }
         }        
         //enregion
 
-        return replyFromKoboDTO;
+        response = new ResponseDTO("Successfully", replyFromKoboDTO);
+        return response;
     }
 
 

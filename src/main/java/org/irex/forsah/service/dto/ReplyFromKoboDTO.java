@@ -51,6 +51,9 @@ public class ReplyFromKoboDTO implements Serializable {
         this.attachments = pAttachments;
     }
 
+    public Boolean hasSurveyId() { 
+        return (surveyId != null && !surveyId.isBlank()); 
+    }
 
 
     // prettier-ignore
