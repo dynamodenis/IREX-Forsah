@@ -33,9 +33,9 @@ spring:
       enabled: false
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
-    url: jdbc:postgresql://localhost:5433/irexForsah
-    username: irexForsah
-    password:
+    url: jdbc:postgresql://localhost:5433/irex_forsah
+    username: forsah
+    password: PGSql123
     hikari:
       poolName: Hikari
       auto-commit: false
@@ -122,3 +122,6 @@ jhipster:
 # ===================================================================
 
 # application:
+kobo:
+  base-url: http://kf.kobo.local/api/v2/
+  token-super-admin: 99f345c51657cc0e8eda36aa3fe6caf57eae696b

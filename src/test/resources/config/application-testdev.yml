@@ -33,3 +33,7 @@ spring:
       hibernate.jdbc.time_zone: UTC
       hibernate.timezone.default_storage: NORMALIZE
       hibernate.query.fail_on_pagination_over_collection_fetch: true
+# application:
+kobo:
+  base-url: http://127.0.0.1/api/v2/
+  token-super-admin: 99f345c51657cc0e8eda36aa3fe6caf57eae696b
