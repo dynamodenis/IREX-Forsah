@@ -52,6 +52,11 @@ describe('Question e2e test', () => {
       statusCode: 200,
       body: [],
     });
+
+    cy.intercept('GET', '/api/question-options', {
+      statusCode: 200,
+      body: [],
+    });
   });
 
   afterEach(() => {

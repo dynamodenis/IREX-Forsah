@@ -13,6 +13,7 @@ import Institution from './institution';
 import SurveyVersion from './survey-version';
 import Indicator from './indicator';
 import ReplyAttachment from './reply-attachment';
+import QuestionOption from './question-option';
 /* jhipster-needle-add-route-import - JHipster will add routes here */
 
 export default () => {
@@ -30,6 +31,7 @@ export default () => {
         <Route path="survey-version/*" element={<SurveyVersion />} />
         <Route path="indicator/*" element={<Indicator />} />
         <Route path="reply-attachment/*" element={<ReplyAttachment />} />
+        <Route path="question-option/*" element={<QuestionOption />} />
         {/* jhipster-needle-add-route-path - JHipster will add routes here */}
       </ErrorBoundaryRoutes>
     </div>

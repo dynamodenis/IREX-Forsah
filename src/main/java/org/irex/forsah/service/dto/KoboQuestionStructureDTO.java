@@ -1,6 +1,8 @@
 package org.irex.forsah.service.dto;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A DTO representing a question structure of Kobo
@@ -15,15 +17,19 @@ public class KoboQuestionStructureDTO implements Serializable {
     
     private String label;
 
+    private List<KoboQuestionChoiceDTO> choices;
+
 
     public KoboQuestionStructureDTO() {
         // Empty constructor needed for Jackson.
+        choices = new ArrayList<KoboQuestionChoiceDTO>();
     }
 
     public KoboQuestionStructureDTO(String pXpath, String pName, String pLabel) {
         this.xpath = pXpath;
         this.name = pName;
         this.label = pLabel;
+        this.choices = new ArrayList<KoboQuestionChoiceDTO>();
     }    
 
     public String getXpath() {
@@ -48,6 +54,22 @@ public class KoboQuestionStructureDTO implements Serializable {
 
     public void setLabel(String pLabel) {
         this.label = pLabel;
+    }
+
+    public List<KoboQuestionChoiceDTO> getChoices() {
+        return choices;
+    }
+
+    public void setChoices(List<KoboQuestionChoiceDTO> pChoices) {
+        this.choices = pChoices;
+    }
+
+    public void addChoice(KoboQuestionChoiceDTO pChoice) {
+        this.choices.add(pChoice);
+    }
+
+    public void addChoice(String pName, String pValue) {
+        this.choices.add(new KoboQuestionChoiceDTO(pName, pValue));
     }
 
    

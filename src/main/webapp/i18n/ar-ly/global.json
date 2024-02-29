@@ -17,7 +17,8 @@
         "institution": "Institution",
         "surveyVersion": "Survey Version",
         "indicator": "Indicator",
-        "replyAttachment": "Reply Attachment"
+        "replyAttachment": "Reply Attachment",
+        "questionOption": "Question Option"
       },
       "account": {
         "main": "الحساب",

@@ -37,7 +37,7 @@ public class ReplyDetails implements Serializable {
     private Reply reply;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "survey", "indicator" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "survey", "indicator", "questionOptions" }, allowSetters = true)
     private Question question;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
