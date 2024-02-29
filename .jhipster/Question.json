@@ -38,6 +38,13 @@
       "relationshipName": "indicator",
       "relationshipSide": "left",
       "relationshipType": "many-to-one"
+    },
+    {
+      "otherEntityName": "questionOption",
+      "otherEntityRelationshipName": "question",
+      "relationshipName": "questionOption",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-many"
     }
   ],
   "searchEngine": "no"

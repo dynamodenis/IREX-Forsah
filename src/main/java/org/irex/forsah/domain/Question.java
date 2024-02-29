@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -49,6 +51,11 @@ public class Question implements Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     private Indicator indicator;
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "question")
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "question" }, allowSetters = true)
+    private Set<QuestionOption> questionOptions = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -140,6 +147,37 @@ public class Question implements Serializable {
 
     public Question indicator(Indicator indicator) {
         this.setIndicator(indicator);
+        return this;
+    }
+
+    public Set<QuestionOption> getQuestionOptions() {
+        return this.questionOptions;
+    }
+
+    public void setQuestionOptions(Set<QuestionOption> questionOptions) {
+        if (this.questionOptions != null) {
+            this.questionOptions.forEach(i -> i.setQuestion(null));
+        }
+        if (questionOptions != null) {
+            questionOptions.forEach(i -> i.setQuestion(this));
+        }
+        this.questionOptions = questionOptions;
+    }
+
+    public Question questionOptions(Set<QuestionOption> questionOptions) {
+        this.setQuestionOptions(questionOptions);
+        return this;
+    }
+
+    public Question addQuestionOption(QuestionOption questionOption) {
+        this.questionOptions.add(questionOption);
+        questionOption.setQuestion(this);
+        return this;
+    }
+
+    public Question removeQuestionOption(QuestionOption questionOption) {
+        this.questionOptions.remove(questionOption);
+        questionOption.setQuestion(null);
         return this;
     }
 

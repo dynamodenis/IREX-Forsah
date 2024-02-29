@@ -30,6 +30,11 @@ entity Question (Questions) {
     koboName String
 }
 
+entity QuestionOption(QuestionOptions) {
+    name String required
+    value String required
+}
+
 entity Reply (Replies) {
     date LocalDate required
     reviewDate LocalDate
@@ -81,4 +86,6 @@ relationship ManyToOne {
     Survey{institution} to Institution
 
     SurveyVersion{survey required} to Survey
+
+    QuestionOption to Question
 }

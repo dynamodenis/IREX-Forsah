@@ -65,8 +65,9 @@ public class ReplyService {
 
     //public ReplyService() {}
 
+    @SuppressWarnings("rawtypes")
     private ReplyFromKoboDTO processJsonFromKobo(Map<String, Object> jsonRequest) {
-        ReplyFromKoboDTO replyFromKoboDto = new ReplyFromKoboDTO();
+        ReplyFromKoboDTO replyFromKoboDto = new ReplyFromKoboDTO();        
         List<KoboAttachmentDTO> attachmentDTOs = new ArrayList();
         List<Map<String, String>> calculatedFields = new ArrayList();
         List<Map<String, String>> replies = new ArrayList();

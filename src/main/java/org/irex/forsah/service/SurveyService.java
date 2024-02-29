@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -16,13 +17,17 @@ import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyVersion;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Question;
+import org.irex.forsah.domain.QuestionOption;
 import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.repository.SurveyVersionRepository;
 import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.repository.QuestionOptionRepository;
 import org.irex.forsah.repository.QuestionRepository;
+import org.irex.forsah.service.dto.KoboQuestionChoiceDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
+import org.irex.forsah.service.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -42,6 +47,8 @@ public class SurveyService {
     private final InstitutionRepository institutionRepository;
     private final SurveyVersionRepository surveyVersionRepository;
     private final QuestionRepository questionRepository;
+    private final QuestionOptionRepository questionOptionRepository;
+
     private final String koboBaseUrl;
     private final String koboToken;
 
@@ -49,12 +56,14 @@ public class SurveyService {
                          InstitutionRepository institutionRepository,
                          SurveyVersionRepository surveyVersionRepository,
                          QuestionRepository questionRepository,
+                         QuestionOptionRepository questionOptionRepository,
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
                          @Value("${kobo.token-super-admin}") String pKoboToken) {
         this.surveyRepository = surveyRepository;
         this.institutionRepository = institutionRepository;
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
+        this.questionOptionRepository = questionOptionRepository;
         koboBaseUrl = pKoboBaseUrl;
         koboToken = pKoboToken;
     }
@@ -87,43 +96,75 @@ public class SurveyService {
         return result;
     }
 
-
+    @SuppressWarnings({"unchecked", "rawtypes"})
     private SurveyFromKoboDTO processSurveyJson(Map<String, Object> pJson, String pIdCodeSurvey) {
         SurveyFromKoboDTO surveyDto = new SurveyFromKoboDTO();
+        Map<String, List<KoboQuestionChoiceDTO>> groupedChoices = new HashMap<>();
+        List<KoboQuestionChoiceDTO> specificGroupChoices = null;
+
         surveyDto.setSurveyId(pIdCodeSurvey);
-        
-        for (Map.Entry<String, Object> entry : pJson.entrySet())  {
-            String key = entry.getKey();
-            Object value = entry.getValue();
 
-            if ("uid".equals(key)) { // <--Version indetifier
-                surveyDto.setSurveyVersion((String) value);
-            } else if ("content".equals(key)) {
-                Map<String, Object> content = (Map<String, Object>) value;
-                for (Map.Entry<String, Object> contentEntry : content.entrySet()) {
-                    String contentKey = contentEntry.getKey();
-                    if ("survey".equals(contentKey)) {
-                        Object contentValue = contentEntry.getValue();
-                        List<Map<String, Object>> surveyQuestions = (List<Map<String, Object>>) contentValue;
+        if (pJson.containsKey("uid")) {
+            surveyDto.setSurveyVersion((String) pJson.get("uid"));
+        } else {
+            throw new RuntimeException("The survey version is not present in the JSON");
+        }
 
-                        for (Map<String, Object> srvQuestion : surveyQuestions) {
-                            if (srvQuestion.containsKey("$xpath")) {
-                                String xpathValue = (String) srvQuestion.get("$xpath");
-                                String nameValue = (String) srvQuestion.get("name");                                
-                                ArrayList labels = (ArrayList) srvQuestion.get("label");
+        if (pJson.containsKey("content")) {
+            Map<String, Object> content = (Map<String, Object>) pJson.get("content");
+            
+            //region - Options of questions
+            if (content.containsKey("choices")) {
+                Object choicesObj = content.get("choices");
+                List<Map<String, Object>> choices = (List<Map<String, Object>>) choicesObj;
 
-                                if (shouldIgnoreField(xpathValue) == false) {
-                                    //TODO: Do not take the index 0, but take the index according to the array of languages
-                                    String label = (labels != null) ? (String) labels.get(0) : "";
-                                    KoboQuestionStructureDTO question = new KoboQuestionStructureDTO(xpathValue, nameValue, label);
-                                    surveyDto.addQuestion(question);
-                                }  
-                            }                            
+                for (Map<String, Object> choice : choices) {                    
+                    String listName = (String) choice.get("list_name");
+                    String value = (String) choice.get("name");
+                    ArrayList labels = (ArrayList) choice.get("label");
+                    String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255)  : "";                   
+
+                    KoboQuestionChoiceDTO dto = new KoboQuestionChoiceDTO(label, value);
+                    groupedChoices.computeIfAbsent(listName, k -> new ArrayList<>()).add(dto);
+                }
+            }
+            //endregion
+            
+            //region - Survey's questions
+            if (content.containsKey("survey")) {
+                Object contentValue = content.get("survey");
+                
+                List<Map<String, Object>> surveyQuestions = (List<Map<String, Object>>) contentValue;
+
+                for (Map<String, Object> srvQuestion : surveyQuestions) {
+                    if (srvQuestion.containsKey("$xpath")) {
+                        String xpathValue = (String) srvQuestion.get("$xpath");
+                        String nameValue = (String) srvQuestion.get("name");
+                        ArrayList labels = (ArrayList) srvQuestion.get("label");
+                        String choiceListName = "";
+
+                        if (shouldIgnoreField(xpathValue) == false) {
+                            specificGroupChoices = null;
+                            choiceListName = "";
+                            if (srvQuestion.containsKey("select_from_list_name")) {
+                                choiceListName = (String) srvQuestion.get("select_from_list_name");    
+                                specificGroupChoices = groupedChoices.get(choiceListName);
+                            }
+
+                            //TODO: Do not take the index 0, but take the index according to the array of languages
+                            String label = (labels != null) ? (String) labels.get(0) : "";
+                            KoboQuestionStructureDTO question = new KoboQuestionStructureDTO(xpathValue, nameValue, label);
+                            if (specificGroupChoices != null && specificGroupChoices.size() > 0) {
+                                question.setChoices(specificGroupChoices);
+                            }
+                            surveyDto.addQuestion(question);
                         }
                     }
                 }
             }
-        }         
+            //endregion
+        }
+
         return surveyDto;
     }
 
@@ -193,6 +234,23 @@ public class SurveyService {
                 // TODO: handle exception
                 System.out.println("Error ocurred: " + e.toString());
             }
+
+            //region - Questions' options
+            QuestionOption qOption = null;
+            for (KoboQuestionChoiceDTO choice : questionDto.getChoices()) {
+                qOption = new QuestionOption();
+                qOption.setQuestion(newQuestion);
+                qOption.setName(choice.getName());
+                qOption.setValue(choice.getValue());
+
+                try {
+                    questionOptionRepository.save(qOption);
+                } catch (Exception e) {
+                    // TODO: handle exception
+                    System.out.println("Error ocurred: " + e.toString());
+                }
+            }
+            //endregion
         }
         //endregion
 
@@ -246,6 +304,17 @@ public class SurveyService {
         }
         //endregion
 
+        //region - Questions' options
+        // This is a list of questions that have options and it is separated from the list of questions because an old question can have new options.
+        List<KoboQuestionStructureDTO> questionsWithOptions = pSurveyStructure.getQuestions().stream()
+            .filter(dto -> dto.getChoices() != null && dto.getChoices().size() > 0)
+            .collect(Collectors.toList());
+
+        for (KoboQuestionStructureDTO questionWithOptDto : questionsWithOptions) {
+            
+        }
+        //endregion    
+        
         return newSurveyVersion;
     }
 
