@@ -15,6 +15,7 @@ import java.util.stream.Collectors;
 
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyVersion;
+import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.domain.QuestionOption;
@@ -260,6 +261,7 @@ public class SurveyService {
 
 
     @Transactional(rollbackFor = Exception.class)
+    @SuppressModernizer
     public SurveyVersion saveNewVersion(SurveyFromKoboDTO pSurveyStructure, Survey pSurvey) {
         SurveyVersion newSurveyVersion;
 
@@ -306,12 +308,38 @@ public class SurveyService {
 
         //region - Questions' options
         // This is a list of questions that have options and it is separated from the list of questions because an old question can have new options.
-        List<KoboQuestionStructureDTO> questionsWithOptions = pSurveyStructure.getQuestions().stream()
+        List<KoboQuestionStructureDTO> questionsKoboWithOptions = pSurveyStructure.getQuestions().stream()
             .filter(dto -> dto.getChoices() != null && dto.getChoices().size() > 0)
             .collect(Collectors.toList());
 
-        for (KoboQuestionStructureDTO questionWithOptDto : questionsWithOptions) {
-            
+        for (KoboQuestionStructureDTO questionKoboWithOptDto : questionsKoboWithOptions) {
+            Optional<Question> questionOptional = questionRepository.findByKoboXPathAndSurveyId(questionKoboWithOptDto.getXpath(), pSurvey.getId());
+
+            if (questionOptional.isPresent()) {
+                Question questionDB = questionOptional.get();
+
+                // We get the options of the question from the database and we convert it to a set of strings with the values of the options.
+                Set<String> optionsValueDBSet = questionDB.getQuestionOptions().stream()
+                    .map(QuestionOption::getValue)
+                    .collect(Collectors.toSet());
+
+                // We go through the options of the question from Kobo and we add the new options to the database if it does not exist. 
+                for (KoboQuestionChoiceDTO choiceKoboDto : questionKoboWithOptDto.getChoices()) {
+                    if (!optionsValueDBSet.contains(choiceKoboDto.getValue())) {
+                        QuestionOption qOption = new QuestionOption();
+                        qOption.setQuestion(questionDB);
+                        qOption.setName(choiceKoboDto.getName());
+                        qOption.setValue(choiceKoboDto.getValue());
+
+                        try {
+                            questionOptionRepository.save(qOption);
+                        } catch (Exception e) {
+                            // TODO: handle exception
+                            System.out.println("Error ocurred: " + e.toString());
+                        }
+                    }
+                }
+            }   
         }
         //endregion    
         
