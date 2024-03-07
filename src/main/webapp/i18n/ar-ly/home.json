@@ -6,6 +6,9 @@
       "message": "قمت بتسجيل الدخول كمستخدم \"{{username}}\"."
     },
     "question": "إذا كان لديك أي سؤال حول JHipster:",
+    "pagetitle": "Arabic Forsah Technical and Vocational Education Training (Forsah TVET) in the West Bank and Gaza",
+    "introtitle": "Arabic Overview",
+    "intro": "Arabic intro paragraph",
     "link": {
       "homepage": "JHipster homepage",
       "stackoverflow": "JHipster on Stack Overflow",

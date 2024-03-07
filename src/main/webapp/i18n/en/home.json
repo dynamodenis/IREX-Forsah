@@ -6,6 +6,9 @@
       "message": "You are logged in as user \"{{username}}\"."
     },
     "question": "If you have any question on JHipster:",
+    "pagetitle": "Forsah Technical and Vocational Education Training (Forsah TVET) in the West Bank and Gaza",
+    "introtitle": "Overview",
+    "intro": "The Technical and Vocational Education and Training (TVET) Program, a five-year project, is intended to enable TVET institutions to meet labor market demands and provide Palestinians with meaningful, well-paying employment and income generating opportunities. The program will support the development of new technical training and improve the quality and relevancy of existing technical programs, with a particular focus on improving youth access. These programs will help Palestinians become more employable and find employment opportunities, or start their own business, in increasingly in-demand technical sectors.",
     "link": {
       "homepage": "JHipster homepage",
       "stackoverflow": "JHipster on Stack Overflow",
