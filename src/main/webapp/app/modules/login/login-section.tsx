@@ -13,7 +13,7 @@ export const LoginSection = () => {
   const pageLocation = useLocation();
 
 
-  const handleLogin = (username, password, rememberMe = false) => dispatch(login(username, password, rememberMe));
+  const handleLogin = (username: string, password: string, rememberMe = false) => dispatch(login(username, password, rememberMe));
 
 
   const { from } = pageLocation.state || { from: { pathname: '/', search: pageLocation.search } };
@@ -22,7 +22,7 @@ export const LoginSection = () => {
   }
   return (
     <div id="login-section">
-      <LoginForm/>
+      <LoginForm handleLogin={handleLogin} loginError={false}/>
     </div>
   );
 };
