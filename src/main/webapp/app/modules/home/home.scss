@@ -1,10 +1,81 @@
 /* ==========================================================================
 Main page styles
 ========================================================================== */
-.hipster {
-  display: inline-block;
-  width: 100%;
-  height: 497px;
-  background: url('/content/images/jhipster_family_member_1.svg') no-repeat center top;
-  background-size: contain;
+@import '../../../content/css/vars.scss';
+
+// Wrappers
+.row{
+  margin: 0;
+}
+.app-container .view-container{
+  padding: 0;
+  .card{
+    padding: 0;
+  }
+}
+.jh-card.card{
+  padding: 0;
+}
+.card{
+  border: none;
+}
+
+.home-content{
+  margin: $base-unit * 4 auto;
+  width: calc(100% - 40px);
+  h2{
+    color: $dark-blue;
+    font-size: 19px;
+    margin-bottom: 15px;
+  }
+  p{
+    color: $body-text-color;
+    font-size: 14px;
+  }
+  .col-left{
+    padding-right: $base-unit * 4;
+    p{
+      width: 95%;
+    }
+  }
+  .col-right{
+    padding-left: $base-unit * 4;
+  }
+}
+
+// Top banner
+.banner{
+  background-color: $bg-green;
+  padding-left: $base-unit * 4;
+  .col{
+    display: grid;
+    height: 360px;
+    padding: $base-unit * 5 0;
+    place-items: center;
+  }
+  .banner-img{
+    background-image: url("../../content/images/banner.jpg");
+    background-size: cover;
+  }
+}
+
+// Logos
+.partners{
+  align-items: center;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  margin-top: $base-unit * 3;
+  width: 95%;
+  img{
+    height: auto;
+    margin: 0 10px;
+    max-width: 17%;
+    &:first-child{
+      margin-left: 0;
+    }
+    &:last-child{
+      margin-right: 0;
+    }
+  }
 }

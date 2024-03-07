@@ -1,4 +1,5 @@
 import './home.scss';
+import '../../../content/css/content.scss';
 
 import React from 'react';
 import { Link } from 'react-router-dom';
@@ -10,18 +11,34 @@ import { useAppSelector } from 'app/config/store';
 export const Home = () => {
   const account = useAppSelector(state => state.authentication.account);
 
+
   return (
     <Row>
-      <Col md="3" className="pad">
-        <span className="hipster rounded" />
+      <Row className="banner">
+        <Col md="5" className="col">
+          <h1><Translate contentKey="home.pagetitle">Forsah Technical and Vocational Education Training (Forsah TVET) in the West Bank and Gaza</Translate></h1>
+          </Col>
+          <Col md="7" className="col banner-img">
+          </Col>
+      </Row>
+    <Row className="home-content">
+      <Col md="6" className="col-left">
+        <h2><Translate contentKey="home.introtitle">Overview</Translate></h2>
+        <p><Translate contentKey="home.intro">The Technical and Vocational Education and Training (TVET) Program, a five-year project, is intended to enable TVET institutions to meet labor market demands and provide Palestinians with meaningful, well-paying employment and income generating opportunities. The program will
+support the development of new technical training and improve the quality and relevancy ofexisting technical programs, with a particular focus on improving youth access. These programs will help Palestinians become more employable and find employment opportunities, or start their
+own business, in increasingly in-demand technical sectors.</Translate></p>
+      <div className="partners">
+        <img src="content/images/irex-logo.svg" alt="Irex Logo" />
+        <img src="content/images/usaid-logo.svg" alt="USAID Logo" />
+        <img src="content/images/dai-logo.svg" alt="DAI Logo" />
+        <img src="content/images/va-tech-logo.svg" alt="VA tech Logo" />
+        <img src="content/images/dg-logo.svg" alt="DG Logo" />
+      </div>
       </Col>
-      <Col md="9">
-        <h1 className="display-4">
-          <Translate contentKey="home.title">Welcome, Java Hipster!</Translate>
-        </h1>
-        <p className="lead">
-          <Translate contentKey="home.subtitle">This is your homepage</Translate>
-        </p>
+      <Col md="6" className="col-right">
+        <h2>
+          Log in
+        </h2>
         {account?.login ? (
           <div>
             <Alert color="success">
@@ -93,6 +110,8 @@ export const Home = () => {
           !
         </p>
       </Col>
+    </Row>
+
     </Row>
   );
 };

@@ -1,0 +1,9 @@
+@import './vars.scss';
+
+// Typography
+h1{
+  color: $dark-green;
+  font-family: $title-font;
+  font-size: 42px;
+  font-weight: 300;
+}
