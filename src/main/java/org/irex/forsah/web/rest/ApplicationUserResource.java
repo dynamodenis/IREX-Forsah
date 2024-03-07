@@ -126,6 +126,12 @@ public class ApplicationUserResource {
                 if (applicationUser.getToken() != null) {
                     existingApplicationUser.setToken(applicationUser.getToken());
                 }
+                if (applicationUser.getKoboValidated() != null) {
+                    existingApplicationUser.setKoboValidated(applicationUser.getKoboValidated());
+                }
+                if (applicationUser.getEmailValidated() != null) {
+                    existingApplicationUser.setEmailValidated(applicationUser.getEmailValidated());
+                }
 
                 return existingApplicationUser;
             })

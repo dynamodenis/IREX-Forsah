@@ -48,6 +48,8 @@ entity ReplyAttachment (ReplyAttachments) {
 
 entity ApplicationUser {
     token String
+    koboValidated Boolean
+    emailValidated Boolean
 }
 
 entity Institution (Institutions) {

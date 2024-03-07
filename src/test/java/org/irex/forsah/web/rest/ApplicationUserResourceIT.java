@@ -32,6 +32,12 @@ class ApplicationUserResourceIT {
     private static final String DEFAULT_TOKEN = "AAAAAAAAAA";
     private static final String UPDATED_TOKEN = "BBBBBBBBBB";
 
+    private static final Boolean DEFAULT_KOBO_VALIDATED = false;
+    private static final Boolean UPDATED_KOBO_VALIDATED = true;
+
+    private static final Boolean DEFAULT_EMAIL_VALIDATED = false;
+    private static final Boolean UPDATED_EMAIL_VALIDATED = true;
+
     private static final String ENTITY_API_URL = "/api/application-users";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -56,7 +62,10 @@ class ApplicationUserResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static ApplicationUser createEntity(EntityManager em) {
-        ApplicationUser applicationUser = new ApplicationUser().token(DEFAULT_TOKEN);
+        ApplicationUser applicationUser = new ApplicationUser()
+            .token(DEFAULT_TOKEN)
+            .koboValidated(DEFAULT_KOBO_VALIDATED)
+            .emailValidated(DEFAULT_EMAIL_VALIDATED);
         return applicationUser;
     }
 
@@ -67,7 +76,10 @@ class ApplicationUserResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static ApplicationUser createUpdatedEntity(EntityManager em) {
-        ApplicationUser applicationUser = new ApplicationUser().token(UPDATED_TOKEN);
+        ApplicationUser applicationUser = new ApplicationUser()
+            .token(UPDATED_TOKEN)
+            .koboValidated(UPDATED_KOBO_VALIDATED)
+            .emailValidated(UPDATED_EMAIL_VALIDATED);
         return applicationUser;
     }
 
@@ -92,6 +104,8 @@ class ApplicationUserResourceIT {
         assertThat(applicationUserList).hasSize(databaseSizeBeforeCreate + 1);
         ApplicationUser testApplicationUser = applicationUserList.get(applicationUserList.size() - 1);
         assertThat(testApplicationUser.getToken()).isEqualTo(DEFAULT_TOKEN);
+        assertThat(testApplicationUser.getKoboValidated()).isEqualTo(DEFAULT_KOBO_VALIDATED);
+        assertThat(testApplicationUser.getEmailValidated()).isEqualTo(DEFAULT_EMAIL_VALIDATED);
     }
 
     @Test
@@ -126,7 +140,9 @@ class ApplicationUserResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(applicationUser.getId().intValue())))
-            .andExpect(jsonPath("$.[*].token").value(hasItem(DEFAULT_TOKEN)));
+            .andExpect(jsonPath("$.[*].token").value(hasItem(DEFAULT_TOKEN)))
+            .andExpect(jsonPath("$.[*].koboValidated").value(hasItem(DEFAULT_KOBO_VALIDATED.booleanValue())))
+            .andExpect(jsonPath("$.[*].emailValidated").value(hasItem(DEFAULT_EMAIL_VALIDATED.booleanValue())));
     }
 
     @Test
@@ -141,7 +157,9 @@ class ApplicationUserResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(applicationUser.getId().intValue()))
-            .andExpect(jsonPath("$.token").value(DEFAULT_TOKEN));
+            .andExpect(jsonPath("$.token").value(DEFAULT_TOKEN))
+            .andExpect(jsonPath("$.koboValidated").value(DEFAULT_KOBO_VALIDATED.booleanValue()))
+            .andExpect(jsonPath("$.emailValidated").value(DEFAULT_EMAIL_VALIDATED.booleanValue()));
     }
 
     @Test
@@ -163,7 +181,7 @@ class ApplicationUserResourceIT {
         ApplicationUser updatedApplicationUser = applicationUserRepository.findById(applicationUser.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedApplicationUser are not directly saved in db
         em.detach(updatedApplicationUser);
-        updatedApplicationUser.token(UPDATED_TOKEN);
+        updatedApplicationUser.token(UPDATED_TOKEN).koboValidated(UPDATED_KOBO_VALIDATED).emailValidated(UPDATED_EMAIL_VALIDATED);
 
         restApplicationUserMockMvc
             .perform(
@@ -178,6 +196,8 @@ class ApplicationUserResourceIT {
         assertThat(applicationUserList).hasSize(databaseSizeBeforeUpdate);
         ApplicationUser testApplicationUser = applicationUserList.get(applicationUserList.size() - 1);
         assertThat(testApplicationUser.getToken()).isEqualTo(UPDATED_TOKEN);
+        assertThat(testApplicationUser.getKoboValidated()).isEqualTo(UPDATED_KOBO_VALIDATED);
+        assertThat(testApplicationUser.getEmailValidated()).isEqualTo(UPDATED_EMAIL_VALIDATED);
     }
 
     @Test
@@ -250,34 +270,7 @@ class ApplicationUserResourceIT {
         ApplicationUser partialUpdatedApplicationUser = new ApplicationUser();
         partialUpdatedApplicationUser.setId(applicationUser.getId());
 
-        restApplicationUserMockMvc
-            .perform(
-                patch(ENTITY_API_URL_ID, partialUpdatedApplicationUser.getId())
-                    .contentType("application/merge-patch+json")
-                    .content(TestUtil.convertObjectToJsonBytes(partialUpdatedApplicationUser))
-            )
-            .andExpect(status().isOk());
-
-        // Validate the ApplicationUser in the database
-        List<ApplicationUser> applicationUserList = applicationUserRepository.findAll();
-        assertThat(applicationUserList).hasSize(databaseSizeBeforeUpdate);
-        ApplicationUser testApplicationUser = applicationUserList.get(applicationUserList.size() - 1);
-        assertThat(testApplicationUser.getToken()).isEqualTo(DEFAULT_TOKEN);
-    }
-
-    @Test
-    @Transactional
-    void fullUpdateApplicationUserWithPatch() throws Exception {
-        // Initialize the database
-        applicationUserRepository.saveAndFlush(applicationUser);
-
-        int databaseSizeBeforeUpdate = applicationUserRepository.findAll().size();
-
-        // Update the applicationUser using partial update
-        ApplicationUser partialUpdatedApplicationUser = new ApplicationUser();
-        partialUpdatedApplicationUser.setId(applicationUser.getId());
-
-        partialUpdatedApplicationUser.token(UPDATED_TOKEN);
+        partialUpdatedApplicationUser.token(UPDATED_TOKEN).koboValidated(UPDATED_KOBO_VALIDATED).emailValidated(UPDATED_EMAIL_VALIDATED);
 
         restApplicationUserMockMvc
             .perform(
@@ -292,6 +285,39 @@ class ApplicationUserResourceIT {
         assertThat(applicationUserList).hasSize(databaseSizeBeforeUpdate);
         ApplicationUser testApplicationUser = applicationUserList.get(applicationUserList.size() - 1);
         assertThat(testApplicationUser.getToken()).isEqualTo(UPDATED_TOKEN);
+        assertThat(testApplicationUser.getKoboValidated()).isEqualTo(UPDATED_KOBO_VALIDATED);
+        assertThat(testApplicationUser.getEmailValidated()).isEqualTo(UPDATED_EMAIL_VALIDATED);
+    }
+
+    @Test
+    @Transactional
+    void fullUpdateApplicationUserWithPatch() throws Exception {
+        // Initialize the database
+        applicationUserRepository.saveAndFlush(applicationUser);
+
+        int databaseSizeBeforeUpdate = applicationUserRepository.findAll().size();
+
+        // Update the applicationUser using partial update
+        ApplicationUser partialUpdatedApplicationUser = new ApplicationUser();
+        partialUpdatedApplicationUser.setId(applicationUser.getId());
+
+        partialUpdatedApplicationUser.token(UPDATED_TOKEN).koboValidated(UPDATED_KOBO_VALIDATED).emailValidated(UPDATED_EMAIL_VALIDATED);
+
+        restApplicationUserMockMvc
+            .perform(
+                patch(ENTITY_API_URL_ID, partialUpdatedApplicationUser.getId())
+                    .contentType("application/merge-patch+json")
+                    .content(TestUtil.convertObjectToJsonBytes(partialUpdatedApplicationUser))
+            )
+            .andExpect(status().isOk());
+
+        // Validate the ApplicationUser in the database
+        List<ApplicationUser> applicationUserList = applicationUserRepository.findAll();
+        assertThat(applicationUserList).hasSize(databaseSizeBeforeUpdate);
+        ApplicationUser testApplicationUser = applicationUserList.get(applicationUserList.size() - 1);
+        assertThat(testApplicationUser.getToken()).isEqualTo(UPDATED_TOKEN);
+        assertThat(testApplicationUser.getKoboValidated()).isEqualTo(UPDATED_KOBO_VALIDATED);
+        assertThat(testApplicationUser.getEmailValidated()).isEqualTo(UPDATED_EMAIL_VALIDATED);
     }
 
     @Test

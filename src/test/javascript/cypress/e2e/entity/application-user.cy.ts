@@ -159,8 +159,16 @@ describe('ApplicationUser e2e test', () => {
     });
 
     it('should create an instance of ApplicationUser', () => {
-      cy.get(`[data-cy="token"]`).type('dish repeatedly boy');
-      cy.get(`[data-cy="token"]`).should('have.value', 'dish repeatedly boy');
+      cy.get(`[data-cy="token"]`).type('vibrant rudely politicize');
+      cy.get(`[data-cy="token"]`).should('have.value', 'vibrant rudely politicize');
+
+      cy.get(`[data-cy="koboValidated"]`).should('not.be.checked');
+      cy.get(`[data-cy="koboValidated"]`).click();
+      cy.get(`[data-cy="koboValidated"]`).should('be.checked');
+
+      cy.get(`[data-cy="emailValidated"]`).should('not.be.checked');
+      cy.get(`[data-cy="emailValidated"]`).click();
+      cy.get(`[data-cy="emailValidated"]`).should('be.checked');
 
       cy.get(entityCreateSaveButtonSelector).click();
 

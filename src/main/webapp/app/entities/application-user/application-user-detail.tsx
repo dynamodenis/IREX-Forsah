@@ -38,6 +38,18 @@ export const ApplicationUserDetail = () => {
           </dt>
           <dd>{applicationUserEntity.token}</dd>
           <dt>
+            <span id="koboValidated">
+              <Translate contentKey="irexForsahApp.applicationUser.koboValidated">Kobo Validated</Translate>
+            </span>
+          </dt>
+          <dd>{applicationUserEntity.koboValidated ? 'true' : 'false'}</dd>
+          <dt>
+            <span id="emailValidated">
+              <Translate contentKey="irexForsahApp.applicationUser.emailValidated">Email Validated</Translate>
+            </span>
+          </dt>
+          <dd>{applicationUserEntity.emailValidated ? 'true' : 'false'}</dd>
+          <dt>
             <Translate contentKey="irexForsahApp.applicationUser.internalUser">Internal User</Translate>
           </dt>
           <dd>{applicationUserEntity.internalUser ? applicationUserEntity.internalUser.id : ''}</dd>

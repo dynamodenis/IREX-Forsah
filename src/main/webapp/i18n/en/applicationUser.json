@@ -19,6 +19,8 @@
       },
       "id": "ID",
       "token": "Token",
+      "koboValidated": "Kobo Validated",
+      "emailValidated": "Email Validated",
       "internalUser": "Internal User"
     }
   }

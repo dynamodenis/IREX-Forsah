@@ -87,7 +87,6 @@ public class ReplyService {
                     replyFromKoboDto.setSurveyVersion((String) value);
                 } else if ("_attachments".equals(key)) { // <-- Attachments
                     List<Map<String, Object>> attachments = (List<Map<String, Object>>) value;
-                    int counter = 1;
 
                     for (Map<String, Object> attachment : attachments) {
                         String filename = (String) attachment.get("filename");
