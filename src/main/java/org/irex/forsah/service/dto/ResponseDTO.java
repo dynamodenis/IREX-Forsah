@@ -58,9 +58,10 @@ public class ResponseDTO implements Serializable {
     // prettier-ignore
     @Override
     public String toString() {
+        String dataString = this.data == null ? "" : this.data.toString();
         return "ResponseDTO { " +
             "Message = '" + message + '\'' +
-            ", Data = '" + data.toString() + '\'' +
+            ", Data = '" + dataString + '\'' +
             " } ";
     }
 }

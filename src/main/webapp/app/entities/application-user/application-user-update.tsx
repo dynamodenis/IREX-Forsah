@@ -107,6 +107,22 @@ export const ApplicationUserUpdate = () => {
                 type="text"
               />
               <ValidatedField
+                label={translate('irexForsahApp.applicationUser.koboValidated')}
+                id="application-user-koboValidated"
+                name="koboValidated"
+                data-cy="koboValidated"
+                check
+                type="checkbox"
+              />
+              <ValidatedField
+                label={translate('irexForsahApp.applicationUser.emailValidated')}
+                id="application-user-emailValidated"
+                name="emailValidated"
+                data-cy="emailValidated"
+                check
+                type="checkbox"
+              />
+              <ValidatedField
                 id="application-user-internalUser"
                 name="internalUser"
                 data-cy="internalUser"

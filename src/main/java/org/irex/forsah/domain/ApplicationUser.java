@@ -25,6 +25,12 @@ public class ApplicationUser implements Serializable {
     @Column(name = "token")
     private String token;
 
+    @Column(name = "kobo_validated")
+    private Boolean koboValidated;
+
+    @Column(name = "email_validated")
+    private Boolean emailValidated;
+
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(unique = true)
     private User internalUser;
@@ -55,6 +61,32 @@ public class ApplicationUser implements Serializable {
 
     public void setToken(String token) {
         this.token = token;
+    }
+
+    public Boolean getKoboValidated() {
+        return this.koboValidated;
+    }
+
+    public ApplicationUser koboValidated(Boolean koboValidated) {
+        this.setKoboValidated(koboValidated);
+        return this;
+    }
+
+    public void setKoboValidated(Boolean koboValidated) {
+        this.koboValidated = koboValidated;
+    }
+
+    public Boolean getEmailValidated() {
+        return this.emailValidated;
+    }
+
+    public ApplicationUser emailValidated(Boolean emailValidated) {
+        this.setEmailValidated(emailValidated);
+        return this;
+    }
+
+    public void setEmailValidated(Boolean emailValidated) {
+        this.emailValidated = emailValidated;
     }
 
     public User getInternalUser() {
@@ -95,6 +127,8 @@ public class ApplicationUser implements Serializable {
         return "ApplicationUser{" +
             "id=" + getId() +
             ", token='" + getToken() + "'" +
+            ", koboValidated='" + getKoboValidated() + "'" +
+            ", emailValidated='" + getEmailValidated() + "'" +
             "}";
     }
 }

@@ -2,17 +2,20 @@ package org.irex.forsah.web.rest;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
-import java.util.Collections;
+
+import org.apache.commons.lang3.StringUtils;
 import org.irex.forsah.config.Constants;
+import org.irex.forsah.domain.ApplicationUser;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.MailService;
 import org.irex.forsah.service.UserService;
 import org.irex.forsah.service.dto.AdminUserDTO;
+import org.irex.forsah.service.dto.ResponseDTO;
+import org.irex.forsah.service.dto.UserRegisterDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.irex.forsah.web.rest.errors.EmailAlreadyUsedException;
 import org.irex.forsah.web.rest.errors.LoginAlreadyUsedException;
@@ -97,35 +100,94 @@ public class UserResource {
      * {@code POST  /admin/users}  : Creates a new user.
      * <p>
      * Creates a new user if the login and email are not already used, and sends an
-     * mail with an activation link.
-     * The user needs to be activated on creation.
+     * mail with an activation code.
+     * The user needs to be activated.
      *
-     * @param userDTO the user to create.
+     * @param pUserDTO the user to create.
      * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new user, or with status {@code 400 (Bad Request)} if the login or email is already in use.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      * @throws BadRequestAlertException {@code 400 (Bad Request)} if the login or email is already in use.
      */
     @PostMapping("/users")
-    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
-    public ResponseEntity<User> createUser(@Valid @RequestBody AdminUserDTO userDTO) throws URISyntaxException {
-        log.debug("REST request to save User : {}", userDTO);
+    public ResponseEntity<ResponseDTO> createUser(@Valid @RequestBody UserRegisterDTO pUserDTO) throws URISyntaxException {
+        log.debug("REST request to save User : {}", pUserDTO);
+        ResponseEntity<ResponseDTO> responseEntity = null;
+        String resultMsg = "";
+        ResponseDTO response = null;
 
-        if (userDTO.getId() != null) {
-            throw new BadRequestAlertException("A new user cannot already have an ID", "userManagement", "idexists");
-            // Lowercase the user login before comparing with database
-        } else if (userRepository.findOneByLogin(userDTO.getLogin().toLowerCase()).isPresent()) {
-            throw new LoginAlreadyUsedException();
-        } else if (userRepository.findOneByEmailIgnoreCase(userDTO.getEmail()).isPresent()) {
-            throw new EmailAlreadyUsedException();
+        if (pUserDTO.getId() != null) {
+            resultMsg = "A new user cannot already have an ID";
+            response = new ResponseDTO(resultMsg, null, true);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
+
+        } else if (userRepository.findOneByLogin(pUserDTO.getLogin().toLowerCase()).isPresent()) {
+            resultMsg = "Username already used!";
+            response = new ResponseDTO(resultMsg, null, true);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
+
+        } else if (userRepository.findOneByEmailIgnoreCase(pUserDTO.getEmail()).isPresent()) {
+            resultMsg = "Email is already in use!";
+            response = new ResponseDTO(resultMsg, null, true);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
+            
+        } else if (pUserDTO.getKoboApiKey() == null || pUserDTO.getKoboApiKey().isEmpty()) {
+            resultMsg = "The API Key is mandatory!";
+            response = new ResponseDTO(resultMsg, null, true);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
+            
+        } else if (isPasswordLengthInvalid(pUserDTO.getPassword())) {
+            resultMsg = "The password must have between 4 and 100 characters.";
+            response = new ResponseDTO(resultMsg, null, true);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
+
+        } else if (pUserDTO.getPassword().equals(pUserDTO.getPasswordRepeated()) == false) {
+            resultMsg = "The password and its confirmation do not match!";
+            response = new ResponseDTO(resultMsg, null, true);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
+            
         } else {
-            User newUser = userService.createUser(userDTO);
-            mailService.sendCreationEmail(newUser);
-            return ResponseEntity
-                .created(new URI("/api/admin/users/" + newUser.getLogin()))
-                .headers(HeaderUtil.createAlert(applicationName, "userManagement.created", newUser.getLogin()))
-                .body(newUser);
+            ApplicationUser newUser = userService.createUser(pUserDTO);
+            mailService.sendActivationEmail(newUser.getInternalUser());
+            response = new ResponseDTO("", newUser, false);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.OK);
         }
+        return responseEntity;
     }
+
+    
+    @GetMapping("/users/resend-activation-email/{pUsername}")
+    public ResponseEntity<ResponseDTO> resendActivationEmail(@PathVariable("pUsername") @Pattern(regexp = Constants.LOGIN_REGEX) String pUsername) throws URISyntaxException {
+        log.debug("REST request to save User : {}", pUsername);
+        String resultMsg = "";
+        ResponseDTO response = null;
+        ResponseEntity<ResponseDTO> responseEntity = null;
+
+        Optional<User> existingUser = userRepository.findOneByLogin(pUsername);
+
+        if (existingUser.isEmpty()) {
+            resultMsg = "Username not found!";
+            response = new ResponseDTO(resultMsg, null, true);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.NOT_FOUND);
+        } else {
+            if (existingUser.get().isActivated()) {
+                resultMsg = "User already activated!";
+                response = new ResponseDTO(resultMsg, null, true);
+                responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
+            } else {
+                try {
+                    mailService.sendActivationEmail(existingUser.get());
+                    response = new ResponseDTO("", "", false);
+                    responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.OK);
+                } catch (Exception e) {
+                    response = new ResponseDTO(e.getMessage(), "", true);
+                    responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.INTERNAL_SERVER_ERROR);
+                }
+            }
+        }      
+        return responseEntity;
+    }
+
+
 
     /**
      * {@code PUT /admin/users} : Updates an existing User.
@@ -203,5 +265,13 @@ public class UserResource {
         log.debug("REST request to delete User: {}", login);
         userService.deleteUser(login);
         return ResponseEntity.noContent().headers(HeaderUtil.createAlert(applicationName, "userManagement.deleted", login)).build();
+    }
+
+    private static boolean isPasswordLengthInvalid(String pPassword) {
+        return (
+            StringUtils.isEmpty(pPassword) ||
+            pPassword.length() < UserRegisterDTO.PASSWORD_MIN_LENGTH ||
+            pPassword.length() > UserRegisterDTO.PASSWORD_MAX_LENGTH
+        );
     }
 }

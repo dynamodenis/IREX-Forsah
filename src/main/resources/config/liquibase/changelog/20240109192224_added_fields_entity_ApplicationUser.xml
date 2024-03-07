@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<databaseChangeLog
+  xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="20240109192224-3" author="drossi">
+        <addColumn tableName="application_user">
+            <column name="email_validated" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+            <column name="kobo_validated" type="boolean" defaultValueBoolean="false">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240109192224-3-data" author="drossi" context="faker">
+        <loadData
+                  file="config/liquibase/fake-data/application_user.csv"
+                  separator=";"
+                  tableName="application_user"
+                  usePreparedStatements="true">
+            <column name="id" type="numeric"/>
+            <column name="token" type="string"/>
+            <column name="kobo_validated" type="boolean"/>
+            <column name="email_validated" type="boolean"/>
+            <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
+        </loadData>
+    </changeSet>
+
+</databaseChangeLog>

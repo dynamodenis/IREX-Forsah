@@ -43,9 +43,16 @@ spring:
     contexts: dev
   mail:
     host: localhost
-    port: 25
-    username:
-    password:
+    port: 2525
+    username: noreply@forsha-stg.dgstg.org 
+    protocol: smtp
+    tls: false
+    properties:
+      mail:
+        smtp:
+          auth: false
+          ssl:
+            trust: localhost
   messages:
     cache-duration: PT1S # 1 second, see the ISO 8601 standard
   thymeleaf:
@@ -84,8 +91,8 @@ jhipster:
         # Token is valid 24 hours
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 2592000
-  mail: # specific JHipster mail property, for standard properties see MailProperties
-    base-url: http://127.0.0.1:8080
+  mail:
+    base-url: http://localhost:8080
   logging:
     use-json-format: false # By default, logs are not in Json format
     logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration

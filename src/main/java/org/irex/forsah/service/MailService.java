@@ -78,6 +78,7 @@ public class MailService {
             log.debug("Sent email to User '{}'", to);
         } catch (MailException | MessagingException e) {
             log.warn("Email could not be sent to user '{}'", to, e);
+            throw new RuntimeException("Email could not be sent to user '" + to + "'", e);
         }
     }
 
@@ -97,13 +98,21 @@ public class MailService {
         context.setVariable(BASE_URL, jHipsterProperties.getMail().getBaseUrl());
         String content = templateEngine.process(templateName, context);
         String subject = messageSource.getMessage(titleKey, null, locale);
-        this.sendEmailSync(user.getEmail(), subject, content, false, true);
+        try {
+            this.sendEmailSync(user.getEmail(), subject, content, false, true);
+        } catch (Exception e) {
+            throw new RuntimeException("Email could not be sent to user '" + user.getEmail() + "'", e);
+        }
     }
 
     @Async
     public void sendActivationEmail(User user) {
         log.debug("Sending activation email to '{}'", user.getEmail());
-        this.sendEmailFromTemplateSync(user, "mail/activationEmail", "email.activation.title");
+        try {
+            this.sendEmailFromTemplateSync(user, "mail/activationEmail", "email.activation.title");
+        } catch (Exception e) {
+            throw new RuntimeException("Email could not be sent to user '" + user.getEmail() + "'", e);
+        }
     }
 
     @Async

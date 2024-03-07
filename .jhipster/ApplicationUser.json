@@ -8,6 +8,14 @@
     {
       "fieldName": "token",
       "fieldType": "String"
+    },
+    {
+      "fieldName": "koboValidated",
+      "fieldType": "Boolean"
+    },
+    {
+      "fieldName": "emailValidated",
+      "fieldType": "Boolean"
     }
   ],
   "name": "ApplicationUser",

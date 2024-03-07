@@ -92,6 +92,14 @@ export const ApplicationUser = () => {
                   <Translate contentKey="irexForsahApp.applicationUser.token">Token</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('token')} />
                 </th>
+                <th className="hand" onClick={sort('koboValidated')}>
+                  <Translate contentKey="irexForsahApp.applicationUser.koboValidated">Kobo Validated</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('koboValidated')} />
+                </th>
+                <th className="hand" onClick={sort('emailValidated')}>
+                  <Translate contentKey="irexForsahApp.applicationUser.emailValidated">Email Validated</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('emailValidated')} />
+                </th>
                 <th>
                   <Translate contentKey="irexForsahApp.applicationUser.internalUser">Internal User</Translate>{' '}
                   <FontAwesomeIcon icon="sort" />
@@ -108,6 +116,8 @@ export const ApplicationUser = () => {
                     </Button>
                   </td>
                   <td>{applicationUser.token}</td>
+                  <td>{applicationUser.koboValidated ? 'true' : 'false'}</td>
+                  <td>{applicationUser.emailValidated ? 'true' : 'false'}</td>
                   <td>{applicationUser.internalUser ? applicationUser.internalUser.id : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
