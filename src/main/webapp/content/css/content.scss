@@ -1,9 +1,87 @@
 @import './vars.scss';
-
 // Typography
-h1{
+h1 {
   color: $dark-green;
   font-family: $title-font;
   font-size: 42px;
   font-weight: 300;
+}
+// Buttons
+.btn-primary {
+  background-color: $light-green;
+  border: 1px solid $light-green;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 300;
+  padding: $base-unit + 5 $base-unit * 2;
+  &:hover{
+    background-color: $dark-green;
+    border: 1px solid $dark-green;
+  }
+}
+// Login form
+#login-form-wrapper {
+  padding: 0;
+
+  form {
+    padding: 0;
+
+    label {
+      color: $form-label-color;
+      font-family: $body-font;
+      font-size: 13px;
+      font-weight: 400;
+    }
+
+    .form-control.is-valid,
+    .form-control.is-touched,
+    .was-validated .form-control:valid,
+    .is-touched.is-valid.form-control,
+    .form-control,
+    input[type="text"]{
+      background-color: rgba(248, 250, 252, 1) !important;
+      border: 2px solid #eeeeee;
+      box-shadow: none !important;
+      color: $dark-blue;
+      font-family: $title-font;
+      font-size: 16px;
+      &:focus,
+      &:focus-within{
+        background-color: rgba(248, 250, 252, 1) !important;
+      }
+    }
+  }
+
+  .form-links {
+    padding: 0;
+    a {
+      color: $light-green;
+      font-family: $body-font;
+      font-size: 16px;
+      font-weight: 300;
+      text-decoration: none;
+      &:hover{
+        color: $dark-green;
+      }
+    }
+
+    &.left {
+      text-align: left;
+    }
+
+    &.right {
+      text-align: right;
+    }
+  }
+  .form-footer{
+    margin-top: $base-unit + 5;
+  }
+  .btn-primary{
+    margin-bottom: $base-unit + 5;
+    width: $extend;
+  }
+}
+// Reusable styles
+.no-padding {
+  @include no-padding;
 }
