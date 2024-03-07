@@ -16,6 +16,7 @@ import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.UserService;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.PasswordChangeDTO;
+import org.irex.forsah.service.dto.UserRegisterDTO;
 import org.irex.forsah.web.rest.vm.KeyAndPasswordVM;
 import org.irex.forsah.web.rest.vm.ManagedUserVM;
 import org.junit.jupiter.api.Test;
@@ -75,7 +76,7 @@ class AccountResourceIT {
         Set<String> authorities = new HashSet<>();
         authorities.add(AuthoritiesConstants.ADMIN);
 
-        AdminUserDTO user = new AdminUserDTO();
+        UserRegisterDTO user = new UserRegisterDTO();
         user.setLogin(TEST_USER_LOGIN);
         user.setFirstName("john");
         user.setLastName("doe");
