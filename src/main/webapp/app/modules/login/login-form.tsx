@@ -4,12 +4,18 @@ import { Button, Alert, Row, Col, Form } from 'reactstrap';
 import { Link } from 'react-router-dom';
 import { type FieldError, useForm } from 'react-hook-form';
 
+
 import '../../../content/css/content.scss';
 
 export interface LoginForm {
   loginError: boolean;
   handleLogin: (username: string, password: string, rememberMe: boolean) => void;
   handleClose: () => void;
+}
+
+class ILoginFormProps {
+  loginError: boolean;
+  handleLogin: (username: string, password: string, rememberMe: boolean) => void;
 }
 
 const LoginForm = (props: ILoginFormProps) => {
@@ -23,7 +29,7 @@ const LoginForm = (props: ILoginFormProps) => {
     formState: { errors, touchedFields },
   } = useForm({ mode: 'onTouched' });
 
-  const { loginError, handleClose } = props;
+  const { loginError} = props;
 
   const handleLoginSubmit = e => {
     handleSubmit(login)(e);
@@ -32,7 +38,7 @@ const LoginForm = (props: ILoginFormProps) => {
   return (
     <Row id="login-form-wrapper" autoFocus={false}>
       <Form onSubmit={handleLoginSubmit}>
-        <div id="login-title" data-cy="loginTitle" toggle={handleClose}>
+        <div id="login-title" data-cy="loginTitle">
         </div>
         <div className="login-form-content">
           <Row>
