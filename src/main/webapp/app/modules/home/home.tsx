@@ -36,6 +36,11 @@ own business, in increasingly in-demand technical sectors.</Translate></p>
         <img src="content/images/va-tech-logo.svg" alt="VA tech Logo" />
         <img src="content/images/dg-logo.svg" alt="DG Logo" />
       </div>
+      <div className="partners">
+        <img src="content/images/bwfp-logo.png" alt="Business Women Forum Palestine Logo" />
+        <img src="content/images/bethlehem-chamber-of-commerce.png" alt="Bethlehem Chamger of Commerce and Industry Logo" />
+        <img src="content/images/partner-logo.png" alt="Partner Logo" />
+      </div>
       </Col>
       <Col md="6" className="col-right">
         <h2>

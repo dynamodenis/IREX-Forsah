@@ -33,22 +33,33 @@ h1 {
       font-weight: 400;
     }
 
+    input:-webkit-autofill,
+    input:-webkit-autofill:focus,
+    input:-webkit-autofill:valid,
+    input:-internal-autofill-selected,
+    .form-control:focus,
+    .form-control:active{
+      -webkit-box-shadow: 0 0 0 1000px $form-input-bg inset !important;
+      box-shadow: 0 0 0 1000px $form-input-bg inset !important;
+      -webkit-text-fill-color: $body-text-color !important;
+      font-family: $title-font;
+      font-size: 16px;
+      font-weight: 400;
+    }
+
     .form-control.is-valid,
     .form-control.is-touched,
     .was-validated .form-control:valid,
     .is-touched.is-valid.form-control,
     .form-control,
     input[type="text"]{
-      background-color: rgba(248, 250, 252, 1) !important;
+      background-color: $form-input-bg !important;
       border: 2px solid #eeeeee;
-      box-shadow: none !important;
+      box-shadow: 0 0 0 1000px $form-input-bg inset !important;
       color: $dark-blue;
       font-family: $title-font;
       font-size: 16px;
-      &:focus,
-      &:focus-within{
-        background-color: rgba(248, 250, 252, 1) !important;
-      }
+      font-weight: 400;
     }
   }
 
