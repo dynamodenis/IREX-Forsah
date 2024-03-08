@@ -31,7 +31,7 @@ public class ApplicationUser implements Serializable {
     @Column(name = "email_validated")
     private Boolean emailValidated;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(unique = true)
     private User internalUser;
 

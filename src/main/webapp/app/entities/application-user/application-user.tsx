@@ -62,7 +62,6 @@ export const ApplicationUser = () => {
       return order === ASC ? faSortUp : faSortDown;
     }
   };
-
   return (
     <div>
       <h2 id="application-user-heading" data-cy="ApplicationUserHeading">
@@ -118,7 +117,7 @@ export const ApplicationUser = () => {
                   <td>{applicationUser.token}</td>
                   <td>{applicationUser.koboValidated ? 'true' : 'false'}</td>
                   <td>{applicationUser.emailValidated ? 'true' : 'false'}</td>
-                  <td>{applicationUser.internalUser ? applicationUser.internalUser.id : ''}</td>
+                  <td>{applicationUser.internalUser ? applicationUser.internalUser.login : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button

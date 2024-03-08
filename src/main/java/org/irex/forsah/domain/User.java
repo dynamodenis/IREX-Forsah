@@ -82,6 +82,9 @@ public class User extends AbstractAuditingEntity<Long> implements Serializable {
     @Column(name = "reset_date")
     private Instant resetDate = null;
 
+    @OneToOne(mappedBy = "internalUser", fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    private ApplicationUser applicationUser;
+
     @JsonIgnore
     @ManyToMany
     @JoinTable(

@@ -52,7 +52,7 @@ export const ApplicationUserDetail = () => {
           <dt>
             <Translate contentKey="irexForsahApp.applicationUser.internalUser">Internal User</Translate>
           </dt>
-          <dd>{applicationUserEntity.internalUser ? applicationUserEntity.internalUser.id : ''}</dd>
+          <dd>{applicationUserEntity.internalUser ? applicationUserEntity.internalUser.login : ''}</dd>
         </dl>
         <Button tag={Link} to="/application-user" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}
