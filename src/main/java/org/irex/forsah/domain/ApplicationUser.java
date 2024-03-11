@@ -2,6 +2,9 @@ package org.irex.forsah.domain;
 
 import jakarta.persistence.*;
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
+
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -35,6 +38,10 @@ public class ApplicationUser implements Serializable {
     @JoinColumn(unique = true)
     private User internalUser;
 
+    @OneToMany(mappedBy = "responsibleUser")
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    private Set<Institution> institutions = new HashSet<>();
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {
@@ -58,6 +65,8 @@ public class ApplicationUser implements Serializable {
         this.setToken(token);
         return this;
     }
+
+
 
     public void setToken(String token) {
         this.token = token;
@@ -119,6 +128,14 @@ public class ApplicationUser implements Serializable {
     public int hashCode() {
         // see https://vladmihalcea.com/how-to-implement-equals-and-hashcode-using-the-jpa-entity-identifier/
         return getClass().hashCode();
+    }
+
+    public Set<Institution> getInstitutions() {
+        return institutions;
+    }
+
+    public void setInstitutions(Set<Institution> institutions) {
+        this.institutions = institutions;
     }
 
     // prettier-ignore
