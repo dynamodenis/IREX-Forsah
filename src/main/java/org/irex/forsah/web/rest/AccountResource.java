@@ -16,15 +16,16 @@ import org.irex.forsah.service.UserService;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.PasswordChangeDTO;
 import org.irex.forsah.service.dto.ResponseDTO;
+import org.irex.forsah.service.dto.UserNameAndKoboApiKeyDTO;
 import org.irex.forsah.web.rest.errors.*;
 import org.irex.forsah.web.rest.vm.KeyAndPasswordVM;
 import org.irex.forsah.web.rest.vm.ManagedUserVM;
-import org.irex.forsah.web.rest.vm.UserNameAndKoboApiKeyVM;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 
 /**
  * REST controller for managing the current user's account.
@@ -73,7 +74,7 @@ public class AccountResource {
      */
     @PostMapping("/users/validate-kobo-user")
     @ResponseStatus(HttpStatus.OK)
-    public ResponseEntity<ResponseDTO> validateKoboUser(@Valid @RequestBody UserNameAndKoboApiKeyVM pKoboUserApiKey) {
+    public ResponseEntity<ResponseDTO> validateKoboUser(@Valid @RequestBody UserNameAndKoboApiKeyDTO pKoboUserApiKey) {
         ResponseEntity<ResponseDTO> responseEntity = null;
         if (!pKoboUserApiKey.isComplete()) {
             String errorMsg = "To validate the user, both the username and the apiKey are required.";
@@ -135,6 +136,7 @@ public class AccountResource {
      * @throws RuntimeException {@code 500 (Internal Server Error)} if the user couldn't be activated.
      */
     @GetMapping("/account/check-status/{pUsername}")
+    @SuppressModernizer
     public ResponseEntity<ResponseDTO> checkStatusAccount(@PathVariable("pUsername") @Pattern(regexp = Constants.LOGIN_REGEX) String pUsername) {
         String resultMsg = "";
         String code = "Code {code}";
