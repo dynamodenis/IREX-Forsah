@@ -115,7 +115,7 @@ export const Institution = () => {
                   <td>{institution.comment}</td>
                   <td>
                     {institution.responsibleUser ? (
-                      <Link to={`/application-user/${institution.responsibleUser.id}`}>{institution.responsibleUser.id}</Link>
+                      <Link to={`/application-user/${institution.responsibleUser.id}`}>{institution.responsibleUser.internalUser.login}</Link>
                     ) : (
                       ''
                     )}
