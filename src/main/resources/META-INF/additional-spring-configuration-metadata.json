@@ -1,0 +1,8 @@
+{
+  "properties": [
+    {
+      "name": "spring.underTest",
+      "type": "java.lang.Boolean",
+      "description": "flag used to tell the application whether it is under test or not"
+  }
+] }
