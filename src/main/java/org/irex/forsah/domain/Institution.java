@@ -31,8 +31,7 @@ public class Institution implements Serializable {
     @Column(name = "comment")
     private String comment;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "internalUser" }, allowSetters = true)
+    @ManyToOne(fetch = FetchType.EAGER)
     private ApplicationUser responsibleUser;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
