@@ -63,7 +63,6 @@ import tech.jhipster.web.util.ResponseUtil;
 @RestController
 @RequestMapping("/api/admin")
 public class UserResource {
-
     private static final List<String> ALLOWED_ORDERED_PROPERTIES = Collections.unmodifiableList(
         Arrays.asList(
             "id",
@@ -84,6 +83,10 @@ public class UserResource {
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
+
+
+    @Value("${underTest:false}")
+    private Boolean underTest;
 
     private final UserService userService;
 
@@ -130,32 +133,34 @@ public class UserResource {
             resultMsg = "Email is already in use!";
             response = new ResponseDTO(resultMsg, null, true);
             responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-            
+
         } else if (pUserDTO.getKoboApiKey() == null || pUserDTO.getKoboApiKey().isEmpty()) {
             resultMsg = "The API Key is mandatory!";
             response = new ResponseDTO(resultMsg, null, true);
             responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-            
+
         } else if (isPasswordLengthInvalid(pUserDTO.getPassword())) {
             resultMsg = "The password must have between 4 and 100 characters.";
             response = new ResponseDTO(resultMsg, null, true);
             responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
 
-        } else if (pUserDTO.getPassword().equals(pUserDTO.getPasswordRepeated()) == false) {
+        } else if (!pUserDTO.getPassword().equals(pUserDTO.getPasswordRepeated())) {
             resultMsg = "The password and its confirmation do not match!";
             response = new ResponseDTO(resultMsg, null, true);
             responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-            
+
         } else {
             ApplicationUser newUser = userService.createUser(pUserDTO);
-            mailService.sendActivationEmail(newUser.getInternalUser());
+            if (!isUnderTesting()) {
+                mailService.sendActivationEmail(newUser.getInternalUser());
+            }
             response = new ResponseDTO("", newUser, false);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.OK);
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.CREATED);
         }
         return responseEntity;
     }
 
-    
+
     @GetMapping("/users/resend-activation-email/{pUsername}")
     @SuppressModernizer
     public ResponseEntity<ResponseDTO> resendActivationEmail(@PathVariable("pUsername") @Pattern(regexp = Constants.LOGIN_REGEX) String pUsername) throws URISyntaxException {
@@ -185,7 +190,7 @@ public class UserResource {
                     responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.INTERNAL_SERVER_ERROR);
                 }
             }
-        }      
+        }
         return responseEntity;
     }
 
@@ -276,4 +281,8 @@ public class UserResource {
             pPassword.length() > UserRegisterDTO.PASSWORD_MAX_LENGTH
         );
     }
+    public boolean isUnderTesting() {
+        return underTest;
+    }
+
 }
