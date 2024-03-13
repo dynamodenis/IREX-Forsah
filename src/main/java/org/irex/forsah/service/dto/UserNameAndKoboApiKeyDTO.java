@@ -1,9 +1,11 @@
-package org.irex.forsah.web.rest.vm;
+package org.irex.forsah.service.dto;
+
+import java.io.Serializable;
 
 /**
- * View Model object for storing the user's username and kobo APIKey.
+ * A DTO object for storing the user's username and kobo APIKey.
  */
-public class UserNameAndKoboApiKeyVM {
+public class UserNameAndKoboApiKeyDTO implements Serializable {
 
     private String apiKey;
 

@@ -16,6 +16,7 @@ import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.dto.AdminUserDTO;
+import org.irex.forsah.service.dto.UserRegisterDTO;
 import org.irex.forsah.service.mapper.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -122,7 +123,7 @@ class UserResourceIT {
         int databaseSizeBeforeCreate = userRepository.findAll().size();
 
         // Create the User
-        AdminUserDTO user = new AdminUserDTO();
+        UserRegisterDTO user = new UserRegisterDTO();
         user.setLogin(DEFAULT_LOGIN);
         user.setFirstName(DEFAULT_FIRSTNAME);
         user.setLastName(DEFAULT_LASTNAME);

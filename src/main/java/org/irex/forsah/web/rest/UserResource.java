@@ -6,6 +6,7 @@ import java.net.URISyntaxException;
 import java.util.*;
 
 import org.apache.commons.lang3.StringUtils;
+import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 import org.irex.forsah.config.Constants;
 import org.irex.forsah.domain.ApplicationUser;
 import org.irex.forsah.domain.User;
@@ -156,6 +157,7 @@ public class UserResource {
 
     
     @GetMapping("/users/resend-activation-email/{pUsername}")
+    @SuppressModernizer
     public ResponseEntity<ResponseDTO> resendActivationEmail(@PathVariable("pUsername") @Pattern(regexp = Constants.LOGIN_REGEX) String pUsername) throws URISyntaxException {
         log.debug("REST request to save User : {}", pUsername);
         String resultMsg = "";

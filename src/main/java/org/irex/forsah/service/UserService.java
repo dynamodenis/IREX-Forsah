@@ -17,12 +17,11 @@ import org.irex.forsah.security.SecurityUtils;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.UserDTO;
+import org.irex.forsah.service.dto.UserNameAndKoboApiKeyDTO;
 import org.irex.forsah.service.dto.UserRegisterDTO;
-import org.irex.forsah.web.rest.vm.UserNameAndKoboApiKeyVM;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.actuate.autoconfigure.wavefront.WavefrontProperties.Application;
 import org.springframework.cache.CacheManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -70,7 +69,7 @@ public class UserService {
         koboToken = pKoboToken;
     }
 
-    public Boolean validateKoboUser(UserNameAndKoboApiKeyVM pData) {
+    public Boolean validateKoboUser(UserNameAndKoboApiKeyDTO pData) {
         Boolean result = false;
         String path = "users/" + pData.getUsername() + "/?format=json";
 
