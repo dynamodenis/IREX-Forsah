@@ -21,6 +21,7 @@ logging:
     org.irex.forsah: DEBUG
 
 spring:
+  underTest: false
   devtools:
     restart:
       enabled: true
