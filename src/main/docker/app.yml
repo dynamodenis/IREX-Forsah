@@ -2,7 +2,7 @@
 name: irexforsah
 services:
   app:
-    image: irexforsah
+    image: ddimunziodg/irex_forsah:latest
     environment:
       - _JAVA_OPTIONS=-Xmx1024m -Xms512m
       - SPRING_PROFILES_ACTIVE=prod,api-docs
@@ -10,7 +10,7 @@ services:
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgresql:5432/irex_forsah
       - SPRING_LIQUIBASE_URL=jdbc:postgresql://postgresql:5432/irex_forsah
     ports:
-      - 127.0.0.1:8080:8080
+      - 127.0.0.1:8081:8080
     healthcheck:
       test:
         - CMD
