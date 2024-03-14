@@ -22,6 +22,7 @@ import org.irex.forsah.web.rest.vm.KeyAndPasswordVM;
 import org.irex.forsah.web.rest.vm.ManagedUserVM;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -45,6 +46,9 @@ public class AccountResource {
             super(message);
         }
     }
+
+    @Value("${underTest:false}")
+    private Boolean underTest;
 
     private final Logger log = LoggerFactory.getLogger(AccountResource.class);
 
@@ -112,7 +116,9 @@ public class AccountResource {
             throw new InvalidPasswordException();
         }
         User user = userService.registerUser(managedUserVM, managedUserVM.getPassword());
-        mailService.sendActivationEmail(user);
+        if (!isUnderTesting()) {
+            mailService.sendActivationEmail(user);
+        }
     }
 
     /**
@@ -246,7 +252,9 @@ public class AccountResource {
     public void requestPasswordReset(@RequestBody String mail) {
         Optional<User> user = userService.requestPasswordReset(mail);
         if (user.isPresent()) {
-            mailService.sendPasswordResetMail(user.orElseThrow());
+            if (!isUnderTesting()) {
+                mailService.sendPasswordResetMail(user.orElseThrow());
+            }
         } else {
             // Pretend the request has been successful to prevent checking which emails really exist
             // but log that an invalid attempt has been made
@@ -279,5 +287,9 @@ public class AccountResource {
             password.length() < ManagedUserVM.PASSWORD_MIN_LENGTH ||
             password.length() > ManagedUserVM.PASSWORD_MAX_LENGTH
         );
+    }
+
+    public boolean isUnderTesting() {
+        return underTest;
     }
 }
