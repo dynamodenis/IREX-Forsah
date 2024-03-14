@@ -5,6 +5,7 @@ import jakarta.validation.constraints.Pattern;
 import java.net.URISyntaxException;
 import java.util.*;
 
+import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 import org.irex.forsah.config.Constants;
@@ -85,9 +86,8 @@ public class UserResource {
     private String applicationName;
 
 
-    @Value("${underTest:false}")
+    @Value("${spring.underTest}")
     private Boolean underTest;
-
     private final UserService userService;
 
     private final UserRepository userRepository;
@@ -151,7 +151,7 @@ public class UserResource {
 
         } else {
             ApplicationUser newUser = userService.createUser(pUserDTO);
-            if (!isUnderTesting()) {
+            if ( !isUnderTesting()) {
                 mailService.sendActivationEmail(newUser.getInternalUser());
             }
             response = new ResponseDTO("", newUser, false);
@@ -282,6 +282,9 @@ public class UserResource {
         );
     }
     public boolean isUnderTesting() {
+        if (underTest == null) {
+            return false;
+        }
         return underTest;
     }
 
