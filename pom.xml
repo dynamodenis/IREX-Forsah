@@ -416,7 +416,7 @@
                             </platforms>
                         </from>
                         <to>
-                            <image>irexforsah:latest</image>
+                            <image>registry.hub.docker.com/ddimunziodg/irexforsah:latest</image>
                         </to>
                         <container>
                             <entrypoint>
@@ -540,7 +540,7 @@
                     <version>${maven-eclipse-plugin.version}</version>
                     <configuration>
                         <downloadSources>true</downloadSources>
-                        <downloadJavadocs>true</downloadJavadocs>
+                        <!--downloadJavadocs>true</downloadJavadocs-->
                     </configuration>
                 </plugin>
                 <plugin>
