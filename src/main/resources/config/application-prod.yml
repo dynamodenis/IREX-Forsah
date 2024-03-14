@@ -26,6 +26,7 @@ management:
         enabled: false
 
 spring:
+  underTest: false
   devtools:
     restart:
       enabled: false

@@ -21,6 +21,7 @@ logging:
     org.irex.forsah: DEBUG
 
 spring:
+  underTest: false
   devtools:
     restart:
       enabled: true
@@ -44,7 +45,7 @@ spring:
   mail:
     host: localhost
     port: 2525
-    username: noreply@forsha-stg.dgstg.org 
+    username: noreply@forsha-stg.dgstg.org
     protocol: smtp
     tls: false
     properties:

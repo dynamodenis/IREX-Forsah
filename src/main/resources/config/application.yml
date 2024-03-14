@@ -17,6 +17,7 @@
 ---
 # Conditionally disable springdoc on missing api-docs profile
 spring:
+  underTest: false
   config:
     activate:
       on-profile: '!api-docs'
