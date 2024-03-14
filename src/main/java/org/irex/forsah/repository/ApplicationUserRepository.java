@@ -13,4 +13,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ApplicationUserRepository extends JpaRepository<ApplicationUser, Long> {
     public Optional<ApplicationUser> findOneByInternalUser(User pUser);
+    public Optional<ApplicationUser> findOneByToken(String pToken);
 }
