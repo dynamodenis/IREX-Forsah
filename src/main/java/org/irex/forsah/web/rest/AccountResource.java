@@ -39,7 +39,7 @@ public class AccountResource {
     public static final String CODE_USER_DISABLED_NEED_VALIDATE_MAIL  = "C07-007";
     public static final String CODE_USER_DISABLED  = "C07-009";
     public static final String CODE_USER_ACTIVE  = "C07-012";
-   
+
     private static class AccountResourceException extends RuntimeException {
 
         private AccountResourceException(String message) {
@@ -47,7 +47,7 @@ public class AccountResource {
         }
     }
 
-    @Value("${underTest:false}")
+    @Value("${spring.underTest}")
     private Boolean underTest;
 
     private final Logger log = LoggerFactory.getLogger(AccountResource.class);
@@ -58,8 +58,8 @@ public class AccountResource {
     private final MailService mailService;
 
     public AccountResource(UserRepository userRepository,
-                            ApplicationUserRepository applicationUserRepository, 
-                            UserService userService, 
+                            ApplicationUserRepository applicationUserRepository,
+                            UserService userService,
                             MailService mailService) {
         this.userRepository = userRepository;
         this.applicationUserRepository = applicationUserRepository;
@@ -72,7 +72,7 @@ public class AccountResource {
      * {@code POST  /validate-kobo-user} : validation agains our kobo server the user and his APIKey.
      *
      * @param UserNameAndKoboApiKeyVM the data user View Model.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)}, 
+     * @return the {@link ResponseEntity} with status {@code 200 (OK)},
      * or with status {@code 400 (Bad Request)} if the user and/or his APIKey are not valid,
      * or with status {@code 404 (Not Found)} if the user and/or his APIKey are not valid in Kobo's Server
      */
@@ -83,7 +83,7 @@ public class AccountResource {
         if (!pKoboUserApiKey.isComplete()) {
             String errorMsg = "To validate the user, both the username and the apiKey are required.";
             ResponseDTO response = new ResponseDTO(errorMsg, null, true);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);            
+            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
         } else {
             Boolean result = userService.validateKoboUser(pKoboUserApiKey);
 
@@ -180,8 +180,8 @@ public class AccountResource {
                     response = new ResponseDTO(resultMsg, code, false);
                     responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.OK);
                 }
-            }  
-        }      
+            }
+        }
         return responseEntity;
     }
 
