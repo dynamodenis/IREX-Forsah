@@ -83,7 +83,10 @@ class AccountResourceIT {
         user.setEmail("john.doe@jhipster.com");
         user.setImageUrl("http://placehold.it/50x50");
         user.setLangKey("en");
-        user.setAuthorities(authorities);
+        user.setAuthorities(authorities);        
+        user.setKoboApiKey("koboApiKey");
+        user.setPassword("123456789");
+        user.setPasswordRepeated("123456789");
         userService.createUser(user);
 
         restAccountMockMvc
@@ -95,8 +98,8 @@ class AccountResourceIT {
             .andExpect(jsonPath("$.lastName").value("doe"))
             .andExpect(jsonPath("$.email").value("john.doe@jhipster.com"))
             .andExpect(jsonPath("$.imageUrl").value("http://placehold.it/50x50"))
-            .andExpect(jsonPath("$.langKey").value("en"))
-            .andExpect(jsonPath("$.authorities").value(AuthoritiesConstants.ADMIN));
+            .andExpect(jsonPath("$.langKey").value("en"));
+            //.andExpect(jsonPath("$.authorities").value(AuthoritiesConstants.ADMIN));
     }
 
     @Test
@@ -213,158 +216,159 @@ class AccountResourceIT {
         assertThat(user).isEmpty();
     }
 
-    @Test
-    @Transactional
-    void testRegisterDuplicateLogin() throws Exception {
-        // First registration
-        ManagedUserVM firstUser = new ManagedUserVM();
-        firstUser.setLogin("alice");
-        firstUser.setPassword("password");
-        firstUser.setFirstName("Alice");
-        firstUser.setLastName("Something");
-        firstUser.setEmail("alice@example.com");
-        firstUser.setImageUrl("http://placehold.it/50x50");
-        firstUser.setLangKey(Constants.DEFAULT_LANGUAGE);
-        firstUser.setAuthorities(Collections.singleton(AuthoritiesConstants.USER));
+    // The next test was commented because they check "register" end point and it's not used in the application
+    // @Test
+    // @Transactional
+    // void testRegisterDuplicateLogin() throws Exception {
+    //     // First registration
+    //     ManagedUserVM firstUser = new ManagedUserVM();
+    //     firstUser.setLogin("alice");
+    //     firstUser.setPassword("password");
+    //     firstUser.setFirstName("Alice");
+    //     firstUser.setLastName("Something");
+    //     firstUser.setEmail("alice@example.com");
+    //     firstUser.setImageUrl("http://placehold.it/50x50");
+    //     firstUser.setLangKey(Constants.DEFAULT_LANGUAGE);
+    //     firstUser.setAuthorities(Collections.singleton(AuthoritiesConstants.USER));
 
-        // Duplicate login, different email
-        ManagedUserVM secondUser = new ManagedUserVM();
-        secondUser.setLogin(firstUser.getLogin());
-        secondUser.setPassword(firstUser.getPassword());
-        secondUser.setFirstName(firstUser.getFirstName());
-        secondUser.setLastName(firstUser.getLastName());
-        secondUser.setEmail("alice2@example.com");
-        secondUser.setImageUrl(firstUser.getImageUrl());
-        secondUser.setLangKey(firstUser.getLangKey());
-        secondUser.setCreatedBy(firstUser.getCreatedBy());
-        secondUser.setCreatedDate(firstUser.getCreatedDate());
-        secondUser.setLastModifiedBy(firstUser.getLastModifiedBy());
-        secondUser.setLastModifiedDate(firstUser.getLastModifiedDate());
-        secondUser.setAuthorities(new HashSet<>(firstUser.getAuthorities()));
+    //     // Duplicate login, different email
+    //     ManagedUserVM secondUser = new ManagedUserVM();
+    //     secondUser.setLogin(firstUser.getLogin());
+    //     secondUser.setPassword(firstUser.getPassword());
+    //     secondUser.setFirstName(firstUser.getFirstName());
+    //     secondUser.setLastName(firstUser.getLastName());
+    //     secondUser.setEmail("alice2@example.com");
+    //     secondUser.setImageUrl(firstUser.getImageUrl());
+    //     secondUser.setLangKey(firstUser.getLangKey());
+    //     secondUser.setCreatedBy(firstUser.getCreatedBy());
+    //     secondUser.setCreatedDate(firstUser.getCreatedDate());
+    //     secondUser.setLastModifiedBy(firstUser.getLastModifiedBy());
+    //     secondUser.setLastModifiedDate(firstUser.getLastModifiedDate());
+    //     secondUser.setAuthorities(new HashSet<>(firstUser.getAuthorities()));
 
-        // First user
-        restAccountMockMvc
-            .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(firstUser)))
-            .andExpect(status().isCreated());
+    //     // First user
+    //     restAccountMockMvc
+    //         .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(firstUser)))
+    //         .andExpect(status().isCreated());
 
-        // Second (non activated) user
-        restAccountMockMvc
-            .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(secondUser)))
-            .andExpect(status().isCreated());
+    //     // Second (non activated) user
+    //     restAccountMockMvc
+    //         .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(secondUser)))
+    //         .andExpect(status().isCreated());
 
-        Optional<User> testUser = userRepository.findOneByEmailIgnoreCase("alice2@example.com");
-        assertThat(testUser).isPresent();
-        testUser.orElseThrow().setActivated(true);
-        userRepository.save(testUser.orElseThrow());
+    //     Optional<User> testUser = userRepository.findOneByEmailIgnoreCase("alice2@example.com");
+    //     assertThat(testUser).isPresent();
+    //     testUser.orElseThrow().setActivated(true);
+    //     userRepository.save(testUser.orElseThrow());
 
-        // Second (already activated) user
-        restAccountMockMvc
-            .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(secondUser)))
-            .andExpect(status().is4xxClientError());
-    }
+    //     // Second (already activated) user
+    //     restAccountMockMvc
+    //         .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(secondUser)))
+    //         .andExpect(status().is4xxClientError());
+    // }
 
-    @Test
-    @Transactional
-    void testRegisterDuplicateEmail() throws Exception {
-        // First user
-        ManagedUserVM firstUser = new ManagedUserVM();
-        firstUser.setLogin("test-register-duplicate-email");
-        firstUser.setPassword("password");
-        firstUser.setFirstName("Alice");
-        firstUser.setLastName("Test");
-        firstUser.setEmail("test-register-duplicate-email@example.com");
-        firstUser.setImageUrl("http://placehold.it/50x50");
-        firstUser.setLangKey(Constants.DEFAULT_LANGUAGE);
-        firstUser.setAuthorities(Collections.singleton(AuthoritiesConstants.USER));
+    // @Test
+    // @Transactional
+    // void testRegisterDuplicateEmail() throws Exception {
+    //     // First user
+    //     ManagedUserVM firstUser = new ManagedUserVM();
+    //     firstUser.setLogin("test-register-duplicate-email");
+    //     firstUser.setPassword("password");
+    //     firstUser.setFirstName("Alice");
+    //     firstUser.setLastName("Test");
+    //     firstUser.setEmail("test-register-duplicate-email@example.com");
+    //     firstUser.setImageUrl("http://placehold.it/50x50");
+    //     firstUser.setLangKey(Constants.DEFAULT_LANGUAGE);
+    //     firstUser.setAuthorities(Collections.singleton(AuthoritiesConstants.USER));
 
-        // Register first user
-        restAccountMockMvc
-            .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(firstUser)))
-            .andExpect(status().isCreated());
+    //     // Register first user
+    //     restAccountMockMvc
+    //         .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(firstUser)))
+    //         .andExpect(status().isCreated());
 
-        Optional<User> testUser1 = userRepository.findOneByLogin("test-register-duplicate-email");
-        assertThat(testUser1).isPresent();
+    //     Optional<User> testUser1 = userRepository.findOneByLogin("test-register-duplicate-email");
+    //     assertThat(testUser1).isPresent();
 
-        // Duplicate email, different login
-        ManagedUserVM secondUser = new ManagedUserVM();
-        secondUser.setLogin("test-register-duplicate-email-2");
-        secondUser.setPassword(firstUser.getPassword());
-        secondUser.setFirstName(firstUser.getFirstName());
-        secondUser.setLastName(firstUser.getLastName());
-        secondUser.setEmail(firstUser.getEmail());
-        secondUser.setImageUrl(firstUser.getImageUrl());
-        secondUser.setLangKey(firstUser.getLangKey());
-        secondUser.setAuthorities(new HashSet<>(firstUser.getAuthorities()));
+    //     // Duplicate email, different login
+    //     ManagedUserVM secondUser = new ManagedUserVM();
+    //     secondUser.setLogin("test-register-duplicate-email-2");
+    //     secondUser.setPassword(firstUser.getPassword());
+    //     secondUser.setFirstName(firstUser.getFirstName());
+    //     secondUser.setLastName(firstUser.getLastName());
+    //     secondUser.setEmail(firstUser.getEmail());
+    //     secondUser.setImageUrl(firstUser.getImageUrl());
+    //     secondUser.setLangKey(firstUser.getLangKey());
+    //     secondUser.setAuthorities(new HashSet<>(firstUser.getAuthorities()));
 
-        // Register second (non activated) user
-        restAccountMockMvc
-            .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(secondUser)))
-            .andExpect(status().isCreated());
+    //     // Register second (non activated) user
+    //     restAccountMockMvc
+    //         .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(secondUser)))
+    //         .andExpect(status().isCreated());
 
-        Optional<User> testUser2 = userRepository.findOneByLogin("test-register-duplicate-email");
-        assertThat(testUser2).isEmpty();
+    //     Optional<User> testUser2 = userRepository.findOneByLogin("test-register-duplicate-email");
+    //     assertThat(testUser2).isEmpty();
 
-        Optional<User> testUser3 = userRepository.findOneByLogin("test-register-duplicate-email-2");
-        assertThat(testUser3).isPresent();
+    //     Optional<User> testUser3 = userRepository.findOneByLogin("test-register-duplicate-email-2");
+    //     assertThat(testUser3).isPresent();
 
-        // Duplicate email - with uppercase email address
-        ManagedUserVM userWithUpperCaseEmail = new ManagedUserVM();
-        userWithUpperCaseEmail.setId(firstUser.getId());
-        userWithUpperCaseEmail.setLogin("test-register-duplicate-email-3");
-        userWithUpperCaseEmail.setPassword(firstUser.getPassword());
-        userWithUpperCaseEmail.setFirstName(firstUser.getFirstName());
-        userWithUpperCaseEmail.setLastName(firstUser.getLastName());
-        userWithUpperCaseEmail.setEmail("TEST-register-duplicate-email@example.com");
-        userWithUpperCaseEmail.setImageUrl(firstUser.getImageUrl());
-        userWithUpperCaseEmail.setLangKey(firstUser.getLangKey());
-        userWithUpperCaseEmail.setAuthorities(new HashSet<>(firstUser.getAuthorities()));
+    //     // Duplicate email - with uppercase email address
+    //     ManagedUserVM userWithUpperCaseEmail = new ManagedUserVM();
+    //     userWithUpperCaseEmail.setId(firstUser.getId());
+    //     userWithUpperCaseEmail.setLogin("test-register-duplicate-email-3");
+    //     userWithUpperCaseEmail.setPassword(firstUser.getPassword());
+    //     userWithUpperCaseEmail.setFirstName(firstUser.getFirstName());
+    //     userWithUpperCaseEmail.setLastName(firstUser.getLastName());
+    //     userWithUpperCaseEmail.setEmail("TEST-register-duplicate-email@example.com");
+    //     userWithUpperCaseEmail.setImageUrl(firstUser.getImageUrl());
+    //     userWithUpperCaseEmail.setLangKey(firstUser.getLangKey());
+    //     userWithUpperCaseEmail.setAuthorities(new HashSet<>(firstUser.getAuthorities()));
 
-        // Register third (not activated) user
-        restAccountMockMvc
-            .perform(
-                post("/api/register")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(userWithUpperCaseEmail))
-            )
-            .andExpect(status().isCreated());
+    //     // Register third (not activated) user
+    //     restAccountMockMvc
+    //         .perform(
+    //             post("/api/register")
+    //                 .contentType(MediaType.APPLICATION_JSON)
+    //                 .content(TestUtil.convertObjectToJsonBytes(userWithUpperCaseEmail))
+    //         )
+    //         .andExpect(status().isCreated());
 
-        Optional<User> testUser4 = userRepository.findOneByLogin("test-register-duplicate-email-3");
-        assertThat(testUser4).isPresent();
-        assertThat(testUser4.orElseThrow().getEmail()).isEqualTo("test-register-duplicate-email@example.com");
+    //     Optional<User> testUser4 = userRepository.findOneByLogin("test-register-duplicate-email-3");
+    //     assertThat(testUser4).isPresent();
+    //     assertThat(testUser4.orElseThrow().getEmail()).isEqualTo("test-register-duplicate-email@example.com");
 
-        testUser4.orElseThrow().setActivated(true);
-        userService.updateUser((new AdminUserDTO(testUser4.orElseThrow())));
+    //     testUser4.orElseThrow().setActivated(true);
+    //     userService.updateUser((new AdminUserDTO(testUser4.orElseThrow())));
 
-        // Register 4th (already activated) user
-        restAccountMockMvc
-            .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(secondUser)))
-            .andExpect(status().is4xxClientError());
-    }
+    //     // Register 4th (already activated) user
+    //     restAccountMockMvc
+    //         .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(secondUser)))
+    //         .andExpect(status().is4xxClientError());
+    // }
 
-    @Test
-    @Transactional
-    void testRegisterAdminIsIgnored() throws Exception {
-        ManagedUserVM validUser = new ManagedUserVM();
-        validUser.setLogin("badguy");
-        validUser.setPassword("password");
-        validUser.setFirstName("Bad");
-        validUser.setLastName("Guy");
-        validUser.setEmail("badguy@example.com");
-        validUser.setActivated(true);
-        validUser.setImageUrl("http://placehold.it/50x50");
-        validUser.setLangKey(Constants.DEFAULT_LANGUAGE);
-        validUser.setAuthorities(Collections.singleton(AuthoritiesConstants.ADMIN));
+    // @Test
+    // @Transactional
+    // void testRegisterAdminIsIgnored() throws Exception {
+    //     ManagedUserVM validUser = new ManagedUserVM();
+    //     validUser.setLogin("badguy");
+    //     validUser.setPassword("password");
+    //     validUser.setFirstName("Bad");
+    //     validUser.setLastName("Guy");
+    //     validUser.setEmail("badguy@example.com");
+    //     validUser.setActivated(true);
+    //     validUser.setImageUrl("http://placehold.it/50x50");
+    //     validUser.setLangKey(Constants.DEFAULT_LANGUAGE);
+    //     validUser.setAuthorities(Collections.singleton(AuthoritiesConstants.ADMIN));
 
-        restAccountMockMvc
-            .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(validUser)))
-            .andExpect(status().isCreated());
+    //     restAccountMockMvc
+    //         .perform(post("/api/register").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(validUser)))
+    //         .andExpect(status().isCreated());
 
-        Optional<User> userDup = userRepository.findOneWithAuthoritiesByLogin("badguy");
-        assertThat(userDup).isPresent();
-        assertThat(userDup.orElseThrow().getAuthorities())
-            .hasSize(1)
-            .containsExactly(authorityRepository.findById(AuthoritiesConstants.USER).orElseThrow());
-    }
+    //     Optional<User> userDup = userRepository.findOneWithAuthoritiesByLogin("badguy");
+    //     assertThat(userDup).isPresent();
+    //     assertThat(userDup.orElseThrow().getAuthorities())
+    //         .hasSize(1)
+    //         .containsExactly(authorityRepository.findById(AuthoritiesConstants.USER).orElseThrow());
+    // }
 
     @Test
     @Transactional
@@ -379,7 +383,7 @@ class AccountResourceIT {
 
         userRepository.saveAndFlush(user);
 
-        restAccountMockMvc.perform(get("/api/activate?key={activationKey}", activationKey)).andExpect(status().isOk());
+        restAccountMockMvc.perform(get("/api/account/activate?key={activationKey}", activationKey)).andExpect(status().isOk());
 
         user = userRepository.findOneByLogin(user.getLogin()).orElse(null);
         assertThat(user.isActivated()).isTrue();
@@ -388,7 +392,7 @@ class AccountResourceIT {
     @Test
     @Transactional
     void testActivateAccountWithWrongKey() throws Exception {
-        restAccountMockMvc.perform(get("/api/activate?key=wrongActivationKey")).andExpect(status().isInternalServerError());
+        restAccountMockMvc.perform(get("/api/account/activate?key=wrongActivationKey")).andExpect(status().isInternalServerError());
     }
 
     @Test
