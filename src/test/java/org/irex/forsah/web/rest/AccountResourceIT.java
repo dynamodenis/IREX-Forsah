@@ -9,13 +9,16 @@ import java.util.*;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.irex.forsah.IntegrationTest;
 import org.irex.forsah.config.Constants;
+import org.irex.forsah.domain.ApplicationUser;
 import org.irex.forsah.domain.User;
+import org.irex.forsah.repository.ApplicationUserRepository;
 import org.irex.forsah.repository.AuthorityRepository;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.UserService;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.PasswordChangeDTO;
+import org.irex.forsah.service.dto.UserNameAndKoboApiKeyDTO;
 import org.irex.forsah.service.dto.UserRegisterDTO;
 import org.irex.forsah.web.rest.vm.KeyAndPasswordVM;
 import org.irex.forsah.web.rest.vm.ManagedUserVM;
@@ -45,6 +48,9 @@ class AccountResourceIT {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private ApplicationUserRepository applicationUserRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -215,6 +221,7 @@ class AccountResourceIT {
         Optional<User> user = userRepository.findOneByLogin("bob");
         assertThat(user).isEmpty();
     }
+
 
     // The next test was commented because they check "register" end point and it's not used in the application
     // @Test
@@ -753,5 +760,116 @@ class AccountResourceIT {
                     .content(TestUtil.convertObjectToJsonBytes(keyAndPassword))
             )
             .andExpect(status().isInternalServerError());
+    }
+
+
+    @Test
+    @WithMockUser(TEST_USER_LOGIN)
+    void testValidateKoboUser() throws Exception {
+        
+        UserNameAndKoboApiKeyDTO userNameAndKoboApiKeyDTO = new UserNameAndKoboApiKeyDTO();
+        restAccountMockMvc
+            .perform(
+                post("/api/users/validate-kobo-user")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(userNameAndKoboApiKeyDTO))
+            )
+            .andExpect(status().isBadRequest());
+
+        userNameAndKoboApiKeyDTO = new UserNameAndKoboApiKeyDTO();
+        userNameAndKoboApiKeyDTO.setUsername("username");
+        userNameAndKoboApiKeyDTO.setKey("apiKey");
+        restAccountMockMvc
+            .perform(
+                post("/api/users/validate-kobo-user")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(TestUtil.convertObjectToJsonBytes(userNameAndKoboApiKeyDTO))
+            )
+            .andExpect(status().isNotFound());        
+    }
+
+    /*
+     * 
+     *  @Test
+    @Transactional
+    @WithMockUser("save-account")
+    void testSaveAccount() throws Exception {
+        User user = new User();
+        user.setLogin("save-account");
+        user.setEmail("save-account@example.com");
+        user.setPassword(RandomStringUtils.randomAlphanumeric(60));
+        user.setActivated(true);
+        userRepository.saveAndFlush(user);
+
+        AdminUserDTO userDTO = new AdminUserDTO();
+        userDTO.setLogin("not-used");
+        userDTO.setFirstName("firstname");
+        userDTO.setLastName("lastname");
+        userDTO.setEmail("save-account@example.com");
+        userDTO.setActivated(false);
+        userDTO.setImageUrl("http://placehold.it/50x50");
+        userDTO.setLangKey(Constants.DEFAULT_LANGUAGE);
+        userDTO.setAuthorities(Collections.singleton(AuthoritiesConstants.ADMIN));
+
+        restAccountMockMvc
+            .perform(post("/api/account").contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(userDTO)))
+            .andExpect(status().isOk());
+
+        User updatedUser = userRepository.findOneWithAuthoritiesByLogin(user.getLogin()).orElse(null);
+        assertThat(updatedUser.getFirstName()).isEqualTo(userDTO.getFirstName());
+        assertThat(updatedUser.getLastName()).isEqualTo(userDTO.getLastName());
+        assertThat(updatedUser.getEmail()).isEqualTo(userDTO.getEmail());
+        assertThat(updatedUser.getLangKey()).isEqualTo(userDTO.getLangKey());
+        assertThat(updatedUser.getPassword()).isEqualTo(user.getPassword());
+        assertThat(updatedUser.getImageUrl()).isEqualTo(userDTO.getImageUrl());
+        assertThat(updatedUser.isActivated()).isTrue();
+        assertThat(updatedUser.getAuthorities()).isEmpty();
+    }
+     */
+
+     @Test
+    @Transactional
+    @WithMockUser("userCheck")
+    void testCheckUserStatus() throws Exception {
+        
+        UserRegisterDTO user = new UserRegisterDTO();
+        user.setLogin(TEST_USER_LOGIN);
+        user.setFirstName("john");
+        user.setLastName("doe");
+        user.setEmail("john.doe@jhipster.com");
+        user.setImageUrl("http://placehold.it/50x50");
+        user.setLangKey("en");       
+        user.setKoboApiKey("koboApiKey");
+        user.setPassword("123456789");
+        user.setPasswordRepeated("123456789");
+        userService.createUser(user);
+
+        restAccountMockMvc
+            .perform(get("/api/account/check-status/userNotFound").accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isNotFound());
+
+        restAccountMockMvc
+            .perform(get("/api/account/check-status/" + TEST_USER_LOGIN).accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.message").value("User does not activated and it need to validate its email!"));
+
+        User updatedUser = userRepository.findOneWithAuthoritiesByLogin(user.getLogin()).orElse(null);
+        ApplicationUser applicationUser = applicationUserRepository.findOneByInternalUser(updatedUser).orElse(null);
+        applicationUser.setEmailValidated(true);
+        applicationUserRepository.saveAndFlush(applicationUser);
+
+        restAccountMockMvc
+            .perform(get("/api/account/check-status/" + TEST_USER_LOGIN).accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.message").value("User does not activated!"));
+
+        AdminUserDTO userDTO = new AdminUserDTO(updatedUser);
+        userDTO.setActivated(true);
+        userService.updateUser(userDTO);
+    
+        restAccountMockMvc
+            .perform(get("/api/account/check-status/" + TEST_USER_LOGIN).accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.message").value("User already activated!"));
     }
 }

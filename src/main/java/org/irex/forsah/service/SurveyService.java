@@ -367,7 +367,7 @@ public class SurveyService {
             resultDto = new ResponseDTO("User not found", null, true);
             response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.NOT_FOUND);
         } else {
-            User user = appUser.get().getInternalUser();
+            User user = appUser.orElseThrow().getInternalUser();
             if (user.getLogin().equals(pUsername) == false) {
                 log.info("User found by apiKey: " + pApiKey + " but with different username. Username searched: " + pUsername + " - Username found: " + user.getLogin());
                 resultDto = new ResponseDTO("User not found", null, true);
