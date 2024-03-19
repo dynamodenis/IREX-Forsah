@@ -169,7 +169,7 @@ public class AccountResource {
                     code = code.replace("{code}", CODE_USER_DISABLED_NEED_VALIDATE_MAIL);
                     response = new ResponseDTO(resultMsg, code, true);
                     responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.OK);
-                } else if (!applicationUser.get().getEmailValidated() && !internalUser.get().isActivated()) {
+                } else if (applicationUser.get().getEmailValidated() && !internalUser.get().isActivated()) {
                     resultMsg = "User does not activated!";
                     code = code.replace("{code}", CODE_USER_DISABLED);
                     response = new ResponseDTO(resultMsg, code, true);
