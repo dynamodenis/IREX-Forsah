@@ -9,6 +9,8 @@
 # ===================================================================
 
 spring:
+  underTest: true
+
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     hikari:
@@ -33,3 +35,8 @@ spring:
       hibernate.jdbc.time_zone: UTC
       hibernate.timezone.default_storage: NORMALIZE
       hibernate.query.fail_on_pagination_over_collection_fetch: true
+
+# application:
+kobo:
+  base-url: https://kf.forsah-stg.dgstg.org/
+  token-super-admin: 6ae09c073f58d70ce2b6028236addc5f1ccdfbb3
