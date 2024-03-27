@@ -35,6 +35,7 @@ spring:
       hibernate.jdbc.time_zone: UTC
       hibernate.timezone.default_storage: NORMALIZE
       hibernate.query.fail_on_pagination_over_collection_fetch: true
+
 # application:
 kobo:
   base-url: http://127.0.0.1/api/v2/

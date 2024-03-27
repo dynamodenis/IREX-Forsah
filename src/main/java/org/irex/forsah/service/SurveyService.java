@@ -50,14 +50,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class SurveyService {
 
     private final Logger log = LoggerFactory.getLogger(SurveyService.class);
-
     private final SurveyRepository surveyRepository;
     private final InstitutionRepository institutionRepository;
     private final SurveyVersionRepository surveyVersionRepository;
     private final QuestionRepository questionRepository;
     private final QuestionOptionRepository questionOptionRepository;
     private final ApplicationUserRepository applicationUserRepository;
-
     private final String koboBaseUrl;
     private final String koboToken;
 
@@ -82,7 +80,14 @@ public class SurveyService {
     public Optional<Survey> getByIdCode(String pIdCode) {
         return surveyRepository.findByIdCode(pIdCode);
     }
-
+    /**
+     * This method retrieves a survey from a service called Kobo.
+     * It takes two parameters: an ID code for the survey and a version for the survey.
+     *
+     * @param pIdCodeSurveyKobo The ID code of the survey.
+     * @param pVersionSurvey The version of the survey.
+     * @return SurveyFromKoboDTO If the request to Kobo service is successful and the response code is between 200 and 400, it returns a SurveyFromKoboDTO object containing the survey data. If the response code is not between 200 and 400, it returns an empty SurveyFromKoboDTO object. If an exception occurs during the process, it prints the stack trace and returns an empty SurveyFromKoboDTO object.
+     */
     public SurveyFromKoboDTO getSurveyFromKobo(String pIdCodeSurveyKobo, String pVersionSurvey) {
         SurveyFromKoboDTO result = new SurveyFromKoboDTO();
         String path = "assets/" + pIdCodeSurveyKobo + "/versions/" + pVersionSurvey + "/?format=json";
@@ -91,22 +96,29 @@ public class SurveyService {
             String url = koboBaseUrl + path;
             String tokenValue = "Token " + koboToken;
             RESTServResponseDTO responseDTO = RESTService.GET(url, tokenValue);
-            
+
             if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
                 InputStream inputStream = responseDTO.getResponse();
                 ObjectMapper objectMapper = new ObjectMapper();
                 Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
-    
+
                 result = processSurveyJson(jsonMap, pIdCodeSurveyKobo);
             } else {
                 // TODO: Manage error code
-            }            
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
         return result;
     }
-
+    /**
+     * This method retrieves a survey from a service called Kobo.
+     * It takes two parameters: an ID code for the survey and a version for the survey.
+     *
+     * @param pJson The ID code of the survey.
+     * @param pIdCodeSurvey The version of the survey.
+     * @return SurveyFromKoboDTO If the request to Kobo service is successful and the response code is between 200 and 400, it returns a SurveyFromKoboDTO object containing the survey data. If the response code is not between 200 and 400, it returns an empty SurveyFromKoboDTO object. If an exception occurs during the process, it prints the stack trace and returns an empty SurveyFromKoboDTO object.
+     */
     @SuppressWarnings({"unchecked", "rawtypes"})
     private SurveyFromKoboDTO processSurveyJson(Map<String, Object> pJson, String pIdCodeSurvey) {
         SurveyFromKoboDTO surveyDto = new SurveyFromKoboDTO();
@@ -123,28 +135,28 @@ public class SurveyService {
 
         if (pJson.containsKey("content")) {
             Map<String, Object> content = (Map<String, Object>) pJson.get("content");
-            
+
             //region - Options of questions
             if (content.containsKey("choices")) {
                 Object choicesObj = content.get("choices");
                 List<Map<String, Object>> choices = (List<Map<String, Object>>) choicesObj;
 
-                for (Map<String, Object> choice : choices) {                    
+                for (Map<String, Object> choice : choices) {
                     String listName = (String) choice.get("list_name");
                     String value = (String) choice.get("name");
                     ArrayList labels = (ArrayList) choice.get("label");
-                    String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255)  : "";                   
+                    String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255)  : "";
 
                     KoboQuestionChoiceDTO dto = new KoboQuestionChoiceDTO(label, value);
                     groupedChoices.computeIfAbsent(listName, k -> new ArrayList<>()).add(dto);
                 }
             }
             //endregion
-            
+
             //region - Survey's questions
             if (content.containsKey("survey")) {
                 Object contentValue = content.get("survey");
-                
+
                 List<Map<String, Object>> surveyQuestions = (List<Map<String, Object>>) contentValue;
 
                 for (Map<String, Object> srvQuestion : surveyQuestions) {
@@ -158,7 +170,7 @@ public class SurveyService {
                             specificGroupChoices = null;
                             choiceListName = "";
                             if (srvQuestion.containsKey("select_from_list_name")) {
-                                choiceListName = (String) srvQuestion.get("select_from_list_name");    
+                                choiceListName = (String) srvQuestion.get("select_from_list_name");
                                 specificGroupChoices = groupedChoices.get(choiceListName);
                             }
 
@@ -188,7 +200,7 @@ public class SurveyService {
         }
         return false;
     }
-    
+
 
     @Transactional(rollbackFor = Exception.class)
     public Survey saveNewSurvey(SurveyFromKoboDTO pSurveyStructure) {
@@ -204,7 +216,7 @@ public class SurveyService {
                                                .orElseThrow(() -> new RuntimeException("Institution not found with name: Institution Test"));
             tmpSurvey.setInstitution(institution);
         }
-        
+
         try {
             newSurvey = surveyRepository.save(tmpSurvey);
         } catch (Exception e) {
@@ -286,7 +298,7 @@ public class SurveyService {
         } catch (Exception e) {
             // TODO: handle exception
             System.out.println("Error ocurred: " + e.toString());
-        }        
+        }
         //endregion
 
         //region - Questions
@@ -333,7 +345,7 @@ public class SurveyService {
                     .map(QuestionOption::getValue)
                     .collect(Collectors.toSet());
 
-                // We go through the options of the question from Kobo and we add the new options to the database if it does not exist. 
+                // We go through the options of the question from Kobo and we add the new options to the database if it does not exist.
                 for (KoboQuestionChoiceDTO choiceKoboDto : questionKoboWithOptDto.getChoices()) {
                     if (!optionsValueDBSet.contains(choiceKoboDto.getValue())) {
                         QuestionOption qOption = new QuestionOption();
@@ -349,14 +361,21 @@ public class SurveyService {
                         }
                     }
                 }
-            }   
+            }
         }
-        //endregion    
-        
+        //endregion
+
         return newSurveyVersion;
     }
 
-
+    /**
+     * This method retrieves surveys associated with a user from a service called Kobo.
+     * It takes two parameters: a username and an API key.
+     *
+     * @param pUsername The username of the user.
+     * @param pApiKey The API key of the user.
+     * @return ResponseEntity<ResponseDTO> If the user is found and the request to Kobo service is successful, it returns a ResponseEntity with a ResponseDTO containing the survey IDs, and an HTTP status of OK. If the user is not found or the username does not match, it returns a ResponseEntity with a ResponseDTO indicating that the user was not found, and an HTTP status of NOT_FOUND. If an exception occurs during the process, it returns a ResponseEntity with a ResponseDTO containing the exception, and an HTTP status of INTERNAL_SERVER_ERROR.
+     */
     public ResponseEntity<ResponseDTO> getSurveysByUserFromKobo(String pUsername, String pApiKey) {
         ResponseEntity<ResponseDTO> response = null;
         ResponseDTO resultDto = null;
@@ -379,18 +398,18 @@ public class SurveyService {
                     String url = koboBaseUrl + path;
                     String tokenValue = "Token " + pApiKey;
                     RESTServResponseDTO responseDTO = RESTService.GET(url, tokenValue);
-                    
+
                     if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
                         InputStream inputStream = responseDTO.getResponse();
                         ObjectMapper objectMapper = new ObjectMapper();
                         Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
-                
+
                         List<String> surveysIds = getSurveysIdFromJson(jsonMap);
                         resultDto = new ResponseDTO("", surveysIds, false);
                         response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.OK);
                     } else {}
                 } catch (Exception e) {
-                    resultDto = new ResponseDTO("Error ocurred", e, true);
+                    resultDto = new ResponseDTO("Error occurred", e, true);
                     response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.INTERNAL_SERVER_ERROR);
                 }
             }
@@ -398,10 +417,16 @@ public class SurveyService {
         return response;
     }
 
+    /**
+     * Retrieves survey IDs from a JSON object.
+     *
+     * @param  pJson  the JSON object containing survey data
+     * @return       a list of survey IDs
+     */
     @SuppressWarnings({"unchecked"})
     private List<String> getSurveysIdFromJson(Map<String, Object> pJson) {
         List<String> surveyIds = new ArrayList<>();
-        
+
         if (pJson.containsKey("count") && pJson.containsKey("results")) {
             int count = (int) pJson.get("count");
             if (count > 0) {
@@ -412,8 +437,8 @@ public class SurveyService {
                         surveyIds.add((String) form.get("uid"));
                     }
                 }
-            }            
-        }  
+            }
+        }
 
         return surveyIds;
     }

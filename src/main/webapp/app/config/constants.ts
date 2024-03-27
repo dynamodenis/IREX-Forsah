@@ -1,6 +1,10 @@
 export const AUTHORITIES = {
   ADMIN: 'ROLE_ADMIN',
   USER: 'ROLE_USER',
+  TVET_USER: 'ROLE_TVET_USER',
+  TVET_ADMIN: 'ROLE_TVET_ADMIN',
+  IREX_USER: 'ROLE_IREX_USER',
+  IREX_ADMIN: 'ROLE_IREX_ADMIN',
 };
 
 export const messages = {

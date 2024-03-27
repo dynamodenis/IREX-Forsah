@@ -3,7 +3,7 @@ import { Translate, translate, ValidatedField } from 'react-jhipster';
 import { Button, Alert, Row, Col, Form } from 'reactstrap';
 import { Link } from 'react-router-dom';
 import { type FieldError, useForm } from 'react-hook-form';
-
+import { useNavigate } from 'react-router-dom';
 
 import '../../../content/css/content.scss';
 
@@ -19,8 +19,11 @@ class ILoginFormProps {
 }
 
 const LoginForm = (props: ILoginFormProps) => {
+  const navigate = useNavigate();
+
   const login = ({ username, password, rememberMe }) => {
     props.handleLogin(username, password, rememberMe);
+    navigate('/usersHome');
   };
 
   const {
