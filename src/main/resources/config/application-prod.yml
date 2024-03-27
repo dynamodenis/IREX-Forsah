@@ -124,5 +124,5 @@ jhipster:
 
 # application:
 kobo:
-  base-url: http://kf.kobo.local/api/v2/
-  token-super-admin: 99f345c51657cc0e8eda36aa3fe6caf57eae696b
+  base-url: https://kf.forsah-stg.dgstg.org/
+  token-super-admin: 6ae09c073f58d70ce2b6028236addc5f1ccdfbb3
