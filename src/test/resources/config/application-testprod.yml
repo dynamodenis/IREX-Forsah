@@ -14,8 +14,8 @@ spring:
   datasource:
     type: com.zaxxer.hikari.HikariDataSource
     hikari:
-      poolName: Hikari
       auto-commit: false
+      poolName: Hikari
       maximum-pool-size: 1
   jpa:
     open-in-view: false
