@@ -2,14 +2,13 @@ package org.irex.forsah.web.rest;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
+
+import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
 
-import org.apache.commons.lang3.BooleanUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 import org.irex.forsah.config.Constants;
-import org.irex.forsah.domain.ApplicationUser;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
@@ -17,7 +16,6 @@ import org.irex.forsah.service.MailService;
 import org.irex.forsah.service.UserService;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.ResponseDTO;
-import org.irex.forsah.service.dto.UserRegisterDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.irex.forsah.web.rest.errors.EmailAlreadyUsedException;
 import org.irex.forsah.web.rest.errors.LoginAlreadyUsedException;
@@ -113,51 +111,24 @@ public class UserResource {
      * @throws BadRequestAlertException {@code 400 (Bad Request)} if the login or email is already in use.
      */
     @PostMapping("/users")
-    public ResponseEntity<ResponseDTO> createUser(@Valid @RequestBody UserRegisterDTO pUserDTO) throws URISyntaxException {
+    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
+    public ResponseEntity<User> createUser(@Valid @RequestBody AdminUserDTO pUserDTO) throws URISyntaxException {
         log.debug("REST request to save User : {}", pUserDTO);
-        ResponseEntity<ResponseDTO> responseEntity = null;
-        String resultMsg = "";
-        ResponseDTO response = null;
-
         if (pUserDTO.getId() != null) {
-            resultMsg = "A new user cannot already have an ID";
-            response = new ResponseDTO(resultMsg, null, true);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-
+            throw new BadRequestAlertException("A new user cannot already have an ID", "userManagement", "idexists");
+            // Lowercase the user login before comparing with database
         } else if (userRepository.findOneByLogin(pUserDTO.getLogin().toLowerCase()).isPresent()) {
-            resultMsg = "Username already used!";
-            response = new ResponseDTO(resultMsg, null, true);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-
+            throw new LoginAlreadyUsedException();
         } else if (userRepository.findOneByEmailIgnoreCase(pUserDTO.getEmail()).isPresent()) {
-            resultMsg = "Email is already in use!";
-            response = new ResponseDTO(resultMsg, null, true);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-
-        } else if (pUserDTO.getKoboApiKey() == null || pUserDTO.getKoboApiKey().isEmpty()) {
-            resultMsg = "The API Key is mandatory!";
-            response = new ResponseDTO(resultMsg, null, true);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-
-        } else if (isPasswordLengthInvalid(pUserDTO.getPassword())) {
-            resultMsg = "The password must have between 4 and 100 characters.";
-            response = new ResponseDTO(resultMsg, null, true);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-
-        } else if (!pUserDTO.getPassword().equals(pUserDTO.getPasswordRepeated())) {
-            resultMsg = "The password and its confirmation do not match!";
-            response = new ResponseDTO(resultMsg, null, true);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.BAD_REQUEST);
-
+            throw new EmailAlreadyUsedException();
         } else {
-            ApplicationUser newUser = userService.createUser(pUserDTO);
-            if ( !isUnderTesting()) {
-                mailService.sendActivationEmail(newUser.getInternalUser());
-            }
-            response = new ResponseDTO("", newUser, false);
-            responseEntity = new ResponseEntity<ResponseDTO>(response, HttpStatus.CREATED);
+            User newUser = userService.createUser(pUserDTO);
+            mailService.sendCreationEmail(newUser);
+            return ResponseEntity
+                .created(new URI("/api/admin/users/" + newUser.getLogin()))
+                .headers(HeaderUtil.createAlert(applicationName, "userManagement.created", newUser.getLogin()))
+                .body(newUser);
         }
-        return responseEntity;
     }
 
 
@@ -274,13 +245,6 @@ public class UserResource {
         return ResponseEntity.noContent().headers(HeaderUtil.createAlert(applicationName, "userManagement.deleted", login)).build();
     }
 
-    private static boolean isPasswordLengthInvalid(String pPassword) {
-        return (
-            StringUtils.isEmpty(pPassword) ||
-            pPassword.length() < UserRegisterDTO.PASSWORD_MIN_LENGTH ||
-            pPassword.length() > UserRegisterDTO.PASSWORD_MAX_LENGTH
-        );
-    }
     public boolean isUnderTesting() {
         if (underTest == null) {
             return false;

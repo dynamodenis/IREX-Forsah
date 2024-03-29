@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20240329111546-1" author="drossi">
+        <dropColumn columnName="state_id"
+                    tableName="replies"/>
+    </changeSet>
+
+    <changeSet id="20240329111546-2" author="drossi">
+        <addColumn tableName="replies">
+            <column name="locator_id" type="integer">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240329111546-3" author="drossi">
+        <addColumn tableName="replies">
+            <column name="submitter_user_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240329111546-4" author="drossi">
+        <addColumn tableName="replies">
+            <column name="institution_id" type="bigint">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240329111546-1-data" author="jhipster" context="faker">
+        <loadData
+                  file="config/liquibase/fake-data/replies.csv"
+                  separator=";"
+                  tableName="replies"
+                  usePreparedStatements="true">
+            <column name="id" type="numeric"/>
+            <column name="date" type="date"/>
+            <column name="review_date" type="date"/>
+            <column name="review_comment" type="string"/>
+            <column name="locator_id" type="numeric"/>
+            <column name="survey_id" type="numeric"/>
+            <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
+        </loadData>
+    </changeSet>
+
+</databaseChangeLog>

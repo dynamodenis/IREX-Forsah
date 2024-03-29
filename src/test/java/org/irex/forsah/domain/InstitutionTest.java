@@ -1,7 +1,6 @@
 package org.irex.forsah.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.irex.forsah.domain.ApplicationUserTestSamples.*;
 import static org.irex.forsah.domain.InstitutionTestSamples.*;
 
 import org.irex.forsah.web.rest.TestUtil;
@@ -21,17 +20,5 @@ class InstitutionTest {
 
         institution2 = getInstitutionSample2();
         assertThat(institution1).isNotEqualTo(institution2);
-    }
-
-    @Test
-    void responsibleUserTest() throws Exception {
-        Institution institution = getInstitutionRandomSampleGenerator();
-        ApplicationUser applicationUserBack = getApplicationUserRandomSampleGenerator();
-
-        institution.setResponsibleUser(applicationUserBack);
-        assertThat(institution.getResponsibleUser()).isEqualTo(applicationUserBack);
-
-        institution.responsibleUser(null);
-        assertThat(institution.getResponsibleUser()).isNull();
     }
 }

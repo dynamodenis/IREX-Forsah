@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+    
+    <!-- ChangeSet to remove the existing foreign key constraint -->
+    <changeSet id="20240328192124-1" author="drossi">
+        <dropForeignKeyConstraint baseTableName="institutions"
+                                  constraintName="fk_institutions__responsible_user_id"/>
+    </changeSet>
+
+    <!-- ChangeSet to add the new foreign key constraint pointing to jhi_user -->
+    <changeSet id="20240328192124-2" author="drossi">
+        <addForeignKeyConstraint baseColumnNames="responsible_user_id"
+                                 baseTableName="institutions"
+                                 constraintName="fk_institutions_responsible_user"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"/>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+    
+    <!-- ChangeSet to remove the existing foreign key constraint -->
+    <changeSet id="20240329112530-1" author="drossi">
+        <sql endDelimiter="/">
+            DO /
+            BEGIN
+                IF EXISTS (SELECT 1 FROM information_schema.table_constraints 
+                        WHERE constraint_name = 'fk_replies__state_id'
+                        AND table_name = 'replies'
+                        AND constraint_type = 'FOREIGN KEY') THEN
+                    ALTER TABLE replies DROP CONSTRAINT IF EXISTS fk_replies__state_id;
+                END IF;
+                
+                IF EXISTS (SELECT 1 FROM information_schema.table_constraints 
+                        WHERE constraint_name = 'fk_replies__author_user_id'
+                        AND table_name = 'replies'
+                        AND constraint_type = 'FOREIGN KEY') THEN
+                    ALTER TABLE replies DROP CONSTRAINT IF EXISTS fk_replies__author_user_id;
+                END IF;
+                
+                IF EXISTS (SELECT 1 FROM information_schema.table_constraints 
+                        WHERE constraint_name = 'fk_replies__review_user_id'
+                        AND table_name = 'replies'
+                        AND constraint_type = 'FOREIGN KEY') THEN
+                    ALTER TABLE replies DROP CONSTRAINT IF EXISTS fk_replies__review_user_id;
+                END IF;
+            END
+            /;
+        </sql>
+    </changeSet>
+
+    <!-- ChangeSet to add the new foreign key constraint pointing to jhi_user -->
+    <changeSet id="20240329112530-2" author="drossi">
+        <addForeignKeyConstraint baseColumnNames="author_user_id"
+                                 baseTableName="replies"
+                                 constraintName="fk_replies__author_user_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="review_user_id"
+                                 baseTableName="replies"
+                                 constraintName="fk_replies__review_user_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="submitter_user_id"
+                                 baseTableName="replies"
+                                 constraintName="fk_replies__submitter_user_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="jhi_user"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="institution_id"
+                                 baseTableName="replies"
+                                 constraintName="fk_replies__institution_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="institutions"
+                                 />
+    </changeSet>
+</databaseChangeLog>

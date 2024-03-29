@@ -16,7 +16,6 @@ import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.dto.AdminUserDTO;
-import org.irex.forsah.service.dto.UserRegisterDTO;
 import org.irex.forsah.service.mapper.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -39,8 +38,6 @@ class UserResourceIT {
     private static final String DEFAULT_LOGIN = "johndoe";
     private static final String UPDATED_LOGIN = "jhipster";
     private static final Long DEFAULT_ID = 1L;
-    private static final String DEFAULT_PASSWORD = "passjohndoe";
-    private static final String UPDATED_PASSWORD = "passjhipster";
     private static final String DEFAULT_EMAIL = "johndoe@localhost";
     private static final String UPDATED_EMAIL = "jhipster@localhost";
 
@@ -117,7 +114,7 @@ class UserResourceIT {
     void createUser() throws Exception {
         int databaseSizeBeforeCreate = userRepository.findAll().size();
         // Create the User
-        UserRegisterDTO user = new UserRegisterDTO();
+        AdminUserDTO user = new AdminUserDTO();
         user.setLogin(DEFAULT_LOGIN);
         user.setFirstName(DEFAULT_FIRSTNAME);
         user.setLastName(DEFAULT_LASTNAME);
@@ -125,9 +122,6 @@ class UserResourceIT {
         user.setActivated(true);
         user.setImageUrl(DEFAULT_IMAGEURL);
         user.setLangKey(DEFAULT_LANGKEY);
-        user.setKoboApiKey("koboApiKey");
-        user.setPassword(DEFAULT_PASSWORD);
-        user.setPasswordRepeated(DEFAULT_PASSWORD);
         user.setAuthorities(Collections.singleton(AuthoritiesConstants.USER));
 
         restUserMockMvc

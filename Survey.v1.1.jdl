@@ -1,0 +1,81 @@
+
+
+entity Survey (Surveys) {
+    /**
+     * 'IdCode' is the unique identifier of the survey in KoboToolbox
+     */
+    IdCode String required
+    publicLink String
+}
+
+entity SurveyVersion (SurveyVersions) {
+    version String required
+    versionDate LocalDate
+}
+
+entity Question (Questions) {
+    question String required
+    description String
+
+    /**
+     * 'koboXPath' is the unique identifier of the question in KoboToolbox
+     */
+    koboXPath String
+    koboName String
+}
+
+entity QuestionOption(QuestionOptions) {
+    name String required
+    value String required
+}
+
+entity Reply (Replies) {
+    date LocalDate required
+    reviewDate LocalDate
+    reviewComment String
+    locatorId Integer
+}
+
+entity ReplyDetails {
+    replyTxt String
+    questionXPath String
+}
+
+entity ReplyAttachment (ReplyAttachments) {
+    fileName String
+    url String
+}
+
+entity Institution (Institutions) {
+    name String required
+    comment String
+}
+
+entity Indicator (Indicators) {
+    name String required
+    code String
+    description String
+}
+
+relationship ManyToOne {
+    Question{survey required} to Survey
+    Question{indicator} to Indicator
+    Reply{survey required} to Survey
+    ReplyDetails to Reply
+    ReplyAttachment to Reply
+    ReplyDetails{question} to Question
+
+    Reply{authorUser} to User with builtInEntity
+    Reply{reviewUser} to User with builtInEntity
+
+    Institution{responsibleUser} to User with builtInEntity
+    Survey{institution} to Institution
+
+    SurveyVersion{survey required} to Survey
+
+    QuestionOption to Question
+
+    Reply{submitterUser} to User with builtInEntity
+    Reply{institution} to Institution
+
+}

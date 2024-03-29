@@ -28,8 +28,7 @@
       "Survey",
       "Question",
       "Reply",
-      "ReplyDetails",
-      "ApplicationUser"
+      "ReplyDetails"
     ],
     "feignClient": false,
     "gradleEnterpriseHost": null,

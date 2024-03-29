@@ -268,8 +268,6 @@ class InstitutionResourceIT {
         Institution partialUpdatedInstitution = new Institution();
         partialUpdatedInstitution.setId(institution.getId());
 
-        partialUpdatedInstitution.name(UPDATED_NAME).comment(UPDATED_COMMENT);
-
         restInstitutionMockMvc
             .perform(
                 patch(ENTITY_API_URL_ID, partialUpdatedInstitution.getId())
@@ -282,8 +280,8 @@ class InstitutionResourceIT {
         List<Institution> institutionList = institutionRepository.findAll();
         assertThat(institutionList).hasSize(databaseSizeBeforeUpdate);
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
-        assertThat(testInstitution.getName()).isEqualTo(UPDATED_NAME);
-        assertThat(testInstitution.getComment()).isEqualTo(UPDATED_COMMENT);
+        assertThat(testInstitution.getName()).isEqualTo(DEFAULT_NAME);
+        assertThat(testInstitution.getComment()).isEqualTo(DEFAULT_COMMENT);
     }
 
     @Test

@@ -3,6 +3,7 @@ import { IInstitution } from 'app/shared/model/institution.model';
 export interface ISurvey {
   id?: number;
   idCode?: string;
+  publicLink?: string | null;
   institution?: IInstitution | null;
 }
 

@@ -91,6 +91,10 @@ export const Survey = () => {
                   <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('idCode')} />
                 </th>
+                <th className="hand" onClick={sort('publicLink')}>
+                  <Translate contentKey="irexForsahApp.survey.publicLink">Public Link</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('publicLink')} />
+                </th>
                 <th>
                   <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
@@ -106,6 +110,7 @@ export const Survey = () => {
                     </Button>
                   </td>
                   <td>{survey.idCode}</td>
+                  <td>{survey.publicLink}</td>
                   <td>{survey.institution ? <Link to={`/institution/${survey.institution.id}`}>{survey.institution.id}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">

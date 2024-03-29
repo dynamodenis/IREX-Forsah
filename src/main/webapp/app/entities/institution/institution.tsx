@@ -113,13 +113,7 @@ export const Institution = () => {
                   </td>
                   <td>{institution.name}</td>
                   <td>{institution.comment}</td>
-                  <td>
-                    {institution.responsibleUser ? (
-                      <Link to={`/application-user/${institution.responsibleUser.id}`}>{institution.responsibleUser.internalUser.login}</Link>
-                    ) : (
-                      ''
-                    )}
-                  </td>
+                  <td>{institution.responsibleUser ? institution.responsibleUser.id : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/institution/${institution.id}`} color="info" size="sm" data-cy="entityDetailsButton">

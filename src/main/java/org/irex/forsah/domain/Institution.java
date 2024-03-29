@@ -1,6 +1,5 @@
 package org.irex.forsah.domain;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
@@ -32,7 +31,7 @@ public class Institution implements Serializable {
     private String comment;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    private ApplicationUser responsibleUser;
+    private User responsibleUser;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -75,16 +74,16 @@ public class Institution implements Serializable {
         this.comment = comment;
     }
 
-    public ApplicationUser getResponsibleUser() {
+    public User getResponsibleUser() {
         return this.responsibleUser;
     }
 
-    public void setResponsibleUser(ApplicationUser applicationUser) {
-        this.responsibleUser = applicationUser;
+    public void setResponsibleUser(User user) {
+        this.responsibleUser = user;
     }
 
-    public Institution responsibleUser(ApplicationUser applicationUser) {
-        this.setResponsibleUser(applicationUser);
+    public Institution responsibleUser(User user) {
+        this.setResponsibleUser(user);
         return this;
     }
 

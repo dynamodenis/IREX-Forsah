@@ -15,7 +15,7 @@ describe('QuestionOption e2e test', () => {
   const questionOptionPageUrlPattern = new RegExp('/question-option(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const questionOptionSample = { name: 'before sans', value: 'wildly tolerance mill' };
+  const questionOptionSample = { name: 'lighting', value: 'yowza uh-huh yet' };
 
   let questionOption;
 
@@ -159,11 +159,11 @@ describe('QuestionOption e2e test', () => {
     });
 
     it('should create an instance of QuestionOption', () => {
-      cy.get(`[data-cy="name"]`).type('lest');
-      cy.get(`[data-cy="name"]`).should('have.value', 'lest');
+      cy.get(`[data-cy="name"]`).type('strong');
+      cy.get(`[data-cy="name"]`).should('have.value', 'strong');
 
-      cy.get(`[data-cy="value"]`).type('reassuringly humanity');
-      cy.get(`[data-cy="value"]`).should('have.value', 'reassuringly humanity');
+      cy.get(`[data-cy="value"]`).type('past recreation incidentally');
+      cy.get(`[data-cy="value"]`).should('have.value', 'past recreation incidentally');
 
       cy.get(entityCreateSaveButtonSelector).click();
 

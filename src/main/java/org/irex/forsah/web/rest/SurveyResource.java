@@ -9,9 +9,6 @@ import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.SurveyRepository;
-import org.irex.forsah.service.SurveyService;
-import org.irex.forsah.service.dto.ResponseDTO;
-import org.irex.forsah.service.dto.UserNameAndKoboApiKeyDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,12 +35,9 @@ public class SurveyResource {
     private String applicationName;
 
     private final SurveyRepository surveyRepository;
-    private final SurveyService surveyService;
 
-    public SurveyResource(SurveyRepository surveyRepository, 
-                            SurveyService surveyService) {
+    public SurveyResource(SurveyRepository surveyRepository) {
         this.surveyRepository = surveyRepository;
-        this.surveyService = surveyService;
     }
 
     /**
@@ -134,6 +128,9 @@ public class SurveyResource {
                 if (survey.getIdCode() != null) {
                     existingSurvey.setIdCode(survey.getIdCode());
                 }
+                if (survey.getPublicLink() != null) {
+                    existingSurvey.setPublicLink(survey.getPublicLink());
+                }
 
                 return existingSurvey;
             })
@@ -183,15 +180,5 @@ public class SurveyResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
-    }
-
-
-    @PostMapping("/check-kobo-forms-by-user")
-    public ResponseEntity<ResponseDTO> checkKoboFormsByUser(@Valid @RequestBody UserNameAndKoboApiKeyDTO pUserDTO) throws URISyntaxException {
-        ResponseEntity<ResponseDTO> result = null;
-
-        result = surveyService.getSurveysByUserFromKobo(pUserDTO.getUsername(), pUserDTO.getApiKey());
-
-        return result;
     }
 }

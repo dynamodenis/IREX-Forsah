@@ -8,8 +8,8 @@ import { convertDateTimeFromServer, convertDateTimeToServer, displayDefaultDateT
 import { mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
-import { IApplicationUser } from 'app/shared/model/application-user.model';
-import { getEntities as getApplicationUsers } from 'app/entities/application-user/application-user.reducer';
+import { IUser } from 'app/shared/model/user.model';
+import { getUsers } from 'app/modules/administration/user-management/user-management.reducer';
 import { IInstitution } from 'app/shared/model/institution.model';
 import { getEntity, updateEntity, createEntity, reset } from './institution.reducer';
 
@@ -21,7 +21,7 @@ export const InstitutionUpdate = () => {
   const { id } = useParams<'id'>();
   const isNew = id === undefined;
 
-  const applicationUsers = useAppSelector(state => state.applicationUser.entities);
+  const users = useAppSelector(state => state.userManagement.users);
   const institutionEntity = useAppSelector(state => state.institution.entity);
   const loading = useAppSelector(state => state.institution.loading);
   const updating = useAppSelector(state => state.institution.updating);
@@ -38,7 +38,7 @@ export const InstitutionUpdate = () => {
       dispatch(getEntity(id));
     }
 
-    dispatch(getApplicationUsers({}));
+    dispatch(getUsers({}));
   }, []);
 
   useEffect(() => {
@@ -56,7 +56,7 @@ export const InstitutionUpdate = () => {
     const entity = {
       ...institutionEntity,
       ...values,
-      responsibleUser: applicationUsers.find(it => it.id.toString() === values.responsibleUser.toString()),
+      responsibleUser: users.find(it => it.id.toString() === values.responsibleUser.toString()),
     };
 
     if (isNew) {
@@ -124,10 +124,10 @@ export const InstitutionUpdate = () => {
                 type="select"
               >
                 <option value="" key="0" />
-                {applicationUsers
-                  ? applicationUsers.map(otherEntity => (
+                {users
+                  ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.internalUser.login}
+                        {otherEntity.id}
                       </option>
                     ))
                   : null}

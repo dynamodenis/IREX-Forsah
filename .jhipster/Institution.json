@@ -18,10 +18,11 @@
   "name": "Institution",
   "relationships": [
     {
-      "otherEntityName": "applicationUser",
+      "otherEntityName": "user",
       "relationshipName": "responsibleUser",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
     }
   ],
   "searchEngine": "no"

@@ -33,6 +33,9 @@ public class Survey implements Serializable {
     @Column(name = "id_code", nullable = false)
     private String idCode;
 
+    @Column(name = "public_link")
+    private String publicLink;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "responsibleUser" }, allowSetters = true)
     private Institution institution;
@@ -63,6 +66,19 @@ public class Survey implements Serializable {
 
     public void setIdCode(String idCode) {
         this.idCode = idCode;
+    }
+
+    public String getPublicLink() {
+        return this.publicLink;
+    }
+
+    public Survey publicLink(String publicLink) {
+        this.setPublicLink(publicLink);
+        return this;
+    }
+
+    public void setPublicLink(String publicLink) {
+        this.publicLink = publicLink;
     }
 
     public Institution getInstitution() {
@@ -103,6 +119,7 @@ public class Survey implements Serializable {
         return "Survey{" +
             "id=" + getId() +
             ", idCode='" + getIdCode() + "'" +
+            ", publicLink='" + getPublicLink() + "'" +
             "}";
     }
 }

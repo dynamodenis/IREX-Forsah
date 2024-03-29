@@ -113,6 +113,13 @@ export const SurveyUpdate = () => {
                 <Translate contentKey="irexForsahApp.survey.help.idCode" />
               </UncontrolledTooltip>
               <ValidatedField
+                label={translate('irexForsahApp.survey.publicLink')}
+                id="survey-publicLink"
+                name="publicLink"
+                data-cy="publicLink"
+                type="text"
+              />
+              <ValidatedField
                 id="survey-institution"
                 name="institution"
                 data-cy="institution"

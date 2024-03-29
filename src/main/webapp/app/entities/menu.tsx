@@ -22,9 +22,6 @@ const EntitiesMenu = () => {
       <MenuItem icon="asterisk" to="/reply-details">
         <Translate contentKey="global.menu.entities.replyDetails" />
       </MenuItem>
-      <MenuItem icon="asterisk" to="/application-user">
-        <Translate contentKey="global.menu.entities.applicationUser" />
-      </MenuItem>
       <MenuItem icon="asterisk" to="/institution">
         <Translate contentKey="global.menu.entities.institution" />
       </MenuItem>

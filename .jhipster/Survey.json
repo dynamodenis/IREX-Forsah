@@ -10,6 +10,10 @@
       "fieldName": "idCode",
       "fieldType": "String",
       "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "publicLink",
+      "fieldType": "String"
     }
   ],
   "name": "Survey",

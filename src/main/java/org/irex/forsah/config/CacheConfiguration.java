@@ -54,7 +54,6 @@ public class CacheConfiguration {
             createCache(cm, org.irex.forsah.domain.Reply.class.getName());
             createCache(cm, org.irex.forsah.domain.Reply.class.getName() + ".replyDetails");
             createCache(cm, org.irex.forsah.domain.ReplyDetails.class.getName());
-            createCache(cm, org.irex.forsah.domain.ApplicationUser.class.getName());
             createCache(cm, org.irex.forsah.domain.Question.class.getName() + ".possibleValues");
             createCache(cm, org.irex.forsah.domain.Institution.class.getName());
             createCache(cm, org.irex.forsah.domain.SurveyVersion.class.getName());

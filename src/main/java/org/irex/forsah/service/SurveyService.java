@@ -15,31 +15,24 @@ import java.util.stream.Collectors;
 
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyVersion;
-import org.irex.forsah.domain.User;
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
-import org.irex.forsah.domain.ApplicationUser;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.domain.QuestionOption;
 import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.repository.SurveyVersionRepository;
-import org.irex.forsah.repository.ApplicationUserRepository;
 import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.QuestionOptionRepository;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.service.dto.KoboQuestionChoiceDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
-import org.irex.forsah.service.dto.ResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
 import org.irex.forsah.service.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 
@@ -55,7 +48,6 @@ public class SurveyService {
     private final SurveyVersionRepository surveyVersionRepository;
     private final QuestionRepository questionRepository;
     private final QuestionOptionRepository questionOptionRepository;
-    private final ApplicationUserRepository applicationUserRepository;
     private final String koboBaseUrl;
     private final String koboToken;
 
@@ -64,7 +56,6 @@ public class SurveyService {
                          SurveyVersionRepository surveyVersionRepository,
                          QuestionRepository questionRepository,
                          QuestionOptionRepository questionOptionRepository,
-                         ApplicationUserRepository applicationUserRepository,
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
                          @Value("${kobo.token-super-admin}") String pKoboToken) {
         this.surveyRepository = surveyRepository;
@@ -72,7 +63,6 @@ public class SurveyService {
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
         this.questionOptionRepository = questionOptionRepository;
-        this.applicationUserRepository = applicationUserRepository;
         koboBaseUrl = pKoboBaseUrl;
         koboToken = pKoboToken;
     }
@@ -366,81 +356,6 @@ public class SurveyService {
         //endregion
 
         return newSurveyVersion;
-    }
-
-    /**
-     * This method retrieves surveys associated with a user from a service called Kobo.
-     * It takes two parameters: a username and an API key.
-     *
-     * @param pUsername The username of the user.
-     * @param pApiKey The API key of the user.
-     * @return ResponseEntity<ResponseDTO> If the user is found and the request to Kobo service is successful, it returns a ResponseEntity with a ResponseDTO containing the survey IDs, and an HTTP status of OK. If the user is not found or the username does not match, it returns a ResponseEntity with a ResponseDTO indicating that the user was not found, and an HTTP status of NOT_FOUND. If an exception occurs during the process, it returns a ResponseEntity with a ResponseDTO containing the exception, and an HTTP status of INTERNAL_SERVER_ERROR.
-     */
-    public ResponseEntity<ResponseDTO> getSurveysByUserFromKobo(String pUsername, String pApiKey) {
-        ResponseEntity<ResponseDTO> response = null;
-        ResponseDTO resultDto = null;
-
-        Optional<ApplicationUser> appUser = applicationUserRepository.findOneByToken(pApiKey);
-        if (appUser.isPresent() == false) {
-            log.info("User not found by apiKey: " + pApiKey);
-            resultDto = new ResponseDTO("User not found", null, true);
-            response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.NOT_FOUND);
-        } else {
-            User user = appUser.orElseThrow().getInternalUser();
-            if (user.getLogin().equals(pUsername) == false) {
-                log.info("User found by apiKey: " + pApiKey + " but with different username. Username searched: " + pUsername + " - Username found: " + user.getLogin());
-                resultDto = new ResponseDTO("User not found", null, true);
-                response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.NOT_FOUND);
-            } else {
-                String path = "assets/?format=json";
-
-                try {
-                    String url = koboBaseUrl + path;
-                    String tokenValue = "Token " + pApiKey;
-                    RESTServResponseDTO responseDTO = RESTService.GET(url, tokenValue);
-
-                    if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
-                        InputStream inputStream = responseDTO.getResponse();
-                        ObjectMapper objectMapper = new ObjectMapper();
-                        Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
-
-                        List<String> surveysIds = getSurveysIdFromJson(jsonMap);
-                        resultDto = new ResponseDTO("", surveysIds, false);
-                        response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.OK);
-                    } else {}
-                } catch (Exception e) {
-                    resultDto = new ResponseDTO("Error occurred", e, true);
-                    response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.INTERNAL_SERVER_ERROR);
-                }
-            }
-        }
-        return response;
-    }
-
-    /**
-     * Retrieves survey IDs from a JSON object.
-     *
-     * @param  pJson  the JSON object containing survey data
-     * @return       a list of survey IDs
-     */
-    @SuppressWarnings({"unchecked"})
-    private List<String> getSurveysIdFromJson(Map<String, Object> pJson) {
-        List<String> surveyIds = new ArrayList<>();
-
-        if (pJson.containsKey("count") && pJson.containsKey("results")) {
-            int count = (int) pJson.get("count");
-            if (count > 0) {
-                List<Map<String, Object>> forms = (List<Map<String, Object>>) pJson.get("results");
-
-                for (Map<String, Object> form : forms) {
-                    if (form.containsKey("uid")) {
-                        surveyIds.add((String) form.get("uid"));
-                    }
-                }
-            }
-        }
-
-        return surveyIds;
     }
 
     //region Survey Version

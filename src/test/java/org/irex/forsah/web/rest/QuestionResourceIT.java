@@ -315,7 +315,7 @@ class QuestionResourceIT {
         Question partialUpdatedQuestion = new Question();
         partialUpdatedQuestion.setId(question.getId());
 
-        partialUpdatedQuestion.question(UPDATED_QUESTION);
+        partialUpdatedQuestion.description(UPDATED_DESCRIPTION).koboXPath(UPDATED_KOBO_X_PATH);
 
         restQuestionMockMvc
             .perform(
@@ -329,9 +329,9 @@ class QuestionResourceIT {
         List<Question> questionList = questionRepository.findAll();
         assertThat(questionList).hasSize(databaseSizeBeforeUpdate);
         Question testQuestion = questionList.get(questionList.size() - 1);
-        assertThat(testQuestion.getQuestion()).isEqualTo(UPDATED_QUESTION);
-        assertThat(testQuestion.getDescription()).isEqualTo(DEFAULT_DESCRIPTION);
-        assertThat(testQuestion.getKoboXPath()).isEqualTo(DEFAULT_KOBO_X_PATH);
+        assertThat(testQuestion.getQuestion()).isEqualTo(DEFAULT_QUESTION);
+        assertThat(testQuestion.getDescription()).isEqualTo(UPDATED_DESCRIPTION);
+        assertThat(testQuestion.getKoboXPath()).isEqualTo(UPDATED_KOBO_X_PATH);
         assertThat(testQuestion.getKoboName()).isEqualTo(DEFAULT_KOBO_NAME);
     }
 

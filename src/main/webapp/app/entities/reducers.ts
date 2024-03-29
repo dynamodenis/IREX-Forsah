@@ -3,7 +3,6 @@ import survey from 'app/entities/survey/survey.reducer';
 import question from 'app/entities/question/question.reducer';
 import reply from 'app/entities/reply/reply.reducer';
 import replyDetails from 'app/entities/reply-details/reply-details.reducer';
-import applicationUser from 'app/entities/application-user/application-user.reducer';
 import institution from 'app/entities/institution/institution.reducer';
 import surveyVersion from 'app/entities/survey-version/survey-version.reducer';
 import indicator from 'app/entities/indicator/indicator.reducer';
@@ -17,7 +16,6 @@ const entitiesReducers = {
   question,
   reply,
   replyDetails,
-  applicationUser,
   institution,
   surveyVersion,
   indicator,

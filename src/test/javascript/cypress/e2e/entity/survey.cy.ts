@@ -15,7 +15,7 @@ describe('Survey e2e test', () => {
   const surveyPageUrlPattern = new RegExp('/survey(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const surveySample = { idCode: 'choice eventually' };
+  const surveySample = { idCode: 'meh blind' };
 
   let survey;
 
@@ -159,8 +159,11 @@ describe('Survey e2e test', () => {
     });
 
     it('should create an instance of Survey', () => {
-      cy.get(`[data-cy="idCode"]`).type('up');
-      cy.get(`[data-cy="idCode"]`).should('have.value', 'up');
+      cy.get(`[data-cy="idCode"]`).type('apud really intently');
+      cy.get(`[data-cy="idCode"]`).should('have.value', 'apud really intently');
+
+      cy.get(`[data-cy="publicLink"]`).type('gee sadly');
+      cy.get(`[data-cy="publicLink"]`).should('have.value', 'gee sadly');
 
       cy.get(entityCreateSaveButtonSelector).click();
 

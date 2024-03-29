@@ -1,10 +1,10 @@
-import { IApplicationUser } from 'app/shared/model/application-user.model';
+import { IUser } from 'app/shared/model/user.model';
 
 export interface IInstitution {
   id?: number;
   name?: string;
   comment?: string | null;
-  responsibleUser?: IApplicationUser | null;
+  responsibleUser?: IUser | null;
 }
 
 export const defaultValue: Readonly<IInstitution> = {};

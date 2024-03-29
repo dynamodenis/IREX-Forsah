@@ -15,7 +15,7 @@ describe('Indicator e2e test', () => {
   const indicatorPageUrlPattern = new RegExp('/indicator(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const indicatorSample = { name: 'qua elated profess' };
+  const indicatorSample = { name: 'weekend towards' };
 
   let indicator;
 
@@ -159,14 +159,14 @@ describe('Indicator e2e test', () => {
     });
 
     it('should create an instance of Indicator', () => {
-      cy.get(`[data-cy="name"]`).type('unnecessarily known quaintly');
-      cy.get(`[data-cy="name"]`).should('have.value', 'unnecessarily known quaintly');
+      cy.get(`[data-cy="name"]`).type('wall plump');
+      cy.get(`[data-cy="name"]`).should('have.value', 'wall plump');
 
-      cy.get(`[data-cy="code"]`).type('er oversell');
-      cy.get(`[data-cy="code"]`).should('have.value', 'er oversell');
+      cy.get(`[data-cy="code"]`).type('which');
+      cy.get(`[data-cy="code"]`).should('have.value', 'which');
 
-      cy.get(`[data-cy="description"]`).type('for skeletal below');
-      cy.get(`[data-cy="description"]`).should('have.value', 'for skeletal below');
+      cy.get(`[data-cy="description"]`).type('boohoo bah');
+      cy.get(`[data-cy="description"]`).should('have.value', 'boohoo bah');
 
       cy.get(entityCreateSaveButtonSelector).click();
 
