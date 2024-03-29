@@ -56,7 +56,7 @@ export const SurveyUpdate = () => {
     const entity = {
       ...surveyEntity,
       ...values,
-      institution: institutions.find(it => it.id.toString() === values.institution.toString()),
+      institutions: mapIdList(values.institutions),
     };
 
     if (isNew) {
@@ -71,7 +71,7 @@ export const SurveyUpdate = () => {
       ? {}
       : {
           ...surveyEntity,
-          institution: surveyEntity?.institution?.id,
+          institutions: surveyEntity?.institutions?.map(e => e.id.toString()),
         };
 
   return (
@@ -120,11 +120,12 @@ export const SurveyUpdate = () => {
                 type="text"
               />
               <ValidatedField
-                id="survey-institution"
-                name="institution"
-                data-cy="institution"
                 label={translate('irexForsahApp.survey.institution')}
+                id="survey-institution"
+                data-cy="institution"
                 type="select"
+                multiple
+                name="institutions"
               >
                 <option value="" key="0" />
                 {institutions

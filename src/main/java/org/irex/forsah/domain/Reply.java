@@ -42,7 +42,7 @@ public class Reply implements Serializable {
 
     @ManyToOne(optional = false)
     @NotNull
-    @JsonIgnoreProperties(value = { "institution" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
     @ManyToOne(fetch = FetchType.LAZY)
@@ -55,7 +55,7 @@ public class Reply implements Serializable {
     private User submitterUser;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "responsibleUser" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
     private Institution institution;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "reply")

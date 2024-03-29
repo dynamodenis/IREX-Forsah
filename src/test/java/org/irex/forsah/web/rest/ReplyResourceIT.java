@@ -501,7 +501,7 @@ class ReplyResourceIT {
 
         Survey survey = new Survey();
         survey.setIdCode(formID);
-        survey.setInstitution(institution);
+        //survey.setInstitution(institution);
         surveyRepository.saveAndFlush(survey);
 
         SurveyVersion version = new SurveyVersion();

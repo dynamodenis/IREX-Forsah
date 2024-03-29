@@ -1,4 +1,3 @@
-import replyState from 'app/entities/reply-state/reply-state.reducer';
 import survey from 'app/entities/survey/survey.reducer';
 import question from 'app/entities/question/question.reducer';
 import reply from 'app/entities/reply/reply.reducer';
@@ -11,7 +10,6 @@ import questionOption from 'app/entities/question-option/question-option.reducer
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
 
 const entitiesReducers = {
-  replyState,
   survey,
   question,
   reply,

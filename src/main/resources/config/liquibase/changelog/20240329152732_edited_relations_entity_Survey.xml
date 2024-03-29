@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+  
+    <changeSet id="20240329152732-1-relations" author="drossi">
+        <sql endDelimiter="$$">
+            DO $$
+            BEGIN
+                IF EXISTS (SELECT 1 FROM information_schema.table_constraints 
+                        WHERE constraint_name = 'fk_surveys__institution_id'
+                        AND table_name = 'surveys'
+                        AND constraint_type = 'FOREIGN KEY') THEN
+                    ALTER TABLE surveys DROP CONSTRAINT IF EXISTS fk_surveys__institution_id;
+                END IF;
+            END
+            $$;
+        </sql>
+    </changeSet>
+
+
+    <changeSet id="20240329152732-2-relations" author="drossi">
+        <createTable tableName="rel_surveys__institution">
+            <column name="institution_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="surveys_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey columnNames="surveys_id, institution_id" tableName="rel_surveys__institution"/>
+    </changeSet>
+
+
+    <changeSet id="20240329152732-3-relations" author="drossi">
+        <addForeignKeyConstraint baseColumnNames="surveys_id"
+                                 baseTableName="rel_surveys__institution"
+                                 constraintName="fk_rel_surveys__institution__surveys_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="surveys"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="institution_id"
+                                 baseTableName="rel_surveys__institution"
+                                 constraintName="fk_rel_surveys__institution__institution_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="institutions"
+                                 />
+    </changeSet>
+
+
+
+</databaseChangeLog>

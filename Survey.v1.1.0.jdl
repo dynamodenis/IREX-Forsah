@@ -13,6 +13,10 @@ entity SurveyVersion (SurveyVersions) {
     versionDate LocalDate
 }
 
+entity SurveyToDo (SurveyToDos) {
+    status String required
+}
+
 entity Question (Questions) {
     question String required
     description String
@@ -68,9 +72,6 @@ relationship ManyToOne {
     Reply{authorUser} to User with builtInEntity
     Reply{reviewUser} to User with builtInEntity
 
-    Institution{responsibleUser} to User with builtInEntity
-    Survey{institution} to Institution
-
     SurveyVersion{survey required} to Survey
 
     QuestionOption to Question
@@ -78,4 +79,12 @@ relationship ManyToOne {
     Reply{submitterUser} to User with builtInEntity
     Reply{institution} to Institution
 
+    SurveyToDo{survey} to Survey
+    SurveyToDo{institution} to Institution
+    SurveyToDo{reply} to Reply
+}
+
+relationship ManyToMany {
+    Institution to User with builtInEntity
+    Survey to Institution
 }

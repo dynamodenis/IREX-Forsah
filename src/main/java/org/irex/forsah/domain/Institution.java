@@ -1,8 +1,11 @@
 package org.irex.forsah.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -30,8 +33,19 @@ public class Institution implements Serializable {
     @Column(name = "comment")
     private String comment;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    private User responsibleUser;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "rel_institutions__user",
+        joinColumns = @JoinColumn(name = "institutions_id"),
+        inverseJoinColumns = @JoinColumn(name = "user_id")
+    )
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    private Set<User> users = new HashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY, mappedBy = "institutions")
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
+    private Set<Survey> surveys = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -74,16 +88,57 @@ public class Institution implements Serializable {
         this.comment = comment;
     }
 
-    public User getResponsibleUser() {
-        return this.responsibleUser;
+    public Set<User> getUsers() {
+        return this.users;
     }
 
-    public void setResponsibleUser(User user) {
-        this.responsibleUser = user;
+    public void setUsers(Set<User> users) {
+        this.users = users;
     }
 
-    public Institution responsibleUser(User user) {
-        this.setResponsibleUser(user);
+    public Institution users(Set<User> users) {
+        this.setUsers(users);
+        return this;
+    }
+
+    public Institution addUser(User user) {
+        this.users.add(user);
+        return this;
+    }
+
+    public Institution removeUser(User user) {
+        this.users.remove(user);
+        return this;
+    }
+
+    public Set<Survey> getSurveys() {
+        return this.surveys;
+    }
+
+    public void setSurveys(Set<Survey> surveys) {
+        if (this.surveys != null) {
+            this.surveys.forEach(i -> i.removeInstitution(this));
+        }
+        if (surveys != null) {
+            surveys.forEach(i -> i.addInstitution(this));
+        }
+        this.surveys = surveys;
+    }
+
+    public Institution surveys(Set<Survey> surveys) {
+        this.setSurveys(surveys);
+        return this;
+    }
+
+    public Institution addSurvey(Survey survey) {
+        this.surveys.add(survey);
+        survey.getInstitutions().add(this);
+        return this;
+    }
+
+    public Institution removeSurvey(Survey survey) {
+        this.surveys.remove(survey);
+        survey.getInstitutions().remove(this);
         return this;
     }
 

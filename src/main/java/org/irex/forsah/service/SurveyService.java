@@ -16,12 +16,10 @@ import java.util.stream.Collectors;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyVersion;
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
-import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.domain.QuestionOption;
 import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.repository.SurveyVersionRepository;
-import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.QuestionOptionRepository;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.service.dto.KoboQuestionChoiceDTO;
@@ -44,7 +42,6 @@ public class SurveyService {
 
     private final Logger log = LoggerFactory.getLogger(SurveyService.class);
     private final SurveyRepository surveyRepository;
-    private final InstitutionRepository institutionRepository;
     private final SurveyVersionRepository surveyVersionRepository;
     private final QuestionRepository questionRepository;
     private final QuestionOptionRepository questionOptionRepository;
@@ -52,14 +49,12 @@ public class SurveyService {
     private final String koboToken;
 
     public SurveyService(SurveyRepository surveyRepository,
-                         InstitutionRepository institutionRepository,
                          SurveyVersionRepository surveyVersionRepository,
                          QuestionRepository questionRepository,
                          QuestionOptionRepository questionOptionRepository,
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
                          @Value("${kobo.token-super-admin}") String pKoboToken) {
         this.surveyRepository = surveyRepository;
-        this.institutionRepository = institutionRepository;
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
         this.questionOptionRepository = questionOptionRepository;
@@ -199,13 +194,6 @@ public class SurveyService {
 
         //region - Survey
         tmpSurvey.setIdCode(pSurveyStructure.getSurveyId());
-
-        Institution institution;
-        if (pSurveyStructure.getInstitutionName() == null || pSurveyStructure.getInstitutionName() == "") {
-            institution = institutionRepository.findByName("Institution Test")
-                                               .orElseThrow(() -> new RuntimeException("Institution not found with name: Institution Test"));
-            tmpSurvey.setInstitution(institution);
-        }
 
         try {
             newSurvey = surveyRepository.save(tmpSurvey);

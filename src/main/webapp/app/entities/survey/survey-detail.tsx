@@ -49,7 +49,16 @@ export const SurveyDetail = () => {
           <dt>
             <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate>
           </dt>
-          <dd>{surveyEntity.institution ? surveyEntity.institution.id : ''}</dd>
+          <dd>
+            {surveyEntity.institutions
+              ? surveyEntity.institutions.map((val, i) => (
+                  <span key={val.id}>
+                    <a>{val.id}</a>
+                    {surveyEntity.institutions && i === surveyEntity.institutions.length - 1 ? '' : ', '}
+                  </span>
+                ))
+              : null}
+          </dd>
         </dl>
         <Button tag={Link} to="/survey" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

@@ -3,7 +3,6 @@ import { Route } from 'react-router-dom';
 
 import ErrorBoundaryRoutes from 'app/shared/error/error-boundary-routes';
 
-import ReplyState from './reply-state';
 import Survey from './survey';
 import Question from './question';
 import Reply from './reply';
@@ -20,7 +19,6 @@ export default () => {
     <div>
       <ErrorBoundaryRoutes>
         {/* prettier-ignore */}
-        <Route path="reply-state/*" element={<ReplyState />} />
         <Route path="survey/*" element={<Survey />} />
         <Route path="question/*" element={<Question />} />
         <Route path="reply/*" element={<Reply />} />

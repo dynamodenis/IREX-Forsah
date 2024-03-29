@@ -34,7 +34,7 @@ public class SurveyVersion implements Serializable {
 
     @ManyToOne(optional = false)
     @NotNull
-    @JsonIgnoreProperties(value = { "institution" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here

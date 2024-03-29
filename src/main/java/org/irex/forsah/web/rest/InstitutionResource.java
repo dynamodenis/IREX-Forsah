@@ -145,12 +145,19 @@ public class InstitutionResource {
     /**
      * {@code GET  /institutions} : get all the institutions.
      *
+     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of institutions in body.
      */
     @GetMapping("")
-    public List<Institution> getAllInstitutions() {
+    public List<Institution> getAllInstitutions(
+        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload
+    ) {
         log.debug("REST request to get all Institutions");
-        return institutionRepository.findAll();
+        if (eagerload) {
+            return institutionRepository.findAllWithEagerRelationships();
+        } else {
+            return institutionRepository.findAll();
+        }
     }
 
     /**
@@ -162,7 +169,7 @@ public class InstitutionResource {
     @GetMapping("/{id}")
     public ResponseEntity<Institution> getInstitution(@PathVariable("id") Long id) {
         log.debug("REST request to get Institution : {}", id);
-        Optional<Institution> institution = institutionRepository.findById(id);
+        Optional<Institution> institution = institutionRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(institution);
     }
 

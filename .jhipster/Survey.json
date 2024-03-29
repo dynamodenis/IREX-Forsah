@@ -20,9 +20,10 @@
   "relationships": [
     {
       "otherEntityName": "institution",
+      "otherEntityRelationshipName": "survey",
       "relationshipName": "institution",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-many"
     }
   ],
   "searchEngine": "no"

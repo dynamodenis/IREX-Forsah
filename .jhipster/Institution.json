@@ -19,10 +19,18 @@
   "relationships": [
     {
       "otherEntityName": "user",
-      "relationshipName": "responsibleUser",
+      "otherEntityRelationshipName": "institution",
+      "relationshipName": "user",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one",
+      "relationshipType": "many-to-many",
       "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "survey",
+      "otherEntityRelationshipName": "institution",
+      "relationshipName": "survey",
+      "relationshipSide": "right",
+      "relationshipType": "many-to-many"
     }
   ],
   "searchEngine": "no"

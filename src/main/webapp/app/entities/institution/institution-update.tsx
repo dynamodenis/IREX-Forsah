@@ -10,6 +10,8 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { IUser } from 'app/shared/model/user.model';
 import { getUsers } from 'app/modules/administration/user-management/user-management.reducer';
+import { ISurvey } from 'app/shared/model/survey.model';
+import { getEntities as getSurveys } from 'app/entities/survey/survey.reducer';
 import { IInstitution } from 'app/shared/model/institution.model';
 import { getEntity, updateEntity, createEntity, reset } from './institution.reducer';
 
@@ -22,6 +24,7 @@ export const InstitutionUpdate = () => {
   const isNew = id === undefined;
 
   const users = useAppSelector(state => state.userManagement.users);
+  const surveys = useAppSelector(state => state.survey.entities);
   const institutionEntity = useAppSelector(state => state.institution.entity);
   const loading = useAppSelector(state => state.institution.loading);
   const updating = useAppSelector(state => state.institution.updating);
@@ -39,6 +42,7 @@ export const InstitutionUpdate = () => {
     }
 
     dispatch(getUsers({}));
+    dispatch(getSurveys({}));
   }, []);
 
   useEffect(() => {
@@ -56,7 +60,7 @@ export const InstitutionUpdate = () => {
     const entity = {
       ...institutionEntity,
       ...values,
-      responsibleUser: users.find(it => it.id.toString() === values.responsibleUser.toString()),
+      users: mapIdList(values.users),
     };
 
     if (isNew) {
@@ -71,7 +75,7 @@ export const InstitutionUpdate = () => {
       ? {}
       : {
           ...institutionEntity,
-          responsibleUser: institutionEntity?.responsibleUser?.id,
+          users: institutionEntity?.users?.map(e => e.id.toString()),
         };
 
   return (
@@ -117,11 +121,12 @@ export const InstitutionUpdate = () => {
                 type="text"
               />
               <ValidatedField
-                id="institution-responsibleUser"
-                name="responsibleUser"
-                data-cy="responsibleUser"
-                label={translate('irexForsahApp.institution.responsibleUser')}
+                label={translate('irexForsahApp.institution.user')}
+                id="institution-user"
+                data-cy="user"
                 type="select"
+                multiple
+                name="users"
               >
                 <option value="" key="0" />
                 {users

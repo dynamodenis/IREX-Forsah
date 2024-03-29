@@ -15,13 +15,6 @@
                                  referencedTableName="surveys"
                                  />
 
-        <addForeignKeyConstraint baseColumnNames="state_id"
-                                 baseTableName="replies"
-                                 constraintName="fk_replies__state_id"
-                                 referencedColumnNames="id"
-                                 referencedTableName="reply_states"
-                                 />
-
         <addForeignKeyConstraint baseColumnNames="author_user_id"
                                  baseTableName="replies"
                                  constraintName="fk_replies__author_user_id"

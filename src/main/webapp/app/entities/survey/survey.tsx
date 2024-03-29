@@ -111,7 +111,16 @@ export const Survey = () => {
                   </td>
                   <td>{survey.idCode}</td>
                   <td>{survey.publicLink}</td>
-                  <td>{survey.institution ? <Link to={`/institution/${survey.institution.id}`}>{survey.institution.id}</Link> : ''}</td>
+                  <td>
+                    {survey.institutions
+                      ? survey.institutions.map((val, j) => (
+                          <span key={j}>
+                            <Link to={`/institution/${val.id}`}>{val.id}</Link>
+                            {j === survey.institutions.length - 1 ? '' : ', '}
+                          </span>
+                        ))
+                      : null}
+                  </td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/survey/${survey.id}`} color="info" size="sm" data-cy="entityDetailsButton">

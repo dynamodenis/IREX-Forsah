@@ -4,7 +4,7 @@ export interface ISurvey {
   id?: number;
   idCode?: string;
   publicLink?: string | null;
-  institution?: IInstitution | null;
+  institutions?: IInstitution[] | null;
 }
 
 export const defaultValue: Readonly<ISurvey> = {};

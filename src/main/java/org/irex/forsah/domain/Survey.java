@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -36,9 +38,15 @@ public class Survey implements Serializable {
     @Column(name = "public_link")
     private String publicLink;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "responsibleUser" }, allowSetters = true)
-    private Institution institution;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "rel_surveys__institution",
+        joinColumns = @JoinColumn(name = "surveys_id"),
+        inverseJoinColumns = @JoinColumn(name = "institution_id")
+    )
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
+    private Set<Institution> institutions = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -81,16 +89,26 @@ public class Survey implements Serializable {
         this.publicLink = publicLink;
     }
 
-    public Institution getInstitution() {
-        return this.institution;
+    public Set<Institution> getInstitutions() {
+        return this.institutions;
     }
 
-    public void setInstitution(Institution institution) {
-        this.institution = institution;
+    public void setInstitutions(Set<Institution> institutions) {
+        this.institutions = institutions;
     }
 
-    public Survey institution(Institution institution) {
-        this.setInstitution(institution);
+    public Survey institutions(Set<Institution> institutions) {
+        this.setInstitutions(institutions);
+        return this;
+    }
+
+    public Survey addInstitution(Institution institution) {
+        this.institutions.add(institution);
+        return this;
+    }
+
+    public Survey removeInstitution(Institution institution) {
+        this.institutions.remove(institution);
         return this;
     }
 

@@ -3,16 +3,30 @@ package org.irex.forsah.repository;
 import java.util.List;
 import java.util.Optional;
 import org.irex.forsah.domain.Institution;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
 
 /**
  * Spring Data JPA repository for the Institution entity.
+ *
+ * When extending this class, extend InstitutionRepositoryWithBagRelationships too.
+ * For more information refer to https://github.com/jhipster/generator-jhipster/issues/17990.
  */
-@SuppressWarnings("unused")
 @Repository
-public interface InstitutionRepository extends JpaRepository<Institution, Long> {
-    @Query("select institution from Institution institution where institution.responsibleUser.login = ?#{authentication.name}")
-    List<Institution> findByResponsibleUserIsCurrentUser();
+public interface InstitutionRepository extends InstitutionRepositoryWithBagRelationships, JpaRepository<Institution, Long> {
+    default Optional<Institution> findOneWithEagerRelationships(Long id) {
+        return this.fetchBagRelationships(this.findById(id));
+    }
+
+    default List<Institution> findAllWithEagerRelationships() {
+        return this.fetchBagRelationships(this.findAll());
+    }
+
+    default Page<Institution> findAllWithEagerRelationships(Pageable pageable) {
+        return this.fetchBagRelationships(this.findAll(pageable));
+    }
+    
     Optional<Institution> findByName(String name);
 }

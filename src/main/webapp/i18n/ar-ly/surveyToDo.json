@@ -1,0 +1,27 @@
+{
+  "irexForsahApp": {
+    "surveyToDo": {
+      "home": {
+        "title": "Survey To Dos",
+        "refreshListLabel": "Refresh list",
+        "createLabel": "Create a new Survey To Do",
+        "createOrEditLabel": "Create or edit a Survey To Do",
+        "notFound": "No Survey To Dos found"
+      },
+      "created": "A new Survey To Do is created with identifier {{ param }}",
+      "updated": "A Survey To Do is updated with identifier {{ param }}",
+      "deleted": "A Survey To Do is deleted with identifier {{ param }}",
+      "delete": {
+        "question": "Are you sure you want to delete Survey To Do {{ id }}?"
+      },
+      "detail": {
+        "title": "Survey To Do"
+      },
+      "id": "ID",
+      "status": "Status",
+      "survey": "Survey",
+      "institution": "Institution",
+      "reply": "Reply"
+    }
+  }
+}
