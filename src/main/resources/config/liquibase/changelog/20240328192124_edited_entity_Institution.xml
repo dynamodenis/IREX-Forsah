@@ -6,8 +6,18 @@
     
     <!-- ChangeSet to remove the existing foreign key constraint -->
     <changeSet id="20240328192124-1" author="drossi">
-        <dropForeignKeyConstraint baseTableName="institutions"
-                                  constraintName="fk_institutions__responsible_user_id"/>
+        <sql endDelimiter="$$">
+            DO $$
+            BEGIN
+                IF EXISTS (SELECT 1 FROM information_schema.table_constraints 
+                        WHERE constraint_name = 'fk_institutions__responsible_user_id'
+                        AND table_name = 'institutions'
+                        AND constraint_type = 'FOREIGN KEY') THEN
+                    ALTER TABLE institutions DROP CONSTRAINT IF EXISTS fk_institutions__responsible_user_id;
+                END IF;
+            END
+            $$;
+        </sql>
     </changeSet>
 
     <!-- ChangeSet to add the new foreign key constraint pointing to jhi_user -->

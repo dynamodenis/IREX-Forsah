@@ -25,7 +25,6 @@
     <include file="config/liquibase/changelog/20240109191824_added_entity_constraints_Question.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109192024_added_entity_constraints_Reply.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109192124_added_entity_constraints_ReplyDetails.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_Institution.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191724_added_entity_constraints_Survey.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_SurveyVersion.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_ReplyAttachment.xml" relativeToChangelogFile="false"/>
@@ -39,4 +38,5 @@
     <include file="config/liquibase/changelog/20240329120509_edited_entity_Survey.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240329150910_edited_relations_entity_Institution.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240329152732_edited_relations_entity_Survey.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240401124532_delete_old_entities.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

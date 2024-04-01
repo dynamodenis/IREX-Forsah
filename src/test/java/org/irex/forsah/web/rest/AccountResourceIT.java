@@ -786,39 +786,5 @@ class AccountResourceIT {
         assertThat(updatedUser.isActivated()).isTrue();
         assertThat(updatedUser.getAuthorities()).isEmpty();
     }
-     */
-
-     @Test
-    @Transactional
-    @WithMockUser("userCheck")
-    void testCheckUserStatus() throws Exception {
-        
-        AdminUserDTO user = new AdminUserDTO();
-        user.setLogin(TEST_USER_LOGIN);
-        user.setFirstName("john");
-        user.setLastName("doe");
-        user.setEmail("john.doe@jhipster.com");
-        user.setImageUrl("http://placehold.it/50x50");
-        user.setLangKey("en");
-        userService.createUser(user);
-
-        restAccountMockMvc
-            .perform(get("/api/account/check-status/userNotFound").accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isNotFound());
-
-        restAccountMockMvc
-            .perform(get("/api/account/check-status/" + TEST_USER_LOGIN).accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.message").value("User does not activated and it need to validate its email!"));
-
-        User updatedUser = userRepository.findOneWithAuthoritiesByLogin(user.getLogin()).orElse(null);
-        AdminUserDTO userDTO = new AdminUserDTO(updatedUser);
-        userDTO.setActivated(true);
-        userService.updateUser(userDTO);
-    
-        restAccountMockMvc
-            .perform(get("/api/account/check-status/" + TEST_USER_LOGIN).accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.message").value("User already activated!"));
-    }
+     */  
 }

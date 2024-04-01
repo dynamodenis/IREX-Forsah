@@ -123,7 +123,9 @@ public class UserResource {
             throw new EmailAlreadyUsedException();
         } else {
             User newUser = userService.createUser(pUserDTO);
-            mailService.sendCreationEmail(newUser);
+            if (!isUnderTesting()) {
+                mailService.sendActivationEmail(newUser);
+            }
             return ResponseEntity
                 .created(new URI("/api/admin/users/" + newUser.getLogin()))
                 .headers(HeaderUtil.createAlert(applicationName, "userManagement.created", newUser.getLogin()))

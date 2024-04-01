@@ -14,19 +14,5 @@
                                  referencedColumnNames="id"
                                  referencedTableName="surveys"
                                  />
-
-        <addForeignKeyConstraint baseColumnNames="author_user_id"
-                                 baseTableName="replies"
-                                 constraintName="fk_replies__author_user_id"
-                                 referencedColumnNames="id"
-                                 referencedTableName="application_user"
-                                 />
-
-        <addForeignKeyConstraint baseColumnNames="review_user_id"
-                                 baseTableName="replies"
-                                 constraintName="fk_replies__review_user_id"
-                                 referencedColumnNames="id"
-                                 referencedTableName="application_user"
-                                 />
     </changeSet>
 </databaseChangeLog>
