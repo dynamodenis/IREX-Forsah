@@ -9,6 +9,8 @@ import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.SurveyRepository;
+import org.irex.forsah.service.SurveyService;
+import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,8 +38,12 @@ public class SurveyResource {
 
     private final SurveyRepository surveyRepository;
 
-    public SurveyResource(SurveyRepository surveyRepository) {
+    private final SurveyService surveyService;
+
+    public SurveyResource(SurveyRepository surveyRepository,
+                            SurveyService surveyService) {
         this.surveyRepository = surveyRepository;
+        this.surveyService = surveyService;
     }
 
     /**
@@ -185,5 +191,16 @@ public class SurveyResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+
+    /**
+     * {@code GET  /sync-all} : Sync all surveys from Kobo's server.
+     * @return
+     */
+    @GetMapping("/sync-all")
+    public List<KoboSurveyBasicDataDTO> syncAllSurveys() {
+        log.debug("REST request to sync all Surveys from Kobo's server");
+        return surveyService.syncAllSurveys();
     }
 }

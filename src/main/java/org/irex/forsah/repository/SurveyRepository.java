@@ -27,5 +27,9 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
     default Page<Survey> findAllWithEagerRelationships(Pageable pageable) {
         return this.fetchBagRelationships(this.findAll(pageable));
     }
+
     Optional<Survey> findByIdCode(String idCode);
+    
+    @Query("SELECT s FROM Survey s WHERE s.publicLink IS NULL OR s.publicLink = ''")
+    List<Survey> findByPublicLinkIsNullOrEmpty();
 }
