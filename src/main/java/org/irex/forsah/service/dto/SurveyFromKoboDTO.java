@@ -3,7 +3,6 @@ package org.irex.forsah.service.dto;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 
 /**
  * A DTO representing Structure of forms in Kobo
@@ -19,6 +18,10 @@ public class SurveyFromKoboDTO implements Serializable {
     private List<KoboQuestionStructureDTO> questions;
 
     private String institutionName;
+
+    private String name;
+
+    private String publicLink;
 
     public SurveyFromKoboDTO() {
         // Empty constructor needed for Jackson.
@@ -47,5 +50,11 @@ public class SurveyFromKoboDTO implements Serializable {
 
     public void setInstitutionName(String pInstitutionName) { this.institutionName = pInstitutionName; }
 
+    public String getPublicLink() { return publicLink; }
 
+    public void setPublicLink(String pPublicLink) { this.publicLink = pPublicLink; }
+
+    public String getName() { return name; }
+
+    public void setName(String pName) { this.name = pName; }
 }

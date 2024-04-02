@@ -119,6 +119,7 @@ export const SurveyUpdate = () => {
                 data-cy="publicLink"
                 type="text"
               />
+              <ValidatedField label={translate('irexForsahApp.survey.name')} id="survey-name" name="name" data-cy="name" type="text" />
               <ValidatedField
                 label={translate('irexForsahApp.survey.institution')}
                 id="survey-institution"

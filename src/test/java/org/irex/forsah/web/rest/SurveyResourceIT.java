@@ -43,6 +43,9 @@ class SurveyResourceIT {
     private static final String DEFAULT_PUBLIC_LINK = "AAAAAAAAAA";
     private static final String UPDATED_PUBLIC_LINK = "BBBBBBBBBB";
 
+    private static final String DEFAULT_NAME = "AAAAAAAAAA";
+    private static final String UPDATED_NAME = "BBBBBBBBBB";
+
     private static final String ENTITY_API_URL = "/api/surveys";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -70,7 +73,7 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createEntity(EntityManager em) {
-        Survey survey = new Survey().idCode(DEFAULT_ID_CODE).publicLink(DEFAULT_PUBLIC_LINK);
+        Survey survey = new Survey().idCode(DEFAULT_ID_CODE).publicLink(DEFAULT_PUBLIC_LINK).name(DEFAULT_NAME);
         return survey;
     }
 
@@ -81,7 +84,7 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createUpdatedEntity(EntityManager em) {
-        Survey survey = new Survey().idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK);
+        Survey survey = new Survey().idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME);
         return survey;
     }
 
@@ -105,6 +108,7 @@ class SurveyResourceIT {
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
         assertThat(testSurvey.getIdCode()).isEqualTo(DEFAULT_ID_CODE);
         assertThat(testSurvey.getPublicLink()).isEqualTo(DEFAULT_PUBLIC_LINK);
+        assertThat(testSurvey.getName()).isEqualTo(DEFAULT_NAME);
     }
 
     @Test
@@ -155,7 +159,8 @@ class SurveyResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(survey.getId().intValue())))
             .andExpect(jsonPath("$.[*].idCode").value(hasItem(DEFAULT_ID_CODE)))
-            .andExpect(jsonPath("$.[*].publicLink").value(hasItem(DEFAULT_PUBLIC_LINK)));
+            .andExpect(jsonPath("$.[*].publicLink").value(hasItem(DEFAULT_PUBLIC_LINK)))
+            .andExpect(jsonPath("$.[*].name").value(hasItem(DEFAULT_NAME)));
     }
 
     @SuppressWarnings({ "unchecked" })
@@ -188,7 +193,8 @@ class SurveyResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(survey.getId().intValue()))
             .andExpect(jsonPath("$.idCode").value(DEFAULT_ID_CODE))
-            .andExpect(jsonPath("$.publicLink").value(DEFAULT_PUBLIC_LINK));
+            .andExpect(jsonPath("$.publicLink").value(DEFAULT_PUBLIC_LINK))
+            .andExpect(jsonPath("$.name").value(DEFAULT_NAME));
     }
 
     @Test
@@ -210,7 +216,7 @@ class SurveyResourceIT {
         Survey updatedSurvey = surveyRepository.findById(survey.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedSurvey are not directly saved in db
         em.detach(updatedSurvey);
-        updatedSurvey.idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK);
+        updatedSurvey.idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME);
 
         restSurveyMockMvc
             .perform(
@@ -226,6 +232,7 @@ class SurveyResourceIT {
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
         assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
         assertThat(testSurvey.getPublicLink()).isEqualTo(UPDATED_PUBLIC_LINK);
+        assertThat(testSurvey.getName()).isEqualTo(UPDATED_NAME);
     }
 
     @Test
@@ -296,37 +303,7 @@ class SurveyResourceIT {
         Survey partialUpdatedSurvey = new Survey();
         partialUpdatedSurvey.setId(survey.getId());
 
-        partialUpdatedSurvey.publicLink(UPDATED_PUBLIC_LINK);
-
-        restSurveyMockMvc
-            .perform(
-                patch(ENTITY_API_URL_ID, partialUpdatedSurvey.getId())
-                    .contentType("application/merge-patch+json")
-                    .content(TestUtil.convertObjectToJsonBytes(partialUpdatedSurvey))
-            )
-            .andExpect(status().isOk());
-
-        // Validate the Survey in the database
-        List<Survey> surveyList = surveyRepository.findAll();
-        assertThat(surveyList).hasSize(databaseSizeBeforeUpdate);
-        Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getIdCode()).isEqualTo(DEFAULT_ID_CODE);
-        assertThat(testSurvey.getPublicLink()).isEqualTo(UPDATED_PUBLIC_LINK);
-    }
-
-    @Test
-    @Transactional
-    void fullUpdateSurveyWithPatch() throws Exception {
-        // Initialize the database
-        surveyRepository.saveAndFlush(survey);
-
-        int databaseSizeBeforeUpdate = surveyRepository.findAll().size();
-
-        // Update the survey using partial update
-        Survey partialUpdatedSurvey = new Survey();
-        partialUpdatedSurvey.setId(survey.getId());
-
-        partialUpdatedSurvey.idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK);
+        partialUpdatedSurvey.idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME);
 
         restSurveyMockMvc
             .perform(
@@ -342,6 +319,38 @@ class SurveyResourceIT {
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
         assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
         assertThat(testSurvey.getPublicLink()).isEqualTo(UPDATED_PUBLIC_LINK);
+        assertThat(testSurvey.getName()).isEqualTo(UPDATED_NAME);
+    }
+
+    @Test
+    @Transactional
+    void fullUpdateSurveyWithPatch() throws Exception {
+        // Initialize the database
+        surveyRepository.saveAndFlush(survey);
+
+        int databaseSizeBeforeUpdate = surveyRepository.findAll().size();
+
+        // Update the survey using partial update
+        Survey partialUpdatedSurvey = new Survey();
+        partialUpdatedSurvey.setId(survey.getId());
+
+        partialUpdatedSurvey.idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME);
+
+        restSurveyMockMvc
+            .perform(
+                patch(ENTITY_API_URL_ID, partialUpdatedSurvey.getId())
+                    .contentType("application/merge-patch+json")
+                    .content(TestUtil.convertObjectToJsonBytes(partialUpdatedSurvey))
+            )
+            .andExpect(status().isOk());
+
+        // Validate the Survey in the database
+        List<Survey> surveyList = surveyRepository.findAll();
+        assertThat(surveyList).hasSize(databaseSizeBeforeUpdate);
+        Survey testSurvey = surveyList.get(surveyList.size() - 1);
+        assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
+        assertThat(testSurvey.getPublicLink()).isEqualTo(UPDATED_PUBLIC_LINK);
+        assertThat(testSurvey.getName()).isEqualTo(UPDATED_NAME);
     }
 
     @Test

@@ -95,6 +95,10 @@ export const Survey = () => {
                   <Translate contentKey="irexForsahApp.survey.publicLink">Public Link</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('publicLink')} />
                 </th>
+                <th className="hand" onClick={sort('name')}>
+                  <Translate contentKey="irexForsahApp.survey.name">Name</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
+                </th>
                 <th>
                   <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
@@ -111,6 +115,7 @@ export const Survey = () => {
                   </td>
                   <td>{survey.idCode}</td>
                   <td>{survey.publicLink}</td>
+                  <td>{survey.name}</td>
                   <td>
                     {survey.institutions
                       ? survey.institutions.map((val, j) => (

@@ -38,6 +38,6 @@ spring:
 
 # application:
 kobo:
-  base-url: https://kf.forsah-stg.dgstg.org/
+  base-url: https://kf.forsah-stg.dgstg.org/api/v2/
   token-super-admin: 6ae09c073f58d70ce2b6028236addc5f1ccdfbb3
 

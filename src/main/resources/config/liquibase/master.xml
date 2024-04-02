@@ -39,4 +39,5 @@
     <include file="config/liquibase/changelog/20240329150910_edited_relations_entity_Institution.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240329152732_edited_relations_entity_Survey.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240401124532_delete_old_entities.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240402151917_edited_entity_Survey.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
