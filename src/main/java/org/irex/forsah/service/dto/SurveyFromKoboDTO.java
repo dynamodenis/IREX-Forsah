@@ -19,6 +19,8 @@ public class SurveyFromKoboDTO implements Serializable {
 
     private String institutionName;
 
+    private String name;
+
     private String publicLink;
 
     public SurveyFromKoboDTO() {
@@ -52,4 +54,7 @@ public class SurveyFromKoboDTO implements Serializable {
 
     public void setPublicLink(String pPublicLink) { this.publicLink = pPublicLink; }
 
+    public String getName() { return name; }
+
+    public void setName(String pName) { this.name = pName; }
 }

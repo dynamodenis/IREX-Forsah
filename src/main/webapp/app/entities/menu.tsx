@@ -7,7 +7,7 @@ const EntitiesMenu = () => {
   return (
     <>
       {/* prettier-ignore */}
-      
+
       <MenuItem icon="asterisk" to="/survey">
         <Translate contentKey="global.menu.entities.survey" />
       </MenuItem>

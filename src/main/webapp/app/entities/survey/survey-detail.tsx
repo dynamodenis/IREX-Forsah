@@ -47,6 +47,12 @@ export const SurveyDetail = () => {
           </dt>
           <dd>{surveyEntity.publicLink}</dd>
           <dt>
+            <span id="name">
+              <Translate contentKey="irexForsahApp.survey.name">Name</Translate>
+            </span>
+          </dt>
+          <dd>{surveyEntity.name}</dd>
+          <dt>
             <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate>
           </dt>
           <dd>

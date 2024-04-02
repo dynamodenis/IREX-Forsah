@@ -38,6 +38,9 @@ public class Survey implements Serializable {
     @Column(name = "public_link")
     private String publicLink;
 
+    @Column(name = "name")
+    private String name;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "rel_surveys__institution",
@@ -89,6 +92,19 @@ public class Survey implements Serializable {
         this.publicLink = publicLink;
     }
 
+    public String getName() {
+        return this.name;
+    }
+
+    public Survey name(String name) {
+        this.setName(name);
+        return this;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
     public Set<Institution> getInstitutions() {
         return this.institutions;
     }
@@ -138,6 +154,7 @@ public class Survey implements Serializable {
             "id=" + getId() +
             ", idCode='" + getIdCode() + "'" +
             ", publicLink='" + getPublicLink() + "'" +
+            ", name='" + getName() + "'" +
             "}";
     }
 }

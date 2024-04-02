@@ -4,6 +4,7 @@ export interface ISurvey {
   id?: number;
   idCode?: string;
   publicLink?: string | null;
+  name?: string | null;
   institutions?: IInstitution[] | null;
 }
 

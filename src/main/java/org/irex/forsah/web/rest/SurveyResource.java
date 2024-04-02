@@ -43,7 +43,7 @@ public class SurveyResource {
     public SurveyResource(SurveyRepository surveyRepository,
                             SurveyService surveyService) {
         this.surveyRepository = surveyRepository;
-        this.surveyService = surveyService;
+this.surveyService = surveyService;
     }
 
     /**
@@ -136,6 +136,9 @@ public class SurveyResource {
                 }
                 if (survey.getPublicLink() != null) {
                     existingSurvey.setPublicLink(survey.getPublicLink());
+                }
+                if (survey.getName() != null) {
+                    existingSurvey.setName(survey.getName());
                 }
 
                 return existingSurvey;
