@@ -275,6 +275,8 @@ class IndicatorResourceIT {
         Indicator partialUpdatedIndicator = new Indicator();
         partialUpdatedIndicator.setId(indicator.getId());
 
+        partialUpdatedIndicator.description(UPDATED_DESCRIPTION);
+
         restIndicatorMockMvc
             .perform(
                 patch(ENTITY_API_URL_ID, partialUpdatedIndicator.getId())
@@ -289,7 +291,7 @@ class IndicatorResourceIT {
         Indicator testIndicator = indicatorList.get(indicatorList.size() - 1);
         assertThat(testIndicator.getName()).isEqualTo(DEFAULT_NAME);
         assertThat(testIndicator.getCode()).isEqualTo(DEFAULT_CODE);
-        assertThat(testIndicator.getDescription()).isEqualTo(DEFAULT_DESCRIPTION);
+        assertThat(testIndicator.getDescription()).isEqualTo(UPDATED_DESCRIPTION);
     }
 
     @Test

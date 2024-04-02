@@ -52,6 +52,9 @@ class ReplyResourceIT {
     private static final String DEFAULT_REVIEW_COMMENT = "AAAAAAAAAA";
     private static final String UPDATED_REVIEW_COMMENT = "BBBBBBBBBB";
 
+    private static final Integer DEFAULT_LOCATOR_ID = 1;
+    private static final Integer UPDATED_LOCATOR_ID = 2;
+
     private static final String ENTITY_API_URL = "/api/replies";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -62,16 +65,8 @@ class ReplyResourceIT {
     private ReplyRepository replyRepository;
 
     @Autowired
-    private EntityManager em;
-
-    @Autowired
-    private MockMvc restReplyMockMvc;
-
-    private Reply reply;
-
-    @Autowired
     private InstitutionRepository institutionRepository;
-    
+
     @Autowired
     private SurveyRepository surveyRepository;
 
@@ -81,8 +76,13 @@ class ReplyResourceIT {
     @Autowired
     private QuestionRepository questionRepository;
 
+    @Autowired
+    private EntityManager em;
 
+    @Autowired
+    private MockMvc restReplyMockMvc;
 
+    private Reply reply;
 
     /**
      * Create an entity for this test.
@@ -91,7 +91,11 @@ class ReplyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Reply createEntity(EntityManager em) {
-        Reply reply = new Reply().date(DEFAULT_DATE).reviewDate(DEFAULT_REVIEW_DATE).reviewComment(DEFAULT_REVIEW_COMMENT);
+        Reply reply = new Reply()
+            .date(DEFAULT_DATE)
+            .reviewDate(DEFAULT_REVIEW_DATE)
+            .reviewComment(DEFAULT_REVIEW_COMMENT)
+            .locatorId(DEFAULT_LOCATOR_ID);
         // Add required entity
         Survey survey;
         if (TestUtil.findAll(em, Survey.class).isEmpty()) {
@@ -112,7 +116,11 @@ class ReplyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Reply createUpdatedEntity(EntityManager em) {
-        Reply reply = new Reply().date(UPDATED_DATE).reviewDate(UPDATED_REVIEW_DATE).reviewComment(UPDATED_REVIEW_COMMENT);
+        Reply reply = new Reply()
+            .date(UPDATED_DATE)
+            .reviewDate(UPDATED_REVIEW_DATE)
+            .reviewComment(UPDATED_REVIEW_COMMENT)
+            .locatorId(UPDATED_LOCATOR_ID);
         // Add required entity
         Survey survey;
         if (TestUtil.findAll(em, Survey.class).isEmpty()) {
@@ -147,6 +155,7 @@ class ReplyResourceIT {
         assertThat(testReply.getDate()).isEqualTo(DEFAULT_DATE);
         assertThat(testReply.getReviewDate()).isEqualTo(DEFAULT_REVIEW_DATE);
         assertThat(testReply.getReviewComment()).isEqualTo(DEFAULT_REVIEW_COMMENT);
+        assertThat(testReply.getLocatorId()).isEqualTo(DEFAULT_LOCATOR_ID);
     }
 
     @Test
@@ -198,7 +207,8 @@ class ReplyResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(reply.getId().intValue())))
             .andExpect(jsonPath("$.[*].date").value(hasItem(DEFAULT_DATE.toString())))
             .andExpect(jsonPath("$.[*].reviewDate").value(hasItem(DEFAULT_REVIEW_DATE.toString())))
-            .andExpect(jsonPath("$.[*].reviewComment").value(hasItem(DEFAULT_REVIEW_COMMENT)));
+            .andExpect(jsonPath("$.[*].reviewComment").value(hasItem(DEFAULT_REVIEW_COMMENT)))
+            .andExpect(jsonPath("$.[*].locatorId").value(hasItem(DEFAULT_LOCATOR_ID)));
     }
 
     @Test
@@ -215,7 +225,8 @@ class ReplyResourceIT {
             .andExpect(jsonPath("$.id").value(reply.getId().intValue()))
             .andExpect(jsonPath("$.date").value(DEFAULT_DATE.toString()))
             .andExpect(jsonPath("$.reviewDate").value(DEFAULT_REVIEW_DATE.toString()))
-            .andExpect(jsonPath("$.reviewComment").value(DEFAULT_REVIEW_COMMENT));
+            .andExpect(jsonPath("$.reviewComment").value(DEFAULT_REVIEW_COMMENT))
+            .andExpect(jsonPath("$.locatorId").value(DEFAULT_LOCATOR_ID));
     }
 
     @Test
@@ -237,7 +248,7 @@ class ReplyResourceIT {
         Reply updatedReply = replyRepository.findById(reply.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedReply are not directly saved in db
         em.detach(updatedReply);
-        updatedReply.date(UPDATED_DATE).reviewDate(UPDATED_REVIEW_DATE).reviewComment(UPDATED_REVIEW_COMMENT);
+        updatedReply.date(UPDATED_DATE).reviewDate(UPDATED_REVIEW_DATE).reviewComment(UPDATED_REVIEW_COMMENT).locatorId(UPDATED_LOCATOR_ID);
 
         restReplyMockMvc
             .perform(
@@ -254,6 +265,7 @@ class ReplyResourceIT {
         assertThat(testReply.getDate()).isEqualTo(UPDATED_DATE);
         assertThat(testReply.getReviewDate()).isEqualTo(UPDATED_REVIEW_DATE);
         assertThat(testReply.getReviewComment()).isEqualTo(UPDATED_REVIEW_COMMENT);
+        assertThat(testReply.getLocatorId()).isEqualTo(UPDATED_LOCATOR_ID);
     }
 
     @Test
@@ -324,7 +336,7 @@ class ReplyResourceIT {
         Reply partialUpdatedReply = new Reply();
         partialUpdatedReply.setId(reply.getId());
 
-        partialUpdatedReply.reviewComment(UPDATED_REVIEW_COMMENT);
+        partialUpdatedReply.reviewDate(UPDATED_REVIEW_DATE).reviewComment(UPDATED_REVIEW_COMMENT);
 
         restReplyMockMvc
             .perform(
@@ -339,8 +351,9 @@ class ReplyResourceIT {
         assertThat(replyList).hasSize(databaseSizeBeforeUpdate);
         Reply testReply = replyList.get(replyList.size() - 1);
         assertThat(testReply.getDate()).isEqualTo(DEFAULT_DATE);
-        assertThat(testReply.getReviewDate()).isEqualTo(DEFAULT_REVIEW_DATE);
+        assertThat(testReply.getReviewDate()).isEqualTo(UPDATED_REVIEW_DATE);
         assertThat(testReply.getReviewComment()).isEqualTo(UPDATED_REVIEW_COMMENT);
+        assertThat(testReply.getLocatorId()).isEqualTo(DEFAULT_LOCATOR_ID);
     }
 
     @Test
@@ -355,7 +368,11 @@ class ReplyResourceIT {
         Reply partialUpdatedReply = new Reply();
         partialUpdatedReply.setId(reply.getId());
 
-        partialUpdatedReply.date(UPDATED_DATE).reviewDate(UPDATED_REVIEW_DATE).reviewComment(UPDATED_REVIEW_COMMENT);
+        partialUpdatedReply
+            .date(UPDATED_DATE)
+            .reviewDate(UPDATED_REVIEW_DATE)
+            .reviewComment(UPDATED_REVIEW_COMMENT)
+            .locatorId(UPDATED_LOCATOR_ID);
 
         restReplyMockMvc
             .perform(
@@ -372,6 +389,7 @@ class ReplyResourceIT {
         assertThat(testReply.getDate()).isEqualTo(UPDATED_DATE);
         assertThat(testReply.getReviewDate()).isEqualTo(UPDATED_REVIEW_DATE);
         assertThat(testReply.getReviewComment()).isEqualTo(UPDATED_REVIEW_COMMENT);
+        assertThat(testReply.getLocatorId()).isEqualTo(UPDATED_LOCATOR_ID);
     }
 
     @Test
@@ -483,7 +501,7 @@ class ReplyResourceIT {
 
         Survey survey = new Survey();
         survey.setIdCode(formID);
-        survey.setInstitution(institution);
+        //survey.setInstitution(institution);
         surveyRepository.saveAndFlush(survey);
 
         SurveyVersion version = new SurveyVersion();

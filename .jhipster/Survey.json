@@ -10,15 +10,20 @@
       "fieldName": "idCode",
       "fieldType": "String",
       "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "publicLink",
+      "fieldType": "String"
     }
   ],
   "name": "Survey",
   "relationships": [
     {
       "otherEntityName": "institution",
+      "otherEntityRelationshipName": "survey",
       "relationshipName": "institution",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-many"
     }
   ],
   "searchEngine": "no"

@@ -20,7 +20,8 @@
       "id": "ID",
       "name": "Name",
       "comment": "Comment",
-      "responsibleUser": "Responsible User"
+      "user": "User",
+      "survey": "Survey"
     }
   }
 }

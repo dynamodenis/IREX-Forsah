@@ -15,7 +15,7 @@ describe('Question e2e test', () => {
   const questionPageUrlPattern = new RegExp('/question(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const questionSample = { question: 'nearly versus' };
+  const questionSample = { question: 'worst' };
 
   let question;
   let survey;
@@ -29,7 +29,7 @@ describe('Question e2e test', () => {
     cy.authenticatedRequest({
       method: 'POST',
       url: '/api/surveys',
-      body: { idCode: 'preload' },
+      body: { idCode: 'hospitality likewise phosphate', publicLink: 'scramble intermarry mid' },
     }).then(({ body }) => {
       survey = body;
     });
@@ -203,17 +203,17 @@ describe('Question e2e test', () => {
     });
 
     it('should create an instance of Question', () => {
-      cy.get(`[data-cy="question"]`).type('beast heartwood kneejerk');
-      cy.get(`[data-cy="question"]`).should('have.value', 'beast heartwood kneejerk');
+      cy.get(`[data-cy="question"]`).type('milky washtub bribery');
+      cy.get(`[data-cy="question"]`).should('have.value', 'milky washtub bribery');
 
-      cy.get(`[data-cy="description"]`).type('protest though');
-      cy.get(`[data-cy="description"]`).should('have.value', 'protest though');
+      cy.get(`[data-cy="description"]`).type('washbasin first');
+      cy.get(`[data-cy="description"]`).should('have.value', 'washbasin first');
 
-      cy.get(`[data-cy="koboXPath"]`).type('whenever nervously but');
-      cy.get(`[data-cy="koboXPath"]`).should('have.value', 'whenever nervously but');
+      cy.get(`[data-cy="koboXPath"]`).type('annual');
+      cy.get(`[data-cy="koboXPath"]`).should('have.value', 'annual');
 
-      cy.get(`[data-cy="koboName"]`).type('nibble ruddy');
-      cy.get(`[data-cy="koboName"]`).should('have.value', 'nibble ruddy');
+      cy.get(`[data-cy="koboName"]`).type('bunch loyally');
+      cy.get(`[data-cy="koboName"]`).should('have.value', 'bunch loyally');
 
       cy.get(`[data-cy="survey"]`).select(1);
 

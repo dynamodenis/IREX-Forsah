@@ -48,13 +48,11 @@ public class CacheConfiguration {
             createCache(cm, org.irex.forsah.domain.User.class.getName());
             createCache(cm, org.irex.forsah.domain.Authority.class.getName());
             createCache(cm, org.irex.forsah.domain.User.class.getName() + ".authorities");
-            createCache(cm, org.irex.forsah.domain.ReplyState.class.getName());
             createCache(cm, org.irex.forsah.domain.Survey.class.getName());
             createCache(cm, org.irex.forsah.domain.Question.class.getName());
             createCache(cm, org.irex.forsah.domain.Reply.class.getName());
             createCache(cm, org.irex.forsah.domain.Reply.class.getName() + ".replyDetails");
             createCache(cm, org.irex.forsah.domain.ReplyDetails.class.getName());
-            createCache(cm, org.irex.forsah.domain.ApplicationUser.class.getName());
             createCache(cm, org.irex.forsah.domain.Question.class.getName() + ".possibleValues");
             createCache(cm, org.irex.forsah.domain.Institution.class.getName());
             createCache(cm, org.irex.forsah.domain.SurveyVersion.class.getName());
@@ -63,6 +61,10 @@ public class CacheConfiguration {
             createCache(cm, org.irex.forsah.domain.Reply.class.getName() + ".replyAttachments");
             createCache(cm, org.irex.forsah.domain.QuestionOption.class.getName());
             createCache(cm, org.irex.forsah.domain.Question.class.getName() + ".questionOptions");
+            createCache(cm, org.irex.forsah.domain.SurveyToDo.class.getName());
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".users");
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".surveys");
+            createCache(cm, org.irex.forsah.domain.Survey.class.getName() + ".institutions");
             // jhipster-needle-ehcache-add-entry
         };
     }

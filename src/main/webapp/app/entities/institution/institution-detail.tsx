@@ -44,9 +44,18 @@ export const InstitutionDetail = () => {
           </dt>
           <dd>{institutionEntity.comment}</dd>
           <dt>
-            <Translate contentKey="irexForsahApp.institution.responsibleUser">Responsible User</Translate>
+            <Translate contentKey="irexForsahApp.institution.user">User</Translate>
           </dt>
-          <dd>{institutionEntity.responsibleUser ? institutionEntity.responsibleUser.id : ''}</dd>
+          <dd>
+            {institutionEntity.users
+              ? institutionEntity.users.map((val, i) => (
+                  <span key={val.id}>
+                    <a>{val.id}</a>
+                    {institutionEntity.users && i === institutionEntity.users.length - 1 ? '' : ', '}
+                  </span>
+                ))
+              : null}
+          </dd>
         </dl>
         <Button tag={Link} to="/institution" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

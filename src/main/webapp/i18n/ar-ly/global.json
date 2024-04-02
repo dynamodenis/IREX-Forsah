@@ -8,17 +8,16 @@
       "entities": {
         "main": "الكيانات",
         "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)",
-        "replyState": "Reply State",
         "survey": "Survey",
         "question": "Question",
         "reply": "Reply",
         "replyDetails": "Reply Details",
-        "applicationUser": "Application User",
         "institution": "Institution",
         "surveyVersion": "Survey Version",
         "indicator": "Indicator",
         "replyAttachment": "Reply Attachment",
-        "questionOption": "Question Option"
+        "questionOption": "Question Option",
+        "surveyToDo": "Survey To Do"
       },
       "account": {
         "main": "الحساب",

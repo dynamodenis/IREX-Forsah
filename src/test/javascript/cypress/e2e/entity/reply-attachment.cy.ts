@@ -159,11 +159,11 @@ describe('ReplyAttachment e2e test', () => {
     });
 
     it('should create an instance of ReplyAttachment', () => {
-      cy.get(`[data-cy="fileName"]`).type('boo from so');
-      cy.get(`[data-cy="fileName"]`).should('have.value', 'boo from so');
+      cy.get(`[data-cy="fileName"]`).type('influx good um');
+      cy.get(`[data-cy="fileName"]`).should('have.value', 'influx good um');
 
-      cy.get(`[data-cy="url"]`).type('https://quirky-eardrum.net');
-      cy.get(`[data-cy="url"]`).should('have.value', 'https://quirky-eardrum.net');
+      cy.get(`[data-cy="url"]`).type('https://classic-abdomen.com');
+      cy.get(`[data-cy="url"]`).should('have.value', 'https://classic-abdomen.com');
 
       cy.get(entityCreateSaveButtonSelector).click();
 

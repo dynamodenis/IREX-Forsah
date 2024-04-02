@@ -15,7 +15,7 @@ describe('Institution e2e test', () => {
   const institutionPageUrlPattern = new RegExp('/institution(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const institutionSample = { name: 'counsel fooey' };
+  const institutionSample = { name: 'zowie' };
 
   let institution;
 
@@ -159,11 +159,11 @@ describe('Institution e2e test', () => {
     });
 
     it('should create an instance of Institution', () => {
-      cy.get(`[data-cy="name"]`).type('because unlike');
-      cy.get(`[data-cy="name"]`).should('have.value', 'because unlike');
+      cy.get(`[data-cy="name"]`).type('dwell lightly rightfully');
+      cy.get(`[data-cy="name"]`).should('have.value', 'dwell lightly rightfully');
 
-      cy.get(`[data-cy="comment"]`).type('whoa');
-      cy.get(`[data-cy="comment"]`).should('have.value', 'whoa');
+      cy.get(`[data-cy="comment"]`).type('enormous likewise before');
+      cy.get(`[data-cy="comment"]`).should('have.value', 'enormous likewise before');
 
       cy.get(entityCreateSaveButtonSelector).click();
 

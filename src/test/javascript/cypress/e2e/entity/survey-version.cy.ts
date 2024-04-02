@@ -15,7 +15,7 @@ describe('SurveyVersion e2e test', () => {
   const surveyVersionPageUrlPattern = new RegExp('/survey-version(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const surveyVersionSample = { version: 'inwardly following' };
+  const surveyVersionSample = { version: 'a drat heavy' };
 
   let surveyVersion;
   let survey;
@@ -29,7 +29,7 @@ describe('SurveyVersion e2e test', () => {
     cy.authenticatedRequest({
       method: 'POST',
       url: '/api/surveys',
-      body: { idCode: 'inasmuch inasmuch seat' },
+      body: { idCode: 'unfolded eek', publicLink: 'yum' },
     }).then(({ body }) => {
       survey = body;
     });
@@ -193,8 +193,8 @@ describe('SurveyVersion e2e test', () => {
     });
 
     it('should create an instance of SurveyVersion', () => {
-      cy.get(`[data-cy="version"]`).type('throughout');
-      cy.get(`[data-cy="version"]`).should('have.value', 'throughout');
+      cy.get(`[data-cy="version"]`).type('between yummy');
+      cy.get(`[data-cy="version"]`).should('have.value', 'between yummy');
 
       cy.get(`[data-cy="versionDate"]`).type('2024-01-09');
       cy.get(`[data-cy="versionDate"]`).blur();

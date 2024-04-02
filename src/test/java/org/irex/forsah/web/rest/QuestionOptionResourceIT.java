@@ -293,6 +293,8 @@ class QuestionOptionResourceIT {
         QuestionOption partialUpdatedQuestionOption = new QuestionOption();
         partialUpdatedQuestionOption.setId(questionOption.getId());
 
+        partialUpdatedQuestionOption.value(UPDATED_VALUE);
+
         restQuestionOptionMockMvc
             .perform(
                 patch(ENTITY_API_URL_ID, partialUpdatedQuestionOption.getId())
@@ -306,7 +308,7 @@ class QuestionOptionResourceIT {
         assertThat(questionOptionList).hasSize(databaseSizeBeforeUpdate);
         QuestionOption testQuestionOption = questionOptionList.get(questionOptionList.size() - 1);
         assertThat(testQuestionOption.getName()).isEqualTo(DEFAULT_NAME);
-        assertThat(testQuestionOption.getValue()).isEqualTo(DEFAULT_VALUE);
+        assertThat(testQuestionOption.getValue()).isEqualTo(UPDATED_VALUE);
     }
 
     @Test

@@ -97,8 +97,7 @@ export const Institution = () => {
                   <FontAwesomeIcon icon={getSortIconByFieldName('comment')} />
                 </th>
                 <th>
-                  <Translate contentKey="irexForsahApp.institution.responsibleUser">Responsible User</Translate>{' '}
-                  <FontAwesomeIcon icon="sort" />
+                  <Translate contentKey="irexForsahApp.institution.user">User</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th />
               </tr>
@@ -114,11 +113,14 @@ export const Institution = () => {
                   <td>{institution.name}</td>
                   <td>{institution.comment}</td>
                   <td>
-                    {institution.responsibleUser ? (
-                      <Link to={`/application-user/${institution.responsibleUser.id}`}>{institution.responsibleUser.internalUser.login}</Link>
-                    ) : (
-                      ''
-                    )}
+                    {institution.users
+                      ? institution.users.map((val, j) => (
+                          <span key={j}>
+                            {val.id}
+                            {j === institution.users.length - 1 ? '' : ', '}
+                          </span>
+                        ))
+                      : null}
                   </td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">

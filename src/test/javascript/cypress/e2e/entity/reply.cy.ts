@@ -29,7 +29,7 @@ describe('Reply e2e test', () => {
     cy.authenticatedRequest({
       method: 'POST',
       url: '/api/surveys',
-      body: { idCode: 'blaring blah onto' },
+      body: { idCode: 'rarely ack', publicLink: 'offensively' },
     }).then(({ body }) => {
       survey = body;
     });
@@ -48,12 +48,12 @@ describe('Reply e2e test', () => {
       body: [survey],
     });
 
-    cy.intercept('GET', '/api/reply-states', {
+    cy.intercept('GET', '/api/users', {
       statusCode: 200,
       body: [],
     });
 
-    cy.intercept('GET', '/api/application-users', {
+    cy.intercept('GET', '/api/institutions', {
       statusCode: 200,
       body: [],
     });
@@ -213,16 +213,19 @@ describe('Reply e2e test', () => {
     });
 
     it('should create an instance of Reply', () => {
-      cy.get(`[data-cy="date"]`).type('2024-01-09');
+      cy.get(`[data-cy="date"]`).type('2024-01-08');
       cy.get(`[data-cy="date"]`).blur();
-      cy.get(`[data-cy="date"]`).should('have.value', '2024-01-09');
+      cy.get(`[data-cy="date"]`).should('have.value', '2024-01-08');
 
       cy.get(`[data-cy="reviewDate"]`).type('2024-01-09');
       cy.get(`[data-cy="reviewDate"]`).blur();
       cy.get(`[data-cy="reviewDate"]`).should('have.value', '2024-01-09');
 
-      cy.get(`[data-cy="reviewComment"]`).type('knobby pish grip');
-      cy.get(`[data-cy="reviewComment"]`).should('have.value', 'knobby pish grip');
+      cy.get(`[data-cy="reviewComment"]`).type('through inasmuch');
+      cy.get(`[data-cy="reviewComment"]`).should('have.value', 'through inasmuch');
+
+      cy.get(`[data-cy="locatorId"]`).type('5192');
+      cy.get(`[data-cy="locatorId"]`).should('have.value', '5192');
 
       cy.get(`[data-cy="survey"]`).select(1);
 

@@ -251,7 +251,7 @@ class ReplyDetailsResourceIT {
         ReplyDetails partialUpdatedReplyDetails = new ReplyDetails();
         partialUpdatedReplyDetails.setId(replyDetails.getId());
 
-        partialUpdatedReplyDetails.replyTxt(UPDATED_REPLY_TXT);
+        partialUpdatedReplyDetails.questionXPath(UPDATED_QUESTION_X_PATH);
 
         restReplyDetailsMockMvc
             .perform(
@@ -265,8 +265,8 @@ class ReplyDetailsResourceIT {
         List<ReplyDetails> replyDetailsList = replyDetailsRepository.findAll();
         assertThat(replyDetailsList).hasSize(databaseSizeBeforeUpdate);
         ReplyDetails testReplyDetails = replyDetailsList.get(replyDetailsList.size() - 1);
-        assertThat(testReplyDetails.getReplyTxt()).isEqualTo(UPDATED_REPLY_TXT);
-        assertThat(testReplyDetails.getQuestionXPath()).isEqualTo(DEFAULT_QUESTION_X_PATH);
+        assertThat(testReplyDetails.getReplyTxt()).isEqualTo(DEFAULT_REPLY_TXT);
+        assertThat(testReplyDetails.getQuestionXPath()).isEqualTo(UPDATED_QUESTION_X_PATH);
     }
 
     @Test

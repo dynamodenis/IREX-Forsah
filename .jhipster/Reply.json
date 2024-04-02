@@ -17,6 +17,10 @@
     {
       "fieldName": "reviewComment",
       "fieldType": "String"
+    },
+    {
+      "fieldName": "locatorId",
+      "fieldType": "Integer"
     }
   ],
   "name": "Reply",
@@ -29,20 +33,29 @@
       "relationshipValidateRules": "required"
     },
     {
-      "otherEntityName": "replyState",
-      "relationshipName": "state",
-      "relationshipSide": "left",
-      "relationshipType": "many-to-one"
-    },
-    {
-      "otherEntityName": "applicationUser",
+      "otherEntityName": "user",
       "relationshipName": "authorUser",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
     },
     {
-      "otherEntityName": "applicationUser",
+      "otherEntityName": "user",
       "relationshipName": "reviewUser",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "user",
+      "relationshipName": "submitterUser",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "institution",
+      "relationshipName": "institution",
       "relationshipSide": "left",
       "relationshipType": "many-to-one"
     },

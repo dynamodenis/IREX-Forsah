@@ -257,7 +257,7 @@ class ReplyAttachmentResourceIT {
         ReplyAttachment partialUpdatedReplyAttachment = new ReplyAttachment();
         partialUpdatedReplyAttachment.setId(replyAttachment.getId());
 
-        partialUpdatedReplyAttachment.fileName(UPDATED_FILE_NAME);
+        partialUpdatedReplyAttachment.url(UPDATED_URL);
 
         restReplyAttachmentMockMvc
             .perform(
@@ -271,8 +271,8 @@ class ReplyAttachmentResourceIT {
         List<ReplyAttachment> replyAttachmentList = replyAttachmentRepository.findAll();
         assertThat(replyAttachmentList).hasSize(databaseSizeBeforeUpdate);
         ReplyAttachment testReplyAttachment = replyAttachmentList.get(replyAttachmentList.size() - 1);
-        assertThat(testReplyAttachment.getFileName()).isEqualTo(UPDATED_FILE_NAME);
-        assertThat(testReplyAttachment.getUrl()).isEqualTo(DEFAULT_URL);
+        assertThat(testReplyAttachment.getFileName()).isEqualTo(DEFAULT_FILE_NAME);
+        assertThat(testReplyAttachment.getUrl()).isEqualTo(UPDATED_URL);
     }
 
     @Test
