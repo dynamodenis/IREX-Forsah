@@ -71,7 +71,7 @@ public class AccountResource {
     /**
      * {@code POST  /validate-kobo-user} : validation agains our kobo server the user and his APIKey.
      *
-     * @param UserNameAndKoboApiKeyVM the data user View Model.
+     * @param pKoboUserApiKey the data user View Model.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)},
      * or with status {@code 400 (Bad Request)} if the user and/or his APIKey are not valid,
      * or with status {@code 404 (Not Found)} if the user and/or his APIKey are not valid in Kobo's Server
