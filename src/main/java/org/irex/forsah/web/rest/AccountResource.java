@@ -56,8 +56,6 @@ public class AccountResource {
     }
 
 
-
-
     /**
      * {@code POST  /register} : register the user.
      *

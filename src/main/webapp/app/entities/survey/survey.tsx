@@ -72,11 +72,6 @@ export const Survey = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.survey.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/survey/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
-            <FontAwesomeIcon icon="plus" />
-            &nbsp;
-            <Translate contentKey="irexForsahApp.survey.home.createLabel">Create new Survey</Translate>
-          </Link>
         </div>
       </h2>
       <div className="table-responsive">
@@ -120,7 +115,7 @@ export const Survey = () => {
                     {survey.institutions
                       ? survey.institutions.map((val, j) => (
                           <span key={j}>
-                            <Link to={`/institution/${val.id}`}>{val.id}</Link>
+                            <Link to={`/institution/${val.id}`}>{val.name}</Link>
                             {j === survey.institutions.length - 1 ? '' : ', '}
                           </span>
                         ))

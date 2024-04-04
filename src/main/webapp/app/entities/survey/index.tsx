@@ -11,7 +11,6 @@ import SurveyDeleteDialog from './survey-delete-dialog';
 const SurveyRoutes = () => (
   <ErrorBoundaryRoutes>
     <Route index element={<Survey />} />
-    <Route path="new" element={<SurveyUpdate />} />
     <Route path=":id">
       <Route index element={<SurveyDetail />} />
       <Route path="edit" element={<SurveyUpdate />} />

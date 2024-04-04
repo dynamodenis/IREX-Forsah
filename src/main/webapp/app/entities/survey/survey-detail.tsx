@@ -59,7 +59,7 @@ export const SurveyDetail = () => {
             {surveyEntity.institutions
               ? surveyEntity.institutions.map((val, i) => (
                   <span key={val.id}>
-                    <a>{val.id}</a>
+                    <em>{val.name}</em>
                     {surveyEntity.institutions && i === surveyEntity.institutions.length - 1 ? '' : ', '}
                   </span>
                 ))
