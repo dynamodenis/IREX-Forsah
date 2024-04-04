@@ -37,21 +37,26 @@ public class Reply implements Serializable {
     @Column(name = "review_comment")
     private String reviewComment;
 
+    @Column(name = "locator_id")
+    private Integer locatorId;
+
     @ManyToOne(optional = false)
     @NotNull
-    @JsonIgnoreProperties(value = { "institution" }, allowSetters = true)
+    @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private ReplyState state;
+    private User authorUser;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "internalUser" }, allowSetters = true)
-    private ApplicationUser authorUser;
+    private User reviewUser;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "internalUser" }, allowSetters = true)
-    private ApplicationUser reviewUser;
+    private User submitterUser;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
+    private Institution institution;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "reply")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
@@ -117,6 +122,19 @@ public class Reply implements Serializable {
         this.reviewComment = reviewComment;
     }
 
+    public Integer getLocatorId() {
+        return this.locatorId;
+    }
+
+    public Reply locatorId(Integer locatorId) {
+        this.setLocatorId(locatorId);
+        return this;
+    }
+
+    public void setLocatorId(Integer locatorId) {
+        this.locatorId = locatorId;
+    }
+
     public Survey getSurvey() {
         return this.survey;
     }
@@ -130,42 +148,55 @@ public class Reply implements Serializable {
         return this;
     }
 
-    public ReplyState getState() {
-        return this.state;
-    }
-
-    public void setState(ReplyState replyState) {
-        this.state = replyState;
-    }
-
-    public Reply state(ReplyState replyState) {
-        this.setState(replyState);
-        return this;
-    }
-
-    public ApplicationUser getAuthorUser() {
+    public User getAuthorUser() {
         return this.authorUser;
     }
 
-    public void setAuthorUser(ApplicationUser applicationUser) {
-        this.authorUser = applicationUser;
+    public void setAuthorUser(User user) {
+        this.authorUser = user;
     }
 
-    public Reply authorUser(ApplicationUser applicationUser) {
-        this.setAuthorUser(applicationUser);
+    public Reply authorUser(User user) {
+        this.setAuthorUser(user);
         return this;
     }
 
-    public ApplicationUser getReviewUser() {
+    public User getReviewUser() {
         return this.reviewUser;
     }
 
-    public void setReviewUser(ApplicationUser applicationUser) {
-        this.reviewUser = applicationUser;
+    public void setReviewUser(User user) {
+        this.reviewUser = user;
     }
 
-    public Reply reviewUser(ApplicationUser applicationUser) {
-        this.setReviewUser(applicationUser);
+    public Reply reviewUser(User user) {
+        this.setReviewUser(user);
+        return this;
+    }
+
+    public User getSubmitterUser() {
+        return this.submitterUser;
+    }
+
+    public void setSubmitterUser(User user) {
+        this.submitterUser = user;
+    }
+
+    public Reply submitterUser(User user) {
+        this.setSubmitterUser(user);
+        return this;
+    }
+
+    public Institution getInstitution() {
+        return this.institution;
+    }
+
+    public void setInstitution(Institution institution) {
+        this.institution = institution;
+    }
+
+    public Reply institution(Institution institution) {
+        this.setInstitution(institution);
         return this;
     }
 
@@ -258,6 +289,7 @@ public class Reply implements Serializable {
             ", date='" + getDate() + "'" +
             ", reviewDate='" + getReviewDate() + "'" +
             ", reviewComment='" + getReviewComment() + "'" +
+            ", locatorId=" + getLocatorId() +
             "}";
     }
 }

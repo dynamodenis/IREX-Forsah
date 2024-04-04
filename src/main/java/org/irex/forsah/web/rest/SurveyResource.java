@@ -10,8 +10,7 @@ import java.util.Optional;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.service.SurveyService;
-import org.irex.forsah.service.dto.ResponseDTO;
-import org.irex.forsah.service.dto.UserNameAndKoboApiKeyDTO;
+import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,12 +37,13 @@ public class SurveyResource {
     private String applicationName;
 
     private final SurveyRepository surveyRepository;
+
     private final SurveyService surveyService;
 
-    public SurveyResource(SurveyRepository surveyRepository, 
+    public SurveyResource(SurveyRepository surveyRepository,
                             SurveyService surveyService) {
         this.surveyRepository = surveyRepository;
-        this.surveyService = surveyService;
+this.surveyService = surveyService;
     }
 
     /**
@@ -134,6 +134,12 @@ public class SurveyResource {
                 if (survey.getIdCode() != null) {
                     existingSurvey.setIdCode(survey.getIdCode());
                 }
+                if (survey.getPublicLink() != null) {
+                    existingSurvey.setPublicLink(survey.getPublicLink());
+                }
+                if (survey.getName() != null) {
+                    existingSurvey.setName(survey.getName());
+                }
 
                 return existingSurvey;
             })
@@ -148,12 +154,17 @@ public class SurveyResource {
     /**
      * {@code GET  /surveys} : get all the surveys.
      *
+     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of surveys in body.
      */
     @GetMapping("")
-    public List<Survey> getAllSurveys() {
+    public List<Survey> getAllSurveys(@RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload) {
         log.debug("REST request to get all Surveys");
-        return surveyRepository.findAll();
+        if (eagerload) {
+            return surveyRepository.findAllWithEagerRelationships();
+        } else {
+            return surveyRepository.findAll();
+        }
     }
 
     /**
@@ -165,7 +176,7 @@ public class SurveyResource {
     @GetMapping("/{id}")
     public ResponseEntity<Survey> getSurvey(@PathVariable("id") Long id) {
         log.debug("REST request to get Survey : {}", id);
-        Optional<Survey> survey = surveyRepository.findById(id);
+        Optional<Survey> survey = surveyRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(survey);
     }
 
@@ -186,12 +197,13 @@ public class SurveyResource {
     }
 
 
-    @PostMapping("/check-kobo-forms-by-user")
-    public ResponseEntity<ResponseDTO> checkKoboFormsByUser(@Valid @RequestBody UserNameAndKoboApiKeyDTO pUserDTO) throws URISyntaxException {
-        ResponseEntity<ResponseDTO> result = null;
-
-        result = surveyService.getSurveysByUserFromKobo(pUserDTO.getUsername(), pUserDTO.getApiKey());
-
-        return result;
+    /**
+     * {@code GET  /sync-all} : Sync all surveys from Kobo's server.
+     * @return
+     */
+    @GetMapping("/sync-all")
+    public List<KoboSurveyBasicDataDTO> syncAllSurveys() {
+        log.debug("REST request to sync all Surveys from Kobo's server");
+        return surveyService.syncAllSurveys();
     }
 }

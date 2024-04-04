@@ -53,13 +53,15 @@ export const ReplyDetail = () => {
           </dt>
           <dd>{replyEntity.reviewComment}</dd>
           <dt>
+            <span id="locatorId">
+              <Translate contentKey="irexForsahApp.reply.locatorId">Locator Id</Translate>
+            </span>
+          </dt>
+          <dd>{replyEntity.locatorId}</dd>
+          <dt>
             <Translate contentKey="irexForsahApp.reply.survey">Survey</Translate>
           </dt>
           <dd>{replyEntity.survey ? replyEntity.survey.id : ''}</dd>
-          <dt>
-            <Translate contentKey="irexForsahApp.reply.state">State</Translate>
-          </dt>
-          <dd>{replyEntity.state ? replyEntity.state.id : ''}</dd>
           <dt>
             <Translate contentKey="irexForsahApp.reply.authorUser">Author User</Translate>
           </dt>
@@ -68,6 +70,14 @@ export const ReplyDetail = () => {
             <Translate contentKey="irexForsahApp.reply.reviewUser">Review User</Translate>
           </dt>
           <dd>{replyEntity.reviewUser ? replyEntity.reviewUser.id : ''}</dd>
+          <dt>
+            <Translate contentKey="irexForsahApp.reply.submitterUser">Submitter User</Translate>
+          </dt>
+          <dd>{replyEntity.submitterUser ? replyEntity.submitterUser.id : ''}</dd>
+          <dt>
+            <Translate contentKey="irexForsahApp.reply.institution">Institution</Translate>
+          </dt>
+          <dd>{replyEntity.institution ? replyEntity.institution.id : ''}</dd>
         </dl>
         <Button tag={Link} to="/reply" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

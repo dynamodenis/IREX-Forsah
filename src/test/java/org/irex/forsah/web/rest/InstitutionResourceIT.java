@@ -2,10 +2,12 @@ package org.irex.forsah.web.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import jakarta.persistence.EntityManager;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
@@ -14,8 +16,13 @@ import org.irex.forsah.domain.Institution;
 import org.irex.forsah.repository.InstitutionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  * Integration tests for the {@link InstitutionResource} REST controller.
  */
 @IntegrationTest
+@ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
 @WithMockUser
 class InstitutionResourceIT {
@@ -43,6 +51,9 @@ class InstitutionResourceIT {
 
     @Autowired
     private InstitutionRepository institutionRepository;
+
+    @Mock
+    private InstitutionRepository institutionRepositoryMock;
 
     @Autowired
     private EntityManager em;
@@ -145,6 +156,23 @@ class InstitutionResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(institution.getId().intValue())))
             .andExpect(jsonPath("$.[*].name").value(hasItem(DEFAULT_NAME)))
             .andExpect(jsonPath("$.[*].comment").value(hasItem(DEFAULT_COMMENT)));
+    }
+
+    @SuppressWarnings({ "unchecked" })
+    void getAllInstitutionsWithEagerRelationshipsIsEnabled() throws Exception {
+        when(institutionRepositoryMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
+
+        restInstitutionMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
+
+        verify(institutionRepositoryMock, times(1)).findAllWithEagerRelationships(any());
+    }
+
+    @SuppressWarnings({ "unchecked" })
+    void getAllInstitutionsWithEagerRelationshipsIsNotEnabled() throws Exception {
+        when(institutionRepositoryMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
+
+        restInstitutionMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
+        verify(institutionRepositoryMock, times(1)).findAll(any(Pageable.class));
     }
 
     @Test
@@ -268,8 +296,6 @@ class InstitutionResourceIT {
         Institution partialUpdatedInstitution = new Institution();
         partialUpdatedInstitution.setId(institution.getId());
 
-        partialUpdatedInstitution.name(UPDATED_NAME).comment(UPDATED_COMMENT);
-
         restInstitutionMockMvc
             .perform(
                 patch(ENTITY_API_URL_ID, partialUpdatedInstitution.getId())
@@ -282,8 +308,8 @@ class InstitutionResourceIT {
         List<Institution> institutionList = institutionRepository.findAll();
         assertThat(institutionList).hasSize(databaseSizeBeforeUpdate);
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
-        assertThat(testInstitution.getName()).isEqualTo(UPDATED_NAME);
-        assertThat(testInstitution.getComment()).isEqualTo(UPDATED_COMMENT);
+        assertThat(testInstitution.getName()).isEqualTo(DEFAULT_NAME);
+        assertThat(testInstitution.getComment()).isEqualTo(DEFAULT_COMMENT);
     }
 
     @Test

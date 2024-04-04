@@ -9,17 +9,12 @@ import java.util.*;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.irex.forsah.IntegrationTest;
 import org.irex.forsah.config.Constants;
-import org.irex.forsah.domain.ApplicationUser;
 import org.irex.forsah.domain.User;
-import org.irex.forsah.repository.ApplicationUserRepository;
-import org.irex.forsah.repository.AuthorityRepository;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.UserService;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.PasswordChangeDTO;
-import org.irex.forsah.service.dto.UserNameAndKoboApiKeyDTO;
-import org.irex.forsah.service.dto.UserRegisterDTO;
 import org.irex.forsah.web.rest.vm.KeyAndPasswordVM;
 import org.irex.forsah.web.rest.vm.ManagedUserVM;
 import org.junit.jupiter.api.Test;
@@ -44,13 +39,7 @@ class AccountResourceIT {
     private UserRepository userRepository;
 
     @Autowired
-    private AuthorityRepository authorityRepository;
-
-    @Autowired
     private UserService userService;
-
-    @Autowired
-    private ApplicationUserRepository applicationUserRepository;
 
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -82,17 +71,14 @@ class AccountResourceIT {
         Set<String> authorities = new HashSet<>();
         authorities.add(AuthoritiesConstants.ADMIN);
 
-        UserRegisterDTO user = new UserRegisterDTO();
+        AdminUserDTO user = new AdminUserDTO();
         user.setLogin(TEST_USER_LOGIN);
         user.setFirstName("john");
         user.setLastName("doe");
         user.setEmail("john.doe@jhipster.com");
         user.setImageUrl("http://placehold.it/50x50");
         user.setLangKey("en");
-        user.setAuthorities(authorities);        
-        user.setKoboApiKey("koboApiKey");
-        user.setPassword("123456789");
-        user.setPasswordRepeated("123456789");
+        user.setAuthorities(authorities);
         userService.createUser(user);
 
         restAccountMockMvc
@@ -104,8 +90,8 @@ class AccountResourceIT {
             .andExpect(jsonPath("$.lastName").value("doe"))
             .andExpect(jsonPath("$.email").value("john.doe@jhipster.com"))
             .andExpect(jsonPath("$.imageUrl").value("http://placehold.it/50x50"))
-            .andExpect(jsonPath("$.langKey").value("en"));
-            //.andExpect(jsonPath("$.authorities").value(AuthoritiesConstants.ADMIN));
+            .andExpect(jsonPath("$.langKey").value("en"))
+            .andExpect(jsonPath("$.authorities").value(AuthoritiesConstants.ADMIN));
     }
 
     @Test
@@ -763,31 +749,6 @@ class AccountResourceIT {
     }
 
 
-    @Test
-    @WithMockUser(TEST_USER_LOGIN)
-    void testValidateKoboUser() throws Exception {
-        
-        UserNameAndKoboApiKeyDTO userNameAndKoboApiKeyDTO = new UserNameAndKoboApiKeyDTO();
-        restAccountMockMvc
-            .perform(
-                post("/api/users/validate-kobo-user")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(userNameAndKoboApiKeyDTO))
-            )
-            .andExpect(status().isBadRequest());
-
-        userNameAndKoboApiKeyDTO = new UserNameAndKoboApiKeyDTO();
-        userNameAndKoboApiKeyDTO.setUsername("username");
-        userNameAndKoboApiKeyDTO.setKey("apiKey");
-        restAccountMockMvc
-            .perform(
-                post("/api/users/validate-kobo-user")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(userNameAndKoboApiKeyDTO))
-            )
-            .andExpect(status().isNotFound());        
-    }
-
     /*
      * 
      *  @Test
@@ -825,51 +786,5 @@ class AccountResourceIT {
         assertThat(updatedUser.isActivated()).isTrue();
         assertThat(updatedUser.getAuthorities()).isEmpty();
     }
-     */
-
-     @Test
-    @Transactional
-    @WithMockUser("userCheck")
-    void testCheckUserStatus() throws Exception {
-        
-        UserRegisterDTO user = new UserRegisterDTO();
-        user.setLogin(TEST_USER_LOGIN);
-        user.setFirstName("john");
-        user.setLastName("doe");
-        user.setEmail("john.doe@jhipster.com");
-        user.setImageUrl("http://placehold.it/50x50");
-        user.setLangKey("en");       
-        user.setKoboApiKey("koboApiKey");
-        user.setPassword("123456789");
-        user.setPasswordRepeated("123456789");
-        userService.createUser(user);
-
-        restAccountMockMvc
-            .perform(get("/api/account/check-status/userNotFound").accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isNotFound());
-
-        restAccountMockMvc
-            .perform(get("/api/account/check-status/" + TEST_USER_LOGIN).accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.message").value("User does not activated and it need to validate its email!"));
-
-        User updatedUser = userRepository.findOneWithAuthoritiesByLogin(user.getLogin()).orElse(null);
-        ApplicationUser applicationUser = applicationUserRepository.findOneByInternalUser(updatedUser).orElse(null);
-        applicationUser.setEmailValidated(true);
-        applicationUserRepository.saveAndFlush(applicationUser);
-
-        restAccountMockMvc
-            .perform(get("/api/account/check-status/" + TEST_USER_LOGIN).accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.message").value("User does not activated!"));
-
-        AdminUserDTO userDTO = new AdminUserDTO(updatedUser);
-        userDTO.setActivated(true);
-        userService.updateUser(userDTO);
-    
-        restAccountMockMvc
-            .perform(get("/api/account/check-status/" + TEST_USER_LOGIN).accept(MediaType.APPLICATION_JSON))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.message").value("User already activated!"));
-    }
+     */  
 }

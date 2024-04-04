@@ -1,27 +1,20 @@
 package org.irex.forsah.service;
 
-import java.io.InputStream;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 import org.irex.forsah.config.Constants;
-import org.irex.forsah.domain.ApplicationUser;
 import org.irex.forsah.domain.Authority;
 import org.irex.forsah.domain.User;
-import org.irex.forsah.repository.ApplicationUserRepository;
 import org.irex.forsah.repository.AuthorityRepository;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.security.SecurityUtils;
 import org.irex.forsah.service.dto.AdminUserDTO;
-import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.UserDTO;
-import org.irex.forsah.service.dto.UserNameAndKoboApiKeyDTO;
-import org.irex.forsah.service.dto.UserRegisterDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.cache.CacheManager;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,8 +22,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import tech.jhipster.security.RandomUtil;
 
@@ -44,57 +35,20 @@ public class UserService {
     private final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
-    private final ApplicationUserRepository applicationUserRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthorityRepository authorityRepository;
     private final CacheManager cacheManager;
-    private final String koboBaseUrl;
-    private final String koboToken;
 
     public UserService(
         UserRepository userRepository,
-        ApplicationUserRepository applicationUserRepository,
         PasswordEncoder passwordEncoder,
         AuthorityRepository authorityRepository,
-        CacheManager cacheManager,
-        @Value("${kobo.base-url}") String pKoboBaseUrl,
-        @Value("${kobo.token-super-admin}") String pKoboToken
+        CacheManager cacheManager
     ) {
         this.userRepository = userRepository;
-        this.applicationUserRepository = applicationUserRepository;
         this.passwordEncoder = passwordEncoder;
         this.authorityRepository = authorityRepository;
         this.cacheManager = cacheManager;
-        koboBaseUrl = pKoboBaseUrl;
-        koboToken = pKoboToken;
-    }
-
-    public Boolean validateKoboUser(UserNameAndKoboApiKeyDTO pData) {
-        Boolean result = false;
-        String path = "users/" + pData.getUsername() + "/?format=json";
-
-        try {
-            String url = koboBaseUrl + path;
-            String apiKey = "Token " + pData.getApiKey();
-            RESTServResponseDTO responseDTO = RESTService.GET(url, apiKey);
-
-            if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
-                InputStream inputStream = responseDTO.getResponse();
-                ObjectMapper objectMapper = new ObjectMapper();
-                Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
-
-                if(jsonMap.containsKey("username")) {
-                    String username = (String) jsonMap.get("username");
-                    result = username.equals(pData.getUsername());
-                }
-            }
-        } catch (Exception e) {
-            // TODO: handle exception
-            e.printStackTrace();
-            result = false;
-        }
-
-        return result;
     }
 
     public Optional<User> activateRegistration(String pKey) {
@@ -105,19 +59,12 @@ public class UserService {
                 // activate given user for the registration key.
                 user.setActivated(true);
                 user.setActivationKey(null);
-                this.validateUserMail(user);
                 this.clearUserCaches(user);
                 log.debug("Activated user: {}", user);
                 return user;
             });
     }
 
-    private void validateUserMail(User pUser) {
-        applicationUserRepository.findOneByInternalUser(pUser).ifPresent(applicationUser -> {
-            applicationUser.emailValidated(true);
-            applicationUserRepository.save(applicationUser);
-        });
-    }
 
     public Optional<User> completePasswordReset(String newPassword, String key) {
         log.debug("Reset user password for reset key {}", key);
@@ -198,39 +145,40 @@ public class UserService {
     }
 
     
-    @Transactional
-    public ApplicationUser createUser(UserRegisterDTO userDTO) {
+    public User createUser(AdminUserDTO userDTO) {
         User user = new User();
-        ApplicationUser applicationUser = new ApplicationUser();
         user.setLogin(userDTO.getLogin().toLowerCase());
         user.setFirstName(userDTO.getFirstName());
         user.setLastName(userDTO.getLastName());
-        user.setEmail(userDTO.getEmail().toLowerCase());
+        if (userDTO.getEmail() != null) {
+            user.setEmail(userDTO.getEmail().toLowerCase());
+        }
         user.setImageUrl(userDTO.getImageUrl());
         if (userDTO.getLangKey() == null) {
             user.setLangKey(Constants.DEFAULT_LANGUAGE);
         } else {
             user.setLangKey(userDTO.getLangKey());
         }
-        String encryptedPassword = passwordEncoder.encode(userDTO.getPassword());
+        String encryptedPassword = passwordEncoder.encode(RandomUtil.generatePassword());
         user.setPassword(encryptedPassword);
-        user.setActivationKey(RandomUtil.generateActivationKey());
+        user.setResetKey(RandomUtil.generateResetKey());
         user.setResetDate(Instant.now());
-        user.setActivated(false);
-        Set<Authority> authorities = new HashSet<>();
-        authorityRepository.findById(AuthoritiesConstants.USER).ifPresent(authorities::add);
-        user.setAuthorities(authorities);
+        user.setActivated(true);
+        if (userDTO.getAuthorities() != null) {
+            Set<Authority> authorities = userDTO
+                .getAuthorities()
+                .stream()
+                .map(authorityRepository::findById)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toSet());
+            user.setAuthorities(authorities);
+        }
         userRepository.save(user);
         this.clearUserCaches(user);
 
-        applicationUser.emailValidated(false);
-        applicationUser.setKoboValidated(true);
-        applicationUser.setInternalUser(user);
-        applicationUser.setToken(userDTO.getKoboApiKey());
-        applicationUserRepository.save(applicationUser);
-
         log.debug("Created Information for User: {}", user);
-        return applicationUser;
+        return user;
     }
 
 

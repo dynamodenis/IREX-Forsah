@@ -15,31 +15,24 @@ import java.util.stream.Collectors;
 
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyVersion;
-import org.irex.forsah.domain.User;
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
-import org.irex.forsah.domain.ApplicationUser;
-import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.domain.QuestionOption;
 import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.repository.SurveyVersionRepository;
-import org.irex.forsah.repository.ApplicationUserRepository;
-import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.QuestionOptionRepository;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.service.dto.KoboQuestionChoiceDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
+import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.KoboSurveyPublicDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
-import org.irex.forsah.service.dto.ResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
 import org.irex.forsah.service.utils.StringUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 
@@ -51,28 +44,22 @@ public class SurveyService {
 
     private final Logger log = LoggerFactory.getLogger(SurveyService.class);
     private final SurveyRepository surveyRepository;
-    private final InstitutionRepository institutionRepository;
     private final SurveyVersionRepository surveyVersionRepository;
     private final QuestionRepository questionRepository;
     private final QuestionOptionRepository questionOptionRepository;
-    private final ApplicationUserRepository applicationUserRepository;
     private final String koboBaseUrl;
     private final String koboToken;
 
     public SurveyService(SurveyRepository surveyRepository,
-                         InstitutionRepository institutionRepository,
                          SurveyVersionRepository surveyVersionRepository,
                          QuestionRepository questionRepository,
                          QuestionOptionRepository questionOptionRepository,
-                         ApplicationUserRepository applicationUserRepository,
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
                          @Value("${kobo.token-super-admin}") String pKoboToken) {
         this.surveyRepository = surveyRepository;
-        this.institutionRepository = institutionRepository;
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
         this.questionOptionRepository = questionOptionRepository;
-        this.applicationUserRepository = applicationUserRepository;
         koboBaseUrl = pKoboBaseUrl;
         koboToken = pKoboToken;
     }
@@ -80,6 +67,158 @@ public class SurveyService {
     public Optional<Survey> getByIdCode(String pIdCode) {
         return surveyRepository.findByIdCode(pIdCode);
     }
+
+
+    /**
+     * This method synchronizes all surveys from Kobo's server.
+     * @return
+     */
+    public List<KoboSurveyBasicDataDTO> syncAllSurveys() {
+        List<KoboSurveyBasicDataDTO> listAllSurveys = new ArrayList<KoboSurveyBasicDataDTO>();
+        String path = "assets/?format=json";
+
+        try {
+            String url = koboBaseUrl + path;
+            String tokenValue = "Token " + koboToken;
+            RESTServResponseDTO responseDTO = RESTService.GET(url, tokenValue);
+
+            if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
+                InputStream inputStream = responseDTO.getResponse();
+                ObjectMapper objectMapper = new ObjectMapper();
+                Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
+
+                listAllSurveys = processAllSurveysJson(jsonMap);
+                processEachSurvey(listAllSurveys);
+                checkPublicLinks();
+            } else {
+                // TODO: Manage error code
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return listAllSurveys;
+    }
+
+    /**
+     * This method processes the JSON with the list of all surveys in our Kobo's server
+     * and returns a list of KoboSurveyBasicDataDTO objects.
+     * @param pJson
+     * @return
+     */
+    @SuppressWarnings({"unchecked"})
+    private List<KoboSurveyBasicDataDTO> processAllSurveysJson(Map<String, Object> pJson) {
+        KoboSurveyBasicDataDTO surveyBasic = new KoboSurveyBasicDataDTO();
+        List<KoboSurveyBasicDataDTO> listSurveysBasicData = new ArrayList<KoboSurveyBasicDataDTO>();
+        String kind = "";
+        String assetType = "";
+
+        final String KIND = "asset";
+        final String ASSET_TYPE = "survey";
+
+        if (pJson.containsKey("results")) {
+            Object resultsObj = pJson.get("results");
+            List<Map<String, Object>> results = (List<Map<String, Object>>) resultsObj;
+
+            for (Map<String, Object> survey : results) {
+                kind = (String) survey.get("kind");
+                assetType = (String) survey.get("asset_type");
+
+                if (kind.equals(KIND) && assetType.equals(ASSET_TYPE)) {
+                    surveyBasic = new KoboSurveyBasicDataDTO();
+                    surveyBasic.setSurveyId((String) survey.get("uid"));
+                    surveyBasic.setSurveyVersion((String) survey.get("version_id"));
+                    surveyBasic.setName((String) survey.get("name"));
+                    surveyBasic.setHasDeployment((Boolean) survey.get("has_deployment"));
+
+                    listSurveysBasicData.add(surveyBasic);
+                }
+            }
+        }
+
+        return listSurveysBasicData;
+    }
+
+
+    /**
+     * This method processes each survey in the list of surveys and save the structure of the survey in the database.
+     * @param pListSurveysBasicData
+     */
+    private void processEachSurvey(List<KoboSurveyBasicDataDTO> pListSurveysBasicData) {
+        Optional<Survey> surveyOptional = Optional.empty();
+        Optional<SurveyVersion> versionOptional = Optional.empty();
+        Survey survey = null;
+        Boolean searchVersion = false;
+        SurveyFromKoboDTO surveyStructure = null;
+
+        int surveysSaved = 0;
+        int onlyVersionsSaved = 0;
+        int surveysProcessed = 0;
+        int publicLinkSearched = 0;
+
+        for (KoboSurveyBasicDataDTO surveyBasic : pListSurveysBasicData) {
+            System.out.println("------- STARTING WITH Survey: " + surveyBasic.getName() + "-------");
+            searchVersion = false;
+            surveyOptional = getByIdCode(surveyBasic.getSurveyId());
+            if (surveyOptional.isPresent()) {
+                survey = surveyOptional.orElseThrow();
+                versionOptional = getSurveyVersionByVersion(surveyBasic.getSurveyVersion());
+                if (versionOptional.isPresent()) {
+                    searchVersion = !(versionOptional.orElseThrow().getSurvey().getIdCode().equals(survey.getIdCode()));
+                } else {
+                    searchVersion = true;
+                }
+
+                if (searchVersion) {
+                    surveyStructure = getSurveyFromKobo(surveyBasic.getSurveyId(), surveyBasic.getSurveyVersion());
+                    saveNewVersion(surveyStructure, survey);
+                    onlyVersionsSaved++;
+                }
+            } else {
+                surveyStructure = getSurveyFromKobo(surveyBasic.getSurveyId(), surveyBasic.getSurveyVersion());
+                if (surveyBasic.getHasDeployment()) {
+                    surveyStructure = setSurveyPublicData(surveyBasic.getSurveyId(), surveyStructure);
+                    publicLinkSearched++;
+                }
+                survey = saveNewSurvey(surveyStructure);
+                surveysSaved++;
+            }
+
+            surveysProcessed++;
+            System.out.println("------- SURVEY DONE -------");
+            System.out.println("");
+        }
+        System.out.println("");
+        System.out.println("");
+        System.out.println("");
+        System.out.println("##################################################");
+        System.out.println("############### PROCESS FINISHED #################");
+        System.out.println("##################################################");
+        System.out.println("########### Surveys processed: " + surveysProcessed + "  ###############");
+        System.out.println("########### Surveys saved: " + surveysSaved + "  ###############");
+        System.out.println("########### Public link searched: " + publicLinkSearched + "  ###############");        
+        System.out.println("########### Only versions saved: " + onlyVersionsSaved + "  ###############");
+        System.out.println("##################################################");
+    }
+
+
+    /**
+     * This method searches for surveys that do not have a public link and sets it.
+     */
+    private void checkPublicLinks() {
+        List<Survey> surveysWithoutPublicLink = surveyRepository.findByPublicLinkIsNullOrEmpty();
+        SurveyFromKoboDTO surveyStructure = null;
+        int publicLinkSearched = 0;
+
+        for (Survey survey : surveysWithoutPublicLink) {
+            surveyStructure = setSurveyPublicData(survey.getIdCode(), null);
+            survey.setPublicLink(surveyStructure.getPublicLink());
+            surveyRepository.save(survey);
+            publicLinkSearched++;
+        }
+
+        System.out.println("#### Public link searched: " + publicLinkSearched + " ####");
+    }
+
     /**
      * This method retrieves a survey from a service called Kobo.
      * It takes two parameters: an ID code for the survey and a version for the survey.
@@ -103,6 +242,7 @@ public class SurveyService {
                 Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
 
                 result = processSurveyJson(jsonMap, pIdCodeSurveyKobo);
+                result = setSurveyPublicData(pIdCodeSurveyKobo, result);
             } else {
                 // TODO: Manage error code
             }
@@ -175,7 +315,7 @@ public class SurveyService {
                             }
 
                             //TODO: Do not take the index 0, but take the index according to the array of languages
-                            String label = (labels != null) ? (String) labels.get(0) : "";
+                            String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255)  : "";
                             KoboQuestionStructureDTO question = new KoboQuestionStructureDTO(xpathValue, nameValue, label);
                             if (specificGroupChoices != null && specificGroupChoices.size() > 0) {
                                 question.setChoices(specificGroupChoices);
@@ -201,6 +341,75 @@ public class SurveyService {
         return false;
     }
 
+    /**
+     * This method sets the public link and name of a survey.
+     * @param pIdCodeSurveyKobo
+     * @param pSurveyFromKoboDTO
+     * @return
+     */
+    public SurveyFromKoboDTO setSurveyPublicData(String pIdCodeSurveyKobo, SurveyFromKoboDTO pSurveyFromKoboDTO) {
+        SurveyFromKoboDTO result = new SurveyFromKoboDTO();
+        String idCodeSurveyKobo = pSurveyFromKoboDTO != null ? pSurveyFromKoboDTO.getSurveyId() : pIdCodeSurveyKobo;
+        String path = "assets/" + idCodeSurveyKobo + "/deployment/?format=json";
+
+        try {
+            String url = koboBaseUrl + path;
+            String tokenValue = "Token " + koboToken;
+            RESTServResponseDTO responseDTO = RESTService.GET(url, tokenValue);
+
+            if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
+                InputStream inputStream = responseDTO.getResponse();
+                ObjectMapper objectMapper = new ObjectMapper();
+                Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
+
+                KoboSurveyPublicDataDTO publicData = processSurveyDeploymentJson(jsonMap, idCodeSurveyKobo);
+                if (pSurveyFromKoboDTO != null) {
+                    pSurveyFromKoboDTO.setPublicLink(publicData.getLink());
+                    pSurveyFromKoboDTO.setName(publicData.getName());
+                    result = pSurveyFromKoboDTO;
+                } else {
+                    result.setSurveyId(idCodeSurveyKobo);
+                    result.setPublicLink(publicData.getLink());
+                    result.setName(publicData.getName());
+                }
+            } else {
+                // TODO: Manage error code
+                if (pSurveyFromKoboDTO != null) result = pSurveyFromKoboDTO;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return result;
+    }
+
+
+    /**
+     * This method searches for a deployment info about a survey in Kobo.
+     * @param pJson
+     * @param pIdCodeSurvey
+     * @return String with the public link of the survey, or an empty string if the public link is not found.
+     */
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private KoboSurveyPublicDataDTO processSurveyDeploymentJson(Map<String, Object> pJson, String pIdCodeSurvey) {
+        KoboSurveyPublicDataDTO surveyPublicData = new KoboSurveyPublicDataDTO();
+
+        if (pJson.containsKey("asset")) {
+            Map<String, Object> asset = (Map<String, Object>) pJson.get("asset");
+
+            if (asset.containsKey("deployment__links")) {
+                Map<String, Object> deploymentLinks = (Map<String, Object>) asset.get("deployment__links");
+
+                if (deploymentLinks.containsKey("url")) {
+                    surveyPublicData.setLink((String) deploymentLinks.get("url"));
+                    surveyPublicData.setName((String) asset.get("name"));
+                }
+            } 
+        }
+
+        return surveyPublicData;
+    }
+
+    
 
     @Transactional(rollbackFor = Exception.class)
     public Survey saveNewSurvey(SurveyFromKoboDTO pSurveyStructure) {
@@ -209,13 +418,8 @@ public class SurveyService {
 
         //region - Survey
         tmpSurvey.setIdCode(pSurveyStructure.getSurveyId());
-
-        Institution institution;
-        if (pSurveyStructure.getInstitutionName() == null || pSurveyStructure.getInstitutionName() == "") {
-            institution = institutionRepository.findByName("Institution Test")
-                                               .orElseThrow(() -> new RuntimeException("Institution not found with name: Institution Test"));
-            tmpSurvey.setInstitution(institution);
-        }
+        tmpSurvey.setPublicLink(pSurveyStructure.getPublicLink());
+        tmpSurvey.setName(pSurveyStructure.getName());
 
         try {
             newSurvey = surveyRepository.save(tmpSurvey);
@@ -366,81 +570,6 @@ public class SurveyService {
         //endregion
 
         return newSurveyVersion;
-    }
-
-    /**
-     * This method retrieves surveys associated with a user from a service called Kobo.
-     * It takes two parameters: a username and an API key.
-     *
-     * @param pUsername The username of the user.
-     * @param pApiKey The API key of the user.
-     * @return ResponseEntity<ResponseDTO> If the user is found and the request to Kobo service is successful, it returns a ResponseEntity with a ResponseDTO containing the survey IDs, and an HTTP status of OK. If the user is not found or the username does not match, it returns a ResponseEntity with a ResponseDTO indicating that the user was not found, and an HTTP status of NOT_FOUND. If an exception occurs during the process, it returns a ResponseEntity with a ResponseDTO containing the exception, and an HTTP status of INTERNAL_SERVER_ERROR.
-     */
-    public ResponseEntity<ResponseDTO> getSurveysByUserFromKobo(String pUsername, String pApiKey) {
-        ResponseEntity<ResponseDTO> response = null;
-        ResponseDTO resultDto = null;
-
-        Optional<ApplicationUser> appUser = applicationUserRepository.findOneByToken(pApiKey);
-        if (appUser.isPresent() == false) {
-            log.info("User not found by apiKey: " + pApiKey);
-            resultDto = new ResponseDTO("User not found", null, true);
-            response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.NOT_FOUND);
-        } else {
-            User user = appUser.orElseThrow().getInternalUser();
-            if (user.getLogin().equals(pUsername) == false) {
-                log.info("User found by apiKey: " + pApiKey + " but with different username. Username searched: " + pUsername + " - Username found: " + user.getLogin());
-                resultDto = new ResponseDTO("User not found", null, true);
-                response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.NOT_FOUND);
-            } else {
-                String path = "assets/?format=json";
-
-                try {
-                    String url = koboBaseUrl + path;
-                    String tokenValue = "Token " + pApiKey;
-                    RESTServResponseDTO responseDTO = RESTService.GET(url, tokenValue);
-
-                    if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
-                        InputStream inputStream = responseDTO.getResponse();
-                        ObjectMapper objectMapper = new ObjectMapper();
-                        Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
-
-                        List<String> surveysIds = getSurveysIdFromJson(jsonMap);
-                        resultDto = new ResponseDTO("", surveysIds, false);
-                        response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.OK);
-                    } else {}
-                } catch (Exception e) {
-                    resultDto = new ResponseDTO("Error occurred", e, true);
-                    response = new ResponseEntity<ResponseDTO>(resultDto, HttpStatus.INTERNAL_SERVER_ERROR);
-                }
-            }
-        }
-        return response;
-    }
-
-    /**
-     * Retrieves survey IDs from a JSON object.
-     *
-     * @param  pJson  the JSON object containing survey data
-     * @return       a list of survey IDs
-     */
-    @SuppressWarnings({"unchecked"})
-    private List<String> getSurveysIdFromJson(Map<String, Object> pJson) {
-        List<String> surveyIds = new ArrayList<>();
-
-        if (pJson.containsKey("count") && pJson.containsKey("results")) {
-            int count = (int) pJson.get("count");
-            if (count > 0) {
-                List<Map<String, Object>> forms = (List<Map<String, Object>>) pJson.get("results");
-
-                for (Map<String, Object> form : forms) {
-                    if (form.containsKey("uid")) {
-                        surveyIds.add((String) form.get("uid"));
-                    }
-                }
-            }
-        }
-
-        return surveyIds;
     }
 
     //region Survey Version

@@ -1,16 +1,35 @@
 package org.irex.forsah.repository;
 
+import java.util.List;
 import java.util.Optional;
-
 import org.irex.forsah.domain.Survey;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
 
 /**
  * Spring Data JPA repository for the Survey entity.
+ *
+ * When extending this class, extend SurveyRepositoryWithBagRelationships too.
+ * For more information refer to https://github.com/jhipster/generator-jhipster/issues/17990.
  */
-@SuppressWarnings("unused")
 @Repository
-public interface SurveyRepository extends JpaRepository<Survey, Long> {
+public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, JpaRepository<Survey, Long> {
+    default Optional<Survey> findOneWithEagerRelationships(Long id) {
+        return this.fetchBagRelationships(this.findById(id));
+    }
+
+    default List<Survey> findAllWithEagerRelationships() {
+        return this.fetchBagRelationships(this.findAll());
+    }
+
+    default Page<Survey> findAllWithEagerRelationships(Pageable pageable) {
+        return this.fetchBagRelationships(this.findAll(pageable));
+    }
+
     Optional<Survey> findByIdCode(String idCode);
+    
+    @Query("SELECT s FROM Survey s WHERE s.publicLink IS NULL OR s.publicLink = ''")
+    List<Survey> findByPublicLinkIsNullOrEmpty();
 }

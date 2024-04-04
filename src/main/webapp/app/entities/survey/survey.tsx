@@ -91,6 +91,14 @@ export const Survey = () => {
                   <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('idCode')} />
                 </th>
+                <th className="hand" onClick={sort('publicLink')}>
+                  <Translate contentKey="irexForsahApp.survey.publicLink">Public Link</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('publicLink')} />
+                </th>
+                <th className="hand" onClick={sort('name')}>
+                  <Translate contentKey="irexForsahApp.survey.name">Name</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
+                </th>
                 <th>
                   <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
@@ -106,7 +114,18 @@ export const Survey = () => {
                     </Button>
                   </td>
                   <td>{survey.idCode}</td>
-                  <td>{survey.institution ? <Link to={`/institution/${survey.institution.id}`}>{survey.institution.id}</Link> : ''}</td>
+                  <td>{survey.publicLink}</td>
+                  <td>{survey.name}</td>
+                  <td>
+                    {survey.institutions
+                      ? survey.institutions.map((val, j) => (
+                          <span key={j}>
+                            <Link to={`/institution/${val.id}`}>{val.id}</Link>
+                            {j === survey.institutions.length - 1 ? '' : ', '}
+                          </span>
+                        ))
+                      : null}
+                  </td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/survey/${survey.id}`} color="info" size="sm" data-cy="entityDetailsButton">

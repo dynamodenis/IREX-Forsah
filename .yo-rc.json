@@ -19,17 +19,16 @@
     "enableSwaggerCodegen": false,
     "enableTranslation": true,
     "entities": [
+      "SurveyToDo",
       "QuestionOption",
       "ReplyAttachment",
       "SurveyVersion",
       "Institution",
-      "ReplyState",
       "Indicator",
       "Survey",
       "Question",
       "Reply",
-      "ReplyDetails",
-      "ApplicationUser"
+      "ReplyDetails"
     ],
     "feignClient": false,
     "gradleEnterpriseHost": null,

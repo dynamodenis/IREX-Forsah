@@ -3,7 +3,9 @@ import { IInstitution } from 'app/shared/model/institution.model';
 export interface ISurvey {
   id?: number;
   idCode?: string;
-  institution?: IInstitution | null;
+  publicLink?: string | null;
+  name?: string | null;
+  institutions?: IInstitution[] | null;
 }
 
 export const defaultValue: Readonly<ISurvey> = {};

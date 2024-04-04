@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -33,9 +35,21 @@ public class Survey implements Serializable {
     @Column(name = "id_code", nullable = false)
     private String idCode;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "responsibleUser" }, allowSetters = true)
-    private Institution institution;
+    @Column(name = "public_link")
+    private String publicLink;
+
+    @Column(name = "name")
+    private String name;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "rel_surveys__institution",
+        joinColumns = @JoinColumn(name = "surveys_id"),
+        inverseJoinColumns = @JoinColumn(name = "institution_id")
+    )
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
+    private Set<Institution> institutions = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -65,16 +79,52 @@ public class Survey implements Serializable {
         this.idCode = idCode;
     }
 
-    public Institution getInstitution() {
-        return this.institution;
+    public String getPublicLink() {
+        return this.publicLink;
     }
 
-    public void setInstitution(Institution institution) {
-        this.institution = institution;
+    public Survey publicLink(String publicLink) {
+        this.setPublicLink(publicLink);
+        return this;
     }
 
-    public Survey institution(Institution institution) {
-        this.setInstitution(institution);
+    public void setPublicLink(String publicLink) {
+        this.publicLink = publicLink;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public Survey name(String name) {
+        this.setName(name);
+        return this;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public Set<Institution> getInstitutions() {
+        return this.institutions;
+    }
+
+    public void setInstitutions(Set<Institution> institutions) {
+        this.institutions = institutions;
+    }
+
+    public Survey institutions(Set<Institution> institutions) {
+        this.setInstitutions(institutions);
+        return this;
+    }
+
+    public Survey addInstitution(Institution institution) {
+        this.institutions.add(institution);
+        return this;
+    }
+
+    public Survey removeInstitution(Institution institution) {
+        this.institutions.remove(institution);
         return this;
     }
 
@@ -103,6 +153,8 @@ public class Survey implements Serializable {
         return "Survey{" +
             "id=" + getId() +
             ", idCode='" + getIdCode() + "'" +
+            ", publicLink='" + getPublicLink() + "'" +
+            ", name='" + getName() + "'" +
             "}";
     }
 }

@@ -19,6 +19,8 @@
       },
       "id": "ID",
       "idCode": "Id Code",
+      "publicLink": "Public Link",
+      "name": "Name",
       "institution": "Institution",
       "help": {
         "idCode": "&#39;IdCode&#39; is the unique identifier of the survey in KoboToolbox"

@@ -7,9 +7,7 @@ const EntitiesMenu = () => {
   return (
     <>
       {/* prettier-ignore */}
-      <MenuItem icon="asterisk" to="/reply-state">
-        <Translate contentKey="global.menu.entities.replyState" />
-      </MenuItem>
+
       <MenuItem icon="asterisk" to="/survey">
         <Translate contentKey="global.menu.entities.survey" />
       </MenuItem>
@@ -21,9 +19,6 @@ const EntitiesMenu = () => {
       </MenuItem>
       <MenuItem icon="asterisk" to="/reply-details">
         <Translate contentKey="global.menu.entities.replyDetails" />
-      </MenuItem>
-      <MenuItem icon="asterisk" to="/application-user">
-        <Translate contentKey="global.menu.entities.applicationUser" />
       </MenuItem>
       <MenuItem icon="asterisk" to="/institution">
         <Translate contentKey="global.menu.entities.institution" />

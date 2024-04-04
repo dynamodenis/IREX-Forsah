@@ -39,11 +39,11 @@ public class ReplyResource {
     private String applicationName;
 
     private final ReplyRepository replyRepository;
-    private final ReplyService replyService;
+private final ReplyService replyService;
 
     public ReplyResource(ReplyRepository replyRepository, ReplyService replyService) {
         this.replyRepository = replyRepository;
-        this.replyService = replyService;
+this.replyService = replyService;
     }
 
     /**
@@ -149,6 +149,9 @@ public class ReplyResource {
                 }
                 if (reply.getReviewComment() != null) {
                     existingReply.setReviewComment(reply.getReviewComment());
+                }
+                if (reply.getLocatorId() != null) {
+                    existingReply.setLocatorId(reply.getLocatorId());
                 }
 
                 return existingReply;
