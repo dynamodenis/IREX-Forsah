@@ -50,7 +50,7 @@ export const InstitutionDetail = () => {
             {institutionEntity.users
               ? institutionEntity.users.map((val, i) => (
                   <span key={val.id}>
-                    <a>{val.id}</a>
+                    <a>{val.firstName} {val.lastName}</a>
                     {institutionEntity.users && i === institutionEntity.users.length - 1 ? '' : ', '}
                   </span>
                 ))

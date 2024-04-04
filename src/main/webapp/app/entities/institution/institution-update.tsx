@@ -132,7 +132,7 @@ export const InstitutionUpdate = () => {
                 {users
                   ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.firstName} {otherEntity.lastName}
                       </option>
                     ))
                   : null}

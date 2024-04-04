@@ -28,6 +28,16 @@ public class SurveyToDo implements Serializable {
     @Column(name = "status", nullable = false)
     private String status;
 
+    @Column(name = "link")
+    private String link;
+
+    @NotNull
+    @Column(name = "localtor_id", nullable = false)
+    private Integer localtorId;
+
+    @Column(name = "comment")
+    private String comment;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
@@ -69,6 +79,45 @@ public class SurveyToDo implements Serializable {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getLink() {
+        return this.link;
+    }
+
+    public SurveyToDo link(String link) {
+        this.setLink(link);
+        return this;
+    }
+
+    public void setLink(String link) {
+        this.link = link;
+    }
+
+    public Integer getLocaltorId() {
+        return this.localtorId;
+    }
+
+    public SurveyToDo localtorId(Integer localtorId) {
+        this.setLocaltorId(localtorId);
+        return this;
+    }
+
+    public void setLocaltorId(Integer localtorId) {
+        this.localtorId = localtorId;
+    }
+
+    public String getComment() {
+        return this.comment;
+    }
+
+    public SurveyToDo comment(String comment) {
+        this.setComment(comment);
+        return this;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
     }
 
     public Survey getSurvey() {
@@ -135,6 +184,9 @@ public class SurveyToDo implements Serializable {
         return "SurveyToDo{" +
             "id=" + getId() +
             ", status='" + getStatus() + "'" +
+            ", link='" + getLink() + "'" +
+            ", localtorId=" + getLocaltorId() +
+            ", comment='" + getComment() + "'" +
             "}";
     }
 }

@@ -1,0 +1,6 @@
+entity SurveyToDo (SurveyToDos) {
+    status String required
+    link String
+    localtorId Integer required
+    comment String
+}

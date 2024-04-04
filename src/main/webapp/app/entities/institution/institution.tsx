@@ -116,7 +116,7 @@ export const Institution = () => {
                     {institution.users
                       ? institution.users.map((val, j) => (
                           <span key={j}>
-                            {val.id}
+                            {val.firstName} {val.lastName}
                             {j === institution.users.length - 1 ? '' : ', '}
                           </span>
                         ))

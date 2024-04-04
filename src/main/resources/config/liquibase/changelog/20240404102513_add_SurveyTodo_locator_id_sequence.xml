@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+  
+    <changeSet id="20240404102513" author="drossi">
+        <sql endDelimiter="$$">
+            DO $$
+            BEGIN
+                CREATE SEQUENCE survey_todo_locator_id_seq
+                START WITH 100
+                INCREMENT BY 1
+                NO MINVALUE
+                NO MAXVALUE
+                CACHE 1;
+            END
+            $$;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

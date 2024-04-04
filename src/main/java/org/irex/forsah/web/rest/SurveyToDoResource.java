@@ -128,6 +128,15 @@ public class SurveyToDoResource {
                 if (surveyToDo.getStatus() != null) {
                     existingSurveyToDo.setStatus(surveyToDo.getStatus());
                 }
+                if (surveyToDo.getLink() != null) {
+                    existingSurveyToDo.setLink(surveyToDo.getLink());
+                }
+                if (surveyToDo.getLocaltorId() != null) {
+                    existingSurveyToDo.setLocaltorId(surveyToDo.getLocaltorId());
+                }
+                if (surveyToDo.getComment() != null) {
+                    existingSurveyToDo.setComment(surveyToDo.getComment());
+                }
 
                 return existingSurveyToDo;
             })

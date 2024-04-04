@@ -40,4 +40,6 @@
     <include file="config/liquibase/changelog/20240329152732_edited_relations_entity_Survey.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240401124532_delete_old_entities.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240402151917_edited_entity_Survey.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240403182645_edited_entity_SurveyToDo.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240404102513_add_SurveyTodo_locator_id_sequence.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
