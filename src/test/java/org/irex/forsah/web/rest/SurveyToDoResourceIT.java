@@ -35,8 +35,8 @@ class SurveyToDoResourceIT {
     private static final String DEFAULT_LINK = "AAAAAAAAAA";
     private static final String UPDATED_LINK = "BBBBBBBBBB";
 
-    private static final Integer DEFAULT_LOCALTOR_ID = 1;
-    private static final Integer UPDATED_LOCALTOR_ID = 2;
+    private static final Integer DEFAULT_LOCATOR_ID = 1;
+    private static final Integer UPDATED_LOCATOR_ID = 2;
 
     private static final String DEFAULT_COMMENT = "AAAAAAAAAA";
     private static final String UPDATED_COMMENT = "BBBBBBBBBB";
@@ -68,7 +68,7 @@ class SurveyToDoResourceIT {
         SurveyToDo surveyToDo = new SurveyToDo()
             .status(DEFAULT_STATUS)
             .link(DEFAULT_LINK)
-            .localtorId(DEFAULT_LOCALTOR_ID)
+            .locatorId(DEFAULT_LOCATOR_ID)
             .comment(DEFAULT_COMMENT);
         return surveyToDo;
     }
@@ -83,7 +83,7 @@ class SurveyToDoResourceIT {
         SurveyToDo surveyToDo = new SurveyToDo()
             .status(UPDATED_STATUS)
             .link(UPDATED_LINK)
-            .localtorId(UPDATED_LOCALTOR_ID)
+            .locatorId(UPDATED_LOCATOR_ID)
             .comment(UPDATED_COMMENT);
         return surveyToDo;
     }
@@ -108,7 +108,7 @@ class SurveyToDoResourceIT {
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(DEFAULT_STATUS);
         assertThat(testSurveyToDo.getLink()).isEqualTo(DEFAULT_LINK);
-        assertThat(testSurveyToDo.getLocaltorId()).isEqualTo(DEFAULT_LOCALTOR_ID);
+        assertThat(testSurveyToDo.getLocatorId()).isEqualTo(DEFAULT_LOCATOR_ID);
         assertThat(testSurveyToDo.getComment()).isEqualTo(DEFAULT_COMMENT);
     }
 
@@ -149,10 +149,10 @@ class SurveyToDoResourceIT {
 
     @Test
     @Transactional
-    void checkLocaltorIdIsRequired() throws Exception {
+    void checkLocatorIdIsRequired() throws Exception {
         int databaseSizeBeforeTest = surveyToDoRepository.findAll().size();
         // set the field null
-        surveyToDo.setLocaltorId(null);
+        surveyToDo.setLocatorId(null);
 
         // Create the SurveyToDo, which fails.
 
@@ -178,7 +178,7 @@ class SurveyToDoResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(surveyToDo.getId().intValue())))
             .andExpect(jsonPath("$.[*].status").value(hasItem(DEFAULT_STATUS)))
             .andExpect(jsonPath("$.[*].link").value(hasItem(DEFAULT_LINK)))
-            .andExpect(jsonPath("$.[*].localtorId").value(hasItem(DEFAULT_LOCALTOR_ID)))
+            .andExpect(jsonPath("$.[*].locatorId").value(hasItem(DEFAULT_LOCATOR_ID)))
             .andExpect(jsonPath("$.[*].comment").value(hasItem(DEFAULT_COMMENT)));
     }
 
@@ -196,7 +196,7 @@ class SurveyToDoResourceIT {
             .andExpect(jsonPath("$.id").value(surveyToDo.getId().intValue()))
             .andExpect(jsonPath("$.status").value(DEFAULT_STATUS))
             .andExpect(jsonPath("$.link").value(DEFAULT_LINK))
-            .andExpect(jsonPath("$.localtorId").value(DEFAULT_LOCALTOR_ID))
+            .andExpect(jsonPath("$.locatorId").value(DEFAULT_LOCATOR_ID))
             .andExpect(jsonPath("$.comment").value(DEFAULT_COMMENT));
     }
 
@@ -219,7 +219,7 @@ class SurveyToDoResourceIT {
         SurveyToDo updatedSurveyToDo = surveyToDoRepository.findById(surveyToDo.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedSurveyToDo are not directly saved in db
         em.detach(updatedSurveyToDo);
-        updatedSurveyToDo.status(UPDATED_STATUS).link(UPDATED_LINK).localtorId(UPDATED_LOCALTOR_ID).comment(UPDATED_COMMENT);
+        updatedSurveyToDo.status(UPDATED_STATUS).link(UPDATED_LINK).locatorId(UPDATED_LOCATOR_ID).comment(UPDATED_COMMENT);
 
         restSurveyToDoMockMvc
             .perform(
@@ -235,7 +235,7 @@ class SurveyToDoResourceIT {
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(UPDATED_STATUS);
         assertThat(testSurveyToDo.getLink()).isEqualTo(UPDATED_LINK);
-        assertThat(testSurveyToDo.getLocaltorId()).isEqualTo(UPDATED_LOCALTOR_ID);
+        assertThat(testSurveyToDo.getLocatorId()).isEqualTo(UPDATED_LOCATOR_ID);
         assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }
 
@@ -323,7 +323,7 @@ class SurveyToDoResourceIT {
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(DEFAULT_STATUS);
         assertThat(testSurveyToDo.getLink()).isEqualTo(DEFAULT_LINK);
-        assertThat(testSurveyToDo.getLocaltorId()).isEqualTo(DEFAULT_LOCALTOR_ID);
+        assertThat(testSurveyToDo.getLocatorId()).isEqualTo(DEFAULT_LOCATOR_ID);
         assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }
 
@@ -339,7 +339,7 @@ class SurveyToDoResourceIT {
         SurveyToDo partialUpdatedSurveyToDo = new SurveyToDo();
         partialUpdatedSurveyToDo.setId(surveyToDo.getId());
 
-        partialUpdatedSurveyToDo.status(UPDATED_STATUS).link(UPDATED_LINK).localtorId(UPDATED_LOCALTOR_ID).comment(UPDATED_COMMENT);
+        partialUpdatedSurveyToDo.status(UPDATED_STATUS).link(UPDATED_LINK).locatorId(UPDATED_LOCATOR_ID).comment(UPDATED_COMMENT);
 
         restSurveyToDoMockMvc
             .perform(
@@ -355,7 +355,7 @@ class SurveyToDoResourceIT {
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(UPDATED_STATUS);
         assertThat(testSurveyToDo.getLink()).isEqualTo(UPDATED_LINK);
-        assertThat(testSurveyToDo.getLocaltorId()).isEqualTo(UPDATED_LOCALTOR_ID);
+        assertThat(testSurveyToDo.getLocatorId()).isEqualTo(UPDATED_LOCATOR_ID);
         assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }
 

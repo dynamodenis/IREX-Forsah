@@ -21,7 +21,23 @@
       "name": "Name",
       "comment": "Comment",
       "user": "User",
-      "survey": "Survey"
+      "survey": "Survey",
+      "buttonSurveyToDo": "Survey To Dos"
+    },
+    "surveyToDos": {
+      "listView": {
+        "title": "Survey To Dos of Institution",
+        "notFound": "No Survey To Dos found"
+      },
+      "buttons": {
+        "goToSurvey": "Go to Survey",
+        "edit": "Edit",
+        "view": "View",
+        "createNew": "New Survey To Do",
+        "backInstitution": "Back to Institution",
+        "backList": "Back to List",
+        "back": "Back"
+      }
     }
   }
 }

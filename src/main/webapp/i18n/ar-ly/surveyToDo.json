@@ -23,7 +23,7 @@
       "institution": "Institution",
       "reply": "Reply",
       "link": "Link",
-      "localtorId": "Localtor Id",
+      "locatorId": "Locator Id",
       "comment": "Comment"
     }
   }

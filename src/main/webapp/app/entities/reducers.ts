@@ -7,6 +7,7 @@ import surveyVersion from 'app/entities/survey-version/survey-version.reducer';
 import indicator from 'app/entities/indicator/indicator.reducer';
 import replyAttachment from 'app/entities/reply-attachment/reply-attachment.reducer';
 import questionOption from 'app/entities/question-option/question-option.reducer';
+import surveyToDo from 'app/entities/institution/survey-to-do/surveyToDo.reducer';
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
 
 const entitiesReducers = {
@@ -19,6 +20,7 @@ const entitiesReducers = {
   indicator,
   replyAttachment,
   questionOption,
+  surveyToDo,
   /* jhipster-needle-add-reducer-combine - JHipster will add reducer here */
 };
 

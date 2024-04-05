@@ -1,6 +1,6 @@
 entity SurveyToDo (SurveyToDos) {
     status String required
     link String
-    localtorId Integer required
+    locatorId Integer required
     comment String
 }

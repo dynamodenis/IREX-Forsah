@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Table } from 'reactstrap';
 import { Translate, getSortState } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
+import { faSort, faSortUp, faSortDown, faCheckSquare } from '@fortawesome/free-solid-svg-icons';
 import { ASC, DESC, SORT } from 'app/shared/util/pagination.constants';
 import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
@@ -136,6 +136,19 @@ export const Institution = () => {
                           <Translate contentKey="entity.action.edit">Edit</Translate>
                         </span>
                       </Button>
+
+                      <Button
+                        onClick={() => (window.location.href = `/institution/${institution.id}/survey-to-dos`)}
+                        color="secondary"
+                        size="sm"
+                        data-cy="entitySurveyToDosButton"
+                      >
+                        <FontAwesomeIcon icon={faCheckSquare} /> {' '}
+                        <span className="d-none d-md-inline">
+                          <Translate contentKey="irexForsahApp.institution.buttonSurveyToDo">Survey ToDos</Translate>
+                        </span>
+                      </Button>
+
                       <Button
                         onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}
                         color="danger"

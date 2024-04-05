@@ -15,7 +15,7 @@
       "fieldType": "String"
     },
     {
-      "fieldName": "localtorId",
+      "fieldName": "locatorId",
       "fieldType": "Integer",
       "fieldValidateRules": ["required"]
     },

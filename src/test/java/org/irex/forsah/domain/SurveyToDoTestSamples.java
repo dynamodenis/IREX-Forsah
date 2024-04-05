@@ -12,11 +12,11 @@ public class SurveyToDoTestSamples {
     private static final AtomicInteger intCount = new AtomicInteger(random.nextInt() + (2 * Short.MAX_VALUE));
 
     public static SurveyToDo getSurveyToDoSample1() {
-        return new SurveyToDo().id(1L).status("status1").link("link1").localtorId(1).comment("comment1");
+        return new SurveyToDo().id(1L).status("status1").link("link1").locatorId(1).comment("comment1");
     }
 
     public static SurveyToDo getSurveyToDoSample2() {
-        return new SurveyToDo().id(2L).status("status2").link("link2").localtorId(2).comment("comment2");
+        return new SurveyToDo().id(2L).status("status2").link("link2").locatorId(2).comment("comment2");
     }
 
     public static SurveyToDo getSurveyToDoRandomSampleGenerator() {
@@ -24,7 +24,7 @@ public class SurveyToDoTestSamples {
             .id(longCount.incrementAndGet())
             .status(UUID.randomUUID().toString())
             .link(UUID.randomUUID().toString())
-            .localtorId(intCount.incrementAndGet())
+            .locatorId(intCount.incrementAndGet())
             .comment(UUID.randomUUID().toString());
     }
 }

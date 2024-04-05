@@ -32,17 +32,17 @@ public class SurveyToDo implements Serializable {
     private String link;
 
     @NotNull
-    @Column(name = "localtor_id", nullable = false)
-    private Integer localtorId;
+    @Column(name = "locator_id", nullable = false)
+    private Integer locatorId;
 
     @Column(name = "comment")
     private String comment;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
     private Institution institution;
 
@@ -94,17 +94,17 @@ public class SurveyToDo implements Serializable {
         this.link = link;
     }
 
-    public Integer getLocaltorId() {
-        return this.localtorId;
+    public Integer getLocatorId() {
+        return this.locatorId;
     }
 
-    public SurveyToDo localtorId(Integer localtorId) {
-        this.setLocaltorId(localtorId);
+    public SurveyToDo locatorId(Integer locatorId) {
+        this.setLocatorId(locatorId);
         return this;
     }
 
-    public void setLocaltorId(Integer localtorId) {
-        this.localtorId = localtorId;
+    public void setLocatorId(Integer locatorId) {
+        this.locatorId = locatorId;
     }
 
     public String getComment() {
@@ -185,7 +185,7 @@ public class SurveyToDo implements Serializable {
             "id=" + getId() +
             ", status='" + getStatus() + "'" +
             ", link='" + getLink() + "'" +
-            ", localtorId=" + getLocaltorId() +
+            ", locatorId=" + getLocatorId() +
             ", comment='" + getComment() + "'" +
             "}";
     }

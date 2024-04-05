@@ -6,7 +6,7 @@ export interface ISurveyToDo {
   id?: number;
   status?: string;
   link?: string | null;
-  localtorId?: number;
+  locatorId?: number;
   comment?: string | null;
   survey?: ISurvey | null;
   institution?: IInstitution | null;

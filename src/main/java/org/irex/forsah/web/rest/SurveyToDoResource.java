@@ -131,8 +131,8 @@ public class SurveyToDoResource {
                 if (surveyToDo.getLink() != null) {
                     existingSurveyToDo.setLink(surveyToDo.getLink());
                 }
-                if (surveyToDo.getLocaltorId() != null) {
-                    existingSurveyToDo.setLocaltorId(surveyToDo.getLocaltorId());
+                if (surveyToDo.getLocatorId() != null) {
+                    existingSurveyToDo.setLocatorId(surveyToDo.getLocatorId());
                 }
                 if (surveyToDo.getComment() != null) {
                     existingSurveyToDo.setComment(surveyToDo.getComment());
@@ -158,6 +158,19 @@ public class SurveyToDoResource {
         log.debug("REST request to get all SurveyToDos");
         return surveyToDoRepository.findAll();
     }
+
+    /**
+     * Get all the surveyToDos by Institution Id.
+     * 
+     * @param institutionId
+     * @return
+     */
+    @GetMapping("/all-by-institution/{institutionId}")
+    public List<SurveyToDo> getSurveyToDoByInstitution(@PathVariable("institutionId") Long institutionId) {
+        log.debug("REST request to get SurveyToDo by Institution Id : {}", institutionId);
+        return surveyToDoRepository.findAllByInstitutionId(institutionId);
+    }
+
 
     /**
      * {@code GET  /survey-to-dos/:id} : get the "id" surveyToDo.
