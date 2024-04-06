@@ -24,16 +24,12 @@ const apiUrl = 'api/survey-to-dos';
 export const setInstitutionId = createAsyncThunk(
   'surveyToDo/set_institution_id',
   async (id: string | number) => {
-    debugger;
     return id;
   },
   { serializeError: serializeAxiosError },
 );
 
-// export const getEntitiesByInstitution = createAsyncThunk('surveyToDo/fetch_entity_list', async ({ sort }: IQueryParams) => {
-//   const requestUrl = `${apiUrl}/all-by-institution?institutionId=${state.otherEntityId}&${sort ? `sort=${sort}&` : ''}cacheBuster=${new Date().getTime()}`;
-//   return axios.get<ISurveyToDo[]>(requestUrl);
-// });
+
 type ExtendedQueryParams = IQueryParams & {
   institutionId?: string | number | null;
 };
