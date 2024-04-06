@@ -32,6 +32,15 @@ class SurveyToDoResourceIT {
     private static final String DEFAULT_STATUS = "AAAAAAAAAA";
     private static final String UPDATED_STATUS = "BBBBBBBBBB";
 
+    private static final String DEFAULT_LINK = "AAAAAAAAAA";
+    private static final String UPDATED_LINK = "BBBBBBBBBB";
+
+    private static final Integer DEFAULT_LOCATOR_ID = 1;
+    private static final Integer UPDATED_LOCATOR_ID = 2;
+
+    private static final String DEFAULT_COMMENT = "AAAAAAAAAA";
+    private static final String UPDATED_COMMENT = "BBBBBBBBBB";
+
     private static final String ENTITY_API_URL = "/api/survey-to-dos";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -56,7 +65,11 @@ class SurveyToDoResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static SurveyToDo createEntity(EntityManager em) {
-        SurveyToDo surveyToDo = new SurveyToDo().status(DEFAULT_STATUS);
+        SurveyToDo surveyToDo = new SurveyToDo()
+            .status(DEFAULT_STATUS)
+            .link(DEFAULT_LINK)
+            .locatorId(DEFAULT_LOCATOR_ID)
+            .comment(DEFAULT_COMMENT);
         return surveyToDo;
     }
 
@@ -67,7 +80,11 @@ class SurveyToDoResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static SurveyToDo createUpdatedEntity(EntityManager em) {
-        SurveyToDo surveyToDo = new SurveyToDo().status(UPDATED_STATUS);
+        SurveyToDo surveyToDo = new SurveyToDo()
+            .status(UPDATED_STATUS)
+            .link(UPDATED_LINK)
+            .locatorId(UPDATED_LOCATOR_ID)
+            .comment(UPDATED_COMMENT);
         return surveyToDo;
     }
 
@@ -90,6 +107,9 @@ class SurveyToDoResourceIT {
         assertThat(surveyToDoList).hasSize(databaseSizeBeforeCreate + 1);
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(DEFAULT_STATUS);
+        assertThat(testSurveyToDo.getLink()).isEqualTo(DEFAULT_LINK);
+        assertThat(testSurveyToDo.getLocatorId()).isEqualTo(DEFAULT_LOCATOR_ID);
+        assertThat(testSurveyToDo.getComment()).isEqualTo(DEFAULT_COMMENT);
     }
 
     @Test
@@ -129,6 +149,23 @@ class SurveyToDoResourceIT {
 
     @Test
     @Transactional
+    void checkLocatorIdIsRequired() throws Exception {
+        int databaseSizeBeforeTest = surveyToDoRepository.findAll().size();
+        // set the field null
+        surveyToDo.setLocatorId(null);
+
+        // Create the SurveyToDo, which fails.
+
+        restSurveyToDoMockMvc
+            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(surveyToDo)))
+            .andExpect(status().isBadRequest());
+
+        List<SurveyToDo> surveyToDoList = surveyToDoRepository.findAll();
+        assertThat(surveyToDoList).hasSize(databaseSizeBeforeTest);
+    }
+
+    @Test
+    @Transactional
     void getAllSurveyToDos() throws Exception {
         // Initialize the database
         surveyToDoRepository.saveAndFlush(surveyToDo);
@@ -139,7 +176,10 @@ class SurveyToDoResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(surveyToDo.getId().intValue())))
-            .andExpect(jsonPath("$.[*].status").value(hasItem(DEFAULT_STATUS)));
+            .andExpect(jsonPath("$.[*].status").value(hasItem(DEFAULT_STATUS)))
+            .andExpect(jsonPath("$.[*].link").value(hasItem(DEFAULT_LINK)))
+            .andExpect(jsonPath("$.[*].locatorId").value(hasItem(DEFAULT_LOCATOR_ID)))
+            .andExpect(jsonPath("$.[*].comment").value(hasItem(DEFAULT_COMMENT)));
     }
 
     @Test
@@ -154,7 +194,10 @@ class SurveyToDoResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(surveyToDo.getId().intValue()))
-            .andExpect(jsonPath("$.status").value(DEFAULT_STATUS));
+            .andExpect(jsonPath("$.status").value(DEFAULT_STATUS))
+            .andExpect(jsonPath("$.link").value(DEFAULT_LINK))
+            .andExpect(jsonPath("$.locatorId").value(DEFAULT_LOCATOR_ID))
+            .andExpect(jsonPath("$.comment").value(DEFAULT_COMMENT));
     }
 
     @Test
@@ -176,7 +219,7 @@ class SurveyToDoResourceIT {
         SurveyToDo updatedSurveyToDo = surveyToDoRepository.findById(surveyToDo.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedSurveyToDo are not directly saved in db
         em.detach(updatedSurveyToDo);
-        updatedSurveyToDo.status(UPDATED_STATUS);
+        updatedSurveyToDo.status(UPDATED_STATUS).link(UPDATED_LINK).locatorId(UPDATED_LOCATOR_ID).comment(UPDATED_COMMENT);
 
         restSurveyToDoMockMvc
             .perform(
@@ -191,6 +234,9 @@ class SurveyToDoResourceIT {
         assertThat(surveyToDoList).hasSize(databaseSizeBeforeUpdate);
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(UPDATED_STATUS);
+        assertThat(testSurveyToDo.getLink()).isEqualTo(UPDATED_LINK);
+        assertThat(testSurveyToDo.getLocatorId()).isEqualTo(UPDATED_LOCATOR_ID);
+        assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }
 
     @Test
@@ -261,6 +307,8 @@ class SurveyToDoResourceIT {
         SurveyToDo partialUpdatedSurveyToDo = new SurveyToDo();
         partialUpdatedSurveyToDo.setId(surveyToDo.getId());
 
+        partialUpdatedSurveyToDo.comment(UPDATED_COMMENT);
+
         restSurveyToDoMockMvc
             .perform(
                 patch(ENTITY_API_URL_ID, partialUpdatedSurveyToDo.getId())
@@ -274,6 +322,9 @@ class SurveyToDoResourceIT {
         assertThat(surveyToDoList).hasSize(databaseSizeBeforeUpdate);
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(DEFAULT_STATUS);
+        assertThat(testSurveyToDo.getLink()).isEqualTo(DEFAULT_LINK);
+        assertThat(testSurveyToDo.getLocatorId()).isEqualTo(DEFAULT_LOCATOR_ID);
+        assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }
 
     @Test
@@ -288,7 +339,7 @@ class SurveyToDoResourceIT {
         SurveyToDo partialUpdatedSurveyToDo = new SurveyToDo();
         partialUpdatedSurveyToDo.setId(surveyToDo.getId());
 
-        partialUpdatedSurveyToDo.status(UPDATED_STATUS);
+        partialUpdatedSurveyToDo.status(UPDATED_STATUS).link(UPDATED_LINK).locatorId(UPDATED_LOCATOR_ID).comment(UPDATED_COMMENT);
 
         restSurveyToDoMockMvc
             .perform(
@@ -303,6 +354,9 @@ class SurveyToDoResourceIT {
         assertThat(surveyToDoList).hasSize(databaseSizeBeforeUpdate);
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(UPDATED_STATUS);
+        assertThat(testSurveyToDo.getLink()).isEqualTo(UPDATED_LINK);
+        assertThat(testSurveyToDo.getLocatorId()).isEqualTo(UPDATED_LOCATOR_ID);
+        assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }
 
     @Test

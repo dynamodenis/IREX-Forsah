@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+  
+
+    <changeSet id="20240403182645-1" author="drossi">
+        <addColumn tableName="survey_to_dos">
+            <column name="link" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+            <column name="locator_id" type="integer">
+                <constraints nullable="false" />
+            </column>
+            <column name="comment" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240403182645-1-data" author="jhipster" context="faker">
+        <loadData
+                  file="config/liquibase/fake-data/survey_to_dos.csv"
+                  separator=";"
+                  tableName="survey_to_dos"
+                  usePreparedStatements="true">
+            <column name="id" type="numeric"/>
+            <column name="status" type="string"/>
+            <column name="link" type="string"/>
+            <column name="locator_id" type="numeric"/>
+            <column name="comment" type="string"/>
+            <!-- jhipster-needle-liquibase-add-loadcolumn - JHipster (and/or extensions) can add load columns here -->
+        </loadData>
+    </changeSet>
+
+</databaseChangeLog>

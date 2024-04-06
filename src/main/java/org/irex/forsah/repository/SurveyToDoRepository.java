@@ -1,5 +1,6 @@
 package org.irex.forsah.repository;
 
+import java.util.List;
 import org.irex.forsah.domain.SurveyToDo;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.stereotype.Repository;
@@ -9,4 +10,6 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long> {}
+public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long> {
+    List<SurveyToDo> findAllByInstitutionId(Long institutionId);
+}

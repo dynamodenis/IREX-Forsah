@@ -28,11 +28,21 @@ public class SurveyToDo implements Serializable {
     @Column(name = "status", nullable = false)
     private String status;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @Column(name = "link")
+    private String link;
+
+    @NotNull
+    @Column(name = "locator_id", nullable = false)
+    private Integer locatorId;
+
+    @Column(name = "comment")
+    private String comment;
+
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
     private Institution institution;
 
@@ -69,6 +79,45 @@ public class SurveyToDo implements Serializable {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getLink() {
+        return this.link;
+    }
+
+    public SurveyToDo link(String link) {
+        this.setLink(link);
+        return this;
+    }
+
+    public void setLink(String link) {
+        this.link = link;
+    }
+
+    public Integer getLocatorId() {
+        return this.locatorId;
+    }
+
+    public SurveyToDo locatorId(Integer locatorId) {
+        this.setLocatorId(locatorId);
+        return this;
+    }
+
+    public void setLocatorId(Integer locatorId) {
+        this.locatorId = locatorId;
+    }
+
+    public String getComment() {
+        return this.comment;
+    }
+
+    public SurveyToDo comment(String comment) {
+        this.setComment(comment);
+        return this;
+    }
+
+    public void setComment(String comment) {
+        this.comment = comment;
     }
 
     public Survey getSurvey() {
@@ -135,6 +184,9 @@ public class SurveyToDo implements Serializable {
         return "SurveyToDo{" +
             "id=" + getId() +
             ", status='" + getStatus() + "'" +
+            ", link='" + getLink() + "'" +
+            ", locatorId=" + getLocatorId() +
+            ", comment='" + getComment() + "'" +
             "}";
     }
 }

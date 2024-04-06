@@ -21,7 +21,10 @@
       "status": "Status",
       "survey": "Survey",
       "institution": "Institution",
-      "reply": "Reply"
+      "reply": "Reply",
+      "link": "Link",
+      "locatorId": "Locator Id",
+      "comment": "Comment"
     }
   }
 }
