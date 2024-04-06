@@ -29,6 +29,15 @@
         "title": "Survey To Dos of Institution",
         "notFound": "No Survey To Dos found"
       },
+      "detailsView": {
+        "title": "Survey To Do Details",
+        "notFound": "No Survey To Do found",
+        "locatorId": "Locator ID",
+        "status": "Status",
+        "survey": "Survey",
+        "institution": "Institution",
+        "link": "Link"
+      },
       "buttons": {
         "goToSurvey": "Go to Survey",
         "edit": "Edit",
