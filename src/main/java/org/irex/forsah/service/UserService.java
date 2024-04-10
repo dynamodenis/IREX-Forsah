@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
+
 import org.irex.forsah.config.Constants;
 import org.irex.forsah.domain.Authority;
 import org.irex.forsah.domain.User;
@@ -13,6 +14,7 @@ import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.security.SecurityUtils;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.UserDTO;
+import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.CacheManager;
@@ -30,7 +32,7 @@ import tech.jhipster.security.RandomUtil;
  */
 @Service
 @Transactional
-public class UserService {
+public class UserService{
 
     private final Logger log = LoggerFactory.getLogger(UserService.class);
 
@@ -144,7 +146,7 @@ public class UserService {
         return true;
     }
 
-    
+
     public User createUser(AdminUserDTO userDTO) {
         User user = new User();
         user.setLogin(userDTO.getLogin().toLowerCase());

@@ -1,5 +1,6 @@
 package org.irex.forsah.service;
 
+import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
@@ -49,19 +50,21 @@ public class SurveyService {
     private final QuestionOptionRepository questionOptionRepository;
     private final String koboBaseUrl;
     private final String koboToken;
+    private final UserService userService;
 
     public SurveyService(SurveyRepository surveyRepository,
                          SurveyVersionRepository surveyVersionRepository,
                          QuestionRepository questionRepository,
                          QuestionOptionRepository questionOptionRepository,
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
-                         @Value("${kobo.token-super-admin}") String pKoboToken) {
+                         @Value("${kobo.token-super-admin}") String pKoboToken, UserService userService) {
         this.surveyRepository = surveyRepository;
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
         this.questionOptionRepository = questionOptionRepository;
         koboBaseUrl = pKoboBaseUrl;
         koboToken = pKoboToken;
+        this.userService = userService;
     }
 
     public Optional<Survey> getByIdCode(String pIdCode) {
@@ -195,7 +198,7 @@ public class SurveyService {
         System.out.println("##################################################");
         System.out.println("########### Surveys processed: " + surveysProcessed + "  ###############");
         System.out.println("########### Surveys saved: " + surveysSaved + "  ###############");
-        System.out.println("########### Public link searched: " + publicLinkSearched + "  ###############");        
+        System.out.println("########### Public link searched: " + publicLinkSearched + "  ###############");
         System.out.println("########### Only versions saved: " + onlyVersionsSaved + "  ###############");
         System.out.println("##################################################");
     }
@@ -403,13 +406,13 @@ public class SurveyService {
                     surveyPublicData.setLink((String) deploymentLinks.get("url"));
                     surveyPublicData.setName((String) asset.get("name"));
                 }
-            } 
+            }
         }
 
         return surveyPublicData;
     }
 
-    
+
 
     @Transactional(rollbackFor = Exception.class)
     public Survey saveNewSurvey(SurveyFromKoboDTO pSurveyStructure) {
@@ -578,5 +581,8 @@ public class SurveyService {
         return surveyVersionRepository.findByVersion(pVersion);
     }
 
-    //endregion
+    public List<UserSurveyDTO> getSurveysByUser(Long userId) {
+        return surveyRepository.findSurveysToDoByUser(userId);
+    }
+
 }

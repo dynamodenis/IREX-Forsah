@@ -16,6 +16,7 @@ import org.irex.forsah.service.MailService;
 import org.irex.forsah.service.UserService;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.ResponseDTO;
+import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.irex.forsah.web.rest.errors.EmailAlreadyUsedException;
 import org.irex.forsah.web.rest.errors.LoginAlreadyUsedException;
