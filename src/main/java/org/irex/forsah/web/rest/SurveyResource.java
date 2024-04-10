@@ -215,12 +215,7 @@ this.surveyService = surveyService;
     @GetMapping("/usersSurveys/{login}")
     public ResponseEntity<List<UserSurveyDTO>> getSurveysByUser(@PathVariable String login) {
         log.debug("REST request to get Surveys for User : {}", login);
-        Optional<User> user = userRepository.findOneByLogin(login);
-        if (user.isPresent()) {
-            List<UserSurveyDTO> surveys = surveyService.getSurveysByUser(user.get().getId());
-            return ResponseEntity.ok().body(surveys);
-        }
-            return null;
+         List<UserSurveyDTO> surveys = surveyService.getSurveysByUser(login);
+         return ResponseEntity.ok().body(surveys);
     }
-
 }

@@ -2,6 +2,8 @@ package org.irex.forsah.repository;
 
 import java.util.List;
 import java.util.Optional;
+
+import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.springframework.data.domain.Page;
@@ -43,4 +45,12 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         "INNER JOIN Survey s ON std.survey.id = s.id " +
         "WHERE ru.id = :userId")
     List<UserSurveyDTO> findSurveysToDoByUser(@Param("userId") Long userId);
+
+    @Query("SELECT new org.irex.forsah.service.dto.UserSurveyDTO(ins.name, s.name, std.locatorId, std.link, std.status, std.comment) " +
+        "FROM Institution ins " +
+        "INNER JOIN ins.users ru " +
+        "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
+        "INNER JOIN Survey s ON std.survey.id = s.id " +
+        "WHERE ru.id = :institutions")
+    List<UserSurveyDTO> findSurveysByInstitutions(@Param("institutions") List<Institution> institutionIds);
 }
