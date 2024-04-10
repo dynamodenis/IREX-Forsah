@@ -56,7 +56,7 @@ export const UsersHome = () => {
                   <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
                     <div className="col">
                       <h4>
-                        <a href={`${survey.link}?locator=${survey.locatorId}`} target="_blank" rel="noopener noreferrer">
+                        <a href={`${survey.link}`} target="_blank" rel="noopener noreferrer">
                           Survey name: {survey.surveyName}
                         </a>
                       </h4>
