@@ -32,4 +32,8 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
     
     @Query("SELECT s FROM Survey s WHERE s.publicLink IS NULL OR s.publicLink = ''")
     List<Survey> findByPublicLinkIsNullOrEmpty();
+
+    default List<Survey> findAllByInstitutionId(int pInstitutionId) {
+        return this.fetchBagRelationships(pInstitutionId);
+    }
 }

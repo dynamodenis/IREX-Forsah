@@ -43,7 +43,7 @@ public class SurveyResource {
     public SurveyResource(SurveyRepository surveyRepository,
                             SurveyService surveyService) {
         this.surveyRepository = surveyRepository;
-this.surveyService = surveyService;
+        this.surveyService = surveyService;
     }
 
     /**
@@ -180,6 +180,8 @@ this.surveyService = surveyService;
         return ResponseUtil.wrapOrNotFound(survey);
     }
 
+
+
     /**
      * {@code DELETE  /surveys/:id} : delete the "id" survey.
      *
@@ -205,5 +207,11 @@ this.surveyService = surveyService;
     public List<KoboSurveyBasicDataDTO> syncAllSurveys() {
         log.debug("REST request to sync all Surveys from Kobo's server");
         return surveyService.syncAllSurveys();
+    }
+
+    @GetMapping("/all-by-institution-id/{pInstitutionId}")
+    public List<Survey> getAllSurveysByInstitution(@PathVariable("pInstitutionId") Integer pInstitutionId) {
+        log.debug("REST request to get all Surveys by Institution Id : {}", pInstitutionId);
+        return surveyRepository.findAllByInstitutionId(pInstitutionId);
     }
 }

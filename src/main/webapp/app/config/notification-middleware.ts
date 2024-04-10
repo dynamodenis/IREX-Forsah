@@ -4,8 +4,17 @@ import { isFulfilledAction, isRejectedAction } from 'app/shared/reducers/reducer
 import { AxiosError, AxiosHeaderValue } from 'axios';
 
 const addErrorAlert = (message, key?, data?) => {
-  key = key ? key : message;
-  toast.error(translate(key, data));
+  let errorMessage = '';
+
+  if (key) {
+    if (key.indexOf(' ') !== -1) {
+      errorMessage = message;
+    } else {
+      errorMessage = translate(key, data);
+    }
+  } else errorMessage = message;
+
+  toast.error(errorMessage);
 };
 
 export default () => next => action => {

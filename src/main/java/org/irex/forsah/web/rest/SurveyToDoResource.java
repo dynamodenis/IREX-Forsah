@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.SurveyToDo;
 import org.irex.forsah.repository.SurveyToDoRepository;
+import org.irex.forsah.service.SurveyToDoService;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,9 +36,12 @@ public class SurveyToDoResource {
     private String applicationName;
 
     private final SurveyToDoRepository surveyToDoRepository;
+    private final SurveyToDoService surveyToDoService;
 
-    public SurveyToDoResource(SurveyToDoRepository surveyToDoRepository) {
+    public SurveyToDoResource(SurveyToDoRepository surveyToDoRepository,
+        SurveyToDoService surveyToDoService) {
         this.surveyToDoRepository = surveyToDoRepository;
+        this.surveyToDoService = surveyToDoService;
     }
 
     /**
@@ -200,4 +204,23 @@ public class SurveyToDoResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
+
+    /**
+     * Get all the status of SurveyToDo.
+     * @return List<String> of all status.
+     */
+    @GetMapping("/all-states")
+    public List<String> getAllStates() {
+        return surveyToDoService.getAllStates();
+    }
+
+    /**
+     * Generate new locator id.
+     * @return int
+     */
+    @GetMapping("/generate-new-locator-id")
+    public int generateNewLocatorId() {
+        return surveyToDoService.generateNewLocatorId();
+    }
+
 }

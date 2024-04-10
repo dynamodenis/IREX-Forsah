@@ -7,14 +7,22 @@ import {ISurveyToDo, defaultValue} from 'app/shared/model/survey-to-do.model';
 
 import { IRootState } from 'app/config/store';
 
-const initialState: EntityState<ISurveyToDo> = {
+interface ExtendedEntityState<T> extends EntityState<T> {
+  institutionId?: string | number;
+  toDoStates?: ReadonlyArray<any>;
+  newLocatorId: number | null;
+}
+
+const initialState: ExtendedEntityState<ISurveyToDo> = {
   loading: false,
   errorMessage: null,
   entities: [],
   entity: defaultValue,
   updating: false,
   updateSuccess: false,
-  otherEntityId: null
+  institutionId: null,
+  toDoStates: [],
+  newLocatorId: null
 };
 
 const apiUrl = 'api/survey-to-dos';
@@ -39,11 +47,29 @@ export const getEntitiesByInstitution = createAsyncThunk(
   async ({ sort, institutionId }: ExtendedQueryParams, thunkAPI) => {
     if (institutionId === undefined || institutionId === null) {
       const state = thunkAPI.getState() as IRootState;
-      institutionId = state.surveyToDo.otherEntityId;
+      institutionId = state.surveyToDo.institutionId;
     }
     const requestUrl = `${apiUrl}/all-by-institution/${institutionId}?${sort ? `sort=${sort}&` : ''}cacheBuster=${new Date().getTime()}`;
     return axios.get<ISurveyToDo[]>(requestUrl);
   }
+);
+
+export const getAllStates = createAsyncThunk(
+  'surveyToDo/fetch_all_states',
+  async () => {
+    const requestUrl = `${apiUrl}/all-states`;
+    return axios.get<any>(requestUrl);
+  },
+  { serializeError: serializeAxiosError },
+);
+
+export const getNewLocatorId = createAsyncThunk(
+  'surveyToDo/generate_new_locator_id',
+  async () => {
+    const requestUrl = `${apiUrl}/generate-new-locator-id`;
+    return axios.get<number>(requestUrl);
+  },
+  { serializeError: serializeAxiosError },
 );
 
 export const getEntity = createAsyncThunk(
@@ -58,6 +84,7 @@ export const getEntity = createAsyncThunk(
 export const createEntity = createAsyncThunk(
   'surveyToDo/create_entity',
   async (entity: ISurveyToDo, thunkAPI) => {
+    
     const result = await axios.post<ISurveyToDo>(apiUrl, cleanEntity(entity));
     thunkAPI.dispatch(getEntitiesByInstitution({}));
     return result;
@@ -104,13 +131,21 @@ export const SurveyToDoSlice = createEntitySlice({
   extraReducers(builder) {
     builder
     .addCase(setInstitutionId.fulfilled, (state, action) => {
-      state.otherEntityId = action.payload;
+      state.institutionId = action.payload;
     })
     .addCase(getEntity.fulfilled, (state, action) => {
         state.loading = false;
         state.entity = action.payload.data;
-      })
-      .addCase(deleteEntity.fulfilled, state => {
+    })
+    .addCase(getAllStates.fulfilled, (state, action) => {
+        state.loading = false;
+        state.toDoStates = action.payload.data;
+    })
+    .addCase(getNewLocatorId.fulfilled, (state, action) => {
+        state.loading = false;
+        state.newLocatorId = action.payload.data;
+    })
+    .addCase(deleteEntity.fulfilled, state => {
         state.updating = false;
         state.updateSuccess = true;
         state.entity = {};
