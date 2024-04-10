@@ -29,3 +29,13 @@ export const Home = () => (
     </NavLink>
   </NavItem>
 );
+
+export const UsersHome = () => (
+  <NavItem>
+    <NavLink tag={Link} to="/usersHome" className="d-flex align-items-center">
+      <span>
+        <Translate contentKey="global.menu.usersHome">UsersHome</Translate>
+      </span>
+    </NavLink>
+  </NavItem>
+);
