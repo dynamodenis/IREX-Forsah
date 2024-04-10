@@ -8,9 +8,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Survey;
+import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.SurveyRepository;
+import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.service.SurveyService;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +35,7 @@ public class SurveyResource {
     private final Logger log = LoggerFactory.getLogger(SurveyResource.class);
 
     private static final String ENTITY_NAME = "survey";
+    private final UserRepository userRepository;
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
@@ -41,9 +45,10 @@ public class SurveyResource {
     private final SurveyService surveyService;
 
     public SurveyResource(SurveyRepository surveyRepository,
-                            SurveyService surveyService) {
+                          SurveyService surveyService, UserRepository userRepository) {
         this.surveyRepository = surveyRepository;
 this.surveyService = surveyService;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -206,4 +211,16 @@ this.surveyService = surveyService;
         log.debug("REST request to sync all Surveys from Kobo's server");
         return surveyService.syncAllSurveys();
     }
+
+    @GetMapping("/usersSurveys/{login}")
+    public ResponseEntity<List<UserSurveyDTO>> getSurveysByUser(@PathVariable String login) {
+        log.debug("REST request to get Surveys for User : {}", login);
+        Optional<User> user = userRepository.findOneByLogin(login);
+        if (user.isPresent()) {
+            List<UserSurveyDTO> surveys = surveyService.getSurveysByUser(user.get().getId());
+            return ResponseEntity.ok().body(surveys);
+        }
+            return null;
+    }
+
 }

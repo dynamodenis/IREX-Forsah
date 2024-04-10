@@ -14,6 +14,12 @@ export interface IUser {
   password?: string;
 }
 
+export interface IUserHome {
+  loading: boolean;
+  errorMessage: string | null;
+  surveys: [];
+}
+
 export const defaultValue: Readonly<IUser> = {
   id: '',
   login: '',
@@ -28,4 +34,10 @@ export const defaultValue: Readonly<IUser> = {
   lastModifiedBy: '',
   lastModifiedDate: null,
   password: '',
+};
+
+export const initialState: IUserHome = {
+  loading: false,
+  errorMessage: null,
+  surveys: [],
 };
