@@ -27,6 +27,7 @@ export const userHomeSlice = createSlice({
     builder
       .addCase(getUserSurveys.fulfilled, (state, action) => {
         state.loading = false;
+        state.surveys = []; // clear the array
         state.surveys.push(action.payload.data);
       })
       .addCase(getUserSurveys.pending, state => {
