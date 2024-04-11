@@ -51,8 +51,10 @@
         "link": "Link",
         "noSurveyFound": "No Surveys found linked to this Institution",
         "noSurveyFoundMessage": "Please link a Survey with this Institution first",
+        "selectPreviousLocatorIdTile": "Select previous Locator ID",
         "bntNewLocatorId": "Generate new LocatorID",
         "btnGetLocatorFromPrevious": "Get LocatorID from previous ToDo",
+        "noPreviousSurveyToDoFound": "No previous Survey To Do found",
         "btnEdit": "Edit Locator ID"
       },
       "buttons": {
