@@ -19,8 +19,6 @@ export const InstitutionSurveyToDoEdit = () => {
   const [locatorIdGenerated, setLocatorIdGenerated] = useState(false);
   const [institutionWithoutSurvey, setInstitutionWithoutSurvey] = useState(false);
   const [locatorId, setLocatorId] = useState(null);
-  const [link, setLink] = useState('');
-  const [surveySelLink, setSurveySelLink] = useState('');
   const [surveySelected, setSurveySelected] = useState(null);
   const [showGetLocatorIdFromPrevious, setShowGetLocatorIdFromPrevious] = useState(false);
   const [previousLocatorIdSelected, setPreviousLocatorIdSelected] = useState(-1);
@@ -61,12 +59,10 @@ export const InstitutionSurveyToDoEdit = () => {
       setInstitutionWithoutSurvey(false);
       if (isNew) {
         setSurveySelected(surveys[0]);
-        setSurveySelLink(surveys[0].publicLink);
       } else {
         const surveyId = surveyToDoEntity.survey.id;
         const survey = surveys.find(s => s.id == surveyId);
         if (survey) {
-          setSurveySelLink(survey.publicLink);
           setSurveySelected(survey);
         }
       }
@@ -79,19 +75,13 @@ export const InstitutionSurveyToDoEdit = () => {
     if (newLocatorIdCreated !== null) {
       setLocatorIdGenerated(true);
       setLocatorId(newLocatorIdCreated);
-      buildLink(newLocatorIdCreated);
     }
   }, [newLocatorIdCreated]);
 
-  useEffect(() => {
-    buildLink(null);
-  }, [surveySelLink]);
 
   useEffect(() => {
     if (!isNew) {
       setLocatorId(surveyToDoEntity.locatorId);
-      setLink(surveyToDoEntity.link);
-      buildLink(surveyToDoEntity.locatorId);
     }
   }, [surveyToDoEntity]);
 
@@ -122,7 +112,7 @@ export const InstitutionSurveyToDoEdit = () => {
       ...surveyToDoEntity,
       ...values,
       institution: institutionEntity,
-      link,
+
       locatorId,
       survey: surveySelected
     };
@@ -159,15 +149,8 @@ export const InstitutionSurveyToDoEdit = () => {
   const handleSurveyChange = event => {
     const surveyId = event.target.value;
     const survey = surveys.find(s => s.id == surveyId);
-    setSurveySelLink(survey.publicLink);
     setSurveySelected(survey);
   };
-
-  const buildLink = (pLocatorId: number | null) => {
-    const mLocatorId = pLocatorId ? pLocatorId : locatorId;
-    const newLink = surveySelLink + '/?&d[locatorId]=' + mLocatorId;
-    setLink(newLink);
-  }
 
   const handelChangeOtherLocatorId = event => {
     setPreviousLocatorIdSelected(event.target.value);
@@ -175,7 +158,6 @@ export const InstitutionSurveyToDoEdit = () => {
 
   const confirmSelPreviousLocId = () => {
     setLocatorId(previousLocatorIdSelected);
-    buildLink(previousLocatorIdSelected);
     setLocatorIdGenerated(true);
     setShowGetLocatorIdFromPrevious(false);
   };
@@ -279,7 +261,7 @@ export const InstitutionSurveyToDoEdit = () => {
                 <Row>
                   {
                     locatorIdGenerated == false ? (
-                      <div style={{paddingLeft: 0}}>
+                      <div>
 
                       {
                         showGetLocatorIdFromPrevious ? (
@@ -347,7 +329,7 @@ export const InstitutionSurveyToDoEdit = () => {
 
                           </div>
                         ) : (
-                          <div style={{paddingLeft: 0}}>
+                          <div>
                             <Button className="me-2" color="info" onClick={generateNewLocatorId}>
                               <FontAwesomeIcon icon={faPlusSquare} />{' '}
                               <Translate contentKey="irexForsahApp.surveyToDos.editView.bntNewLocatorId">Generate LocatorId</Translate>
@@ -363,8 +345,8 @@ export const InstitutionSurveyToDoEdit = () => {
 
                       </div>
                     ) : (
-                      <div className='row' style={{paddingLeft: 0}}>
-                        <Col md="6" style={{paddingLeft: 0}}>
+                      <div className='row'>
+                        <Col md="6">
                           <input name="locatorId" id="surveyToDo-locatorId" readOnly
                             data-cy="locatorId" value={locatorId} type="text" 
                             className="is-touched is-valid form-control" aria-invalid="false" />
@@ -382,10 +364,7 @@ export const InstitutionSurveyToDoEdit = () => {
                     )
                   }
                 </Row>
-              </div>              
-
-              <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.link')}
-                id="surveyToDo-link" name="link" data-cy="link" type="text" readOnly value={link} />
+              </div>
 
 
                 {

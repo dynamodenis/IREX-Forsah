@@ -102,13 +102,6 @@ export const InstitutionSurveyToDoList = () => {
                           <Translate contentKey="entity.action.edit">Edit</Translate>
                         </span>
                       </Button>
-
-                      <Button color="secondary" size="sm" data-cy="entityViewButton" onClick={() => window.open(`${surveyToDo.link}`, '_blank')}>
-                      <FontAwesomeIcon icon={faExternalLink} />{' '}
-                        <span className="d-none d-md-inline">
-                          <Translate contentKey="irexForsahApp.surveyToDos.buttons.goToSurvey">Go to survey</Translate>
-                        </span>
-                      </Button>
                     </ButtonGroup>
                     
                   </Col>
