@@ -34,6 +34,11 @@ public class SurveyRepositoryWithBagRelationshipsImpl implements SurveyRepositor
         return Optional.of(surveys).map(this::fetchInstitutions).orElse(Collections.emptyList());
     }
 
+    @Override
+    public List<Survey> fetchBagRelationships(int pInstitutionId) {
+        return fetchSurveysByInstitutionId(pInstitutionId);
+    }
+
     Survey fetchInstitutions(Survey result) {
         return entityManager
             .createQuery("select survey from Survey survey left join fetch survey.institutions where survey.id = :id", Survey.class)
@@ -49,6 +54,17 @@ public class SurveyRepositoryWithBagRelationshipsImpl implements SurveyRepositor
             .setParameter("surveys", surveys)
             .getResultList();
         Collections.sort(result, (o1, o2) -> Integer.compare(order.get(o1.getId()), order.get(o2.getId())));
+        return result;
+    }
+
+    List<Survey> fetchSurveysByInstitutionId(Integer institutionId) {
+        HashMap<Object, Integer> order = new HashMap<>();
+        List<Survey> result = entityManager
+            .createQuery("select survey from Survey survey left join fetch survey.institutions institution where institution.id = :institutionId", Survey.class)
+            .setParameter("institutionId", institutionId)
+            .getResultList();
+        IntStream.range(0, result.size()).forEach(index -> order.put(result.get(index).getName(), index));
+        Collections.sort(result, (o1, o2) -> Integer.compare(order.get(o1.getName()), order.get(o2.getName())));
         return result;
     }
 }

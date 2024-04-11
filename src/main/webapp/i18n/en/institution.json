@@ -38,6 +38,25 @@
         "institution": "Institution",
         "link": "Link"
       },
+      "editView": {
+        "titleEdit": "Edit Survey To Do",
+        "titleNew": "Create new Survey To Do",
+        "save": "Save",
+        "cancel": "Cancel",
+        "locatorId": "Locator ID",
+        "status": "Status",
+        "survey": "Survey",
+        "institution": "Institution",
+        "comment": "Comment",
+        "link": "Link",
+        "noSurveyFound": "No Surveys found linked to this Institution",
+        "noSurveyFoundMessage": "Please link a Survey with this Institution first",
+        "selectPreviousLocatorIdTile": "Select previous Locator ID",
+        "bntNewLocatorId": "Generate new LocatorID",
+        "btnGetLocatorFromPrevious": "Get LocatorID from previous ToDo",
+        "noPreviousSurveyToDoFound": "No previous Survey To Do found",
+        "btnEdit": "Edit Locator ID"
+      },
       "buttons": {
         "goToSurvey": "Go to Survey",
         "edit": "Edit",

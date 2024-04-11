@@ -38,6 +38,11 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
     List<Survey> findByPublicLinkIsNullOrEmpty();
 
 
+    default List<Survey> findAllByInstitutionId(int pInstitutionId) {
+        return this.fetchBagRelationships(pInstitutionId);
+    }
+
+
     @Query("SELECT new org.irex.forsah.service.dto.UserSurveyDTO(ins.name, s.name, std.locatorId, std.link, std.status, std.comment) " +
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
@@ -53,4 +58,5 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         "INNER JOIN Survey s ON std.survey.id = s.id " +
         "WHERE ru.id = :institutions")
     List<UserSurveyDTO> findSurveysByInstitutions(@Param("institutions") List<Institution> institutionIds);
+
 }

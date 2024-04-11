@@ -32,6 +32,15 @@ export const getEntity = createAsyncThunk(
   { serializeError: serializeAxiosError },
 );
 
+export const getEntitiesByInstitution = createAsyncThunk(
+  'survey/fetch_entity_list_by_institution', 
+  async (institutionId: string | number) => {
+    const requestUrl = `${apiUrl}/all-by-institution-id/${institutionId}`;
+    return axios.get<ISurvey[]>(requestUrl);
+});
+
+
+
 export const createEntity = createAsyncThunk(
   'survey/create_entity',
   async (entity: ISurvey, thunkAPI) => {
@@ -104,6 +113,10 @@ export const SurveySlice = createEntitySlice({
             return order === ASC ? (a[predicate] < b[predicate] ? -1 : 1) : b[predicate] < a[predicate] ? -1 : 1;
           }),
         };
+      })
+      .addMatcher(isFulfilled(getEntitiesByInstitution), (state, action) => {
+        state.loading = false;
+        state.entities = action.payload.data;
       })
       .addMatcher(isFulfilled(createEntity, updateEntity, partialUpdateEntity), (state, action) => {
         state.updating = false;

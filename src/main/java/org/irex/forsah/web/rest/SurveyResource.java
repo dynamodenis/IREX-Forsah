@@ -45,10 +45,12 @@ public class SurveyResource {
     private final SurveyService surveyService;
 
     public SurveyResource(SurveyRepository surveyRepository,
-                          SurveyService surveyService, UserRepository userRepository) {
+                          SurveyService surveyService, 
+                          UserRepository userRepository) {
         this.surveyRepository = surveyRepository;
-this.surveyService = surveyService;
+        this.surveyService = surveyService;
         this.userRepository = userRepository;
+
     }
 
     /**
@@ -185,6 +187,8 @@ this.surveyService = surveyService;
         return ResponseUtil.wrapOrNotFound(survey);
     }
 
+
+
     /**
      * {@code DELETE  /surveys/:id} : delete the "id" survey.
      *
@@ -211,8 +215,14 @@ this.surveyService = surveyService;
         log.debug("REST request to sync all Surveys from Kobo's server");
         return surveyService.syncAllSurveys();
     }
-
-    @GetMapping("/usersSurveys/{login}")
+  
+  @GetMapping("/all-by-institution-id/{pInstitutionId}")
+    public List<Survey> getAllSurveysByInstitution(@PathVariable("pInstitutionId") Integer pInstitutionId) {
+        log.debug("REST request to get all Surveys by Institution Id : {}", pInstitutionId);
+        return surveyRepository.findAllByInstitutionId(pInstitutionId);
+    }
+  
+  @GetMapping("/usersSurveys/{login}")
     public ResponseEntity<List<UserSurveyDTO>> getSurveysByUser(@PathVariable String login) {
         log.debug("REST request to get Surveys for User : {}", login);
          List<UserSurveyDTO> surveys = surveyService.getSurveysByUser(login);

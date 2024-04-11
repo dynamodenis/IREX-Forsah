@@ -1,5 +1,10 @@
 package org.irex.forsah.service;
 
+
+import java.util.Arrays;
+import java.util.List;
+
+import org.irex.forsah.constants.SurveyToDoStatusConstants;
 import org.irex.forsah.repository.SurveyToDoRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,9 +33,13 @@ public class SurveyToDoService {
     @PersistenceContext
     private EntityManager entityManager;
 
-    private int generateNewLocatorId() {
+    public int generateNewLocatorId() {
         Query query = entityManager.createNativeQuery("SELECT nextval('survey_todo_locator_id_seq')");
         return ((Number) query.getSingleResult()).intValue();
+    }
+
+    public List<String> getAllStates() {
+        return SurveyToDoStatusConstants.ALL_STATES;
     }
 
 

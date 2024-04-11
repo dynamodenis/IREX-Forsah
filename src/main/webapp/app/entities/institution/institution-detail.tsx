@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Button, Row, Col } from 'reactstrap';
 import { Translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faCheckSquare } from '@fortawesome/free-solid-svg-icons';
 
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
@@ -56,6 +57,17 @@ export const InstitutionDetail = () => {
                 ))
               : null}
           </dd>
+          <dt>
+          <Button
+            onClick={() => (window.location.href = `/institution/${institutionEntity.id}/survey-to-dos`)}
+            color="secondary" size="sm" data-cy="entitySurveyToDosButton">
+              
+            <FontAwesomeIcon icon={faCheckSquare} /> {' '}
+            <span className="d-none d-md-inline">
+              <Translate contentKey="irexForsahApp.institution.buttonSurveyToDo">Survey ToDos</Translate>
+            </span>
+          </Button>
+          </dt>
         </dl>
         <Button tag={Link} to="/institution" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

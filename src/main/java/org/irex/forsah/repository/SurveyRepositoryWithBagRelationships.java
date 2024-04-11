@@ -11,4 +11,6 @@ public interface SurveyRepositoryWithBagRelationships {
     List<Survey> fetchBagRelationships(List<Survey> surveys);
 
     Page<Survey> fetchBagRelationships(Page<Survey> surveys);
+
+    List<Survey> fetchBagRelationships(int pInstitutionId);
 }
