@@ -64,7 +64,7 @@ export const UsersHome = () => {
                     <div className="col">
                       <p>Status: {survey.status}</p>
                     </div>
-                    <div className="col">
+                    <div className="col"> 
                       <p>Comment: {survey.comment}</p>
                     </div>
                   </div>

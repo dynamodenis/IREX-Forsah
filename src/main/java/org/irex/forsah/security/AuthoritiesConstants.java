@@ -15,7 +15,7 @@ public final class AuthoritiesConstants {
 
     public static final String IREX_USER = "ROLE_IREX_USER";
 
-    public static final String IREX_ADMIN = " ROLE_IREX_ADMIN";
+    public static final String IREX_ADMIN = "ROLE_IREX_ADMIN";
 
     public static final String ANONYMOUS = "ROLE_ANONYMOUS";
 
