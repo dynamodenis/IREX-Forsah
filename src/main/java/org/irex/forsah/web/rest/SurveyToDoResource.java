@@ -58,6 +58,9 @@ public class SurveyToDoResource {
             throw new BadRequestAlertException("A new surveyToDo cannot already have an ID", ENTITY_NAME, "idexists");
         }
         SurveyToDo result = surveyToDoRepository.save(surveyToDo);
+        String entityLink = surveyToDoService.buildLink(result);
+        result.setLink(entityLink);
+        result = surveyToDoRepository.save(result);
         return ResponseEntity
             .created(new URI("/api/survey-to-dos/" + result.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
@@ -91,6 +94,8 @@ public class SurveyToDoResource {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
 
+        String entityLink = surveyToDoService.buildLink(surveyToDo);
+        surveyToDo.setLink(entityLink);
         SurveyToDo result = surveyToDoRepository.save(surveyToDo);
         return ResponseEntity
             .ok()
@@ -145,6 +150,10 @@ public class SurveyToDoResource {
                 return existingSurveyToDo;
             })
             .map(surveyToDoRepository::save);
+
+            String entityLink = surveyToDoService.buildLink(result.orElse(surveyToDo));
+        result.orElse(surveyToDo).setLink(entityLink);
+        surveyToDoRepository.save(result.orElse(surveyToDo));
 
         return ResponseUtil.wrapOrNotFound(
             result,

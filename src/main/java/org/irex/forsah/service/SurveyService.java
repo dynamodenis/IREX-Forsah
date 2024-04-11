@@ -53,13 +53,16 @@ public class SurveyService {
     private final String koboBaseUrl;
     private final String koboToken;
     private final UserService userService;
+    private final SurveyToDoService surveyToDoService;
 
     public SurveyService(SurveyRepository surveyRepository,
                          SurveyVersionRepository surveyVersionRepository,
                          QuestionRepository questionRepository,
                          QuestionOptionRepository questionOptionRepository,
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
-                         @Value("${kobo.token-super-admin}") String pKoboToken, UserService userService) {
+                         @Value("${kobo.token-super-admin}") String pKoboToken, 
+                         UserService userService,
+                         SurveyToDoService surveyToDoService) {
         this.surveyRepository = surveyRepository;
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
@@ -67,6 +70,7 @@ public class SurveyService {
         koboBaseUrl = pKoboBaseUrl;
         koboToken = pKoboToken;
         this.userService = userService;
+        this.surveyToDoService = surveyToDoService;
     }
 
     public Optional<Survey> getByIdCode(String pIdCode) {
@@ -598,19 +602,24 @@ public class SurveyService {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
             if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.ADMIN))) {
-                return surveyRepository.findSurveysToDoByUser(user.getId());
+                result = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.USER))) {
-                return surveyRepository.findSurveysToDoByUser(user.getId());
+                result = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_USER))) {
-                return surveyRepository.findSurveysToDoByUser(user.getId());
+                result = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_ADMIN))) {
-                return surveyRepository.findSurveysToDoByUser(user.getId());
+                result = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.IREX_USER))) {
-                return surveyRepository.findSurveysToDoByUser(user.getId());
+                result = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.IREX_ADMIN))) {
-                return surveyRepository.findSurveysByInstitutions(user.getInstitutions().stream().toList());
+                result = surveyRepository.findSurveysByInstitutions(user.getInstitutions().stream().toList());
             }
-    }
+            
+            for (UserSurveyDTO userSurveyDTO : result) {
+                userSurveyDTO.setLink(surveyToDoService.addUserToLink(userSurveyDTO.getLink(), user.getId()));
+            }
+        }
+        
         return result;
     }
 }

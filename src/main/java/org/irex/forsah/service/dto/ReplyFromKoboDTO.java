@@ -15,6 +15,12 @@ public class ReplyFromKoboDTO implements Serializable {
 
     private String surveyVersion;
 
+    private Integer locatorId;
+
+    private Long todoId;
+
+    private Long userId;
+
     private List<Map<String, String>> calculatedFields;
 
     private List<Map<String, String>> replies;
@@ -32,6 +38,18 @@ public class ReplyFromKoboDTO implements Serializable {
     public String getSurveyVersion() { return surveyVersion; }
 
     public void setSurveyVersion(String pSurveyVersion) { this.surveyVersion = pSurveyVersion; }
+
+    public Integer getLocatorId() { return locatorId; }
+
+    public void setLocatorId(Integer pLocatorId) { this.locatorId = pLocatorId; }
+
+    public Long getTodoId() { return todoId; }
+
+    public void setTodoId(Long pTodoId) { this.todoId = pTodoId; }
+
+    public Long getUserId() { return userId; }
+
+    public void setUserId(Long pUserId) { this.userId = pUserId; }
 
     public List<Map<String, String>> getCalculatedFields() {  return calculatedFields; }
 

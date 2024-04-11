@@ -8,16 +8,23 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import org.irex.forsah.constants.SurveyToDoStatusConstants;
+import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.domain.Reply;
 import org.irex.forsah.domain.ReplyAttachment;
 import org.irex.forsah.domain.ReplyDetails;
 import org.irex.forsah.domain.Survey;
+import org.irex.forsah.domain.SurveyToDo;
 import org.irex.forsah.domain.SurveyVersion;
+import org.irex.forsah.domain.User;
+import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyAttachmentRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.repository.ReplyRepository;
+import org.irex.forsah.repository.SurveyToDoRepository;
+import org.irex.forsah.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
@@ -50,17 +57,26 @@ public class ReplyService {
     private final ReplyAttachmentRepository replyAttachmentRepository;
     private final SurveyService surveyService;
     private final QuestionRepository questionRepository;
+    private final SurveyToDoRepository surveyToDoRepository;
+    private final UserRepository userRepository;
+    private final InstitutionRepository institutionRepository;
 
     public ReplyService(SurveyService surveyService,
                         QuestionRepository questionRepository,
                         ReplyRepository replyRepository,
                         ReplyDetailsRepository replyDetailsRepository,
-                        ReplyAttachmentRepository replyAttachmentRepository) {
+                        ReplyAttachmentRepository replyAttachmentRepository,
+                        SurveyToDoRepository surveyToDoRepository,
+                        UserRepository userRepository,
+                        InstitutionRepository institutionRepository) {
         this.surveyService = surveyService;
         this.questionRepository = questionRepository;
         this.replyRepository = replyRepository;
         this.replyDetailsRepository = replyDetailsRepository;
         this.replyAttachmentRepository = replyAttachmentRepository;
+        this.surveyToDoRepository = surveyToDoRepository;
+        this.userRepository = userRepository;
+        this.institutionRepository = institutionRepository;
     }
 
     //public ReplyService() {}
@@ -86,6 +102,12 @@ public class ReplyService {
                     replyFromKoboDto.setSurveyId((String) value);
                 } else if ("__version__".equals(key)) { // <-- Version of the form
                     replyFromKoboDto.setSurveyVersion((String) value);
+                } else if (SurveyToDoService.KOBO_PARAM_LOCATOR_ID.equals(key)) { // <-- Locator Id
+                    replyFromKoboDto.setLocatorId(Integer.parseInt((String) value) );
+                } else if (SurveyToDoService.KOBO_PARAM_TODO_ID.equals(key)) { // <-- SurveyToDo Id
+                    replyFromKoboDto.setTodoId(Long.parseLong((String) value));
+                } else if (SurveyToDoService.KOBO_PARAM_USER.equals(key)) { // <-- Application user
+                    replyFromKoboDto.setUserId(Long.parseLong((String) value));
                 } else if ("_attachments".equals(key)) { // <-- Attachments
                     List<Map<String, Object>> attachments = (List<Map<String, Object>>) value;
 
@@ -150,6 +172,10 @@ public class ReplyService {
             response = new ResponseDTO("Survey ID is required", null, true);
             return response;
         }
+
+        SurveyToDo surveyToDo = surveyToDoRepository.findById(replyFromKoboDTO.getTodoId()).orElse(null);
+        User userSubmitter = userRepository.findById(replyFromKoboDTO.getUserId()).orElse(null);
+        Institution institution = institutionRepository.findById(surveyToDo.getInstitution().getId()).orElse(null);
       
         //region Survey
         if (optionalSurvey.isEmpty()) {
@@ -167,10 +193,14 @@ public class ReplyService {
         }
         //endregion
 
+        
         //region Reply
         Reply reply = new Reply();
         reply.setDate(LocalDate.now());
         reply.setSurvey(survey);
+        reply.setSubmitterUser(userSubmitter);
+        reply.setLocatorId(replyFromKoboDTO.getLocatorId());
+        reply.setInstitution(institution);
 
         try {
             reply = replyRepository.save(reply);
@@ -254,6 +284,19 @@ public class ReplyService {
             }
         }        
         //enregion
+
+
+        //region SurveyToDo
+        surveyToDo.setStatus(SurveyToDoStatusConstants.ANSWERED);
+        surveyToDo.setReply(reply);
+
+        try {
+            surveyToDo = surveyToDoRepository.save(surveyToDo);
+        } catch (Exception e) {
+            response = new ResponseDTO("An error has occurred: " + e.toString(), null, true);
+            return response;
+        }
+        //endregion
 
         response = new ResponseDTO("Successfully", replyFromKoboDTO);
         return response;
