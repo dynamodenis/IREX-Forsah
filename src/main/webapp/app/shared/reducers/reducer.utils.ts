@@ -78,6 +78,13 @@ export interface EntityState<T> {
   updateSuccess: boolean;
 }
 
+export interface UserHomeState<T> {
+  loading: boolean;
+  errorMessage: string | null;
+  surveys: Array<T>;
+}
+
+
 /**
  * A wrapper on top of createSlice from Redux Toolkit to extract
  * common reducers and matchers used by entities

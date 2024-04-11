@@ -1,5 +1,8 @@
 package org.irex.forsah.service;
 
+import org.irex.forsah.domain.User;
+import org.irex.forsah.security.AuthoritiesConstants;
+import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
@@ -49,19 +52,21 @@ public class SurveyService {
     private final QuestionOptionRepository questionOptionRepository;
     private final String koboBaseUrl;
     private final String koboToken;
+    private final UserService userService;
 
     public SurveyService(SurveyRepository surveyRepository,
                          SurveyVersionRepository surveyVersionRepository,
                          QuestionRepository questionRepository,
                          QuestionOptionRepository questionOptionRepository,
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
-                         @Value("${kobo.token-super-admin}") String pKoboToken) {
+                         @Value("${kobo.token-super-admin}") String pKoboToken, UserService userService) {
         this.surveyRepository = surveyRepository;
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
         this.questionOptionRepository = questionOptionRepository;
         koboBaseUrl = pKoboBaseUrl;
         koboToken = pKoboToken;
+        this.userService = userService;
     }
 
     public Optional<Survey> getByIdCode(String pIdCode) {
@@ -71,6 +76,7 @@ public class SurveyService {
 
     /**
      * This method synchronizes all surveys from Kobo's server.
+     *
      * @return
      */
     public List<KoboSurveyBasicDataDTO> syncAllSurveys() {
@@ -102,6 +108,7 @@ public class SurveyService {
     /**
      * This method processes the JSON with the list of all surveys in our Kobo's server
      * and returns a list of KoboSurveyBasicDataDTO objects.
+     *
      * @param pJson
      * @return
      */
@@ -141,6 +148,7 @@ public class SurveyService {
 
     /**
      * This method processes each survey in the list of surveys and save the structure of the survey in the database.
+     *
      * @param pListSurveysBasicData
      */
     private void processEachSurvey(List<KoboSurveyBasicDataDTO> pListSurveysBasicData) {
@@ -195,7 +203,7 @@ public class SurveyService {
         System.out.println("##################################################");
         System.out.println("########### Surveys processed: " + surveysProcessed + "  ###############");
         System.out.println("########### Surveys saved: " + surveysSaved + "  ###############");
-        System.out.println("########### Public link searched: " + publicLinkSearched + "  ###############");        
+        System.out.println("########### Public link searched: " + publicLinkSearched + "  ###############");
         System.out.println("########### Only versions saved: " + onlyVersionsSaved + "  ###############");
         System.out.println("##################################################");
     }
@@ -224,7 +232,7 @@ public class SurveyService {
      * It takes two parameters: an ID code for the survey and a version for the survey.
      *
      * @param pIdCodeSurveyKobo The ID code of the survey.
-     * @param pVersionSurvey The version of the survey.
+     * @param pVersionSurvey    The version of the survey.
      * @return SurveyFromKoboDTO If the request to Kobo service is successful and the response code is between 200 and 400, it returns a SurveyFromKoboDTO object containing the survey data. If the response code is not between 200 and 400, it returns an empty SurveyFromKoboDTO object. If an exception occurs during the process, it prints the stack trace and returns an empty SurveyFromKoboDTO object.
      */
     public SurveyFromKoboDTO getSurveyFromKobo(String pIdCodeSurveyKobo, String pVersionSurvey) {
@@ -251,11 +259,12 @@ public class SurveyService {
         }
         return result;
     }
+
     /**
      * This method retrieves a survey from a service called Kobo.
      * It takes two parameters: an ID code for the survey and a version for the survey.
      *
-     * @param pJson The ID code of the survey.
+     * @param pJson         The ID code of the survey.
      * @param pIdCodeSurvey The version of the survey.
      * @return SurveyFromKoboDTO If the request to Kobo service is successful and the response code is between 200 and 400, it returns a SurveyFromKoboDTO object containing the survey data. If the response code is not between 200 and 400, it returns an empty SurveyFromKoboDTO object. If an exception occurs during the process, it prints the stack trace and returns an empty SurveyFromKoboDTO object.
      */
@@ -285,7 +294,7 @@ public class SurveyService {
                     String listName = (String) choice.get("list_name");
                     String value = (String) choice.get("name");
                     ArrayList labels = (ArrayList) choice.get("label");
-                    String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255)  : "";
+                    String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255) : "";
 
                     KoboQuestionChoiceDTO dto = new KoboQuestionChoiceDTO(label, value);
                     groupedChoices.computeIfAbsent(listName, k -> new ArrayList<>()).add(dto);
@@ -315,7 +324,7 @@ public class SurveyService {
                             }
 
                             //TODO: Do not take the index 0, but take the index according to the array of languages
-                            String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255)  : "";
+                            String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255) : "";
                             KoboQuestionStructureDTO question = new KoboQuestionStructureDTO(xpathValue, nameValue, label);
                             if (specificGroupChoices != null && specificGroupChoices.size() > 0) {
                                 question.setChoices(specificGroupChoices);
@@ -343,6 +352,7 @@ public class SurveyService {
 
     /**
      * This method sets the public link and name of a survey.
+     *
      * @param pIdCodeSurveyKobo
      * @param pSurveyFromKoboDTO
      * @return
@@ -385,6 +395,7 @@ public class SurveyService {
 
     /**
      * This method searches for a deployment info about a survey in Kobo.
+     *
      * @param pJson
      * @param pIdCodeSurvey
      * @return String with the public link of the survey, or an empty string if the public link is not found.
@@ -403,13 +414,12 @@ public class SurveyService {
                     surveyPublicData.setLink((String) deploymentLinks.get("url"));
                     surveyPublicData.setName((String) asset.get("name"));
                 }
-            } 
+            }
         }
 
         return surveyPublicData;
     }
 
-    
 
     @Transactional(rollbackFor = Exception.class)
     public Survey saveNewSurvey(SurveyFromKoboDTO pSurveyStructure) {
@@ -483,7 +493,6 @@ public class SurveyService {
 
         return newSurvey;
     }
-
 
 
     @Transactional(rollbackFor = Exception.class)
@@ -578,5 +587,30 @@ public class SurveyService {
         return surveyVersionRepository.findByVersion(pVersion);
     }
 
-    //endregion
+    /**
+     * this method is not complete yet we need to clarify the requirements for each role
+     * @param login
+     * @return
+     */
+    public List<UserSurveyDTO> getSurveysByUser(final String login) {
+        List<UserSurveyDTO> result = new ArrayList<>();
+        Optional<User> userOptional = userService.getUserWithAuthoritiesByLogin(login);
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.ADMIN))) {
+                return surveyRepository.findSurveysToDoByUser(user.getId());
+            } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.USER))) {
+                return surveyRepository.findSurveysToDoByUser(user.getId());
+            } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_USER))) {
+                return surveyRepository.findSurveysToDoByUser(user.getId());
+            } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_ADMIN))) {
+                return surveyRepository.findSurveysToDoByUser(user.getId());
+            } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.IREX_USER))) {
+                return surveyRepository.findSurveysToDoByUser(user.getId());
+            } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.IREX_ADMIN))) {
+                return surveyRepository.findSurveysByInstitutions(user.getInstitutions().stream().toList());
+            }
+    }
+        return result;
+    }
 }

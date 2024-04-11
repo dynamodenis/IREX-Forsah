@@ -8,9 +8,12 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Survey;
+import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.SurveyRepository;
+import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.service.SurveyService;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,6 +35,7 @@ public class SurveyResource {
     private final Logger log = LoggerFactory.getLogger(SurveyResource.class);
 
     private static final String ENTITY_NAME = "survey";
+    private final UserRepository userRepository;
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
@@ -41,9 +45,12 @@ public class SurveyResource {
     private final SurveyService surveyService;
 
     public SurveyResource(SurveyRepository surveyRepository,
-                            SurveyService surveyService) {
+                          SurveyService surveyService, 
+                          UserRepository userRepository) {
         this.surveyRepository = surveyRepository;
         this.surveyService = surveyService;
+        this.userRepository = userRepository;
+
     }
 
     /**
@@ -208,10 +215,17 @@ public class SurveyResource {
         log.debug("REST request to sync all Surveys from Kobo's server");
         return surveyService.syncAllSurveys();
     }
-
-    @GetMapping("/all-by-institution-id/{pInstitutionId}")
+  
+  @GetMapping("/all-by-institution-id/{pInstitutionId}")
     public List<Survey> getAllSurveysByInstitution(@PathVariable("pInstitutionId") Integer pInstitutionId) {
         log.debug("REST request to get all Surveys by Institution Id : {}", pInstitutionId);
         return surveyRepository.findAllByInstitutionId(pInstitutionId);
+    }
+  
+  @GetMapping("/usersSurveys/{login}")
+    public ResponseEntity<List<UserSurveyDTO>> getSurveysByUser(@PathVariable String login) {
+        log.debug("REST request to get Surveys for User : {}", login);
+         List<UserSurveyDTO> surveys = surveyService.getSurveysByUser(login);
+         return ResponseEntity.ok().body(surveys);
     }
 }
