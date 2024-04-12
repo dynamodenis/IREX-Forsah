@@ -416,7 +416,7 @@
                             </platforms>
                         </from>
                         <to>
-                            <image>forsah-registry.dgstg.org/admin/irexforsah:latest</image>
+                            <image>registry.hub.docker.com/ddimunziodg/irexforsah:latest</image>
                         </to>
                         <container>
                             <entrypoint>

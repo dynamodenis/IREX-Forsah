@@ -1,8 +1,10 @@
 package org.irex.forsah.service.dto;
 
+import org.irex.forsah.repository.UserSurveyProjection;
+
 import java.io.Serializable;
 
-public class UserSurveyDTO implements Serializable {
+public class UserSurveyDTO implements Serializable, UserSurveyProjection {
 
     private String institutionName;
     private String surveyName;
@@ -26,50 +28,62 @@ public class UserSurveyDTO implements Serializable {
     public UserSurveyDTO() {
     }
 
+    @Override
     public String getInstitutionName() {
         return institutionName;
     }
 
+    @Override
     public void setInstitutionName(String institutionName) {
         this.institutionName = institutionName;
     }
 
+    @Override
     public String getSurveyName() {
         return surveyName;
     }
 
+    @Override
     public void setSurveyName(String surveyName) {
         this.surveyName = surveyName;
     }
 
+    @Override
     public Integer getLocatorId() {
         return locatorId;
     }
 
+    @Override
     public void setLocatorId(Integer locatorId) {
         this.locatorId = locatorId;
     }
 
+    @Override
     public String getLink() {
         return link;
     }
 
+    @Override
     public void setLink(String link) {
         this.link = link;
     }
 
+    @Override
     public String getStatus() {
         return status;
     }
 
+    @Override
     public void setStatus(String status) {
         this.status = status;
     }
 
+    @Override
     public String getComment() {
         return comment;
     }
 
+    @Override
     public void setComment(String comment) {
         this.comment = comment;
     }
