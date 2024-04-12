@@ -47,11 +47,11 @@ export const UsersHome = () => {
         <div>
           <p className="lead py-2 px-3 rounded"><span className="role-label">Your user role is:</span> {account.authorities.join(', ')}</p>
           {Object.entries(surveysByInstitution).map(([institution, surveys]) => (
-            <div key={institution} className="card survey-card my-3">
+            <div key={institution} className="card survey-card my-3 mb-5">
               <div className="card-header">
                 <h3 className="pt-2">Institution: {institution}</h3>
               </div>
-              <div className="card-body pb-1 pt-4">
+              <div className="card-body pb-1 pt-4 border-0">
                 {(surveys as Survey[]).map((survey) => (
                   <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
                     <div className="col">
