@@ -1,6 +1,7 @@
 package org.irex.forsah.service;
 
 import org.irex.forsah.domain.User;
+import org.irex.forsah.repository.UserSurveyProjection;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,7 +61,7 @@ public class SurveyService {
                          QuestionRepository questionRepository,
                          QuestionOptionRepository questionOptionRepository,
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
-                         @Value("${kobo.token-super-admin}") String pKoboToken, 
+                         @Value("${kobo.token-super-admin}") String pKoboToken,
                          UserService userService,
                          SurveyToDoService surveyToDoService) {
         this.surveyRepository = surveyRepository;
@@ -592,7 +593,6 @@ public class SurveyService {
     }
 
     /**
-     * this method is not complete yet we need to clarify the requirements for each role
      * @param login
      * @return
      */
@@ -600,26 +600,33 @@ public class SurveyService {
         List<UserSurveyDTO> result = new ArrayList<>();
         Optional<User> userOptional = userService.getUserWithAuthoritiesByLogin(login);
         if (userOptional.isPresent()) {
-            User user = userOptional.get();
+            User user = userOptional.orElseThrow(() -> new RuntimeException("User not found"));
+            List<UserSurveyProjection> projections = null;
             if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.ADMIN))) {
-                result = surveyRepository.findSurveysToDoByUser(user.getId());
+                projections = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.USER))) {
-                result = surveyRepository.findSurveysToDoByUser(user.getId());
+                projections = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_USER))) {
-                result = surveyRepository.findSurveysToDoByUser(user.getId());
+                projections = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_ADMIN))) {
-                result = surveyRepository.findSurveysToDoByUser(user.getId());
+                projections = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.IREX_USER))) {
-                result = surveyRepository.findSurveysToDoByUser(user.getId());
+                projections = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.IREX_ADMIN))) {
-                result = surveyRepository.findSurveysByInstitutions(user.getInstitutions().stream().toList());
+                projections = surveyRepository.findSurveysByInstitutions(user.getInstitutions().stream().toList());
             }
-            
-            for (UserSurveyDTO userSurveyDTO : result) {
-                userSurveyDTO.setLink(surveyToDoService.addUserToLink(userSurveyDTO.getLink(), user.getId()));
+
+            assert projections != null;
+            for (UserSurveyProjection projection : projections) {
+                UserSurveyDTO dto = new UserSurveyDTO();
+                dto.setInstitutionName(projection.getInstitutionName());
+                dto.setSurveyName(projection.getSurveyName());
+                dto.setLocatorId(projection.getLocatorId());
+                dto.setLink(surveyToDoService.addUserToLink(projection.getLink(), user.getId()));
+                result.add(dto);
             }
         }
-        
+
         return result;
     }
 }

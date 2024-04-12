@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Survey;
-import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.service.SurveyService;
@@ -45,7 +44,7 @@ public class SurveyResource {
     private final SurveyService surveyService;
 
     public SurveyResource(SurveyRepository surveyRepository,
-                          SurveyService surveyService, 
+                          SurveyService surveyService,
                           UserRepository userRepository) {
         this.surveyRepository = surveyRepository;
         this.surveyService = surveyService;
@@ -215,13 +214,13 @@ public class SurveyResource {
         log.debug("REST request to sync all Surveys from Kobo's server");
         return surveyService.syncAllSurveys();
     }
-  
+
   @GetMapping("/all-by-institution-id/{pInstitutionId}")
     public List<Survey> getAllSurveysByInstitution(@PathVariable("pInstitutionId") Integer pInstitutionId) {
         log.debug("REST request to get all Surveys by Institution Id : {}", pInstitutionId);
         return surveyRepository.findAllByInstitutionId(pInstitutionId);
     }
-  
+
   @GetMapping("/usersSurveys/{login}")
     public ResponseEntity<List<UserSurveyDTO>> getSurveysByUser(@PathVariable String login) {
         log.debug("REST request to get Surveys for User : {}", login);
