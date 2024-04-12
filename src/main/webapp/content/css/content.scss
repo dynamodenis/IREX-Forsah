@@ -1,7 +1,7 @@
 @import './vars.scss';
 // Typography
 h1 {
-  color: $dark-green;
+  color: $dark-green !important;
   font-family: $title-font;
   font-size: 42px;
   font-weight: 300;
@@ -92,6 +92,47 @@ h1 {
     width: $extend;
   }
 }
+
+// User homepage
+.user-home{
+  .lead{
+    background-color: $bg-secondary;
+    color: $darkest-green;
+    display: inline-block;
+    font-size: 1.1rem;
+  }
+}
+.role-label{
+  font-weight: bold;
+}
+.survey-card{
+  a{
+    color: $dark-vivid-green;
+    font-weight: 400;
+    text-decoration: none;
+    &:hover{
+      color: $darkest-green;
+    }
+  }
+  .survey-label{
+    font-weight: 400;
+  }
+  .card-header{
+    background-color: $dark-vivid-green;
+    border-bottom: none;
+    h3{
+      color: $white;
+      font-family: $title-font;
+      font-size: 1.3rem;
+    }
+  }
+  .card-body{
+    .row{
+      border-bottom: 2px solid #f8f8f8;
+    }
+  }
+}
+
 // Reusable styles
 .no-padding {
   @include no-padding;

@@ -41,30 +41,31 @@ export const UsersHome = () => {
   }, {} as { [key: string]: Survey[] });
 
   return (
-    <div className="container">
-      <h1 className="my-3">Users Home</h1>
+    <div className="container user-home">
+      <h1 className="pt-5 pb-2">Welcome!</h1>
       {isAuthenticated && account && (
         <div>
-          <p className="lead">User Role: {account.authorities.join(', ')}</p>
+          <p className="lead py-2 px-3 rounded"><span className="role-label">Your user role is:</span> {account.authorities.join(', ')}</p>
           {Object.entries(surveysByInstitution).map(([institution, surveys]) => (
-            <div key={institution} className="card my-3">
+            <div key={institution} className="card survey-card my-3">
               <div className="card-header">
-                <h3>Institution: {institution}</h3>
+                <h3 className="pt-2">Institution: {institution}</h3>
               </div>
-              <div className="card-body">
+              <div className="card-body pb-1 pt-4">
                 {(surveys as Survey[]).map((survey) => (
                   <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
                     <div className="col">
-                      <h4>
+                      <h5>
+                      <span className="survey-label">Survey name: </span>
                         <a href={`${survey.link}`} target="_blank" rel="noopener noreferrer">
-                          Survey name: {survey.surveyName}
+                         {survey.surveyName}
                         </a>
-                      </h4>
+                      </h5>
                     </div>
                     <div className="col">
                       <p>Status: {survey.status}</p>
                     </div>
-                    <div className="col"> 
+                    <div className="col">
                       <p>Comment: {survey.comment}</p>
                     </div>
                   </div>
