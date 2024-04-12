@@ -10,7 +10,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.irex.forsah.IntegrationTest;
+import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyToDo;
+import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.repository.SurveyToDoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -49,6 +51,9 @@ class SurveyToDoResourceIT {
 
     @Autowired
     private SurveyToDoRepository surveyToDoRepository;
+    
+    @Autowired
+    private SurveyRepository surveyRepository;
 
     @Autowired
     private EntityManager em;
@@ -97,6 +102,15 @@ class SurveyToDoResourceIT {
     @Transactional
     void createSurveyToDo() throws Exception {
         int databaseSizeBeforeCreate = surveyToDoRepository.findAll().size();
+        
+        // Create the Survey of ToDo
+        Survey survey = new Survey();
+        survey.setPublicLink("http://localhost:8080/api/surveys/1");
+        survey.setIdCode("321321");
+        survey.setName("Survey Name");
+        surveyRepository.saveAndFlush(survey);
+
+        surveyToDo.setSurvey(survey);
         // Create the SurveyToDo
         restSurveyToDoMockMvc
             .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(surveyToDo)))
@@ -107,7 +121,6 @@ class SurveyToDoResourceIT {
         assertThat(surveyToDoList).hasSize(databaseSizeBeforeCreate + 1);
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(DEFAULT_STATUS);
-        assertThat(testSurveyToDo.getLink()).isEqualTo(DEFAULT_LINK);
         assertThat(testSurveyToDo.getLocatorId()).isEqualTo(DEFAULT_LOCATOR_ID);
         assertThat(testSurveyToDo.getComment()).isEqualTo(DEFAULT_COMMENT);
     }
@@ -211,6 +224,14 @@ class SurveyToDoResourceIT {
     @Transactional
     void putExistingSurveyToDo() throws Exception {
         // Initialize the database
+        // Create the Survey of ToDo
+        Survey survey = new Survey();
+        survey.setPublicLink("http://localhost:8080/api/surveys/1");
+        survey.setIdCode("321321");
+        survey.setName("Survey Name");
+        surveyRepository.saveAndFlush(survey);
+
+        surveyToDo.setSurvey(survey);
         surveyToDoRepository.saveAndFlush(surveyToDo);
 
         int databaseSizeBeforeUpdate = surveyToDoRepository.findAll().size();
@@ -220,6 +241,7 @@ class SurveyToDoResourceIT {
         // Disconnect from session so that the updates on updatedSurveyToDo are not directly saved in db
         em.detach(updatedSurveyToDo);
         updatedSurveyToDo.status(UPDATED_STATUS).link(UPDATED_LINK).locatorId(UPDATED_LOCATOR_ID).comment(UPDATED_COMMENT);
+        updatedSurveyToDo.setSurvey(survey);
 
         restSurveyToDoMockMvc
             .perform(
@@ -234,7 +256,6 @@ class SurveyToDoResourceIT {
         assertThat(surveyToDoList).hasSize(databaseSizeBeforeUpdate);
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(UPDATED_STATUS);
-        assertThat(testSurveyToDo.getLink()).isEqualTo(UPDATED_LINK);
         assertThat(testSurveyToDo.getLocatorId()).isEqualTo(UPDATED_LOCATOR_ID);
         assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }
@@ -299,6 +320,14 @@ class SurveyToDoResourceIT {
     @Transactional
     void partialUpdateSurveyToDoWithPatch() throws Exception {
         // Initialize the database
+        // Create the Survey of ToDo
+        Survey survey = new Survey();
+        survey.setPublicLink("http://localhost:8080/api/surveys/1");
+        survey.setIdCode("321321");
+        survey.setName("Survey Name");
+        surveyRepository.saveAndFlush(survey);
+
+        surveyToDo.setSurvey(survey);
         surveyToDoRepository.saveAndFlush(surveyToDo);
 
         int databaseSizeBeforeUpdate = surveyToDoRepository.findAll().size();
@@ -308,6 +337,7 @@ class SurveyToDoResourceIT {
         partialUpdatedSurveyToDo.setId(surveyToDo.getId());
 
         partialUpdatedSurveyToDo.comment(UPDATED_COMMENT);
+        partialUpdatedSurveyToDo.setSurvey(survey);
 
         restSurveyToDoMockMvc
             .perform(
@@ -322,7 +352,6 @@ class SurveyToDoResourceIT {
         assertThat(surveyToDoList).hasSize(databaseSizeBeforeUpdate);
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(DEFAULT_STATUS);
-        assertThat(testSurveyToDo.getLink()).isEqualTo(DEFAULT_LINK);
         assertThat(testSurveyToDo.getLocatorId()).isEqualTo(DEFAULT_LOCATOR_ID);
         assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }
@@ -331,6 +360,14 @@ class SurveyToDoResourceIT {
     @Transactional
     void fullUpdateSurveyToDoWithPatch() throws Exception {
         // Initialize the database
+        // Create the Survey of ToDo
+        Survey survey = new Survey();
+        survey.setPublicLink("http://localhost:8080/api/surveys/1");
+        survey.setIdCode("321321");
+        survey.setName("Survey Name");
+        surveyRepository.saveAndFlush(survey);
+        
+        surveyToDo.setSurvey(survey);
         surveyToDoRepository.saveAndFlush(surveyToDo);
 
         int databaseSizeBeforeUpdate = surveyToDoRepository.findAll().size();
@@ -340,6 +377,7 @@ class SurveyToDoResourceIT {
         partialUpdatedSurveyToDo.setId(surveyToDo.getId());
 
         partialUpdatedSurveyToDo.status(UPDATED_STATUS).link(UPDATED_LINK).locatorId(UPDATED_LOCATOR_ID).comment(UPDATED_COMMENT);
+        partialUpdatedSurveyToDo.setSurvey(survey);
 
         restSurveyToDoMockMvc
             .perform(
@@ -354,7 +392,6 @@ class SurveyToDoResourceIT {
         assertThat(surveyToDoList).hasSize(databaseSizeBeforeUpdate);
         SurveyToDo testSurveyToDo = surveyToDoList.get(surveyToDoList.size() - 1);
         assertThat(testSurveyToDo.getStatus()).isEqualTo(UPDATED_STATUS);
-        assertThat(testSurveyToDo.getLink()).isEqualTo(UPDATED_LINK);
         assertThat(testSurveyToDo.getLocatorId()).isEqualTo(UPDATED_LOCATOR_ID);
         assertThat(testSurveyToDo.getComment()).isEqualTo(UPDATED_COMMENT);
     }

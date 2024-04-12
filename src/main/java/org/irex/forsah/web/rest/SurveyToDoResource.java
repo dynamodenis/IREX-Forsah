@@ -151,7 +151,7 @@ public class SurveyToDoResource {
             })
             .map(surveyToDoRepository::save);
 
-            String entityLink = surveyToDoService.buildLink(result.orElse(surveyToDo));
+        String entityLink = surveyToDoService.buildLink(result.orElse(surveyToDo));
         result.orElse(surveyToDo).setLink(entityLink);
         surveyToDoRepository.save(result.orElse(surveyToDo));
 

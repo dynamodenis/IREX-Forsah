@@ -25,8 +25,6 @@ import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.repository.ReplyRepository;
 import org.irex.forsah.repository.SurveyToDoRepository;
 import org.irex.forsah.repository.UserRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,9 +46,6 @@ import org.irex.forsah.service.dto.SurveyFromKoboDTO;
  */
 @Service
 public class ReplyService {
-
-    private final Logger log = LoggerFactory.getLogger(ReplyService.class);
-
 
     private final ReplyRepository replyRepository;
     private final ReplyDetailsRepository replyDetailsRepository;
@@ -81,7 +76,7 @@ public class ReplyService {
 
     //public ReplyService() {}
 
-    @SuppressWarnings("rawtypes")
+    @SuppressWarnings({"rawtypes", "unchecked"})
     private ReplyFromKoboDTO processJsonFromKobo(Map<String, Object> jsonRequest) {
         ReplyFromKoboDTO replyFromKoboDto = new ReplyFromKoboDTO();        
         List<KoboAttachmentDTO> attachmentDTOs = new ArrayList();
