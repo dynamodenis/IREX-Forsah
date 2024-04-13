@@ -18,12 +18,12 @@ export const Home = () => {
     <Row>
       <Row className="banner">
         <Col md="5" className="col">
-          <h1><Translate contentKey="home.pagetitle">Forsah Technical and Vocational Education Training (Forsah TVET) in the West Bank and Gaza</Translate></h1>
+          <h1 className="px-3"><Translate contentKey="home.pagetitle">Forsah Technical and Vocational Education Training (Forsah TVET) in the West Bank and Gaza</Translate></h1>
           </Col>
           <Col md="7" className="col banner-img">
           </Col>
       </Row>
-    <Row className="home-content">
+    <Row className="home-content px-5 py-5">
       <Col md="6" className="col-left">
         <h2><Translate contentKey="home.introtitle">Overview</Translate></h2>
         <p><Translate contentKey="home.intro">The Technical and Vocational Education and Training (TVET) Program, a five-year project, is intended to enable TVET institutions to meet labor market demands and provide Palestinians with meaningful, well-paying employment and income generating opportunities. The program will
