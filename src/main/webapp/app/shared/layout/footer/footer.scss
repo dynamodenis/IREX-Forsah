@@ -18,6 +18,9 @@
         background-size: 100% 100%;
         display: block;
         text-indent: -99999px;
+        &:hover{
+          filter: brightness(80%);
+        }
         &.facebook{
           background-image: url("data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyBpZD0iTGF5ZXJfMSIgZGF0YS1uYW1lPSJMYXllciAxIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZlcnNpb249IjEuMSIgdmlld0JveD0iMCAwIDUxMiA1MTIiPgogIDxkZWZzPgogICAgPHN0eWxlPgogICAgICAuY2xzLTEgewogICAgICAgIGZpbGw6ICMxNTgyODI7CiAgICAgIH0KCiAgICAgIC5jbHMtMSwgLmNscy0yIHsKICAgICAgICBzdHJva2Utd2lkdGg6IDBweDsKICAgICAgfQoKICAgICAgLmNscy0yIHsKICAgICAgICBmaWxsOiAjZmZmOwogICAgICB9CiAgICA8L3N0eWxlPgogIDwvZGVmcz4KICA8Y2lyY2xlIGNsYXNzPSJjbHMtMiIgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMjI1Ii8+CiAgPHBhdGggY2xhc3M9ImNscy0xIiBkPSJNMzA2LDE2MS4xdjMwLjZoLTE4LjJjLTYuNiwwLTExLjEsMS40LTEzLjQsNC4yLTIuMywyLjgtMy41LDctMy41LDEyLjV2MjEuOWgzMy45bC00LjUsMzQuM2gtMjkuNHY4Ny44aC0zNS40di04Ny45aC0yOS41di0zNC4zaDI5LjV2LTI1LjJjMC0xNC4zLDQtMjUuNSwxMi4xLTMzLjQsOC03LjksMTguNy0xMS45LDMyLjEtMTEuOSwxMS40LDAsMjAuMS41LDI2LjQsMS40WiIvPgo8L3N2Zz4=");
         }
