@@ -45,7 +45,7 @@ export const UsersHome = () => {
       <h1 className="pt-5 pb-2">Welcome!</h1>
       {isAuthenticated && account && (
         <div>
-          <p className="lead py-2 px-3 rounded"><span className="role-label">Your user role is:</span> {account.authorities.join(', ')}</p>
+          <p className="lead py-2 px-3 rounded"><span className="role-label">Your user role is:</span> {account.authorities.join(', ')  }</p>
           {Object.entries(surveysByInstitution).map(([institution, surveys]) => (
             <div key={institution} className="card survey-card my-3 mb-5">
               <div className="card-header">
