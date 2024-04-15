@@ -4,6 +4,7 @@ import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserSurveyProjection;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.dto.UserSurveyDTO;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
@@ -80,10 +81,11 @@ public class SurveyService {
 
 
     /**
-     * This method synchronizes all surveys from Kobo's server.
+     * This method synchronizes all surveys from Kobo's server. executes every 5 minutes.
      *
      * @return
      */
+    @Scheduled(fixedRate = 5 * 60 * 1000)
     public List<KoboSurveyBasicDataDTO> syncAllSurveys() {
         List<KoboSurveyBasicDataDTO> listAllSurveys = new ArrayList<KoboSurveyBasicDataDTO>();
         String path = "assets/?format=json";
@@ -623,6 +625,8 @@ public class SurveyService {
                 dto.setSurveyName(projection.getSurveyName());
                 dto.setLocatorId(projection.getLocatorId());
                 dto.setLink(surveyToDoService.addUserToLink(projection.getLink(), user.getId()));
+                dto.setStatus(projection.getStatus());
+                dto.setComment(projection.getComment());
                 result.add(dto);
             }
         }
