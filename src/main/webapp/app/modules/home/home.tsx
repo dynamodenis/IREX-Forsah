@@ -2,10 +2,8 @@ import './home.scss';
 import '../../../content/css/content.scss';
 
 import React from 'react';
-import { Link } from 'react-router-dom';
 import { Translate, translate, ValidatedField } from 'react-jhipster';
-import { Row, Col, Alert, Button, Form, Modal, ModalHeader, ModalBody, ModalFooter } from 'reactstrap';
-import { type FieldError, useForm } from 'react-hook-form';
+import { Row, Col, Alert} from 'reactstrap';
 import { LoginSection } from '../login/login-section';
 
 import { useAppSelector } from 'app/config/store';

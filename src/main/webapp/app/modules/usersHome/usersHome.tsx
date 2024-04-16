@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import React, {useState, useEffect} from 'react';
+import {Navigate, useLocation, useNavigate} from 'react-router-dom';
 import {useAppDispatch, useAppSelector} from "app/config/store"
-import {getUserSurveys, userHomeSlice } from "./user-home.reducer";
+import {getUserSurveys, userHomeSlice} from "./user-home.reducer";
 import Survey from "./types"
+import {Translate, translate} from 'react-jhipster';
 import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
+import { Row, Col, Alert} from 'reactstrap';
 
 export const UsersHome = () => {
   const dispatch = useAppDispatch();
@@ -31,7 +33,7 @@ export const UsersHome = () => {
   // Group surveys by institution
   const surveysByInstitution = userSurveys.reduce((acc, surveyGroup: Survey[]) => {
     surveyGroup.forEach(survey => {
-      const { institutionName } = survey;
+      const {institutionName} = survey;
       if (!acc[institutionName]) {
         acc[institutionName] = [];
       }
@@ -42,10 +44,17 @@ export const UsersHome = () => {
 
   return (
     <div className="container user-home">
-      <h1 className="pt-5 pb-2">Welcome!</h1>
       {isAuthenticated && account && (
         <div>
-          <p className="lead py-2 px-3 rounded"><span className="role-label">Your user role is:</span> {account.authorities.join(', ')  }</p>
+          <Row className="banner">
+            <p><span ><Translate contentKey="main.welcome"  interpolate={{login: account.login}}>Welcome !
+              Below are the survey forms assigned to you.
+              Forms marked as 'pending' are awaiting your input. Remember, when you complete a form, its status will change to
+              'answered'.
+              When you fill out the "Step 1" form of a section, the information submitted will be automatically retrieved
+              and populated into the corresponding "Step 2" form of the same section.
+              This means that you don't need to re-enter the same information when progressing to the next step</Translate></span></p>
+          </Row>
           {Object.entries(surveysByInstitution).map(([institution, surveys]) => (
             <div key={institution} className="card survey-card my-3 mb-5">
               <div className="card-header">
@@ -56,9 +65,9 @@ export const UsersHome = () => {
                   <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
                     <div className="col">
                       <h5>
-                      <span className="survey-label">Survey name: </span>
+                        <span className="survey-label">Survey name: </span>
                         <a href={`${survey.link}`} target="_blank" rel="noopener noreferrer">
-                         {survey.surveyName}
+                          {survey.surveyName}
                         </a>
                       </h5>
                     </div>
