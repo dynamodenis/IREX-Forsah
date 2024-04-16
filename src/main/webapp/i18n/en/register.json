@@ -11,6 +11,12 @@
           "minlength": "Your username is required to be at least 1 character.",
           "maxlength": "Your username cannot be longer than 50 characters.",
           "pattern": "Your username is invalid."
+        },
+        "firstName": {
+          "required": "The First name is required."
+        },
+        "lastName": {
+          "required": "The Last name is required."
         }
       },
       "success": "<strong>Registration saved!</strong> Please check your email for confirmation.",

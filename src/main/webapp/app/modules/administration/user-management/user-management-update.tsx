@@ -100,6 +100,10 @@ export const UserManagementUpdate = () => {
                 name="firstName"
                 label={translate('userManagement.firstName')}
                 validate={{
+                  required: {
+                    value: true,
+                    message: translate('register.messages.validate.firstName.required'),
+                  },
                   maxLength: {
                     value: 50,
                     message: translate('entity.validation.maxlength', { max: 50 }),
@@ -111,6 +115,10 @@ export const UserManagementUpdate = () => {
                 name="lastName"
                 label={translate('userManagement.lastName')}
                 validate={{
+                  required: {
+                    value: true,
+                    message: translate('register.messages.validate.lastName.required'),
+                  },
                   maxLength: {
                     value: 50,
                     message: translate('entity.validation.maxlength', { max: 50 }),

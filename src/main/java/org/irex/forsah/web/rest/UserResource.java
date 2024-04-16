@@ -13,6 +13,7 @@ import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.MailService;
+import org.irex.forsah.service.UserNamesCannotBeEmptyException;
 import org.irex.forsah.service.UserService;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.ResponseDTO;
@@ -118,6 +119,8 @@ public class UserResource {
         if (pUserDTO.getId() != null) {
             throw new BadRequestAlertException("A new user cannot already have an ID", "userManagement", "idexists");
             // Lowercase the user login before comparing with database
+        } else if (pUserDTO.getLogin() == null || pUserDTO.getLogin().isEmpty() || pUserDTO.getFirstName() == null || pUserDTO.getFirstName().isEmpty() || pUserDTO.getLastName() == null || pUserDTO.getLastName().isEmpty()) {
+            throw new UserNamesCannotBeEmptyException();
         } else if (userRepository.findOneByLogin(pUserDTO.getLogin().toLowerCase()).isPresent()) {
             throw new LoginAlreadyUsedException();
         } else if (userRepository.findOneByEmailIgnoreCase(pUserDTO.getEmail()).isPresent()) {
@@ -173,28 +176,32 @@ public class UserResource {
     /**
      * {@code PUT /admin/users} : Updates an existing User.
      *
-     * @param userDTO the user to update.
+     * @param pUserDTO the user to update.
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated user.
      * @throws EmailAlreadyUsedException {@code 400 (Bad Request)} if the email is already in use.
      * @throws LoginAlreadyUsedException {@code 400 (Bad Request)} if the login is already in use.
      */
     @PutMapping("/users")
     @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
-    public ResponseEntity<AdminUserDTO> updateUser(@Valid @RequestBody AdminUserDTO userDTO) {
-        log.debug("REST request to update User : {}", userDTO);
-        Optional<User> existingUser = userRepository.findOneByEmailIgnoreCase(userDTO.getEmail());
-        if (existingUser.isPresent() && (!existingUser.orElseThrow().getId().equals(userDTO.getId()))) {
+    public ResponseEntity<AdminUserDTO> updateUser(@Valid @RequestBody AdminUserDTO pUserDTO) {
+        log.debug("REST request to update User : {}", pUserDTO);
+        if (pUserDTO.getLogin() == null || pUserDTO.getLogin().isEmpty() || pUserDTO.getFirstName() == null || pUserDTO.getFirstName().isEmpty() || pUserDTO.getLastName() == null || pUserDTO.getLastName().isEmpty()) {
+            throw new UserNamesCannotBeEmptyException();
+        }
+
+        Optional<User> existingUser = userRepository.findOneByEmailIgnoreCase(pUserDTO.getEmail());
+        if (existingUser.isPresent() && (!existingUser.orElseThrow().getId().equals(pUserDTO.getId()))) {
             throw new EmailAlreadyUsedException();
         }
-        existingUser = userRepository.findOneByLogin(userDTO.getLogin().toLowerCase());
-        if (existingUser.isPresent() && (!existingUser.orElseThrow().getId().equals(userDTO.getId()))) {
+        existingUser = userRepository.findOneByLogin(pUserDTO.getLogin().toLowerCase());
+        if (existingUser.isPresent() && (!existingUser.orElseThrow().getId().equals(pUserDTO.getId()))) {
             throw new LoginAlreadyUsedException();
         }
-        Optional<AdminUserDTO> updatedUser = userService.updateUser(userDTO);
+        Optional<AdminUserDTO> updatedUser = userService.updateUser(pUserDTO);
 
         return ResponseUtil.wrapOrNotFound(
             updatedUser,
-            HeaderUtil.createAlert(applicationName, "userManagement.updated", userDTO.getLogin())
+            HeaderUtil.createAlert(applicationName, "userManagement.updated", pUserDTO.getLogin())
         );
     }
 
