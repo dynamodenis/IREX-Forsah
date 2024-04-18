@@ -72,11 +72,11 @@ export const QuestionOption = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.questionOption.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/question-option/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+          {/* <Link to="/question-option/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
             &nbsp;
             <Translate contentKey="irexForsahApp.questionOption.home.createLabel">Create new Question Option</Translate>
-          </Link>
+          </Link> */}
         </div>
       </h2>
       <div className="table-responsive">
@@ -127,7 +127,7 @@ export const QuestionOption = () => {
                           <Translate contentKey="entity.action.view">View</Translate>
                         </span>
                       </Button>
-                      <Button
+                      {/* <Button
                         tag={Link}
                         to={`/question-option/${questionOption.id}/edit`}
                         color="primary"
@@ -149,7 +149,7 @@ export const QuestionOption = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
-                      </Button>
+                      </Button> */}
                     </div>
                   </td>
                 </tr>

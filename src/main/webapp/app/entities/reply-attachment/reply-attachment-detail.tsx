@@ -42,7 +42,9 @@ export const ReplyAttachmentDetail = () => {
               <Translate contentKey="irexForsahApp.replyAttachment.url">Url</Translate>
             </span>
           </dt>
-          <dd>{replyAttachmentEntity.url}</dd>
+          <dd>
+          <a target='_blank' href={`${replyAttachmentEntity.url}`}> {replyAttachmentEntity.url} </a>
+          </dd>
           <dt>
             <Translate contentKey="irexForsahApp.replyAttachment.reply">Reply</Translate>
           </dt>
@@ -54,13 +56,13 @@ export const ReplyAttachmentDetail = () => {
             <Translate contentKey="entity.action.back">Back</Translate>
           </span>
         </Button>
-        &nbsp;
+        {/* &nbsp;
         <Button tag={Link} to={`/reply-attachment/${replyAttachmentEntity.id}/edit`} replace color="primary">
           <FontAwesomeIcon icon="pencil-alt" />{' '}
           <span className="d-none d-md-inline">
             <Translate contentKey="entity.action.edit">Edit</Translate>
           </span>
-        </Button>
+        </Button> */}
       </Col>
     </Row>
   );

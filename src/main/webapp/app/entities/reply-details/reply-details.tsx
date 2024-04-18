@@ -72,11 +72,11 @@ export const ReplyDetails = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.replyDetails.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/reply-details/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+          {/* <Link to="/reply-details/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
             &nbsp;
             <Translate contentKey="irexForsahApp.replyDetails.home.createLabel">Create new Reply Details</Translate>
-          </Link>
+          </Link> */}
         </div>
       </h2>
       <div className="table-responsive">
@@ -127,7 +127,7 @@ export const ReplyDetails = () => {
                           <Translate contentKey="entity.action.view">View</Translate>
                         </span>
                       </Button>
-                      <Button tag={Link} to={`/reply-details/${replyDetails.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
+                      {/* <Button tag={Link} to={`/reply-details/${replyDetails.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
                         <FontAwesomeIcon icon="pencil-alt" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.edit">Edit</Translate>
@@ -143,7 +143,7 @@ export const ReplyDetails = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
-                      </Button>
+                      </Button> */}
                     </div>
                   </td>
                 </tr>

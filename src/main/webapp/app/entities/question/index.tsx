@@ -11,7 +11,7 @@ import QuestionDeleteDialog from './question-delete-dialog';
 const QuestionRoutes = () => (
   <ErrorBoundaryRoutes>
     <Route index element={<Question />} />
-    <Route path="new" element={<QuestionUpdate />} />
+    {/* <Route path="new" element={<QuestionUpdate />} /> */}
     <Route path=":id">
       <Route index element={<QuestionDetail />} />
       <Route path="edit" element={<QuestionUpdate />} />

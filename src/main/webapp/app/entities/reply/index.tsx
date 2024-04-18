@@ -11,10 +11,10 @@ import ReplyDeleteDialog from './reply-delete-dialog';
 const ReplyRoutes = () => (
   <ErrorBoundaryRoutes>
     <Route index element={<Reply />} />
-    <Route path="new" element={<ReplyUpdate />} />
+    {/* <Route path="new" element={<ReplyUpdate />} /> */}
     <Route path=":id">
       <Route index element={<ReplyDetail />} />
-      <Route path="edit" element={<ReplyUpdate />} />
+      {/* <Route path="edit" element={<ReplyUpdate />} /> */}
       <Route path="delete" element={<ReplyDeleteDialog />} />
     </Route>
   </ErrorBoundaryRoutes>
