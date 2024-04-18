@@ -124,7 +124,7 @@ export const Question = () => {
                   <td>{question.description}</td>
                   <td>{question.koboXPath}</td>
                   <td>{question.koboName}</td>
-                  <td>{question.survey ? <Link to={`/survey/${question.survey.id}`}>{question.survey.id}</Link> : ''}</td>
+                  <td>{question.survey ? <Link to={`/survey/${question.survey.id}`}>{question.survey.name}</Link> : ''}</td>
                   <td>{question.indicator ? <Link to={`/indicator/${question.indicator.id}`}>{question.indicator.id}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">

@@ -114,7 +114,7 @@ export const QuestionOption = () => {
                   <td>{questionOption.value}</td>
                   <td>
                     {questionOption.question ? (
-                      <Link to={`/question/${questionOption.question.id}`}>{questionOption.question.id}</Link>
+                      <Link to={`/question/${questionOption.question.id}`}>{questionOption.question.question}</Link>
                     ) : (
                       ''
                     )}

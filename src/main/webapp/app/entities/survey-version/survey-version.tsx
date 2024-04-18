@@ -117,7 +117,7 @@ export const SurveyVersion = () => {
                       <TextFormat type="date" value={surveyVersion.versionDate} format={APP_LOCAL_DATE_FORMAT} />
                     ) : null}
                   </td>
-                  <td>{surveyVersion.survey ? <Link to={`/survey/${surveyVersion.survey.id}`}>{surveyVersion.survey.id}</Link> : ''}</td>
+                  <td>{surveyVersion.survey ? <Link to={`/survey/${surveyVersion.survey.id}`}>{surveyVersion.survey.name}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/survey-version/${surveyVersion.id}`} color="info" size="sm" data-cy="entityDetailsButton">

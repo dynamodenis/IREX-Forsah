@@ -117,7 +117,7 @@ export const ReplyDetails = () => {
                   <td>{replyDetails.questionXPath}</td>
                   <td>{replyDetails.reply ? <Link to={`/reply/${replyDetails.reply.id}`}>{replyDetails.reply.id}</Link> : ''}</td>
                   <td>
-                    {replyDetails.question ? <Link to={`/question/${replyDetails.question.id}`}>{replyDetails.question.id}</Link> : ''}
+                    {replyDetails.question ? <Link to={`/question/${replyDetails.question.id}`}>{replyDetails.question.question}</Link> : ''}
                   </td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">

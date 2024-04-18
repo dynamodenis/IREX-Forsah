@@ -61,7 +61,7 @@ export const QuestionDetail = () => {
           <dt>
             <Translate contentKey="irexForsahApp.question.survey">Survey</Translate>
           </dt>
-          <dd>{questionEntity.survey ? questionEntity.survey.id : ''}</dd>
+          <dd>{questionEntity.survey ? questionEntity.survey.name : ''}</dd>
           <dt>
             <Translate contentKey="irexForsahApp.question.indicator">Indicator</Translate>
           </dt>

@@ -157,11 +157,10 @@ export const ReplyUpdate = () => {
                 type="select"
                 required
               >
-                <option value="" key="0" />
                 {surveys
                   ? surveys.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.name}
                       </option>
                     ))
                   : null}
@@ -176,7 +175,6 @@ export const ReplyUpdate = () => {
                 label={translate('irexForsahApp.reply.authorUser')}
                 type="select"
               >
-                <option value="" key="0" />
                 {users
                   ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
@@ -192,11 +190,10 @@ export const ReplyUpdate = () => {
                 label={translate('irexForsahApp.reply.reviewUser')}
                 type="select"
               >
-                <option value="" key="0" />
                 {users
                   ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.firstName + ' ' + otherEntity.lastName}
                       </option>
                     ))
                   : null}
@@ -208,11 +205,10 @@ export const ReplyUpdate = () => {
                 label={translate('irexForsahApp.reply.submitterUser')}
                 type="select"
               >
-                <option value="" key="0" />
                 {users
                   ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.firstName + ' ' + otherEntity.lastName}
                       </option>
                     ))
                   : null}
@@ -224,11 +220,10 @@ export const ReplyUpdate = () => {
                 label={translate('irexForsahApp.reply.institution')}
                 type="select"
               >
-                <option value="" key="0" />
                 {institutions
                   ? institutions.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.name}
                       </option>
                     ))
                   : null}

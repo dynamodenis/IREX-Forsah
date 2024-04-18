@@ -46,7 +46,7 @@ export const QuestionOptionDetail = () => {
           <dt>
             <Translate contentKey="irexForsahApp.questionOption.question">Question</Translate>
           </dt>
-          <dd>{questionOptionEntity.question ? questionOptionEntity.question.id : ''}</dd>
+          <dd>{questionOptionEntity.question ? questionOptionEntity.question.question : ''}</dd>
         </dl>
         <Button tag={Link} to="/question-option" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

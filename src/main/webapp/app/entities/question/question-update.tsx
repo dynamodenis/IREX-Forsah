@@ -147,11 +147,10 @@ export const QuestionUpdate = () => {
                 type="select"
                 required
               >
-                <option value="" key="0" />
                 {surveys
                   ? surveys.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.name}
                       </option>
                     ))
                   : null}
@@ -166,7 +165,6 @@ export const QuestionUpdate = () => {
                 label={translate('irexForsahApp.question.indicator')}
                 type="select"
               >
-                <option value="" key="0" />
                 {indicators
                   ? indicators.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>

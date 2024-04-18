@@ -51,7 +51,7 @@ export const SurveyVersionDetail = () => {
           <dt>
             <Translate contentKey="irexForsahApp.surveyVersion.survey">Survey</Translate>
           </dt>
-          <dd>{surveyVersionEntity.survey ? surveyVersionEntity.survey.id : ''}</dd>
+          <dd>{surveyVersionEntity.survey ? surveyVersionEntity.survey.name : ''}</dd>
         </dl>
         <Button tag={Link} to="/survey-version" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

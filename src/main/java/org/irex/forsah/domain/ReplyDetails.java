@@ -36,7 +36,7 @@ public class ReplyDetails implements Serializable {
     )
     private Reply reply;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties(value = { "survey", "indicator", "questionOptions" }, allowSetters = true)
     private Question question;
 
