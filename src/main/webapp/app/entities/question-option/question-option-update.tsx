@@ -12,6 +12,7 @@ import { IQuestion } from 'app/shared/model/question.model';
 import { getEntities as getQuestions } from 'app/entities/question/question.reducer';
 import { IQuestionOption } from 'app/shared/model/question-option.model';
 import { getEntity, updateEntity, createEntity, reset } from './question-option.reducer';
+import { truncateString } from 'app/shared/util/string-utils';
 
 export const QuestionOptionUpdate = () => {
   const dispatch = useAppDispatch();
@@ -126,11 +127,10 @@ export const QuestionOptionUpdate = () => {
                 label={translate('irexForsahApp.questionOption.question')}
                 type="select"
               >
-                <option value="" key="0" />
                 {questions
                   ? questions.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {truncateString(otherEntity.question,120)}
                       </option>
                     ))
                   : null}

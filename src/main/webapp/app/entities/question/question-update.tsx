@@ -9,7 +9,7 @@ import { mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { ISurvey } from 'app/shared/model/survey.model';
-import { getEntities as getSurveys } from 'app/entities/survey/survey.reducer';
+// import { getEntities as getSurveys } from 'app/entities/survey/survey.reducer';
 import { IIndicator } from 'app/shared/model/indicator.model';
 import { getEntities as getIndicators } from 'app/entities/indicator/indicator.reducer';
 import { IQuestion } from 'app/shared/model/question.model';
@@ -23,7 +23,7 @@ export const QuestionUpdate = () => {
   const { id } = useParams<'id'>();
   const isNew = id === undefined;
 
-  const surveys = useAppSelector(state => state.survey.entities);
+  // const surveys = useAppSelector(state => state.survey.entities);
   const indicators = useAppSelector(state => state.indicator.entities);
   const questionEntity = useAppSelector(state => state.question.entity);
   const loading = useAppSelector(state => state.question.loading);
@@ -41,7 +41,7 @@ export const QuestionUpdate = () => {
       dispatch(getEntity(id));
     }
 
-    dispatch(getSurveys({}));
+    //dispatch(getSurveys({}));
     dispatch(getIndicators({}));
   }, []);
 
@@ -60,7 +60,8 @@ export const QuestionUpdate = () => {
     const entity = {
       ...questionEntity,
       ...values,
-      survey: surveys.find(it => it.id.toString() === values.survey.toString()),
+      //survey: surveys.find(it => it.id.toString() === values.survey.toString()),
+      survey: { id: questionEntity.survey?.id },
       indicator: indicators.find(it => it.id.toString() === values.indicator.toString()),
     };
 
@@ -76,7 +77,7 @@ export const QuestionUpdate = () => {
       ? {}
       : {
           ...questionEntity,
-          survey: questionEntity?.survey?.id,
+          survey: questionEntity?.survey?.name,
           indicator: questionEntity?.indicator?.id,
         };
 
@@ -114,6 +115,7 @@ export const QuestionUpdate = () => {
                 validate={{
                   required: { value: true, message: translate('entity.validation.required') },
                 }}
+                readOnly
               />
               <ValidatedField
                 label={translate('irexForsahApp.question.description')}
@@ -128,6 +130,7 @@ export const QuestionUpdate = () => {
                 name="koboXPath"
                 data-cy="koboXPath"
                 type="text"
+                readOnly
               />
               <UncontrolledTooltip target="koboXPathLabel">
                 <Translate contentKey="irexForsahApp.question.help.koboXPath" />
@@ -138,8 +141,19 @@ export const QuestionUpdate = () => {
                 name="koboName"
                 data-cy="koboName"
                 type="text"
+                readOnly
               />
               <ValidatedField
+                id="question-survey"
+                name="survey"
+                data-cy="survey"
+                label={translate('irexForsahApp.question.survey')}
+                type="text"
+                readOnly
+                value={questionEntity.survey?.name}
+              />
+
+              {/* <ValidatedField
                 id="question-survey"
                 name="survey"
                 data-cy="survey"
@@ -147,15 +161,14 @@ export const QuestionUpdate = () => {
                 type="select"
                 required
               >
-                <option value="" key="0" />
                 {surveys
                   ? surveys.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.name}
                       </option>
                     ))
                   : null}
-              </ValidatedField>
+              </ValidatedField> */}
               <FormText>
                 <Translate contentKey="entity.validation.required">This field is required.</Translate>
               </FormText>
@@ -166,7 +179,6 @@ export const QuestionUpdate = () => {
                 label={translate('irexForsahApp.question.indicator')}
                 type="select"
               >
-                <option value="" key="0" />
                 {indicators
                   ? indicators.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>

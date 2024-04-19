@@ -105,7 +105,6 @@ export const SurveyUpdate = () => {
                 multiple
                 name="institutions"
               >
-                <option value="" key="0" />
                 {institutions
                   ? institutions.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>

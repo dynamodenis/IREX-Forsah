@@ -48,13 +48,13 @@ public class Reply implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     private User authorUser;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     private User reviewUser;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     private User submitterUser;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
     private Institution institution;
 

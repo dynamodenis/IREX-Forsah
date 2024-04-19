@@ -124,11 +124,10 @@ export const SurveyVersionUpdate = () => {
                 type="select"
                 required
               >
-                <option value="" key="0" />
                 {surveys
                   ? surveys.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.name}
                       </option>
                     ))
                   : null}

@@ -120,7 +120,6 @@ export const ReplyAttachmentUpdate = () => {
                 label={translate('irexForsahApp.replyAttachment.reply')}
                 type="select"
               >
-                <option value="" key="0" />
                 {replies
                   ? replies.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>

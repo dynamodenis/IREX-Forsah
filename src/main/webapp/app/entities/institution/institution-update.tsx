@@ -124,7 +124,6 @@ export const InstitutionUpdate = () => {
                 multiple
                 name="users"
               >
-                <option value="" key="0" />
                 {users
                   ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>

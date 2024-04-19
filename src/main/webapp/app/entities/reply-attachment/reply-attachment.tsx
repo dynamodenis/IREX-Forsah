@@ -72,11 +72,11 @@ export const ReplyAttachment = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.replyAttachment.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/reply-attachment/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+          {/* <Link to="/reply-attachment/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
             &nbsp;
             <Translate contentKey="irexForsahApp.replyAttachment.home.createLabel">Create new Reply Attachment</Translate>
-          </Link>
+          </Link> */}
         </div>
       </h2>
       <div className="table-responsive">
@@ -111,7 +111,9 @@ export const ReplyAttachment = () => {
                     </Button>
                   </td>
                   <td>{replyAttachment.fileName}</td>
-                  <td>{replyAttachment.url}</td>
+                  <td>
+                    <a target='_blank' href={`${replyAttachment.url}`}> {replyAttachment.url} </a>
+                  </td>
                   <td>{replyAttachment.reply ? <Link to={`/reply/${replyAttachment.reply.id}`}>{replyAttachment.reply.id}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
@@ -127,7 +129,7 @@ export const ReplyAttachment = () => {
                           <Translate contentKey="entity.action.view">View</Translate>
                         </span>
                       </Button>
-                      <Button
+                      {/* <Button
                         tag={Link}
                         to={`/reply-attachment/${replyAttachment.id}/edit`}
                         color="primary"
@@ -149,7 +151,7 @@ export const ReplyAttachment = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
-                      </Button>
+                      </Button> */}
                     </div>
                   </td>
                 </tr>

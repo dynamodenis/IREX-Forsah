@@ -11,10 +11,10 @@ import SurveyVersionDeleteDialog from './survey-version-delete-dialog';
 const SurveyVersionRoutes = () => (
   <ErrorBoundaryRoutes>
     <Route index element={<SurveyVersion />} />
-    <Route path="new" element={<SurveyVersionUpdate />} />
+    {/* <Route path="new" element={<SurveyVersionUpdate />} /> */}
     <Route path=":id">
       <Route index element={<SurveyVersionDetail />} />
-      <Route path="edit" element={<SurveyVersionUpdate />} />
+      {/* <Route path="edit" element={<SurveyVersionUpdate />} /> */}
       <Route path="delete" element={<SurveyVersionDeleteDialog />} />
     </Route>
   </ErrorBoundaryRoutes>

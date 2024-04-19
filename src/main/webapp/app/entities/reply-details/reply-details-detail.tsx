@@ -50,7 +50,7 @@ export const ReplyDetailsDetail = () => {
           <dt>
             <Translate contentKey="irexForsahApp.replyDetails.question">Question</Translate>
           </dt>
-          <dd>{replyDetailsEntity.question ? replyDetailsEntity.question.id : ''}</dd>
+          <dd>{replyDetailsEntity.question ? replyDetailsEntity.question.question : ''}</dd>
         </dl>
         <Button tag={Link} to="/reply-details" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}
@@ -58,13 +58,13 @@ export const ReplyDetailsDetail = () => {
             <Translate contentKey="entity.action.back">Back</Translate>
           </span>
         </Button>
-        &nbsp;
+        {/* &nbsp;
         <Button tag={Link} to={`/reply-details/${replyDetailsEntity.id}/edit`} replace color="primary">
           <FontAwesomeIcon icon="pencil-alt" />{' '}
           <span className="d-none d-md-inline">
             <Translate contentKey="entity.action.edit">Edit</Translate>
           </span>
-        </Button>
+        </Button> */}
       </Col>
     </Row>
   );

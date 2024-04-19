@@ -32,7 +32,7 @@ public class QuestionOption implements Serializable {
     @Column(name = "value", nullable = false)
     private String value;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties(value = { "survey", "indicator", "questionOptions" }, allowSetters = true)
     private Question question;
 

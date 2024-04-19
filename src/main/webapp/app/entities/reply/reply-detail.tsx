@@ -61,23 +61,23 @@ export const ReplyDetail = () => {
           <dt>
             <Translate contentKey="irexForsahApp.reply.survey">Survey</Translate>
           </dt>
-          <dd>{replyEntity.survey ? replyEntity.survey.id : ''}</dd>
-          <dt>
+          <dd>{replyEntity.survey ? replyEntity.survey.name : ''}</dd>
+          {/* <dt>
             <Translate contentKey="irexForsahApp.reply.authorUser">Author User</Translate>
           </dt>
-          <dd>{replyEntity.authorUser ? replyEntity.authorUser.id : ''}</dd>
+          <dd>{replyEntity.authorUser ? replyEntity.authorUser.id : ''}</dd> */}
           <dt>
             <Translate contentKey="irexForsahApp.reply.reviewUser">Review User</Translate>
           </dt>
-          <dd>{replyEntity.reviewUser ? replyEntity.reviewUser.id : ''}</dd>
+          <dd>{replyEntity.reviewUser ? replyEntity.reviewUser.firstName + ' ' + replyEntity.reviewUser.lastName : ''}</dd>
           <dt>
             <Translate contentKey="irexForsahApp.reply.submitterUser">Submitter User</Translate>
           </dt>
-          <dd>{replyEntity.submitterUser ? replyEntity.submitterUser.id : ''}</dd>
+          <dd>{replyEntity.submitterUser ? replyEntity.submitterUser.firstName + ' ' + replyEntity.submitterUser.lastName : ''}</dd>
           <dt>
             <Translate contentKey="irexForsahApp.reply.institution">Institution</Translate>
           </dt>
-          <dd>{replyEntity.institution ? replyEntity.institution.id : ''}</dd>
+          <dd>{replyEntity.institution ? replyEntity.institution.name : ''}</dd>
         </dl>
         <Button tag={Link} to="/reply" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}
@@ -85,13 +85,13 @@ export const ReplyDetail = () => {
             <Translate contentKey="entity.action.back">Back</Translate>
           </span>
         </Button>
-        &nbsp;
+        {/* &nbsp;
         <Button tag={Link} to={`/reply/${replyEntity.id}/edit`} replace color="primary">
           <FontAwesomeIcon icon="pencil-alt" />{' '}
           <span className="d-none d-md-inline">
             <Translate contentKey="entity.action.edit">Edit</Translate>
           </span>
-        </Button>
+        </Button> */}
       </Col>
     </Row>
   );

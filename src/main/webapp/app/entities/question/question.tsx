@@ -72,11 +72,11 @@ export const Question = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.question.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/question/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+          {/* <Link to="/question/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
             &nbsp;
             <Translate contentKey="irexForsahApp.question.home.createLabel">Create new Question</Translate>
-          </Link>
+          </Link> */}
         </div>
       </h2>
       <div className="table-responsive">
@@ -124,7 +124,7 @@ export const Question = () => {
                   <td>{question.description}</td>
                   <td>{question.koboXPath}</td>
                   <td>{question.koboName}</td>
-                  <td>{question.survey ? <Link to={`/survey/${question.survey.id}`}>{question.survey.id}</Link> : ''}</td>
+                  <td>{question.survey ? <Link to={`/survey/${question.survey.id}`}>{question.survey.name}</Link> : ''}</td>
                   <td>{question.indicator ? <Link to={`/indicator/${question.indicator.id}`}>{question.indicator.id}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">

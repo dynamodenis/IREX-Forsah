@@ -73,11 +73,11 @@ export const SurveyVersion = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.surveyVersion.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/survey-version/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+          {/* <Link to="/survey-version/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
             &nbsp;
             <Translate contentKey="irexForsahApp.surveyVersion.home.createLabel">Create new Survey Version</Translate>
-          </Link>
+          </Link> */}
         </div>
       </h2>
       <div className="table-responsive">
@@ -117,7 +117,7 @@ export const SurveyVersion = () => {
                       <TextFormat type="date" value={surveyVersion.versionDate} format={APP_LOCAL_DATE_FORMAT} />
                     ) : null}
                   </td>
-                  <td>{surveyVersion.survey ? <Link to={`/survey/${surveyVersion.survey.id}`}>{surveyVersion.survey.id}</Link> : ''}</td>
+                  <td>{surveyVersion.survey ? <Link to={`/survey/${surveyVersion.survey.id}`}>{surveyVersion.survey.name}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/survey-version/${surveyVersion.id}`} color="info" size="sm" data-cy="entityDetailsButton">
@@ -126,7 +126,7 @@ export const SurveyVersion = () => {
                           <Translate contentKey="entity.action.view">View</Translate>
                         </span>
                       </Button>
-                      <Button
+                      {/* <Button
                         tag={Link}
                         to={`/survey-version/${surveyVersion.id}/edit`}
                         color="primary"
@@ -137,8 +137,8 @@ export const SurveyVersion = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.edit">Edit</Translate>
                         </span>
-                      </Button>
-                      <Button
+                      </Button> */}
+                      {/* <Button
                         onClick={() => (window.location.href = `/survey-version/${surveyVersion.id}/delete`)}
                         color="danger"
                         size="sm"
@@ -148,7 +148,7 @@ export const SurveyVersion = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
-                      </Button>
+                      </Button> */}
                     </div>
                   </td>
                 </tr>

@@ -11,10 +11,10 @@ import ReplyAttachmentDeleteDialog from './reply-attachment-delete-dialog';
 const ReplyAttachmentRoutes = () => (
   <ErrorBoundaryRoutes>
     <Route index element={<ReplyAttachment />} />
-    <Route path="new" element={<ReplyAttachmentUpdate />} />
+    {/* <Route path="new" element={<ReplyAttachmentUpdate />} /> */}
     <Route path=":id">
       <Route index element={<ReplyAttachmentDetail />} />
-      <Route path="edit" element={<ReplyAttachmentUpdate />} />
+      {/* <Route path="edit" element={<ReplyAttachmentUpdate />} /> */}
       <Route path="delete" element={<ReplyAttachmentDeleteDialog />} />
     </Route>
   </ErrorBoundaryRoutes>
