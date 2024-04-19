@@ -96,16 +96,11 @@ const LoginForm = (props: ILoginFormProps) => {
           </Button>
         </div>
         <Row className="form-bottom-bar">
-        <Col md="6" className="form-links left">
-          <Link to="/account/register">
-            <Translate contentKey="global.messages.info.register.link">Register a new account</Translate>
-          </Link>
-        </Col>
-        <Col md="6" className="form-links right">
-          <Link to="/account/reset/request" data-cy="forgetYourPasswordSelector">
-            <Translate contentKey="login.password.forgot">Forgot password?</Translate>
-          </Link>
-        </Col>
+          <Col md="12" className="form-links right">
+            <Link to="/account/reset/request" data-cy="forgetYourPasswordSelector">
+              <Translate contentKey="login.password.forgot">Reset password</Translate>
+            </Link>
+          </Col>
 
         </Row>
       </Form>
