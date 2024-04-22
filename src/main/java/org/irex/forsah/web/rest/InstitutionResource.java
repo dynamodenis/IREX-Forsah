@@ -131,9 +131,48 @@ public class InstitutionResource {
                 if (institution.getComment() != null) {
                     existingInstitution.setComment(institution.getComment());
                 }
-
+                if (institution.getLogo() != null) {
+                    existingInstitution.setLogo(institution.getLogo());
+                }
+                if (institution.getAddress() != null) {
+                    existingInstitution.setAddress(institution.getAddress());
+                }
+                if (institution.getOtherLocations() != null) {
+                    existingInstitution.setOtherLocations(institution.getOtherLocations());
+                }
+                if (institution.getFocalPointName() != null) {
+                    existingInstitution.setFocalPointName(institution.getFocalPointName());
+                }
+                if (institution.getEmail() != null) {
+                    existingInstitution.setEmail(institution.getEmail());
+                }
+                if (institution.getMobilePhone() != null) {
+                    existingInstitution.setMobilePhone(institution.getMobilePhone());
+                }
+                if (institution.getTelephone() != null) {
+                    existingInstitution.setTelephone(institution.getTelephone());
+                }
+                if (institution.getYearEstablishment() != null) {
+                    existingInstitution.setYearEstablishment(institution.getYearEstablishment());
+                }
+                if (institution.getTotalSurfaceArea() != null) {
+                    existingInstitution.setTotalSurfaceArea(institution.getTotalSurfaceArea());
+                }
+                if (institution.getNumberPrograms() != null) {
+                    existingInstitution.setNumberPrograms(institution.getNumberPrograms());
+                }
+                if (institution.getNumberFullTimeStudents() != null) {
+                    existingInstitution.setNumberFullTimeStudents(institution.getNumberFullTimeStudents());
+                }
+                if (institution.getNumberPartTimeStudents() != null) {
+                    existingInstitution.setNumberPartTimeStudents(institution.getNumberPartTimeStudents());
+                }
+                if (institution.getAgeGroups() != null) {
+                    existingInstitution.setAgeGroups(institution.getAgeGroups());
+                }
+              
                 return existingInstitution;
-            })
+              })
             .map(institutionRepository::save);
 
         return ResponseUtil.wrapOrNotFound(

@@ -1,0 +1,17 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191924"
+  },
+  "applications": "*",
+  "entityTableName": "programs_level",
+  "fields": [
+    {
+      "fieldName": "name",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "ProgramLevel",
+  "relationships": [],
+  "searchEngine": "no"
+}

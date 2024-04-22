@@ -13,6 +13,64 @@
     {
       "fieldName": "comment",
       "fieldType": "String"
+    },
+    {
+      "fieldName": "logo",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "address",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "otherLocations",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "focalPointName",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "email",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "mobilePhone",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "10"
+    },
+    {
+      "fieldName": "telephone",
+      "fieldType": "String",
+      "fieldValidateRules": ["maxlength"],
+      "fieldValidateRulesMaxlength": "9"
+    },
+    {
+      "fieldName": "yearEstablishment",
+      "fieldType": "Integer",
+      "fieldValidateRules": ["min"],
+      "fieldValidateRulesMin": "1900"
+    },
+    {
+      "fieldName": "totalSurfaceArea",
+      "fieldType": "Double"
+    },
+    {
+      "fieldName": "numberPrograms",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "numberFullTimeStudents",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "numberPartTimeStudents",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "ageGroups",
+      "fieldType": "String"
     }
   ],
   "name": "Institution",
@@ -31,6 +89,58 @@
       "relationshipName": "survey",
       "relationshipSide": "right",
       "relationshipType": "many-to-many"
+    },
+    {
+      "otherEntityName": "region",
+      "relationshipName": "region",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "governorate",
+      "relationshipName": "governorate",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "accreditationBody",
+      "relationshipName": "accreditationBody",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "programLevel",
+      "relationshipName": "programLevel",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "user",
+      "otherEntityRelationshipName": "institution",
+      "relationshipName": "user",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-many",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "availableFacilitie",
+      "otherEntityRelationshipName": "institution",
+      "relationshipName": "availableFacilitie",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-many",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "trainingProgramEconomicSector",
+      "otherEntityRelationshipName": "institution",
+      "relationshipName": "trainingProgramEconomicSector",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-many",
+      "relationshipWithBuiltInEntity": true
     }
   ],
   "searchEngine": "no"

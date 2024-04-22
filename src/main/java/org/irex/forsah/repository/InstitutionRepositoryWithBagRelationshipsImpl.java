@@ -21,7 +21,7 @@ public class InstitutionRepositoryWithBagRelationshipsImpl implements Institutio
 
     @Override
     public Optional<Institution> fetchBagRelationships(Optional<Institution> institution) {
-        return institution.map(this::fetchUsers);
+        return institution.map(this::fetchUsers).map(this::fetchAvailableFacilities).map(this::fetchTrainingProgramEconomicSectors);
     }
 
     @Override
@@ -35,7 +35,12 @@ public class InstitutionRepositoryWithBagRelationshipsImpl implements Institutio
 
     @Override
     public List<Institution> fetchBagRelationships(List<Institution> institutions) {
-        return Optional.of(institutions).map(this::fetchUsers).orElse(Collections.emptyList());
+        return Optional
+            .of(institutions)
+            .map(this::fetchUsers)
+            .map(this::fetchAvailableFacilities)
+            .map(this::fetchTrainingProgramEconomicSectors)
+            .orElse(Collections.emptyList());
     }
 
     Institution fetchUsers(Institution result) {
@@ -54,6 +59,54 @@ public class InstitutionRepositoryWithBagRelationshipsImpl implements Institutio
         List<Institution> result = entityManager
             .createQuery(
                 "select institution from Institution institution left join fetch institution.users where institution in :institutions",
+                Institution.class
+            )
+            .setParameter("institutions", institutions)
+            .getResultList();
+        Collections.sort(result, (o1, o2) -> Integer.compare(order.get(o1.getId()), order.get(o2.getId())));
+        return result;
+    }
+
+    Institution fetchAvailableFacilities(Institution result) {
+        return entityManager
+            .createQuery(
+                "select institution from Institution institution left join fetch institution.availableFacilities where institution.id = :id",
+                Institution.class
+            )
+            .setParameter("id", result.getId())
+            .getSingleResult();
+    }
+
+    List<Institution> fetchAvailableFacilities(List<Institution> institutions) {
+        HashMap<Object, Integer> order = new HashMap<>();
+        IntStream.range(0, institutions.size()).forEach(index -> order.put(institutions.get(index).getId(), index));
+        List<Institution> result = entityManager
+            .createQuery(
+                "select institution from Institution institution left join fetch institution.availableFacilities where institution in :institutions",
+                Institution.class
+            )
+            .setParameter("institutions", institutions)
+            .getResultList();
+        Collections.sort(result, (o1, o2) -> Integer.compare(order.get(o1.getId()), order.get(o2.getId())));
+        return result;
+    }
+
+    Institution fetchTrainingProgramEconomicSectors(Institution result) {
+        return entityManager
+            .createQuery(
+                "select institution from Institution institution left join fetch institution.trainingProgramEconomicSectors where institution.id = :id",
+                Institution.class
+            )
+            .setParameter("id", result.getId())
+            .getSingleResult();
+    }
+
+    List<Institution> fetchTrainingProgramEconomicSectors(List<Institution> institutions) {
+        HashMap<Object, Integer> order = new HashMap<>();
+        IntStream.range(0, institutions.size()).forEach(index -> order.put(institutions.get(index).getId(), index));
+        List<Institution> result = entityManager
+            .createQuery(
+                "select institution from Institution institution left join fetch institution.trainingProgramEconomicSectors where institution in :institutions",
                 Institution.class
             )
             .setParameter("institutions", institutions)
