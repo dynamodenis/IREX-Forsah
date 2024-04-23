@@ -8,10 +8,14 @@ const EntitiesMenu = () => {
     <>
       {/* prettier-ignore */}
 
+      <MenuItem icon="asterisk" to="/institution">
+        <Translate contentKey="global.menu.entities.institution" />
+      </MenuItem>
       <MenuItem icon="asterisk" to="/survey">
         <Translate contentKey="global.menu.entities.survey" />
       </MenuItem>
-      <MenuItem icon="asterisk" to="/question">
+      
+      {/* <MenuItem icon="asterisk" to="/question">
         <Translate contentKey="global.menu.entities.question" />
       </MenuItem>
       <MenuItem icon="asterisk" to="/reply">
@@ -20,9 +24,7 @@ const EntitiesMenu = () => {
       <MenuItem icon="asterisk" to="/reply-details">
         <Translate contentKey="global.menu.entities.replyDetails" />
       </MenuItem>
-      <MenuItem icon="asterisk" to="/institution">
-        <Translate contentKey="global.menu.entities.institution" />
-      </MenuItem>
+      
       <MenuItem icon="asterisk" to="/survey-version">
         <Translate contentKey="global.menu.entities.surveyVersion" />
       </MenuItem>
@@ -34,7 +36,7 @@ const EntitiesMenu = () => {
       </MenuItem>
       <MenuItem icon="asterisk" to="/question-option">
         <Translate contentKey="global.menu.entities.questionOption" />
-      </MenuItem>
+      </MenuItem> */}
       {/* jhipster-needle-add-entity-to-menu - JHipster will add entities to the menu here */}
     </>
   );

@@ -2,7 +2,7 @@
   "irexForsahApp": {
     "institution": {
       "home": {
-        "title": "Institutions",
+        "title": "Institution Management",
         "refreshListLabel": "Refresh list",
         "createLabel": "Create a new Institution",
         "createOrEditLabel": "Create or edit a Institution",
@@ -19,10 +19,41 @@
       },
       "id": "ID",
       "name": "Name",
-      "comment": "Comment",
+      "logo": "Logo",
+      "locationTitle": "Primary Location",
+      "address": "Address",
+      "region": "Region",
+      "governorate": "Governorate",
+      "otherLocations": "Other Locations",
+      "contactInfoTitle": "Contact Information",
+      "focalPointName": "Focal Point Name",
+      "email": "Email",
+      "mobilePhone": "Mobile Phone",
+      "telephone": "Telephone",
+      "yearOfEstablishment": "Year of Establishment",
+      "totalSurfaceArea": "Total Surface Area (m2)",
+      "availableFacilities": "Available Facilities",
+      "accreditationBody": "Accreditation Body",
+      "programLevel": "Program Level",
+      "numberPrograms": "Number of Programs",
+      "trainingPrograms": "Training Programs",
+      "numberFullTimeStudents": "Number of FullTime Students",
+      "numberPartTimeStudents": "Number of PartTime Students",
+      "ageGroupOfStudents": "Age group of students trained",
+      "comment": "Any other relevant background information",
       "user": "User",
       "survey": "Survey",
-      "buttonSurveyToDo": "Survey To Dos"
+      "buttonSurveyToDo": "Survey To Dos",
+      "validations": {
+        "required": "This field is required",
+        "email": "Please enter a valid email address",
+        "minlength": "This field must be at least {{ param }} characters",
+        "maxlength": "This field cannot be longer than {{ param }} characters",
+        "year": "The year must be a 4-digit number whose value can be between 1900 and the current year.",
+        "telephone": "The phone number must begin with 0 and have 9 digits.",
+        "totalSurfaceArea": "The total surface area must be a number greater than 0 and can have up to 1 decimal places.",
+        "min-0": "The value must be greater than or equal to 0"
+      }
     },
     "surveyToDos": {
       "listView": {

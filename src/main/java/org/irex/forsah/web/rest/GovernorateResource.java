@@ -163,6 +163,13 @@ public class GovernorateResource {
         return ResponseUtil.wrapOrNotFound(governorate);
     }
 
+    @GetMapping("/all-by-region/{id-region}")
+    public List<Governorate> getAllByRegionGovernorate(@PathVariable("id-region") Long idRegion) {
+        log.debug("REST request to get Governorate : {}", idRegion);
+        List<Governorate> governorates = governorateRepository.findAllByRegionId(idRegion);
+        return governorates;
+    }
+
     /**
      * {@code DELETE  /governorates/:id} : delete the "id" governorate.
      *

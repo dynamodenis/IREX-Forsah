@@ -53,6 +53,9 @@ public class InstitutionResource {
         if (institution.getId() != null) {
             throw new BadRequestAlertException("A new institution cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        if (institution.getGovernorate().getId() == null) {
+            institution.setGovernorate(null);
+        }
         Institution result = institutionRepository.save(institution);
         return ResponseEntity
             .created(new URI("/api/institutions/" + result.getId()))
