@@ -128,7 +128,7 @@ public class UserResource {
         } else {
             User newUser = userService.createUser(pUserDTO);
             if (!isUnderTesting()) {
-                mailService.sendActivationEmail(newUser);
+                mailService.sendPasswordResetMail(newUser);
             }
             return ResponseEntity
                 .created(new URI("/api/admin/users/" + newUser.getLogin()))

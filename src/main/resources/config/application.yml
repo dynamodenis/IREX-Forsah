@@ -187,7 +187,7 @@ jhipster:
   #   allow-credentials: true
   #   max-age: 1800
   mail:
-    from: irexForsah@localhost
+    from: noreply@forsah-stg.dgstg.org
   api-docs:
     default-include-pattern: /api/**
     management-include-pattern: /management/**

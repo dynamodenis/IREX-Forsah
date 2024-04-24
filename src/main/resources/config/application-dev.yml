@@ -43,8 +43,8 @@ spring:
     # Remove 'faker' if you do not want the sample data to be loaded automatically
     contexts: dev
   mail:
-    host: localhost
-    port: 2525
+    host: 172.23.0.1
+    port: 25
     username: noreply@forsha-stg.dgstg.org
     protocol: smtp
     tls: false
