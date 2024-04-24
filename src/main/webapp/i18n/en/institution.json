@@ -45,6 +45,7 @@
       "survey": "Survey",
       "buttonSurveyToDo": "Survey To Dos",
       "validations": {
+        "haveErrors": "Please correct the fields with errors",
         "required": "This field is required",
         "email": "Please enter a valid email address",
         "minlength": "This field must be at least {{ param }} characters",

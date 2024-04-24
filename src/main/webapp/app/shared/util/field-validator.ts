@@ -15,7 +15,7 @@ export interface ValidationConfig {
   
 export function validateField(id: string, value: string, validationConfig: ValidationConfig) {
     const element = document.getElementById(id) as HTMLInputElement | null;
-    if (!element) return;
+    if (!element) return true;
   
     let isValid = true;
     let errorMessages: string[] = [];
@@ -76,6 +76,7 @@ export function validateField(id: string, value: string, validationConfig: Valid
     });
   
     updateDOMWithValidationResult(element, isValid, errorMessages, isEmpty);
+    return isValid;
 }
 
 

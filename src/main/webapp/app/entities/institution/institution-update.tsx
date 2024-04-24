@@ -17,6 +17,7 @@ import { getEntities as getProgramLevels } from 'app/entities/other-reducers/pro
 import { getEntities as getTrainingPrograms } from 'app/entities/other-reducers/trainingProgram-reducer';
 
 import {validateField, ValidationConfig} from 'app/shared/util/field-validator';
+import { toast } from 'react-toastify';
 
 export const InstitutionUpdate = () => {
   const dispatch = useAppDispatch();
@@ -37,6 +38,9 @@ export const InstitutionUpdate = () => {
   const [selectedTrainingProgramOptions, setSelectedTrainingProgramOptions] = useState([]);
   const [selectedAgeGroupOptions, setSelectedAgeGroupOptions] = useState([]);
   const [selectedAgeGroupOptionsTxt, setSelectedAgeGroupOptionsTxt] = useState("");
+
+  const [regionChanged, setRegionChanged] = useState(false);
+  const [haveValidationErrors, setHaveValidationErrors] = useState(false);
 
 
   const { id } = useParams<'id'>();
@@ -117,8 +121,10 @@ export const InstitutionUpdate = () => {
 
   useEffect(() => {
     if (governorates.length > 0) {
-      const firstGovernorate = governorates[0];
-      setSelectedGovernorateOption(firstGovernorate.id);      
+      if (isNew || (!isNew && regionChanged)) {
+        const firstGovernorate = governorates[0];
+        setSelectedGovernorateOption(firstGovernorate.id);
+      }
     } else {
       setSelectedGovernorateOption(null);
     }
@@ -150,6 +156,11 @@ export const InstitutionUpdate = () => {
 
   // eslint-disable-next-line complexity
   const saveEntity = values => {
+    if (haveValidationErrors) {
+      toast.error(translate('irexForsahApp.institution.validations.haveErrors'));
+      return;
+    }
+
     if (values.id !== undefined && typeof values.id !== 'number') {
       values.id = Number(values.id);
     }
@@ -203,6 +214,7 @@ export const InstitutionUpdate = () => {
 
   const handleRegionChange = (e) => {
     setSelectedRegionOption(parseInt(e.target.value));
+    setRegionChanged(true);
   };
 
   const handleGovernorateChange = (e) => {
@@ -255,7 +267,8 @@ export const InstitutionUpdate = () => {
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     setEmail(value);
-    validateField('institution-email', value, emailValidationConfig);
+    const isValid = validateField('institution-email', value, emailValidationConfig);
+    setHaveValidationErrors(!isValid);
   };
 
   const mobilephoneValidationConfig: ValidationConfig = {
@@ -264,7 +277,8 @@ export const InstitutionUpdate = () => {
   const handleMobilephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     setMobilePhone(value);
-    validateField('institution-mobilePhone', value, mobilephoneValidationConfig);
+    const isValid = validateField('institution-mobilePhone', value, mobilephoneValidationConfig);
+    setHaveValidationErrors(!isValid);
   };
 
   const telephoneValidationConfig: ValidationConfig = {
@@ -273,7 +287,8 @@ export const InstitutionUpdate = () => {
   const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { value } = e.target;
     setTelephone(value);
-    validateField('institution-telephone', value, telephoneValidationConfig);
+    const isValid = validateField('institution-telephone', value, telephoneValidationConfig);
+    setHaveValidationErrors(!isValid);
   };
 
 
@@ -670,7 +685,7 @@ export const InstitutionUpdate = () => {
                 &nbsp;
                 <Translate contentKey="entity.action.save">Save</Translate>
               </Button>
-              
+
             </ValidatedForm>
           )}
         </Col>

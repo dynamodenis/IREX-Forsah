@@ -49,6 +49,11 @@ export const GovernorateSlice = createEntitySlice({
           loading: false,
           entities: action.payload.data,
         };
+      })
+      .addMatcher(isPending(getEntities, getEntity), state => {
+        state.errorMessage = null;
+        state.updateSuccess = false;
+        state.loading = true;
       });
   },
 });
