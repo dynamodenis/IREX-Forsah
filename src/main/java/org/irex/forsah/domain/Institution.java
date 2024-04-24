@@ -75,17 +75,17 @@ public class Institution implements Serializable {
     @Column(name = "age_groups")
     private String ageGroups;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     private Region region;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JsonIgnoreProperties(value = { "region" }, allowSetters = true)
     private Governorate governorate;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     private AccreditationBody accreditationBody;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     private ProgramLevel programLevel;
 
     @ManyToMany(fetch = FetchType.LAZY)
