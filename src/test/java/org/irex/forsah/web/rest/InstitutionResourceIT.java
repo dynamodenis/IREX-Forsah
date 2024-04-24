@@ -12,8 +12,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.irex.forsah.IntegrationTest;
+import org.irex.forsah.domain.Governorate;
 import org.irex.forsah.domain.Institution;
+import org.irex.forsah.domain.Region;
+import org.irex.forsah.repository.GovernorateRepository;
 import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.repository.RegionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -91,6 +95,12 @@ class InstitutionResourceIT {
     @Autowired
     private InstitutionRepository institutionRepository;
 
+    @Autowired
+    private RegionRepository regionRepository;
+
+    @Autowired
+    private GovernorateRepository governorateRepository;
+
     @Mock
     private InstitutionRepository institutionRepositoryMock;
 
@@ -109,7 +119,14 @@ class InstitutionResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Institution createEntity(EntityManager em) {
+        Region region = new Region().name("Region");
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+
         Institution institution = new Institution()
+            .governorate(governorate)
             .name(DEFAULT_NAME)
             .comment(DEFAULT_COMMENT)
             .logo(DEFAULT_LOGO)
@@ -135,7 +152,14 @@ class InstitutionResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Institution createUpdatedEntity(EntityManager em) {
+        Region region = new Region().name("Region");
+
+        Governorate governorate = new Governorate()
+        .name("Governorate")
+        .region(region);
+
         Institution institution = new Institution()
+            .governorate(governorate)
             .name(UPDATED_NAME)
             .comment(UPDATED_COMMENT)
             .logo(UPDATED_LOGO)
@@ -228,6 +252,16 @@ class InstitutionResourceIT {
     @Transactional
     void getAllInstitutions() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         // Get all the institutionList
@@ -274,6 +308,16 @@ class InstitutionResourceIT {
     @Transactional
     void getInstitution() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         // Get the institution
@@ -310,6 +354,16 @@ class InstitutionResourceIT {
     @Transactional
     void putExistingInstitution() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         int databaseSizeBeforeUpdate = institutionRepository.findAll().size();
@@ -424,6 +478,16 @@ class InstitutionResourceIT {
     @Transactional
     void partialUpdateInstitutionWithPatch() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         int databaseSizeBeforeUpdate = institutionRepository.findAll().size();
@@ -473,6 +537,16 @@ class InstitutionResourceIT {
     @Transactional
     void fullUpdateInstitutionWithPatch() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         int databaseSizeBeforeUpdate = institutionRepository.findAll().size();
@@ -589,6 +663,16 @@ class InstitutionResourceIT {
     @Transactional
     void deleteInstitution() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         int databaseSizeBeforeDelete = institutionRepository.findAll().size();
