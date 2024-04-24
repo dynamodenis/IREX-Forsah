@@ -51,6 +51,7 @@
         "maxlength": "This field cannot be longer than {{ param }} characters",
         "year": "The year must be a 4-digit number whose value can be between 1900 and the current year.",
         "telephone": "The phone number must begin with 0 and have 9 digits.",
+        "mobilephone": "The mobile phone number must begin with 05 and have 10 digits.",
         "totalSurfaceArea": "The total surface area must be a number greater than 0 and can have up to 1 decimal places.",
         "min-0": "The value must be greater than or equal to 0"
       }

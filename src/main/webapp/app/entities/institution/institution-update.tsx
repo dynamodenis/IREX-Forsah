@@ -16,6 +16,8 @@ import { getEntities as getAccreditationBodies} from 'app/entities/other-reducer
 import { getEntities as getProgramLevels } from 'app/entities/other-reducers/programsLevel-reducer';
 import { getEntities as getTrainingPrograms } from 'app/entities/other-reducers/trainingProgram-reducer';
 
+import {validateField, ValidationConfig} from 'app/shared/util/field-validator';
+
 export const InstitutionUpdate = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -245,6 +247,36 @@ export const InstitutionUpdate = () => {
     setSelectedAgeGroupOptionsTxt(currentAgeGroupOptions.join(';'));
   }
 
+
+  // VALIDATION SECTION
+  const emailValidationConfig: ValidationConfig = {
+    emailPattern: { message: translate('irexForsahApp.institution.validations.email') }
+  };
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    setEmail(value);
+    validateField('institution-email', value, emailValidationConfig);
+  };
+
+  const mobilephoneValidationConfig: ValidationConfig = {
+    pattern: { value: new RegExp('^05[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.mobilephone') }
+  };
+  const handleMobilephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    setMobilePhone(value);
+    validateField('institution-mobilePhone', value, mobilephoneValidationConfig);
+  };
+
+  const telephoneValidationConfig: ValidationConfig = {
+    pattern: { value: new RegExp('^0[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.telephone') }
+  };
+  const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const { value } = e.target;
+    setTelephone(value);
+    validateField('institution-telephone', value, telephoneValidationConfig);
+  };
+
+
   return (
     <div>
       <Row className="justify-content-center">
@@ -393,7 +425,7 @@ export const InstitutionUpdate = () => {
                       data-cy="email"
                       type="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={handleEmailChange}
                     />
 
                   <ValidatedField
@@ -402,13 +434,8 @@ export const InstitutionUpdate = () => {
                     name="mobilePhone"
                     data-cy="mobilePhone"
                     type="text"
-                    validate={{
-                      minLength: { value: 10, message: translate('irexForsahApp.institution.validations.minlength') },
-                      maxLength: { value: 10, message: translate('irexForsahApp.institution.validations.maxlength') },
-                      pattern: { value: new RegExp('^05[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.pattern') }
-                    }}
                     value={mobilePhone}
-                    onChange={(e) => setMobilePhone(e.target.value)}
+                    onChange={handleMobilephoneChange}
                   />
 
                   <ValidatedField
@@ -417,13 +444,8 @@ export const InstitutionUpdate = () => {
                     name="telephone"
                     data-cy="telephone"
                     type="text"
-                    validate={{
-                      minLength: { value: 9, message: translate('irexForsahApp.institution.validations.telephone') },
-                      maxLength: { value: 9, message: translate('irexForsahApp.institution.validations.telephone') },
-                      pattern: { value: new RegExp('^0[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.telephone') }
-                    }}
                     value={telephone}
-                    onChange={(e) => setTelephone(e.target.value)}
+                    onChange={handleTelephoneChange}
                   />
                   
 
@@ -588,8 +610,6 @@ export const InstitutionUpdate = () => {
                 }}
               />
 
-
-
               <div className="row mb-3 mt-5">
                 <p>
                   <label className="col-3 col-form-label" htmlFor="ageGroupOfStudents">
@@ -620,14 +640,14 @@ export const InstitutionUpdate = () => {
                 data-cy="comment"
                 type="textarea"
               />
+
               <ValidatedField
                 label={translate('irexForsahApp.institution.user')}
                 id="institution-user"
                 data-cy="user"
                 type="select"
                 multiple
-                name="users"
-              >
+                name="users">
                 {users
                   ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
@@ -636,6 +656,7 @@ export const InstitutionUpdate = () => {
                     ))
                   : null}
               </ValidatedField>
+
               <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/institution" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
                 &nbsp;
@@ -649,6 +670,7 @@ export const InstitutionUpdate = () => {
                 &nbsp;
                 <Translate contentKey="entity.action.save">Save</Translate>
               </Button>
+              
             </ValidatedForm>
           )}
         </Col>
