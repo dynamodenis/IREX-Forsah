@@ -59,14 +59,18 @@ const AppRoutes = () => {
             </PrivateRoute>
           }
         />
-        <Route
+
+        {/* <Route
           path="*"
           element={
             <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]}>
               <EntitiesRoutes />
             </PrivateRoute>
           }
-        />
+        /> */}
+        {/* The permissions will be handle in the entities/routes.tsx file by each entity */}
+        <Route path="*" element={ <EntitiesRoutes /> } />
+
         <Route path="*" element={<PageNotFound />} />
       </ErrorBoundaryRoutes>
     </div>

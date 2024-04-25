@@ -32,6 +32,7 @@ export const ReplyUpdate = () => {
   const loading = useAppSelector(state => state.reply.loading);
   const updating = useAppSelector(state => state.reply.updating);
   const updateSuccess = useAppSelector(state => state.reply.updateSuccess);
+  const account = useAppSelector(state => state.authentication.account);
 
   const handleClose = () => {
     navigate('/reply');
@@ -46,7 +47,7 @@ export const ReplyUpdate = () => {
 
     dispatch(getSurveys({}));
     dispatch(getUsers({}));
-    dispatch(getInstitutions({}));
+    dispatch(getInstitutions(account.login)); 
   }, []);
 
   useEffect(() => {

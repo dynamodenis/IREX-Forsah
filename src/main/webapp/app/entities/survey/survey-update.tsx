@@ -22,6 +22,7 @@ export const SurveyUpdate = () => {
   const loading = useAppSelector(state => state.survey.loading);
   const updating = useAppSelector(state => state.survey.updating);
   const updateSuccess = useAppSelector(state => state.survey.updateSuccess);
+  const account = useAppSelector(state => state.authentication.account);
 
   const handleClose = () => {
     navigate('/survey');
@@ -29,7 +30,7 @@ export const SurveyUpdate = () => {
 
   useEffect(() => {
     dispatch(getEntity(id));
-    dispatch(getInstitutions({}));
+    dispatch(getInstitutions(account.login));
   }, []);
 
   useEffect(() => {

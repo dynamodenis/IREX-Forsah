@@ -9,7 +9,7 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntity } from './institution.reducer';
 
-export const InstitutionDetail = () => {
+export const InstitutionDetail = ({isIrexAdmin = false}) => {
   const dispatch = useAppDispatch();
 
   const { id } = useParams<'id'>();
@@ -26,12 +26,12 @@ export const InstitutionDetail = () => {
           <Translate contentKey="irexForsahApp.institution.detail.title">Institution</Translate>
         </h2>
         <dl className="jh-entity-details">
-          <dt>
+          {/* <dt>
             <span id="id">
               <Translate contentKey="global.field.id">ID</Translate>
             </span>
           </dt>
-          <dd>{institutionEntity.id}</dd>
+          <dd>{institutionEntity.id}</dd> */}
 
           <dt>
             <span id="name">
@@ -188,29 +188,27 @@ export const InstitutionDetail = () => {
           </dt>
           <dd>{institutionEntity.comment}</dd>
 
+          {
+            isIrexAdmin &&
+            <>
+              <dt>
+                <Translate contentKey="irexForsahApp.institution.user">User</Translate>
+              </dt>
+              <dd>
+                {institutionEntity.users
+                  ? institutionEntity.users.map((val, i) => (
+                      <span key={val.id}>
+                        <a>{val.firstName} {val.lastName}</a>
+                        {institutionEntity.users && i === institutionEntity.users.length - 1 ? '' : ', '}
+                      </span>
+                    ))
+                  : null}
+              </dd>
+            </>
+          }
+          
           <dt>
-            <Translate contentKey="irexForsahApp.institution.user">User</Translate>
-          </dt>
-          <dd>
-            {institutionEntity.users
-              ? institutionEntity.users.map((val, i) => (
-                  <span key={val.id}>
-                    <a>{val.firstName} {val.lastName}</a>
-                    {institutionEntity.users && i === institutionEntity.users.length - 1 ? '' : ', '}
-                  </span>
-                ))
-              : null}
-          </dd>
-          <dt>
-          <Button
-            onClick={() => (window.location.href = `/institution/${institutionEntity.id}/survey-to-dos`)}
-            color="secondary" size="sm" data-cy="entitySurveyToDosButton">
-              
-            <FontAwesomeIcon icon={faCheckSquare} /> {' '}
-            <span className="d-none d-md-inline">
-              <Translate contentKey="irexForsahApp.institution.buttonSurveyToDo">Survey ToDos</Translate>
-            </span>
-          </Button>
+          
           </dt>
         </dl>
         <Button tag={Link} to="/institution" replace color="info" data-cy="entityDetailsBackButton">
@@ -226,6 +224,14 @@ export const InstitutionDetail = () => {
             <Translate contentKey="entity.action.edit">Edit</Translate>
           </span>
         </Button>
+        &nbsp;
+        <Button onClick={() => (window.location.href = `/institution/${institutionEntity.id}/survey-to-dos`)}
+          color="secondary" data-cy="entitySurveyToDosButton">                
+          <FontAwesomeIcon icon={faCheckSquare} /> {' '}
+          <span className="d-none d-md-inline">
+            <Translate contentKey="irexForsahApp.institution.buttonSurveyToDo">Survey ToDos</Translate>
+          </span>
+        </Button>        
       </Col>
     </Row>
   );

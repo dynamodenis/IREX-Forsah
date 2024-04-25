@@ -15,11 +15,13 @@ const initialState: EntityState<IInstitution> = {
 };
 
 const apiUrl = 'api/institutions';
+let userLogin = '';
 
 // Actions
 
-export const getEntities = createAsyncThunk('institution/fetch_entity_list', async ({ sort }: IQueryParams) => {
-  const requestUrl = `${apiUrl}?${sort ? `sort=${sort}&` : ''}cacheBuster=${new Date().getTime()}`;
+export const getEntities = createAsyncThunk('institution/fetch_entity_list', async (login: string) => {
+  userLogin = login;
+  const requestUrl = `${apiUrl}/all-by-user-rol/${login}`;
   return axios.get<IInstitution[]>(requestUrl);
 });
 
@@ -36,7 +38,7 @@ export const createEntity = createAsyncThunk(
   'institution/create_entity',
   async (entity: IInstitution, thunkAPI) => {
     const result = await axios.post<IInstitution>(apiUrl, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
+    thunkAPI.dispatch(getEntities(userLogin));
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -46,7 +48,7 @@ export const updateEntity = createAsyncThunk(
   'institution/update_entity',
   async (entity: IInstitution, thunkAPI) => {
     const result = await axios.put<IInstitution>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
+    thunkAPI.dispatch(getEntities(userLogin));
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -56,7 +58,7 @@ export const partialUpdateEntity = createAsyncThunk(
   'institution/partial_update_entity',
   async (entity: IInstitution, thunkAPI) => {
     const result = await axios.patch<IInstitution>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
+    thunkAPI.dispatch(getEntities(userLogin));
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -67,7 +69,7 @@ export const deleteEntity = createAsyncThunk(
   async (id: string | number, thunkAPI) => {
     const requestUrl = `${apiUrl}/${id}`;
     const result = await axios.delete<IInstitution>(requestUrl);
-    thunkAPI.dispatch(getEntities({}));
+    thunkAPI.dispatch(getEntities(userLogin));
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -95,14 +97,7 @@ export const InstitutionSlice = createEntitySlice({
         return {
           ...state,
           loading: false,
-          entities: data.sort((a, b) => {
-            if (!action.meta?.arg?.sort) {
-              return 1;
-            }
-            const order = action.meta.arg.sort.split(',')[1];
-            const predicate = action.meta.arg.sort.split(',')[0];
-            return order === ASC ? (a[predicate] < b[predicate] ? -1 : 1) : b[predicate] < a[predicate] ? -1 : 1;
-          }),
+          entities: data,
         };
       })
       .addMatcher(isFulfilled(createEntity, updateEntity, partialUpdateEntity), (state, action) => {

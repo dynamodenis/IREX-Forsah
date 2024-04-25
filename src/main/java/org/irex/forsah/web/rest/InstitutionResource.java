@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.service.InstitutionService;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,9 +36,12 @@ public class InstitutionResource {
     private String applicationName;
 
     private final InstitutionRepository institutionRepository;
+    private final InstitutionService institutionService;
 
-    public InstitutionResource(InstitutionRepository institutionRepository) {
+    public InstitutionResource(InstitutionRepository institutionRepository,
+                              InstitutionService institutionService) {
         this.institutionRepository = institutionRepository;
+        this.institutionService = institutionService;
     }
 
     /**
@@ -200,6 +204,14 @@ public class InstitutionResource {
         } else {
             return institutionRepository.findAll();
         }
+    }
+
+    @GetMapping("/all-by-user-rol/{username}")
+    public List<Institution> getAllInstitutionsByUserRol(
+        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload,
+        @PathVariable("username") String username
+    ) {
+        return institutionService.getInstitutionsByUserRol(username);
     }
 
     /**

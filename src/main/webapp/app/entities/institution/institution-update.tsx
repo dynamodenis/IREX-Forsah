@@ -19,7 +19,7 @@ import { getEntities as getTrainingPrograms } from 'app/entities/other-reducers/
 import {validateField, ValidationConfig} from 'app/shared/util/field-validator';
 import { toast } from 'react-toastify';
 
-export const InstitutionUpdate = () => {
+export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
@@ -29,6 +29,7 @@ export const InstitutionUpdate = () => {
   const [email, setEmail] = useState('');
   const [mobilePhone, setMobilePhone] = useState('');
   const [telephone, setTelephone] = useState('');
+  const [entityUsers, setEntityUsers] = useState([]);
 
   const [selectedRegionOption, setSelectedRegionOption] = useState(1);
   const [selectedGovernorateOption, setSelectedGovernorateOption] = useState(1);
@@ -70,7 +71,7 @@ export const InstitutionUpdate = () => {
       dispatch(getEntity(id));
     }
 
-    dispatch(getUsers({}));
+    if (isIrexAdmin) { dispatch(getUsers({})); }
     dispatch(getRegions({}));
     dispatch(getAvailableFacilities({}));
     dispatch(getAccreditationBodies({}));
@@ -101,6 +102,10 @@ export const InstitutionUpdate = () => {
       }
       setSelectedAgeGroupOptions(ungroupAgeGroups(institutionEntity.ageGroups));
       setSelectedAgeGroupOptionsTxt(institutionEntity.ageGroups);
+
+      if (isIrexAdmin) {
+        setEntityUsers(institutionEntity.users);
+      }
     }
   }, [institutionEntity]);
 
@@ -164,6 +169,7 @@ export const InstitutionUpdate = () => {
     if (values.id !== undefined && typeof values.id !== 'number') {
       values.id = Number(values.id);
     }
+    const users = isIrexAdmin ? mapIdList(values.users) : mapIdList(entityUsers);
 
     const entity = {
       ...institutionEntity,
@@ -656,21 +662,24 @@ export const InstitutionUpdate = () => {
                 type="textarea"
               />
 
-              <ValidatedField
-                label={translate('irexForsahApp.institution.user')}
-                id="institution-user"
-                data-cy="user"
-                type="select"
-                multiple
-                name="users">
-                {users
-                  ? users.map(otherEntity => (
-                      <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.firstName} {otherEntity.lastName}
-                      </option>
-                    ))
-                  : null}
-              </ValidatedField>
+              {
+                isIrexAdmin &&
+                <ValidatedField
+                  label={translate('irexForsahApp.institution.user')}
+                  id="institution-user"
+                  data-cy="user"
+                  type="select"
+                  multiple
+                  name="users">
+                  {users
+                    ? users.map(otherEntity => (
+                        <option value={otherEntity.id} key={otherEntity.id}>
+                          {otherEntity.firstName} {otherEntity.lastName}
+                        </option>
+                      ))
+                    : null}
+                </ValidatedField>
+              }
 
               <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/institution" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
