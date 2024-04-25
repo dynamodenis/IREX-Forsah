@@ -1,0 +1,17 @@
+{
+  "annotations": {
+    "changelogDate": "20240109192024"
+  },
+  "applications": "*",
+  "entityTableName": "training_programs_economic_sector",
+  "fields": [
+    {
+      "fieldName": "name",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "TrainingProgramEconomicSector",
+  "relationships": [],
+  "searchEngine": "no"
+}

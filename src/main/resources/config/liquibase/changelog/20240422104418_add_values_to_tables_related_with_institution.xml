@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+  
+    <changeSet id="20240422104418-1" author="drossi">
+        <sql endDelimiter="$$">
+            DO $$
+            BEGIN
+                INSERT INTO regions (id, name) VALUES 
+                    (1, 'West Bank'),
+                    (2, 'Gaza'),
+                    (3, 'East Jerusalem');
+
+                INSERT INTO governorates (id, name, region_id) VALUES
+                    (1, 'Nablus', 1),
+                    (2, 'Tubas', 1),
+                    (3, 'Qalqilya', 1),
+                    (4, 'Salfit', 1),
+                    (5, 'Tulkarm', 1),
+                    (6, 'Jenin', 1),
+                    (7, 'Jericho and the Jordan Valley', 1),
+                    (8, 'Ramallah and al-Bireh', 1),
+                    (9, 'Bethlehem', 1),
+                    (10, 'Hebron', 1),
+                    (11, 'Jerusalem', 1),
+                    (12, 'North Gaza', 2),
+                    (13, 'Gaza', 2),
+                    (14, 'Deir al-Balah', 2),
+                    (15, 'Khan Yunis', 2),
+                    (16, 'Rafah', 2);
+            END $$;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20240422104418-2" author="drossi">
+        <sql endDelimiter="$$">
+            DO $$
+            BEGIN
+                INSERT INTO available_facilities (id, name) VALUES
+                    (1, 'Classrooms'),
+                    (2, 'Workshops'),
+                    (3, 'Computer lab'),
+                    (4, 'Library'),
+                    (5, 'Career Development Center'),
+                    (6, 'Cafeteria'),
+                    (7, 'Students outdoor open and green spaces'),
+                    (8, 'Other, specify');
+
+                INSERT INTO accreditation_bodies (id, name) VALUES
+                    (1, 'Ministry of Labor'),
+                    (2, 'Ministry of Education');
+            END $$;
+        </sql>
+    </changeSet>
+
+    <changeSet id="20240422104418-3" author="drossi">
+        <sql endDelimiter="$$">
+            DO $$
+            BEGIN
+                INSERT INTO  programs_level (id, name) VALUES
+                    (1, 'Level 1 - Short Training Programs'),
+                    (2, 'Level 2 - Vocational Diploma'),
+                    (3, 'Level 3 - Vocational Education'),
+                    (4, 'Level 4 - Technical Education');
+
+                INSERT INTO training_programs_economic_sector (id, name) VALUES
+                    (1, 'Industry'),
+                    (2, 'Construction'),
+                    (3, 'Services'),
+                    (4, 'Internal Trade'),
+                    (5, 'Transportation and Storage'),
+                    (6, 'Information and Communications'),
+                    (7, 'Finance and Insurance');
+            END $$;
+        </sql>
+    </changeSet>
+</databaseChangeLog>

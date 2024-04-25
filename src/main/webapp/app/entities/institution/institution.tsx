@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntities } from './institution.reducer';
 
-export const Institution = () => {
+export const Institution = ({ isIrexAdmin = false }) => {
   const dispatch = useAppDispatch();
 
   const pageLocation = useLocation();
@@ -20,26 +20,34 @@ export const Institution = () => {
 
   const institutionList = useAppSelector(state => state.institution.entities);
   const loading = useAppSelector(state => state.institution.loading);
+  const account = useAppSelector(state => state.authentication.account);
+
+  useEffect(() => {
+    getAllEntities()
+  }, [account]);
 
   const getAllEntities = () => {
-    dispatch(
-      getEntities({
-        sort: `${sortState.sort},${sortState.order}`,
-      }),
-    );
-  };
-
-  const sortEntities = () => {
-    getAllEntities();
-    const endURL = `?sort=${sortState.sort},${sortState.order}`;
-    if (pageLocation.search !== endURL) {
-      navigate(`${pageLocation.pathname}${endURL}`);
+    // dispatch(
+    //   getEntities({
+    //     sort: `${sortState.sort},${sortState.order}`,
+    //   }),
+    // );
+    if (account && account.login) {
+      dispatch(getEntities(account.login));
     }
   };
 
-  useEffect(() => {
-    sortEntities();
-  }, [sortState.order, sortState.sort]);
+  // const sortEntities = () => {
+  //   getAllEntities();
+  //   const endURL = `?sort=${sortState.sort},${sortState.order}`;
+  //   if (pageLocation.search !== endURL) {
+  //     navigate(`${pageLocation.pathname}${endURL}`);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   sortEntities();
+  // }, [sortState.order, sortState.sort]);
 
   const sort = p => () => {
     setSortState({
@@ -50,7 +58,8 @@ export const Institution = () => {
   };
 
   const handleSyncList = () => {
-    sortEntities();
+    // sortEntities();
+    getAllEntities();
   };
 
   const getSortIconByFieldName = (fieldName: string) => {
@@ -72,11 +81,15 @@ export const Institution = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/institution/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
-            <FontAwesomeIcon icon="plus" />
-            &nbsp;
-            <Translate contentKey="irexForsahApp.institution.home.createLabel">Create new Institution</Translate>
-          </Link>
+          {
+            isIrexAdmin &&
+            <Link to="/institution/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+              <FontAwesomeIcon icon="plus" />
+              &nbsp;
+              <Translate contentKey="irexForsahApp.institution.home.createLabel">Create new Institution</Translate>
+            </Link>
+          }
+          
         </div>
       </h2>
       <div className="table-responsive">
@@ -84,20 +97,20 @@ export const Institution = () => {
           <Table responsive>
             <thead>
               <tr>
-                <th className="hand" onClick={sort('id')}>
+                {/* <th className="hand" onClick={sort('id')}>
                   <Translate contentKey="irexForsahApp.institution.id">ID</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('id')} />
-                </th>
+                </th> */}
                 <th className="hand" onClick={sort('name')}>
                   <Translate contentKey="irexForsahApp.institution.name">Name</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
                 </th>
+                <th className="hand">
+                  <Translate contentKey="irexForsahApp.institution.region">Region</Translate>{' '}                  
+                </th>
                 <th className="hand" onClick={sort('comment')}>
                   <Translate contentKey="irexForsahApp.institution.comment">Comment</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('comment')} />
-                </th>
-                <th>
-                  <Translate contentKey="irexForsahApp.institution.user">User</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th />
               </tr>
@@ -105,23 +118,14 @@ export const Institution = () => {
             <tbody>
               {institutionList.map((institution, i) => (
                 <tr key={`entity-${i}`} data-cy="entityTable">
-                  <td>
+                  {/* <td>
                     <Button tag={Link} to={`/institution/${institution.id}`} color="link" size="sm">
                       {institution.id}
                     </Button>
-                  </td>
+                  </td> */}
                   <td>{institution.name}</td>
-                  <td>{institution.comment}</td>
-                  <td>
-                    {institution.users
-                      ? institution.users.map((val, j) => (
-                          <span key={j}>
-                            {val.firstName} {val.lastName}
-                            {j === institution.users.length - 1 ? '' : ', '}
-                          </span>
-                        ))
-                      : null}
-                  </td>
+                  <td>{institution.region?.name} {institution.governorate ? ' | ' + institution.governorate.name : ''}</td>
+                  <td>{institution.comment}</td>                  
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/institution/${institution.id}`} color="info" size="sm" data-cy="entityDetailsButton">
@@ -149,17 +153,21 @@ export const Institution = () => {
                         </span>
                       </Button>
 
-                      <Button
-                        onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}
-                        color="danger"
-                        size="sm"
-                        data-cy="entityDeleteButton"
-                      >
-                        <FontAwesomeIcon icon="trash" />{' '}
-                        <span className="d-none d-md-inline">
-                          <Translate contentKey="entity.action.delete">Delete</Translate>
-                        </span>
-                      </Button>
+                      {
+                        isIrexAdmin &&
+                          <Button
+                            onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}
+                            color="danger"
+                            size="sm"
+                            data-cy="entityDeleteButton"
+                          >
+                            <FontAwesomeIcon icon="trash" />{' '}
+                            <span className="d-none d-md-inline">
+                              <Translate contentKey="entity.action.delete">Delete</Translate>
+                            </span>
+                          </Button>
+                      }
+                      
                     </div>
                   </td>
                 </tr>

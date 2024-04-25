@@ -65,6 +65,14 @@ public class CacheConfiguration {
             createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".users");
             createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".surveys");
             createCache(cm, org.irex.forsah.domain.Survey.class.getName() + ".institutions");
+            createCache(cm, org.irex.forsah.domain.Region.class.getName());
+            createCache(cm, org.irex.forsah.domain.Governorate.class.getName());
+            createCache(cm, org.irex.forsah.domain.AvailableFacilitie.class.getName());
+            createCache(cm, org.irex.forsah.domain.AccreditationBody.class.getName());
+            createCache(cm, org.irex.forsah.domain.ProgramLevel.class.getName());
+            createCache(cm, org.irex.forsah.domain.TrainingProgramEconomicSector.class.getName());
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".availableFacilities");
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".trainingProgramEconomicSectors");
             // jhipster-needle-ehcache-add-entry
         };
     }

@@ -1,0 +1,29 @@
+entity Institution (Institutions) {
+    logo String
+    address String
+    otherLocations String
+    focalPointName String
+    email String
+    mobilePhone String maxlength(10)
+    telephone String maxlength(9)
+    yearEstablishment Integer min(1900)
+    totalSurfaceArea Double
+    numberPrograms Integer
+    numberFullTimeStudents Integer
+    numberPartTimeStudents Integer
+    ageGroups String
+}
+
+relationship ManyToOne {
+    Institution{region} to Region with builtInEntity
+    Institution{governorate} to Governorate with builtInEntity
+    Institution{accreditationBody} to AccreditationBody with builtInEntity
+    Institution{programLevel} to ProgramLevel with builtInEntity
+}
+
+
+relationship ManyToMany {
+    Institution to User with builtInEntity
+    Institution to AvailableFacilitie with builtInEntity
+    Institution to TrainingProgramEconomicSector with builtInEntity
+}

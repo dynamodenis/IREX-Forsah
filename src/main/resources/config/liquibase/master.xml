@@ -21,6 +21,12 @@
     <include file="config/liquibase/changelog/20240109191524_added_entity_ReplyAttachment.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_QuestionOption.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_SurveyToDo.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_Region.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191624_added_entity_Governorate.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191724_added_entity_AvailableFacilitie.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191824_added_entity_AccreditationBody.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191924_added_entity_ProgramLevel.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109192024_added_entity_TrainingProgramEconomicSector.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-changelog - JHipster will add liquibase changelogs here -->
     <include file="config/liquibase/changelog/20240109191824_added_entity_constraints_Question.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109192024_added_entity_constraints_Reply.xml" relativeToChangelogFile="false"/>
@@ -30,6 +36,8 @@
     <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_ReplyAttachment.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_QuestionOption.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_SurveyToDo.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191624_added_entity_constraints_Governorate.xml" relativeToChangelogFile="false"/>
+    <!-- <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_Institution.xml" relativeToChangelogFile="false"/> -->
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
     <include file="config/liquibase/changelog/20240328192124_edited_entity_Institution.xml" relativeToChangelogFile="false"/>
@@ -42,4 +50,6 @@
     <include file="config/liquibase/changelog/20240402151917_edited_entity_Survey.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240403182645_edited_entity_SurveyToDo.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240404102513_add_SurveyTodo_locator_id_sequence.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240419180305_edited_entity_Institution.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240422104418_add_values_to_tables_related_with_institution.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

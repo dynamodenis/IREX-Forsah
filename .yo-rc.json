@@ -19,14 +19,20 @@
     "enableSwaggerCodegen": false,
     "enableTranslation": true,
     "entities": [
+      "Region",
       "SurveyToDo",
       "QuestionOption",
       "ReplyAttachment",
       "SurveyVersion",
       "Institution",
+      "Governorate",
       "Indicator",
+      "AvailableFacilitie",
       "Survey",
+      "AccreditationBody",
       "Question",
+      "ProgramLevel",
+      "TrainingProgramEconomicSector",
       "Reply",
       "ReplyDetails"
     ],
@@ -47,6 +53,7 @@
     "serverPort": null,
     "serverSideOptions": [],
     "serviceDiscoveryType": false,
+    "skipClient": true,
     "testFrameworks": ["cypress"],
     "websocket": false,
     "withAdminUi": true

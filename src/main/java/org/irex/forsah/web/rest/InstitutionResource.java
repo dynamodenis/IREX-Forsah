@@ -9,6 +9,7 @@ import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.service.InstitutionService;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,9 +36,12 @@ public class InstitutionResource {
     private String applicationName;
 
     private final InstitutionRepository institutionRepository;
+    private final InstitutionService institutionService;
 
-    public InstitutionResource(InstitutionRepository institutionRepository) {
+    public InstitutionResource(InstitutionRepository institutionRepository,
+                              InstitutionService institutionService) {
         this.institutionRepository = institutionRepository;
+        this.institutionService = institutionService;
     }
 
     /**
@@ -52,6 +56,9 @@ public class InstitutionResource {
         log.debug("REST request to save Institution : {}", institution);
         if (institution.getId() != null) {
             throw new BadRequestAlertException("A new institution cannot already have an ID", ENTITY_NAME, "idexists");
+        }
+        if (institution.getGovernorate().getId() == null) {
+            institution.setGovernorate(null);
         }
         Institution result = institutionRepository.save(institution);
         return ResponseEntity
@@ -131,9 +138,48 @@ public class InstitutionResource {
                 if (institution.getComment() != null) {
                     existingInstitution.setComment(institution.getComment());
                 }
-
+                if (institution.getLogo() != null) {
+                    existingInstitution.setLogo(institution.getLogo());
+                }
+                if (institution.getAddress() != null) {
+                    existingInstitution.setAddress(institution.getAddress());
+                }
+                if (institution.getOtherLocations() != null) {
+                    existingInstitution.setOtherLocations(institution.getOtherLocations());
+                }
+                if (institution.getFocalPointName() != null) {
+                    existingInstitution.setFocalPointName(institution.getFocalPointName());
+                }
+                if (institution.getEmail() != null) {
+                    existingInstitution.setEmail(institution.getEmail());
+                }
+                if (institution.getMobilePhone() != null) {
+                    existingInstitution.setMobilePhone(institution.getMobilePhone());
+                }
+                if (institution.getTelephone() != null) {
+                    existingInstitution.setTelephone(institution.getTelephone());
+                }
+                if (institution.getYearEstablishment() != null) {
+                    existingInstitution.setYearEstablishment(institution.getYearEstablishment());
+                }
+                if (institution.getTotalSurfaceArea() != null) {
+                    existingInstitution.setTotalSurfaceArea(institution.getTotalSurfaceArea());
+                }
+                if (institution.getNumberPrograms() != null) {
+                    existingInstitution.setNumberPrograms(institution.getNumberPrograms());
+                }
+                if (institution.getNumberFullTimeStudents() != null) {
+                    existingInstitution.setNumberFullTimeStudents(institution.getNumberFullTimeStudents());
+                }
+                if (institution.getNumberPartTimeStudents() != null) {
+                    existingInstitution.setNumberPartTimeStudents(institution.getNumberPartTimeStudents());
+                }
+                if (institution.getAgeGroups() != null) {
+                    existingInstitution.setAgeGroups(institution.getAgeGroups());
+                }
+              
                 return existingInstitution;
-            })
+              })
             .map(institutionRepository::save);
 
         return ResponseUtil.wrapOrNotFound(
@@ -158,6 +204,14 @@ public class InstitutionResource {
         } else {
             return institutionRepository.findAll();
         }
+    }
+
+    @GetMapping("/all-by-user-rol/{username}")
+    public List<Institution> getAllInstitutionsByUserRol(
+        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload,
+        @PathVariable("username") String username
+    ) {
+        return institutionService.getInstitutionsByUserRol(username);
     }
 
     /**

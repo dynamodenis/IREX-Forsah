@@ -33,6 +33,61 @@ public class Institution implements Serializable {
     @Column(name = "comment")
     private String comment;
 
+    @Column(name = "logo")
+    private String logo;
+
+    @Column(name = "address")
+    private String address;
+
+    @Column(name = "other_locations")
+    private String otherLocations;
+
+    @Column(name = "focal_point_name")
+    private String focalPointName;
+
+    @Column(name = "email")
+    private String email;
+
+    @Size(max = 10)
+    @Column(name = "mobile_phone", length = 10)
+    private String mobilePhone;
+
+    @Size(max = 9)
+    @Column(name = "telephone", length = 9)
+    private String telephone;
+
+    @Min(value = 1900)
+    @Column(name = "year_establishment")
+    private Integer yearEstablishment;
+
+    @Column(name = "total_surface_area")
+    private Double totalSurfaceArea;
+
+    @Column(name = "number_programs")
+    private Integer numberPrograms;
+
+    @Column(name = "number_full_time_students")
+    private Integer numberFullTimeStudents;
+
+    @Column(name = "number_part_time_students")
+    private Integer numberPartTimeStudents;
+
+    @Column(name = "age_groups")
+    private String ageGroups;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Region region;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JsonIgnoreProperties(value = { "region" }, allowSetters = true)
+    private Governorate governorate;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    private AccreditationBody accreditationBody;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    private ProgramLevel programLevel;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "rel_institutions__user",
@@ -46,6 +101,26 @@ public class Institution implements Serializable {
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Set<Survey> surveys = new HashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "rel_institutions__available_facilitie",
+        joinColumns = @JoinColumn(name = "institutions_id"),
+        inverseJoinColumns = @JoinColumn(name = "available_facilitie_id")
+    )
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
+    private Set<AvailableFacilitie> availableFacilities = new HashSet<>();
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "rel_institutions__training_program_economic_sector",
+        joinColumns = @JoinColumn(name = "institutions_id"),
+        inverseJoinColumns = @JoinColumn(name = "training_program_economic_sector_id")
+    )
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
+    private Set<TrainingProgramEconomicSector> trainingProgramEconomicSectors = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -63,7 +138,7 @@ public class Institution implements Serializable {
     }
 
     public String getName() {
-        return this.name;
+      return this.name;
     }
 
     public Institution name(String name) {
@@ -86,6 +161,227 @@ public class Institution implements Serializable {
 
     public void setComment(String comment) {
         this.comment = comment;
+    }
+
+    public String getLogo() {
+        return this.logo;
+    }
+
+    public Institution logo(String logo) {
+        this.setLogo(logo);
+        return this;
+    }
+
+    public void setLogo(String logo) {
+        this.logo = logo;
+    }
+
+    public String getAddress() {
+        return this.address;
+    }
+
+    public Institution address(String address) {
+        this.setAddress(address);
+        return this;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getOtherLocations() {
+        return this.otherLocations;
+    }
+
+    public Institution otherLocations(String otherLocations) {
+        this.setOtherLocations(otherLocations);
+        return this;
+    }
+
+    public void setOtherLocations(String otherLocations) {
+        this.otherLocations = otherLocations;
+    }
+
+    public String getFocalPointName() {
+        return this.focalPointName;
+    }
+
+    public Institution focalPointName(String focalPointName) {
+        this.setFocalPointName(focalPointName);
+        return this;
+    }
+
+    public void setFocalPointName(String focalPointName) {
+        this.focalPointName = focalPointName;
+    }
+
+    public String getEmail() {
+        return this.email;
+    }
+
+    public Institution email(String email) {
+        this.setEmail(email);
+        return this;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getMobilePhone() {
+        return this.mobilePhone;
+    }
+
+    public Institution mobilePhone(String mobilePhone) {
+        this.setMobilePhone(mobilePhone);
+        return this;
+    }
+
+    public void setMobilePhone(String mobilePhone) {
+        this.mobilePhone = mobilePhone;
+    }
+
+    public String getTelephone() {
+        return this.telephone;
+    }
+
+    public Institution telephone(String telephone) {
+        this.setTelephone(telephone);
+        return this;
+    }
+
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
+    }
+
+    public Integer getYearEstablishment() {
+        return this.yearEstablishment;
+    }
+
+    public Institution yearEstablishment(Integer yearEstablishment) {
+        this.setYearEstablishment(yearEstablishment);
+        return this;
+    }
+
+    public void setYearEstablishment(Integer yearEstablishment) {
+        this.yearEstablishment = yearEstablishment;
+    }
+
+    public Double getTotalSurfaceArea() {
+        return this.totalSurfaceArea;
+    }
+
+    public Institution totalSurfaceArea(Double totalSurfaceArea) {
+        this.setTotalSurfaceArea(totalSurfaceArea);
+        return this;
+    }
+
+    public void setTotalSurfaceArea(Double totalSurfaceArea) {
+        this.totalSurfaceArea = totalSurfaceArea;
+    }
+
+    public Integer getNumberPrograms() {
+        return this.numberPrograms;
+    }
+
+    public Institution numberPrograms(Integer numberPrograms) {
+        this.setNumberPrograms(numberPrograms);
+        return this;
+    }
+
+    public void setNumberPrograms(Integer numberPrograms) {
+        this.numberPrograms = numberPrograms;
+    }
+
+    public Integer getNumberFullTimeStudents() {
+        return this.numberFullTimeStudents;
+    }
+
+    public Institution numberFullTimeStudents(Integer numberFullTimeStudents) {
+        this.setNumberFullTimeStudents(numberFullTimeStudents);
+        return this;
+    }
+
+    public void setNumberFullTimeStudents(Integer numberFullTimeStudents) {
+        this.numberFullTimeStudents = numberFullTimeStudents;
+    }
+
+    public Integer getNumberPartTimeStudents() {
+        return this.numberPartTimeStudents;
+    }
+
+    public Institution numberPartTimeStudents(Integer numberPartTimeStudents) {
+        this.setNumberPartTimeStudents(numberPartTimeStudents);
+        return this;
+    }
+
+    public void setNumberPartTimeStudents(Integer numberPartTimeStudents) {
+        this.numberPartTimeStudents = numberPartTimeStudents;
+    }
+
+    public String getAgeGroups() {
+        return this.ageGroups;
+    }
+
+    public Institution ageGroups(String ageGroups) {
+        this.setAgeGroups(ageGroups);
+        return this;
+    }
+
+    public void setAgeGroups(String ageGroups) {
+        this.ageGroups = ageGroups;
+    }
+
+    public Region getRegion() {
+        return this.region;
+    }
+
+    public void setRegion(Region region) {
+        this.region = region;
+    }
+
+    public Institution region(Region region) {
+        this.setRegion(region);
+        return this;
+    }
+
+    public Governorate getGovernorate() {
+        return this.governorate;
+    }
+
+    public void setGovernorate(Governorate governorate) {
+        this.governorate = governorate;
+    }
+
+    public Institution governorate(Governorate governorate) {
+        this.setGovernorate(governorate);
+        return this;
+    }
+
+    public AccreditationBody getAccreditationBody() {
+        return this.accreditationBody;
+    }
+
+    public void setAccreditationBody(AccreditationBody accreditationBody) {
+        this.accreditationBody = accreditationBody;
+    }
+
+    public Institution accreditationBody(AccreditationBody accreditationBody) {
+        this.setAccreditationBody(accreditationBody);
+        return this;
+    }
+
+    public ProgramLevel getProgramLevel() {
+        return this.programLevel;
+    }
+
+    public void setProgramLevel(ProgramLevel programLevel) {
+        this.programLevel = programLevel;
+    }
+
+    public Institution programLevel(ProgramLevel programLevel) {
+        this.setProgramLevel(programLevel);
+        return this;
     }
 
     public Set<User> getUsers() {
@@ -142,6 +438,52 @@ public class Institution implements Serializable {
         return this;
     }
 
+    public Set<AvailableFacilitie> getAvailableFacilities() {
+        return this.availableFacilities;
+    }
+
+    public void setAvailableFacilities(Set<AvailableFacilitie> availableFacilities) {
+        this.availableFacilities = availableFacilities;
+    }
+
+    public Institution availableFacilities(Set<AvailableFacilitie> availableFacilities) {
+        this.setAvailableFacilities(availableFacilities);
+        return this;
+    }
+
+    public Institution addAvailableFacilitie(AvailableFacilitie availableFacilitie) {
+        this.availableFacilities.add(availableFacilitie);
+        return this;
+    }
+
+    public Institution removeAvailableFacilitie(AvailableFacilitie availableFacilitie) {
+        this.availableFacilities.remove(availableFacilitie);
+        return this;
+    }
+
+    public Set<TrainingProgramEconomicSector> getTrainingProgramEconomicSectors() {
+        return this.trainingProgramEconomicSectors;
+    }
+
+    public void setTrainingProgramEconomicSectors(Set<TrainingProgramEconomicSector> trainingProgramEconomicSectors) {
+        this.trainingProgramEconomicSectors = trainingProgramEconomicSectors;
+    }
+
+    public Institution trainingProgramEconomicSectors(Set<TrainingProgramEconomicSector> trainingProgramEconomicSectors) {
+        this.setTrainingProgramEconomicSectors(trainingProgramEconomicSectors);
+        return this;
+    }
+
+    public Institution addTrainingProgramEconomicSector(TrainingProgramEconomicSector trainingProgramEconomicSector) {
+        this.trainingProgramEconomicSectors.add(trainingProgramEconomicSector);
+        return this;
+    }
+
+    public Institution removeTrainingProgramEconomicSector(TrainingProgramEconomicSector trainingProgramEconomicSector) {
+        this.trainingProgramEconomicSectors.remove(trainingProgramEconomicSector);
+        return this;
+    }
+
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
@@ -168,6 +510,19 @@ public class Institution implements Serializable {
             "id=" + getId() +
             ", name='" + getName() + "'" +
             ", comment='" + getComment() + "'" +
+            ", logo='" + getLogo() + "'" +
+            ", address='" + getAddress() + "'" +
+            ", otherLocations='" + getOtherLocations() + "'" +
+            ", focalPointName='" + getFocalPointName() + "'" +
+            ", email='" + getEmail() + "'" +
+            ", mobilePhone='" + getMobilePhone() + "'" +
+            ", telephone='" + getTelephone() + "'" +
+            ", yearEstablishment=" + getYearEstablishment() +
+            ", totalSurfaceArea=" + getTotalSurfaceArea() +
+            ", numberPrograms=" + getNumberPrograms() +
+            ", numberFullTimeStudents=" + getNumberFullTimeStudents() +
+            ", numberPartTimeStudents=" + getNumberPartTimeStudents() +
+            ", ageGroups='" + getAgeGroups() + "'" +
             "}";
     }
 }

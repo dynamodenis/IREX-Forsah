@@ -12,8 +12,12 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
 import org.irex.forsah.IntegrationTest;
+import org.irex.forsah.domain.Governorate;
 import org.irex.forsah.domain.Institution;
+import org.irex.forsah.domain.Region;
+import org.irex.forsah.repository.GovernorateRepository;
 import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.repository.RegionRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,6 +47,45 @@ class InstitutionResourceIT {
     private static final String DEFAULT_COMMENT = "AAAAAAAAAA";
     private static final String UPDATED_COMMENT = "BBBBBBBBBB";
 
+    private static final String DEFAULT_LOGO = "AAAAAAAAAA";
+    private static final String UPDATED_LOGO = "BBBBBBBBBB";
+
+    private static final String DEFAULT_ADDRESS = "AAAAAAAAAA";
+    private static final String UPDATED_ADDRESS = "BBBBBBBBBB";
+
+    private static final String DEFAULT_OTHER_LOCATIONS = "AAAAAAAAAA";
+    private static final String UPDATED_OTHER_LOCATIONS = "BBBBBBBBBB";
+
+    private static final String DEFAULT_FOCAL_POINT_NAME = "AAAAAAAAAA";
+    private static final String UPDATED_FOCAL_POINT_NAME = "BBBBBBBBBB";
+
+    private static final String DEFAULT_EMAIL = "AAAAAAAAAA";
+    private static final String UPDATED_EMAIL = "BBBBBBBBBB";
+
+    private static final String DEFAULT_MOBILE_PHONE = "AAAAAAAAAA";
+    private static final String UPDATED_MOBILE_PHONE = "BBBBBBBBBB";
+
+    private static final String DEFAULT_TELEPHONE = "AAAAAAAAA";
+    private static final String UPDATED_TELEPHONE = "BBBBBBBBB";
+
+    private static final Integer DEFAULT_YEAR_ESTABLISHMENT = 1900;
+    private static final Integer UPDATED_YEAR_ESTABLISHMENT = 1901;
+
+    private static final Double DEFAULT_TOTAL_SURFACE_AREA = 1D;
+    private static final Double UPDATED_TOTAL_SURFACE_AREA = 2D;
+
+    private static final Integer DEFAULT_NUMBER_PROGRAMS = 1;
+    private static final Integer UPDATED_NUMBER_PROGRAMS = 2;
+
+    private static final Integer DEFAULT_NUMBER_FULL_TIME_STUDENTS = 1;
+    private static final Integer UPDATED_NUMBER_FULL_TIME_STUDENTS = 2;
+
+    private static final Integer DEFAULT_NUMBER_PART_TIME_STUDENTS = 1;
+    private static final Integer UPDATED_NUMBER_PART_TIME_STUDENTS = 2;
+
+    private static final String DEFAULT_AGE_GROUPS = "AAAAAAAAAA";
+    private static final String UPDATED_AGE_GROUPS = "BBBBBBBBBB";
+
     private static final String ENTITY_API_URL = "/api/institutions";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -51,6 +94,12 @@ class InstitutionResourceIT {
 
     @Autowired
     private InstitutionRepository institutionRepository;
+
+    @Autowired
+    private RegionRepository regionRepository;
+
+    @Autowired
+    private GovernorateRepository governorateRepository;
 
     @Mock
     private InstitutionRepository institutionRepositoryMock;
@@ -70,7 +119,29 @@ class InstitutionResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Institution createEntity(EntityManager em) {
-        Institution institution = new Institution().name(DEFAULT_NAME).comment(DEFAULT_COMMENT);
+        Region region = new Region().name("Region");
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+
+        Institution institution = new Institution()
+            .governorate(governorate)
+            .name(DEFAULT_NAME)
+            .comment(DEFAULT_COMMENT)
+            .logo(DEFAULT_LOGO)
+            .address(DEFAULT_ADDRESS)
+            .otherLocations(DEFAULT_OTHER_LOCATIONS)
+            .focalPointName(DEFAULT_FOCAL_POINT_NAME)
+            .email(DEFAULT_EMAIL)
+            .mobilePhone(DEFAULT_MOBILE_PHONE)
+            .telephone(DEFAULT_TELEPHONE)
+            .yearEstablishment(DEFAULT_YEAR_ESTABLISHMENT)
+            .totalSurfaceArea(DEFAULT_TOTAL_SURFACE_AREA)
+            .numberPrograms(DEFAULT_NUMBER_PROGRAMS)
+            .numberFullTimeStudents(DEFAULT_NUMBER_FULL_TIME_STUDENTS)
+            .numberPartTimeStudents(DEFAULT_NUMBER_PART_TIME_STUDENTS)
+            .ageGroups(DEFAULT_AGE_GROUPS);
         return institution;
     }
 
@@ -81,7 +152,29 @@ class InstitutionResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Institution createUpdatedEntity(EntityManager em) {
-        Institution institution = new Institution().name(UPDATED_NAME).comment(UPDATED_COMMENT);
+        Region region = new Region().name("Region");
+
+        Governorate governorate = new Governorate()
+        .name("Governorate")
+        .region(region);
+
+        Institution institution = new Institution()
+            .governorate(governorate)
+            .name(UPDATED_NAME)
+            .comment(UPDATED_COMMENT)
+            .logo(UPDATED_LOGO)
+            .address(UPDATED_ADDRESS)
+            .otherLocations(UPDATED_OTHER_LOCATIONS)
+            .focalPointName(UPDATED_FOCAL_POINT_NAME)
+            .email(UPDATED_EMAIL)
+            .mobilePhone(UPDATED_MOBILE_PHONE)
+            .telephone(UPDATED_TELEPHONE)
+            .yearEstablishment(UPDATED_YEAR_ESTABLISHMENT)
+            .totalSurfaceArea(UPDATED_TOTAL_SURFACE_AREA)
+            .numberPrograms(UPDATED_NUMBER_PROGRAMS)
+            .numberFullTimeStudents(UPDATED_NUMBER_FULL_TIME_STUDENTS)
+            .numberPartTimeStudents(UPDATED_NUMBER_PART_TIME_STUDENTS)
+            .ageGroups(UPDATED_AGE_GROUPS);
         return institution;
     }
 
@@ -105,6 +198,19 @@ class InstitutionResourceIT {
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
         assertThat(testInstitution.getName()).isEqualTo(DEFAULT_NAME);
         assertThat(testInstitution.getComment()).isEqualTo(DEFAULT_COMMENT);
+        assertThat(testInstitution.getLogo()).isEqualTo(DEFAULT_LOGO);
+        assertThat(testInstitution.getAddress()).isEqualTo(DEFAULT_ADDRESS);
+        assertThat(testInstitution.getOtherLocations()).isEqualTo(DEFAULT_OTHER_LOCATIONS);
+        assertThat(testInstitution.getFocalPointName()).isEqualTo(DEFAULT_FOCAL_POINT_NAME);
+        assertThat(testInstitution.getEmail()).isEqualTo(DEFAULT_EMAIL);
+        assertThat(testInstitution.getMobilePhone()).isEqualTo(DEFAULT_MOBILE_PHONE);
+        assertThat(testInstitution.getTelephone()).isEqualTo(DEFAULT_TELEPHONE);
+        assertThat(testInstitution.getYearEstablishment()).isEqualTo(DEFAULT_YEAR_ESTABLISHMENT);
+        assertThat(testInstitution.getTotalSurfaceArea()).isEqualTo(DEFAULT_TOTAL_SURFACE_AREA);
+        assertThat(testInstitution.getNumberPrograms()).isEqualTo(DEFAULT_NUMBER_PROGRAMS);
+        assertThat(testInstitution.getNumberFullTimeStudents()).isEqualTo(DEFAULT_NUMBER_FULL_TIME_STUDENTS);
+        assertThat(testInstitution.getNumberPartTimeStudents()).isEqualTo(DEFAULT_NUMBER_PART_TIME_STUDENTS);
+        assertThat(testInstitution.getAgeGroups()).isEqualTo(DEFAULT_AGE_GROUPS);
     }
 
     @Test
@@ -146,6 +252,16 @@ class InstitutionResourceIT {
     @Transactional
     void getAllInstitutions() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         // Get all the institutionList
@@ -155,7 +271,20 @@ class InstitutionResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(institution.getId().intValue())))
             .andExpect(jsonPath("$.[*].name").value(hasItem(DEFAULT_NAME)))
-            .andExpect(jsonPath("$.[*].comment").value(hasItem(DEFAULT_COMMENT)));
+            .andExpect(jsonPath("$.[*].comment").value(hasItem(DEFAULT_COMMENT)))
+            .andExpect(jsonPath("$.[*].logo").value(hasItem(DEFAULT_LOGO)))
+            .andExpect(jsonPath("$.[*].address").value(hasItem(DEFAULT_ADDRESS)))
+            .andExpect(jsonPath("$.[*].otherLocations").value(hasItem(DEFAULT_OTHER_LOCATIONS)))
+            .andExpect(jsonPath("$.[*].focalPointName").value(hasItem(DEFAULT_FOCAL_POINT_NAME)))
+            .andExpect(jsonPath("$.[*].email").value(hasItem(DEFAULT_EMAIL)))
+            .andExpect(jsonPath("$.[*].mobilePhone").value(hasItem(DEFAULT_MOBILE_PHONE)))
+            .andExpect(jsonPath("$.[*].telephone").value(hasItem(DEFAULT_TELEPHONE)))
+            .andExpect(jsonPath("$.[*].yearEstablishment").value(hasItem(DEFAULT_YEAR_ESTABLISHMENT)))
+            .andExpect(jsonPath("$.[*].totalSurfaceArea").value(hasItem(DEFAULT_TOTAL_SURFACE_AREA.doubleValue())))
+            .andExpect(jsonPath("$.[*].numberPrograms").value(hasItem(DEFAULT_NUMBER_PROGRAMS)))
+            .andExpect(jsonPath("$.[*].numberFullTimeStudents").value(hasItem(DEFAULT_NUMBER_FULL_TIME_STUDENTS)))
+            .andExpect(jsonPath("$.[*].numberPartTimeStudents").value(hasItem(DEFAULT_NUMBER_PART_TIME_STUDENTS)))
+            .andExpect(jsonPath("$.[*].ageGroups").value(hasItem(DEFAULT_AGE_GROUPS)));
     }
 
     @SuppressWarnings({ "unchecked" })
@@ -179,6 +308,16 @@ class InstitutionResourceIT {
     @Transactional
     void getInstitution() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         // Get the institution
@@ -188,7 +327,20 @@ class InstitutionResourceIT {
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(institution.getId().intValue()))
             .andExpect(jsonPath("$.name").value(DEFAULT_NAME))
-            .andExpect(jsonPath("$.comment").value(DEFAULT_COMMENT));
+            .andExpect(jsonPath("$.comment").value(DEFAULT_COMMENT))
+            .andExpect(jsonPath("$.logo").value(DEFAULT_LOGO))
+            .andExpect(jsonPath("$.address").value(DEFAULT_ADDRESS))
+            .andExpect(jsonPath("$.otherLocations").value(DEFAULT_OTHER_LOCATIONS))
+            .andExpect(jsonPath("$.focalPointName").value(DEFAULT_FOCAL_POINT_NAME))
+            .andExpect(jsonPath("$.email").value(DEFAULT_EMAIL))
+            .andExpect(jsonPath("$.mobilePhone").value(DEFAULT_MOBILE_PHONE))
+            .andExpect(jsonPath("$.telephone").value(DEFAULT_TELEPHONE))
+            .andExpect(jsonPath("$.yearEstablishment").value(DEFAULT_YEAR_ESTABLISHMENT))
+            .andExpect(jsonPath("$.totalSurfaceArea").value(DEFAULT_TOTAL_SURFACE_AREA.doubleValue()))
+            .andExpect(jsonPath("$.numberPrograms").value(DEFAULT_NUMBER_PROGRAMS))
+            .andExpect(jsonPath("$.numberFullTimeStudents").value(DEFAULT_NUMBER_FULL_TIME_STUDENTS))
+            .andExpect(jsonPath("$.numberPartTimeStudents").value(DEFAULT_NUMBER_PART_TIME_STUDENTS))
+            .andExpect(jsonPath("$.ageGroups").value(DEFAULT_AGE_GROUPS));
     }
 
     @Test
@@ -202,6 +354,16 @@ class InstitutionResourceIT {
     @Transactional
     void putExistingInstitution() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         int databaseSizeBeforeUpdate = institutionRepository.findAll().size();
@@ -210,7 +372,22 @@ class InstitutionResourceIT {
         Institution updatedInstitution = institutionRepository.findById(institution.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedInstitution are not directly saved in db
         em.detach(updatedInstitution);
-        updatedInstitution.name(UPDATED_NAME).comment(UPDATED_COMMENT);
+        updatedInstitution
+            .name(UPDATED_NAME)
+            .comment(UPDATED_COMMENT)
+            .logo(UPDATED_LOGO)
+            .address(UPDATED_ADDRESS)
+            .otherLocations(UPDATED_OTHER_LOCATIONS)
+            .focalPointName(UPDATED_FOCAL_POINT_NAME)
+            .email(UPDATED_EMAIL)
+            .mobilePhone(UPDATED_MOBILE_PHONE)
+            .telephone(UPDATED_TELEPHONE)
+            .yearEstablishment(UPDATED_YEAR_ESTABLISHMENT)
+            .totalSurfaceArea(UPDATED_TOTAL_SURFACE_AREA)
+            .numberPrograms(UPDATED_NUMBER_PROGRAMS)
+            .numberFullTimeStudents(UPDATED_NUMBER_FULL_TIME_STUDENTS)
+            .numberPartTimeStudents(UPDATED_NUMBER_PART_TIME_STUDENTS)
+            .ageGroups(UPDATED_AGE_GROUPS);
 
         restInstitutionMockMvc
             .perform(
@@ -226,6 +403,19 @@ class InstitutionResourceIT {
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
         assertThat(testInstitution.getName()).isEqualTo(UPDATED_NAME);
         assertThat(testInstitution.getComment()).isEqualTo(UPDATED_COMMENT);
+        assertThat(testInstitution.getLogo()).isEqualTo(UPDATED_LOGO);
+        assertThat(testInstitution.getAddress()).isEqualTo(UPDATED_ADDRESS);
+        assertThat(testInstitution.getOtherLocations()).isEqualTo(UPDATED_OTHER_LOCATIONS);
+        assertThat(testInstitution.getFocalPointName()).isEqualTo(UPDATED_FOCAL_POINT_NAME);
+        assertThat(testInstitution.getEmail()).isEqualTo(UPDATED_EMAIL);
+        assertThat(testInstitution.getMobilePhone()).isEqualTo(UPDATED_MOBILE_PHONE);
+        assertThat(testInstitution.getTelephone()).isEqualTo(UPDATED_TELEPHONE);
+        assertThat(testInstitution.getYearEstablishment()).isEqualTo(UPDATED_YEAR_ESTABLISHMENT);
+        assertThat(testInstitution.getTotalSurfaceArea()).isEqualTo(UPDATED_TOTAL_SURFACE_AREA);
+        assertThat(testInstitution.getNumberPrograms()).isEqualTo(UPDATED_NUMBER_PROGRAMS);
+        assertThat(testInstitution.getNumberFullTimeStudents()).isEqualTo(UPDATED_NUMBER_FULL_TIME_STUDENTS);
+        assertThat(testInstitution.getNumberPartTimeStudents()).isEqualTo(UPDATED_NUMBER_PART_TIME_STUDENTS);
+        assertThat(testInstitution.getAgeGroups()).isEqualTo(UPDATED_AGE_GROUPS);
     }
 
     @Test
@@ -288,6 +478,16 @@ class InstitutionResourceIT {
     @Transactional
     void partialUpdateInstitutionWithPatch() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         int databaseSizeBeforeUpdate = institutionRepository.findAll().size();
@@ -295,6 +495,14 @@ class InstitutionResourceIT {
         // Update the institution using partial update
         Institution partialUpdatedInstitution = new Institution();
         partialUpdatedInstitution.setId(institution.getId());
+
+        partialUpdatedInstitution
+            .address(UPDATED_ADDRESS)
+            .otherLocations(UPDATED_OTHER_LOCATIONS)
+            .focalPointName(UPDATED_FOCAL_POINT_NAME)
+            .totalSurfaceArea(UPDATED_TOTAL_SURFACE_AREA)
+            .numberFullTimeStudents(UPDATED_NUMBER_FULL_TIME_STUDENTS)
+            .ageGroups(UPDATED_AGE_GROUPS);
 
         restInstitutionMockMvc
             .perform(
@@ -310,12 +518,35 @@ class InstitutionResourceIT {
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
         assertThat(testInstitution.getName()).isEqualTo(DEFAULT_NAME);
         assertThat(testInstitution.getComment()).isEqualTo(DEFAULT_COMMENT);
+        assertThat(testInstitution.getLogo()).isEqualTo(DEFAULT_LOGO);
+        assertThat(testInstitution.getAddress()).isEqualTo(UPDATED_ADDRESS);
+        assertThat(testInstitution.getOtherLocations()).isEqualTo(UPDATED_OTHER_LOCATIONS);
+        assertThat(testInstitution.getFocalPointName()).isEqualTo(UPDATED_FOCAL_POINT_NAME);
+        assertThat(testInstitution.getEmail()).isEqualTo(DEFAULT_EMAIL);
+        assertThat(testInstitution.getMobilePhone()).isEqualTo(DEFAULT_MOBILE_PHONE);
+        assertThat(testInstitution.getTelephone()).isEqualTo(DEFAULT_TELEPHONE);
+        assertThat(testInstitution.getYearEstablishment()).isEqualTo(DEFAULT_YEAR_ESTABLISHMENT);
+        assertThat(testInstitution.getTotalSurfaceArea()).isEqualTo(UPDATED_TOTAL_SURFACE_AREA);
+        assertThat(testInstitution.getNumberPrograms()).isEqualTo(DEFAULT_NUMBER_PROGRAMS);
+        assertThat(testInstitution.getNumberFullTimeStudents()).isEqualTo(UPDATED_NUMBER_FULL_TIME_STUDENTS);
+        assertThat(testInstitution.getNumberPartTimeStudents()).isEqualTo(DEFAULT_NUMBER_PART_TIME_STUDENTS);
+        assertThat(testInstitution.getAgeGroups()).isEqualTo(UPDATED_AGE_GROUPS);
     }
 
     @Test
     @Transactional
     void fullUpdateInstitutionWithPatch() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         int databaseSizeBeforeUpdate = institutionRepository.findAll().size();
@@ -324,7 +555,22 @@ class InstitutionResourceIT {
         Institution partialUpdatedInstitution = new Institution();
         partialUpdatedInstitution.setId(institution.getId());
 
-        partialUpdatedInstitution.name(UPDATED_NAME).comment(UPDATED_COMMENT);
+        partialUpdatedInstitution
+            .name(UPDATED_NAME)
+            .comment(UPDATED_COMMENT)
+            .logo(UPDATED_LOGO)
+            .address(UPDATED_ADDRESS)
+            .otherLocations(UPDATED_OTHER_LOCATIONS)
+            .focalPointName(UPDATED_FOCAL_POINT_NAME)
+            .email(UPDATED_EMAIL)
+            .mobilePhone(UPDATED_MOBILE_PHONE)
+            .telephone(UPDATED_TELEPHONE)
+            .yearEstablishment(UPDATED_YEAR_ESTABLISHMENT)
+            .totalSurfaceArea(UPDATED_TOTAL_SURFACE_AREA)
+            .numberPrograms(UPDATED_NUMBER_PROGRAMS)
+            .numberFullTimeStudents(UPDATED_NUMBER_FULL_TIME_STUDENTS)
+            .numberPartTimeStudents(UPDATED_NUMBER_PART_TIME_STUDENTS)
+            .ageGroups(UPDATED_AGE_GROUPS);
 
         restInstitutionMockMvc
             .perform(
@@ -340,6 +586,19 @@ class InstitutionResourceIT {
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
         assertThat(testInstitution.getName()).isEqualTo(UPDATED_NAME);
         assertThat(testInstitution.getComment()).isEqualTo(UPDATED_COMMENT);
+        assertThat(testInstitution.getLogo()).isEqualTo(UPDATED_LOGO);
+        assertThat(testInstitution.getAddress()).isEqualTo(UPDATED_ADDRESS);
+        assertThat(testInstitution.getOtherLocations()).isEqualTo(UPDATED_OTHER_LOCATIONS);
+        assertThat(testInstitution.getFocalPointName()).isEqualTo(UPDATED_FOCAL_POINT_NAME);
+        assertThat(testInstitution.getEmail()).isEqualTo(UPDATED_EMAIL);
+        assertThat(testInstitution.getMobilePhone()).isEqualTo(UPDATED_MOBILE_PHONE);
+        assertThat(testInstitution.getTelephone()).isEqualTo(UPDATED_TELEPHONE);
+        assertThat(testInstitution.getYearEstablishment()).isEqualTo(UPDATED_YEAR_ESTABLISHMENT);
+        assertThat(testInstitution.getTotalSurfaceArea()).isEqualTo(UPDATED_TOTAL_SURFACE_AREA);
+        assertThat(testInstitution.getNumberPrograms()).isEqualTo(UPDATED_NUMBER_PROGRAMS);
+        assertThat(testInstitution.getNumberFullTimeStudents()).isEqualTo(UPDATED_NUMBER_FULL_TIME_STUDENTS);
+        assertThat(testInstitution.getNumberPartTimeStudents()).isEqualTo(UPDATED_NUMBER_PART_TIME_STUDENTS);
+        assertThat(testInstitution.getAgeGroups()).isEqualTo(UPDATED_AGE_GROUPS);
     }
 
     @Test
@@ -404,6 +663,16 @@ class InstitutionResourceIT {
     @Transactional
     void deleteInstitution() throws Exception {
         // Initialize the database
+        Region region = new Region().name("Region");
+        regionRepository.saveAndFlush(region);
+
+        Governorate governorate = new Governorate()
+            .name("Governorate")
+            .region(region);
+        governorateRepository.saveAndFlush(governorate);
+
+        institution.setRegion(region);
+        institution.setGovernorate(governorate);
         institutionRepository.saveAndFlush(institution);
 
         int databaseSizeBeforeDelete = institutionRepository.findAll().size();

@@ -6,6 +6,7 @@ import org.irex.forsah.domain.Institution;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -29,4 +30,10 @@ public interface InstitutionRepository extends InstitutionRepositoryWithBagRelat
     }
     
     Optional<Institution> findByName(String name);
+
+    @Query("SELECT ins " +
+        "FROM Institution ins " +
+        "INNER JOIN ins.users ru " +
+        "WHERE ru.id = :userId")
+    List<Institution> findByUser(@Param("userId") Long userId);
 }
