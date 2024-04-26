@@ -96,7 +96,7 @@ export const UsersHome = () => {
         </Col>
 
         <Col md="9" className="user-content">
-          <h1>Welcome</h1>
+          <h1><Translate contentKey="home.greeting"/></h1>
 
 
           {isAuthenticated && account && (
