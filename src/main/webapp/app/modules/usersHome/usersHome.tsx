@@ -55,7 +55,7 @@ export const UsersHome = () => {
       <Row>
         {/* Sidebar */}
         <Col md="3" className="sidebar">
-          <div className="menu-label">Platform Menu</div>
+          <div className="menu-label"><Translate contentKey="global.menu.platformmenu"/></div>
           <Nav vertical>
             <NavItem className="active">
               <NavLink href="#"><span className="icon home-icon"/>
