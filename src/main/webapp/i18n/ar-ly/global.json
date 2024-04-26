@@ -6,6 +6,11 @@
       "home": "الصفحة الرئيسية",
       "usersHome": "رئيسي",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
+      "datavisualization": "تصوّر البيانات",
+      "datacollection": "جمع البيانات",
+      "usermanagement": "إدارة المستخدمين",
+      "institutionmanagement": "إدارة المؤسسات",
+      "formmanagement": "إدارة النماذج",
       "entities": {
         "main": "الكيانات",
         "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)",

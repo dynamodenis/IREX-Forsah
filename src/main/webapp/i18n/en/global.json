@@ -5,6 +5,11 @@
     "menu": {
       "home": "Home",
       "usersHome": "Main",
+      "datavisualization": "Data Visualization",
+      "datacollection": "Data Collection",
+      "usermanagement": "User Management",
+      "institutionmanagement": "Insitution Management",
+      "formmanagement": "Form Management",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
       "entities": {
         "main": "Entities",
