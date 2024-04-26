@@ -604,8 +604,9 @@ public class SurveyService {
         if (userOptional.isPresent()) {
             User user = userOptional.orElseThrow(() -> new RuntimeException("User not found"));
             List<UserSurveyProjection> projections = null;
-            if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.ADMIN))) {
-                projections = surveyRepository.findSurveysToDoByUser(user.getId());
+            if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.ADMIN)
+                || a.getName().equals(AuthoritiesConstants.IREX_ADMIN))) {
+                projections = surveyRepository.findAllSurveys();
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.USER))) {
                 projections = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_USER))) {
@@ -614,10 +615,7 @@ public class SurveyService {
                 projections = surveyRepository.findSurveysToDoByUser(user.getId());
             } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.IREX_USER))) {
                 projections = surveyRepository.findSurveysToDoByUser(user.getId());
-            } else if (user.getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.IREX_ADMIN))) {
-                projections = surveyRepository.findSurveysByInstitutions(user.getInstitutions().stream().toList());
             }
-
             assert projections != null;
             for (UserSurveyProjection projection : projections) {
                 UserSurveyDTO dto = new UserSurveyDTO();
