@@ -93,7 +93,9 @@ public class InstitutionResource {
         if (!institutionRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
-
+        if (institution.getGovernorate().getId() == null) {
+            institution.setGovernorate(null);
+        }
         Institution result = institutionRepository.save(institution);
         return ResponseEntity
             .ok()
