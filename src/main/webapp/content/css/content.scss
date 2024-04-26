@@ -93,13 +93,69 @@ h1 {
   }
 }
 
+// Homepage banner
+
+
 // User homepage
 .user-home{
+  padding-left: 0;
   .lead{
     background-color: $bg-secondary;
     color: $darkest-green;
     display: inline-block;
     font-size: 1.1rem;
+  }
+  .banner{
+    margin-top: $base-unit * 3;
+    p{
+      padding-top: $base-unit * 2;
+    }
+  }
+  // User home sidebar menu
+  .sidebar{
+    background-color: $bg-grey;
+    border-right: 1px solid $border-grey;
+    font-family: $body-font;
+    font-weight: 700;
+    height: 100vh;
+    padding-left: 0;
+    padding-right: 0;
+    .menu-label{
+      color: #8d8d8d;
+      font-size: 0.8rem;
+      border-bottom: 1px solid $border-grey;
+      padding: 20px;
+    }
+    a{
+      color: $dark-green;
+    }
+    .nav-item{
+      border-bottom: 1px solid $border-grey;
+      padding-bottom: $base-unit;
+      padding-left: $base-unit;
+      padding-top: $base-unit;
+      img{
+        display: block;
+        float: left;
+        margin-top: 2px;
+        margin-right: 5px;
+        height: $base-unit * 2;
+        width: $base-unit * 2;
+      }
+      &:hover,
+      &.active{
+        background-color: $dark-green;
+        a{
+          color: $white;
+        }
+        img{
+          filter: invert(100%) brightness(20);
+        }
+      }
+    }
+  }
+  .user-content{
+    padding: $base-unit * 3;
   }
 }
 .role-label{
@@ -138,6 +194,7 @@ h1 {
     }
   }
 }
+
 
 // Reusable styles
 .no-padding {
