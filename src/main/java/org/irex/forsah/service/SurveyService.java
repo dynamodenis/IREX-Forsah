@@ -407,7 +407,7 @@ public class SurveyService {
      * @param pIdCodeSurvey
      * @return String with the public link of the survey, or an empty string if the public link is not found.
      */
-    @SuppressWarnings({"unchecked", "rawtypes"})
+    @SuppressWarnings({"unchecked"})
     private KoboSurveyPublicDataDTO processSurveyDeploymentJson(Map<String, Object> pJson, String pIdCodeSurvey) {
         KoboSurveyPublicDataDTO surveyPublicData = new KoboSurveyPublicDataDTO();
 
@@ -417,8 +417,8 @@ public class SurveyService {
             if (asset.containsKey("deployment__links")) {
                 Map<String, Object> deploymentLinks = (Map<String, Object>) asset.get("deployment__links");
 
-                if (deploymentLinks.containsKey("url")) {
-                    surveyPublicData.setLink((String) deploymentLinks.get("url"));
+                if (deploymentLinks.containsKey("offline_url")) {
+                    surveyPublicData.setLink((String) deploymentLinks.get("offline_url"));
                     surveyPublicData.setName((String) asset.get("name"));
                 }
             }
