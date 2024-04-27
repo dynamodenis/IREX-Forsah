@@ -11,4 +11,6 @@ public interface InstitutionRepositoryWithBagRelationships {
     List<Institution> fetchBagRelationships(List<Institution> institutions);
 
     Page<Institution> fetchBagRelationships(Page<Institution> institutions);
+
+ //   List<Institution> findAllWithEagerRelationshipsByUSer(String username);
 }

@@ -73,7 +73,7 @@ public class SecurityConfiguration {
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/users/validate-kobo-user")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/admin/users")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/admin/users/resend-activation-email/**")).permitAll()
-                    .requestMatchers(mvc.pattern("/api/admin/**")).hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers(mvc.pattern("/api/admin/**")).hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.IREX_ADMIN)
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/surveys/sync-all")).hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/surveys/usersSurveys/")).permitAll()
                     .requestMatchers(mvc.pattern("/api/**")).authenticated()
@@ -82,7 +82,7 @@ public class SecurityConfiguration {
                     .requestMatchers(mvc.pattern("/management/health/**")).permitAll()
                     .requestMatchers(mvc.pattern("/management/info")).permitAll()
                     .requestMatchers(mvc.pattern("/management/prometheus")).permitAll()
-                    .requestMatchers(mvc.pattern("/management/**")).hasAuthority(AuthoritiesConstants.ADMIN)
+                    .requestMatchers(mvc.pattern("/management/**")).hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.IREX_ADMIN)
             )
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .exceptionHandling(exceptions ->

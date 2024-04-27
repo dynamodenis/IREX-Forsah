@@ -52,8 +52,7 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
         "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
-        "INNER JOIN Survey s ON std.survey.id = s.id " +
-        "WHERE ins IN :institutionIds")
-    List<UserSurveyProjection> findSurveysByInstitutions(@Param("institutionIds") List<Institution> institutionIds);
+        "INNER JOIN Survey s ON std.survey.id = s.id ")
+    List<UserSurveyProjection> findAllSurveys();
 
 }
