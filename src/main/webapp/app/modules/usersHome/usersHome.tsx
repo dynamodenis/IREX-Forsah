@@ -77,7 +77,7 @@ export const UsersHome = () => {
               <img src="/content/images/icons/user-management-icon.svg" alt="user icon" />
               <Translate contentKey="global.menu.usermanagement"/></NavLink>
             </NavItem>
-            <NavItem>
+              <NavItem>
               <NavLink href="#">
               <img src="/content/images/icons/institution-icon.svg" alt="institution icon" />
               <Translate contentKey="global.menu.institutionmanagement"/></NavLink>

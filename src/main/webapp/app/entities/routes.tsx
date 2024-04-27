@@ -15,19 +15,19 @@ export default () => {
       <ErrorBoundaryRoutes>
         {/* prettier-ignore */}
         <Route path="survey/*" element={
-            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]}>
+            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
               <Survey />
             </PrivateRoute>
-          } 
+          }
         />
 
         <Route path="institution/*" element={
             <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
               <Institution />
             </PrivateRoute>
-          } 
+          }
         />
-        
+
         {/* <Route path="question/*" element={<Question />} />
         <Route path="reply/*" element={<Reply />} />
         <Route path="reply-details/*" element={<ReplyDetails />} />
