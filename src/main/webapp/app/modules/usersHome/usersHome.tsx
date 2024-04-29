@@ -13,6 +13,8 @@ import Welcome from "app/modules/usersHome/welcome";
 import UserManagement from "app/modules/administration/user-management";
 import Institutions from  "app/entities/institution/institution";
 import Surveys from "app/entities/survey/survey";
+import Password from "app/modules/account/password/password";
+import Settings from "app/modules/account/settings/settings";
 
 export const UsersHome = () => {
   const [currentRoute, setCurrentRoute] = useState('/');
@@ -23,9 +25,11 @@ export const UsersHome = () => {
   const loginError = useAppSelector(state => state.authentication.loginError);
   const account = useAppSelector(state => state.authentication.account);
 
-  const [isOpen, setIsOpen] = useState(false);
+  const [isOpenInstitutions, setIsOpenInstitutions] = useState(false);
+  const [isOpenSettings, setIsOpenSettings] = useState(false);
 
-  const toggleInstitutions = () => setIsOpen(!isOpen);
+  const toggleInstitutions = () => setIsOpenInstitutions(!isOpenInstitutions);
+  const toggleSettings = () => setIsOpenSettings(!isOpenSettings);
 
   const navigate = (route: React.SetStateAction<string>) => {
     setCurrentRoute(route);
@@ -78,22 +82,21 @@ export const UsersHome = () => {
             </NavItem>
             }
             {isTVETAdmin || isAdmin &&
-
               <NavItem>
                 <NavLink href="#" onClick={toggleInstitutions}>
                   <img src="/content/images/icons/institution-icon.svg" alt="institution icon" />
                   <Translate contentKey="global.menu.institutionmanagement"/>
                 </NavLink>
-                <Collapse isOpen={isOpen}>
+                <Collapse isOpen={isOpenInstitutions}>
                   <Nav vertical>
                     <NavItem>
                       <NavLink href="#" onClick={() => navigate('/institutions')} >
-                        Institutions
+                        <Translate contentKey="global.menu.entities.institution"/>
                       </NavLink>
                     </NavItem>
                     <NavItem>
                       <NavLink href="#" onClick={() => navigate('/surveys')} >
-                        Surveys
+                        <Translate contentKey="global.menu.entities.survey"/>
                       </NavLink>
                     </NavItem>
                   </Nav>
@@ -108,9 +111,23 @@ export const UsersHome = () => {
             </NavItem>
             }
             <NavItem>
-              <NavLink href="#">
+              <NavLink href="#" onClick={toggleSettings}>
               <img src="/content/images/icons/settings-icon.svg" alt="settings icon" />
               <Translate contentKey="global.menu.account.settings"/></NavLink>
+              <Collapse isOpen={isOpenSettings}>
+                <Nav vertical>
+                  <NavItem>
+                    <NavLink href="#" onClick={() => navigate('/account')} >
+                      <Translate contentKey="global.menu.account.main"/>
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink href="#" onClick={() => navigate('/password')} >
+                      <Translate contentKey="global.menu.account.password">Password</Translate>
+                    </NavLink>
+                  </NavItem>
+                </Nav>
+              </Collapse>
             </NavItem>
           </Nav>
         </Col>
@@ -124,6 +141,8 @@ export const UsersHome = () => {
               {currentRoute === '/user-management' && <UserManagement />}
               {currentRoute === '/institutions' && <Institutions />}
               {currentRoute === '/surveys' && <Surveys />}
+              {currentRoute === '/account' && <Settings />}
+              {currentRoute === '/password' && <Password />}
              </div>
             )}
           </Col>

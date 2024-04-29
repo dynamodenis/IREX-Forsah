@@ -49,8 +49,6 @@ const Header = (props: IHeaderProps) => {
           <Nav id="header-tabs" className="ms-auto" navbar>
             <Home />
             <UsersHome />
-            {props.isAuthenticated && (props.isAdmin || props.isIrexAdmin || props.isTvetAdmin) && <EntitiesMenu />}
-            {props.isAuthenticated && (props.isAdmin || props.isIrexAdmin) && <AdminMenu showOpenAPI={props.isOpenAPIEnabled} />}
             <LocaleMenu currentLocale={props.currentLocale} onClick={handleLocaleChange} />
             <AccountMenu isAuthenticated={props.isAuthenticated} />
           </Nav>
