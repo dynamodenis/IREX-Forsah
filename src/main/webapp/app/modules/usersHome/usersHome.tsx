@@ -15,6 +15,7 @@ import Institutions from  "app/entities/institution/institution";
 import Surveys from "app/entities/survey/survey";
 import Password from "app/modules/account/password/password";
 import Settings from "app/modules/account/settings/settings";
+import Logout from "app/modules/login/logout";
 
 export const UsersHome = () => {
   const [currentRoute, setCurrentRoute] = useState('/');
@@ -126,6 +127,11 @@ export const UsersHome = () => {
                       <Translate contentKey="global.menu.account.password">Password</Translate>
                     </NavLink>
                   </NavItem>
+                  <NavItem>
+                    <NavLink href="logout" onClick={() => navigate('/logout')} >
+                      <Translate contentKey="global.menu.account.logout">Password</Translate>
+                    </NavLink>
+                  </NavItem>
                 </Nav>
               </Collapse>
             </NavItem>
@@ -143,6 +149,7 @@ export const UsersHome = () => {
               {currentRoute === '/surveys' && <Surveys />}
               {currentRoute === '/account' && <Settings />}
               {currentRoute === '/password' && <Password />}
+              {currentRoute === '/logout' && <Logout />}
              </div>
             )}
           </Col>
