@@ -126,7 +126,7 @@ const Visualization = () => {
     ]
   };
 
-  return <ReactECharts option={options} />
+  return <ReactECharts option={options} style={{ height: '500px', width: '900px' }} />
 
 };
 

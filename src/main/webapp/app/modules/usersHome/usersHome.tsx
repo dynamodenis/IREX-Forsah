@@ -8,6 +8,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
 import { Container, Row, Col, Alert, Nav, NavItem, NavLink, Collapse } from 'reactstrap';
 import {AUTHORITIES} from "app/config/constants";
 import Visualizations from "app/modules/usersHome/visualizations";
+import Validation from "app/modules/usersHome/validation";
 import DataCollection from "app/modules/usersHome/data-visualization";
 import Welcome from "app/modules/usersHome/welcome";
 import UserManagement from "app/modules/administration/user-management";
@@ -65,16 +66,25 @@ export const UsersHome = () => {
               <img src="/content/images/icons/home-icon.svg" alt="home icon" />
               <Translate contentKey="global.menu.home"/></NavLink>
             </NavItem>
+            {isUser &&
+            <NavItem>
+              <NavLink href="#" onClick={() => navigate('/data-collection')}><span className="icon dc-icon"/>
+                <img src="/content/images/icons/data-collection-icon.svg" alt="data collection icon" />
+                <Translate contentKey="global.menu.datacollection"/></NavLink>
+            </NavItem>
+            }
             <NavItem>
               <NavLink href="#" onClick={() => navigate('/visualizations')}><span className="icon dv-icon"/>
               <img src="/content/images/icons/data-viz-icon.svg" alt="data visualization icon" />
               <Translate contentKey="global.menu.datavisualization"/></NavLink>
             </NavItem>
+            {isTVETAdmin || isAdmin &&
             <NavItem>
-              <NavLink href="#" onClick={() => navigate('/data-collection')}><span className="icon dc-icon"/>
-              <img src="/content/images/icons/data-collection-icon.svg" alt="data collection icon" />
-              <Translate contentKey="global.menu.datacollection"/></NavLink>
+              <NavLink href="#" onClick={() => navigate('/validation')}><span className="icon dv-icon"/>
+                <img src="/content/images/icons/data-viz-icon.svg" alt="data visualization icon" />
+                <Translate contentKey="global.menu.datavalidation"/></NavLink>
             </NavItem>
+            }
             {isAdmin &&
             <NavItem>
               <NavLink href="#" onClick={() => navigate('/user-management')}><span className="icon dc-icon"/>
@@ -143,6 +153,7 @@ export const UsersHome = () => {
             <div>
               {currentRoute === '/' && <Welcome />}
               {currentRoute === '/visualizations' && <Visualizations />}
+              {currentRoute === '/validation' && <Validation />}
               {currentRoute === '/data-collection' && <DataCollection />}
               {currentRoute === '/user-management' && <UserManagement />}
               {currentRoute === '/institutions' && <Institutions />}
