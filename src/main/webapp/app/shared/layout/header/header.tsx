@@ -50,7 +50,6 @@ const Header = (props: IHeaderProps) => {
             <Home />
             <UsersHome />
             <LocaleMenu currentLocale={props.currentLocale} onClick={handleLocaleChange} />
-            <AccountMenu isAuthenticated={props.isAuthenticated} />
           </Nav>
         </Collapse>
       </Navbar>
