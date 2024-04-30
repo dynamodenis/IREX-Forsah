@@ -66,10 +66,11 @@ export const partialUpdateEntity = createAsyncThunk(
 
 export const deleteEntity = createAsyncThunk(
   'institution/delete_entity',
-  async (id: string | number, thunkAPI) => {
+  async ({ id, login }: { id: string | number; login: string }, thunkAPI) => {
     const requestUrl = `${apiUrl}/${id}`;
     const result = await axios.delete<IInstitution>(requestUrl);
-    thunkAPI.dispatch(getEntities(userLogin));
+    debugger;
+    thunkAPI.dispatch(getEntities(login));
     return result;
   },
   { serializeError: serializeAxiosError },

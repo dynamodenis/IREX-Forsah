@@ -19,7 +19,7 @@ import { AUTHORITIES } from 'app/config/constants';
 const InstitutionRoutesForIrexAdmin = () => (
   <ErrorBoundaryRoutes>
     <Route index element={<Institution isIrexAdmin={true} />} />
-    <Route path="new" element={<InstitutionUpdate />} />
+    <Route path="new" element={<InstitutionUpdate isIrexAdmin={true} />} />
     <Route path=":id">
       <Route index element={<InstitutionDetail isIrexAdmin={true} />} />
       <Route path="edit" element={<InstitutionUpdate isIrexAdmin={true} />} />
@@ -37,7 +37,7 @@ const InstitutionRoutesForIrexAdmin = () => (
 const InstitutionRoutesForTvetAdmin = () => (
   <ErrorBoundaryRoutes>
     <Route index element={<Institution isIrexAdmin={false} />} />
-    <Route path="new" element={<InstitutionUpdate />} />
+    <Route path="new" element={<InstitutionUpdate isIrexAdmin={false} />} />
     <Route path=":id">
       <Route index element={<InstitutionDetail isIrexAdmin={false} />} />
       <Route path="edit" element={<InstitutionUpdate isIrexAdmin={false} />} />

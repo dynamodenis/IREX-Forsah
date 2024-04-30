@@ -15,14 +15,20 @@ export const InstitutionDeleteDialog = () => {
   const { id } = useParams<'id'>();
 
   const [loadModal, setLoadModal] = useState(false);
-
-  useEffect(() => {
-    dispatch(getEntity(id));
-    setLoadModal(true);
-  }, []);
-
   const institutionEntity = useAppSelector(state => state.institution.entity);
   const updateSuccess = useAppSelector(state => state.institution.updateSuccess);
+  const account = useAppSelector(state => state.authentication.account);
+
+  useEffect(() => {
+    init();
+  }, [account]);
+
+  const init = () => {
+    dispatch(getEntity(id));
+    setLoadModal(true);
+  };
+
+  
 
   const handleClose = () => {
     navigate('/institution');
@@ -36,7 +42,7 @@ export const InstitutionDeleteDialog = () => {
   }, [updateSuccess]);
 
   const confirmDelete = () => {
-    dispatch(deleteEntity(institutionEntity.id));
+    dispatch(deleteEntity({ id: institutionEntity.id, login: account.login }));
   };
 
   return (
