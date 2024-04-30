@@ -50,7 +50,8 @@ const Header = (props: IHeaderProps) => {
             <Home />
             <UsersHome />
             {props.isAuthenticated && (props.isAdmin || props.isIrexAdmin || props.isTvetAdmin) && <EntitiesMenu />}
-            {props.isAuthenticated && props.isAdmin && <AdminMenu showOpenAPI={props.isOpenAPIEnabled} />}
+            {/* {props.isAuthenticated && props.isAdmin && <AdminMenu showOpenAPI={props.isOpenAPIEnabled} />} */}
+            <AdminMenu showOpenAPI={props.isOpenAPIEnabled} /> {/*TODO: Delete this option, beacause was made to check TVET functionalities.*/}
             <LocaleMenu currentLocale={props.currentLocale} onClick={handleLocaleChange} />
             <AccountMenu isAuthenticated={props.isAuthenticated} />
           </Nav>

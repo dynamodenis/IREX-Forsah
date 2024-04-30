@@ -52,7 +52,8 @@ const AppRoutes = () => {
         <Route
           path="admin/*"
           element={
-            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN]}>
+            // TODO: DELETE THIS CHANGE. IT WAS MADE TO CHECK TVET FUNCTIONALITIES
+            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
               <Admin />
             </PrivateRoute>
           }
