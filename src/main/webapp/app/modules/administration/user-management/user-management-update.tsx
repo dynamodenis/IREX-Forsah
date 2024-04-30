@@ -5,16 +5,21 @@ import { Translate, translate, ValidatedField, ValidatedForm, isEmail } from 're
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { locales, languages } from 'app/config/translation';
-import { getUser, getRoles, updateUser, createUser, reset } from './user-management.reducer';
+import { getUser, getRoles, updateUser, createUser, reset, resetPassword } from './user-management.reducer';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
+import { AUTHORITIES } from 'app/config/constants';
 
 export const UserManagementUpdate = () => {
   const dispatch = useAppDispatch();
 
   const navigate = useNavigate();
 
+  const [isTvetAdmin, setIsTvetAdmin] = useState(false);
+
   const { login } = useParams<'login'>();
   const isNew = login === undefined;
+
+  const account = useAppSelector(state => state.authentication.account);
 
   useEffect(() => {
     if (isNew) {
@@ -28,12 +33,27 @@ export const UserManagementUpdate = () => {
     };
   }, [login]);
 
+
+  useEffect(() => {
+    if (account && account.login) {
+      account.authorities.forEach(authority => {
+        if (authority === AUTHORITIES.TVET_ADMIN) {
+          setIsTvetAdmin(true);
+        }
+      });
+    }
+  }, [account]);
+
   const handleClose = () => {
     navigate('/admin/user-management');
   };
 
   const saveUser = values => {
-    if (isNew) {
+    if (isTvetAdmin) {
+      values.authorities = [AUTHORITIES.TVET_USER];
+    }
+
+    if (isNew) {      
       dispatch(createUser(values));
     } else {
       dispatch(updateUser(values));
@@ -46,6 +66,15 @@ export const UserManagementUpdate = () => {
   const loading = useAppSelector(state => state.userManagement.loading);
   const updating = useAppSelector(state => state.userManagement.updating);
   const authorities = useAppSelector(state => state.userManagement.authorities);
+
+  const resetUserPassword = (pEmail: string) => {
+    debugger;
+    if (isNew == false) {
+      dispatch(resetPassword(pEmail));
+      handleClose();
+    }    
+  }
+  
 
   return (
     <div>
@@ -162,26 +191,49 @@ export const UserManagementUpdate = () => {
                   </option>
                 ))}
               </ValidatedField>
-              <ValidatedField type="select" name="authorities" multiple label={translate('userManagement.profiles')}>
-                {authorities.map(role => (
-                  <option value={role} key={role}>
-                    {role}
-                  </option>
-                ))}
-              </ValidatedField>
-              <Button tag={Link} to="/admin/user-management" replace color="info">
-                <FontAwesomeIcon icon="arrow-left" />
-                &nbsp;
-                <span className="d-none d-md-inline">
-                  <Translate contentKey="entity.action.back">Back</Translate>
-                </span>
-              </Button>
-              &nbsp;
-              <Button color="primary" type="submit" disabled={isInvalid || updating}>
-                <FontAwesomeIcon icon="save" />
-                &nbsp;
-                <Translate contentKey="entity.action.save">Save</Translate>
-              </Button>
+
+              {
+                isTvetAdmin == false &&
+                <ValidatedField type="select" name="authorities" multiple label={translate('userManagement.profiles')}>
+                  {authorities.map(role => (
+                    <option value={role} key={role}>
+                      {role}
+                    </option>
+                  ))}
+                </ValidatedField>
+              }
+              
+              <Row>
+                <Col>
+                  <Button tag={Link} to="/admin/user-management" replace color="info">
+                    <FontAwesomeIcon icon="arrow-left" />
+                    &nbsp;
+                    <span className="d-none d-md-inline">
+                      <Translate contentKey="entity.action.back">Back</Translate>
+                    </span>
+                  </Button>
+                  &nbsp;
+                  
+                  <Button color="primary" type="submit" disabled={isInvalid || updating}>
+                    <FontAwesomeIcon icon="save" />
+                    &nbsp;
+                    <Translate contentKey="entity.action.save">Save</Translate>
+                  </Button>
+                </Col>
+
+                <Col className="d-flex justify-content-end">                  
+                  <Button onClick={() => resetUserPassword(user.email)} replace color="secondary">
+                    <FontAwesomeIcon icon="sync" />
+                    &nbsp;
+                    <span className="d-none d-md-inline">
+                      <Translate contentKey="userManagement.resetPassword">Reset Password</Translate>
+                    </span>
+                  </Button>
+                </Col>
+              </Row>
+              
+              
+              
             </ValidatedForm>
           )}
         </Col>

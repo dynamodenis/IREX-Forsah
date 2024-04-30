@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+
 
 
 /**
@@ -42,7 +44,7 @@ public class InstitutionService {
         if (userOptional.isPresent()) {
             User user = userOptional.orElseThrow(() -> new RuntimeException("User not found"));
 
-            java.util.Set<Authority> authorities = user.getAuthorities();
+            Set<Authority> authorities = user.getAuthorities();
             for (Authority authority : authorities) {
                 if (authority.getName().equals(AuthoritiesConstants.ADMIN)) {
                     isAdmin = true;

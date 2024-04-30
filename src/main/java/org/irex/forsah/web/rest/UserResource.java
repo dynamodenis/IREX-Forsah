@@ -1,5 +1,6 @@
 package org.irex.forsah.web.rest;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Pattern;
 
@@ -9,6 +10,7 @@ import java.util.*;
 
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 import org.irex.forsah.config.Constants;
+import org.irex.forsah.domain.Authority;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
@@ -21,6 +23,7 @@ import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.irex.forsah.web.rest.errors.EmailAlreadyUsedException;
 import org.irex.forsah.web.rest.errors.LoginAlreadyUsedException;
+import org.irex.forsah.web.rest.errors.UnauthorizedAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -113,9 +116,19 @@ public class UserResource {
      * @throws BadRequestAlertException {@code 400 (Bad Request)} if the login or email is already in use.
      */
     @PostMapping("/users")
-    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
-    public ResponseEntity<User> createUser(@Valid @RequestBody AdminUserDTO pUserDTO) throws URISyntaxException {
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ADMIN + "', '" + AuthoritiesConstants.IREX_ADMIN + "', '" + AuthoritiesConstants.TVET_ADMIN + "')")
+    public ResponseEntity<User> createUser(@Valid @RequestBody AdminUserDTO pUserDTO, HttpServletRequest request) throws URISyntaxException {
         log.debug("REST request to save User : {}", pUserDTO);
+
+        List<String> requestUserRoles = AuthenticateController.getCurrentUserRoles();
+        if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
+            if (pUserDTO.getAuthorities() != null && pUserDTO.getAuthorities().size() > 0) {
+                if (pUserDTO.getAuthorities().contains(AuthoritiesConstants.TVET_USER) == false) {
+                    throw new UnauthorizedAlertException("TVET Admin cannot create an user with a different rol of TVET Data Collector", "userManagement", "TVETAdminRoleNotAllowed");
+                }
+            }
+        }
+
         if (pUserDTO.getId() != null) {
             throw new BadRequestAlertException("A new user cannot already have an ID", "userManagement", "idexists");
             // Lowercase the user login before comparing with database
@@ -126,7 +139,11 @@ public class UserResource {
         } else if (userRepository.findOneByEmailIgnoreCase(pUserDTO.getEmail()).isPresent()) {
             throw new EmailAlreadyUsedException();
         } else {
-            User newUser = userService.createUser(pUserDTO);
+            String requestUser = "";
+            if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
+                requestUser = request.getRemoteUser();
+            }
+            User newUser = userService.createUser(pUserDTO, requestUser);
             if (!isUnderTesting()) {
                 mailService.sendPasswordResetMail(newUser);
             }
@@ -182,13 +199,13 @@ public class UserResource {
      * @throws LoginAlreadyUsedException {@code 400 (Bad Request)} if the login is already in use.
      */
     @PutMapping("/users")
-    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
-    public ResponseEntity<AdminUserDTO> updateUser(@Valid @RequestBody AdminUserDTO pUserDTO) {
+    @SuppressModernizer
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ADMIN + "', '" + AuthoritiesConstants.IREX_ADMIN + "', '" + AuthoritiesConstants.TVET_ADMIN + "')")
+    public ResponseEntity<AdminUserDTO> updateUser(@Valid @RequestBody AdminUserDTO pUserDTO, HttpServletRequest request) {
         log.debug("REST request to update User : {}", pUserDTO);
         if (pUserDTO.getLogin() == null || pUserDTO.getLogin().isEmpty() || pUserDTO.getFirstName() == null || pUserDTO.getFirstName().isEmpty() || pUserDTO.getLastName() == null || pUserDTO.getLastName().isEmpty()) {
             throw new UserNamesCannotBeEmptyException();
         }
-
         Optional<User> existingUser = userRepository.findOneByEmailIgnoreCase(pUserDTO.getEmail());
         if (existingUser.isPresent() && (!existingUser.orElseThrow().getId().equals(pUserDTO.getId()))) {
             throw new EmailAlreadyUsedException();
@@ -197,6 +214,29 @@ public class UserResource {
         if (existingUser.isPresent() && (!existingUser.orElseThrow().getId().equals(pUserDTO.getId()))) {
             throw new LoginAlreadyUsedException();
         }
+
+        String usernameRequester = request.getRemoteUser();
+        if (usernameRequester != null && usernameRequester.equals(pUserDTO.getLogin()) == false) {
+            List<String> requestUserRoles = AuthenticateController.getCurrentUserRoles();
+            if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
+                if (pUserDTO.getAuthorities() != null && pUserDTO.getAuthorities().size() > 0) {
+                    Optional<AdminUserDTO> userDB = userService.getUserWithAuthoritiesByLogin(pUserDTO.getLogin()).map(AdminUserDTO::new);
+                    Set<String> userDBAuthorities = userDB.get().getAuthorities();
+                    // First check on the data base user
+                    if (existingUser.isPresent() && userDBAuthorities != null && userDBAuthorities.size() > 0) {
+                        if (userDBAuthorities.contains(AuthoritiesConstants.TVET_USER) == false) {
+                            throw new UnauthorizedAlertException("TVET Admin cannot update an user with a different rol of TVET Data Collector", "userManagement", "TVETAdminRoleNotAllowed");
+                        }
+                    }
+                    // Then check on the received user
+                    if (pUserDTO.getAuthorities().contains(AuthoritiesConstants.TVET_USER) == false) {
+                        throw new UnauthorizedAlertException("TVET Admin cannot update an user with a different rol of TVET Data Collector", "userManagement", "TVETAdminRoleNotAllowed");
+                    }
+                }
+            }
+        }
+
+
         Optional<AdminUserDTO> updatedUser = userService.updateUser(pUserDTO);
 
         return ResponseUtil.wrapOrNotFound(
@@ -212,14 +252,24 @@ public class UserResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body all users.
      */
     @GetMapping("/users")
-    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ADMIN + "', '" + AuthoritiesConstants.IREX_ADMIN + "', '" + AuthoritiesConstants.TVET_ADMIN + "')")
     public ResponseEntity<List<AdminUserDTO>> getAllUsers(@org.springdoc.core.annotations.ParameterObject Pageable pageable) {
         log.debug("REST request to get all User for an admin");
         if (!onlyContainsAllowedProperties(pageable)) {
             return ResponseEntity.badRequest().build();
         }
 
-        final Page<AdminUserDTO> page = userService.getAllManagedUsers(pageable);
+        Page<AdminUserDTO> page = null;
+        List<String> requestUserRoles = AuthenticateController.getCurrentUserRoles();
+        if (requestUserRoles.contains(AuthoritiesConstants.ADMIN)) {
+            page = userService.getAllManagedUsers(pageable);
+        } else if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
+            Authority authority = new Authority(AuthoritiesConstants.TVET_USER);
+            Set<Authority> authorities = new HashSet<>();
+            authorities.add(authority);
+            page = userService.getAllManagedUsersByRole(pageable, authorities);
+        }
+
         HttpHeaders headers = PaginationUtil.generatePaginationHttpHeaders(ServletUriComponentsBuilder.fromCurrentRequest(), page);
         return new ResponseEntity<>(page.getContent(), headers, HttpStatus.OK);
     }
@@ -235,10 +285,27 @@ public class UserResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the "login" user, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/users/{login}")
-    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
-    public ResponseEntity<AdminUserDTO> getUser(@PathVariable("login") @Pattern(regexp = Constants.LOGIN_REGEX) String login) {
+    @SuppressModernizer
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ADMIN + "', '" + AuthoritiesConstants.IREX_ADMIN + "', '" + AuthoritiesConstants.TVET_ADMIN + "')")
+    public ResponseEntity<AdminUserDTO> getUser(@PathVariable("login") @Pattern(regexp = Constants.LOGIN_REGEX) String login, HttpServletRequest request) {
         log.debug("REST request to get User : {}", login);
-        return ResponseUtil.wrapOrNotFound(userService.getUserWithAuthoritiesByLogin(login).map(AdminUserDTO::new));
+
+        Optional<AdminUserDTO> user = userService.getUserWithAuthoritiesByLogin(login).map(AdminUserDTO::new);
+        if (user.isPresent()) {
+            String usernameRequester = request.getRemoteUser();
+            if (usernameRequester != null && usernameRequester.equals(login) == false) {
+                List<String> requestUserRoles = AuthenticateController.getCurrentUserRoles();
+                if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
+                    if (user.get().getAuthorities() != null && user.get().getAuthorities().size() > 0) {
+                        if (user.get().getAuthorities().contains(AuthoritiesConstants.TVET_USER) == false) {
+                            throw new UnauthorizedAlertException("TVET Admin cannot get an user with a different rol of TVET Data Collector", "userManagement", "TVETAdminRoleNotAllowed");
+                        }
+                    }
+                }
+            }            
+        }
+
+        return ResponseUtil.wrapOrNotFound(user);
     }
 
     /**
@@ -248,7 +315,7 @@ public class UserResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/users/{login}")
-    @PreAuthorize("hasAuthority(\"" + AuthoritiesConstants.ADMIN + "\")")
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ADMIN + "', '" + AuthoritiesConstants.IREX_ADMIN + "')")
     public ResponseEntity<Void> deleteUser(@PathVariable("login") @Pattern(regexp = Constants.LOGIN_REGEX) String login) {
         log.debug("REST request to delete User: {}", login);
         userService.deleteUser(login);

@@ -8,7 +8,11 @@ import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
+import org.irex.forsah.domain.Authority;
+import java.util.Set;
+
 /**
  * Spring Data JPA repository for the {@link User} entity.
  */
@@ -20,6 +24,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findOneByActivationKey(String activationKey);
     List<User> findAllByActivatedIsFalseAndActivationKeyIsNotNullAndCreatedDateBefore(Instant dateTime);
     Optional<User> findOneByResetKey(String resetKey);
+
+    @EntityGraph(attributePaths = "authorities")
     Optional<User> findOneByEmailIgnoreCase(String email);
     Optional<User> findOneByLogin(String login);
 
@@ -33,4 +39,9 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     Page<User> findAllByIdNotNullAndActivatedIsTrue(Pageable pageable);
 
+    @Query("SELECT u "+
+            " FROM User u " +
+            " JOIN u.authorities auth " + 
+            " WHERE auth IN :authorities")
+    Page<User> findByAuthorities(Pageable pageable, Set<Authority> authorities);
 }
