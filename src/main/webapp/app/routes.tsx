@@ -38,7 +38,10 @@ const AppRoutes = () => {
           <Route
             path="*"
             element={
-              <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.USER]}>
+              <PrivateRoute hasAnyAuthorities={[
+                AUTHORITIES.ADMIN, AUTHORITIES.USER,
+                AUTHORITIES.IREX_ADMIN,
+                AUTHORITIES.TVET_ADMIN]}>
                 <Account />
               </PrivateRoute>
             }
@@ -52,24 +55,13 @@ const AppRoutes = () => {
         <Route
           path="admin/*"
           element={
-            // TODO: DELETE THIS CHANGE. IT WAS MADE TO CHECK TVET FUNCTIONALITIES
-            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
+            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.TVET_ADMIN, AUTHORITIES.IREX_ADMIN]}>
               <Admin />
             </PrivateRoute>
           }
         />
-
-        {/* <Route
-          path="*"
-          element={
-            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]}>
-              <EntitiesRoutes />
-            </PrivateRoute>
-          }
-        /> */}
         {/* The permissions will be handle in the entities/routes.tsx file by each entity */}
         <Route path="*" element={ <EntitiesRoutes /> } />
-
         <Route path="*" element={<PageNotFound />} />
       </ErrorBoundaryRoutes>
     </div>

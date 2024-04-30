@@ -8,11 +8,15 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.Institution;
+import org.irex.forsah.repository.AccreditationBodyRepository;
 import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.repository.ProgramLevelRepository;
+import org.irex.forsah.repository.RegionRepository;
 import org.irex.forsah.service.InstitutionService;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,11 +41,17 @@ public class InstitutionResource {
 
     private final InstitutionRepository institutionRepository;
     private final InstitutionService institutionService;
+    private final AccreditationBodyRepository accreditationBodyRepository;
+    private final ProgramLevelRepository programLevelRepository;
+    private final RegionRepository regionRepository;
 
     public InstitutionResource(InstitutionRepository institutionRepository,
-                              InstitutionService institutionService) {
+                               InstitutionService institutionService, AccreditationBodyRepository accreditationBodyRepository, ProgramLevelRepository programLevelRepository, RegionRepository regionRepository) {
         this.institutionRepository = institutionRepository;
         this.institutionService = institutionService;
+        this.accreditationBodyRepository = accreditationBodyRepository;
+        this.programLevelRepository = programLevelRepository;
+        this.regionRepository = regionRepository;
     }
 
     /**
@@ -96,6 +106,15 @@ public class InstitutionResource {
         if (institution.getGovernorate().getId() == null) {
             institution.setGovernorate(null);
         }
+      /*  if (institution.getAccreditationBody() != null && institution.getAccreditationBody().getId() == null) {
+            accreditationBodyRepository.save(institution.getAccreditationBody());
+        }
+        if (institution.getProgramLevel() != null && institution.getProgramLevel().getId() == null) {
+            programLevelRepository.save(institution.getProgramLevel());
+        }
+        if (institution.getRegion() != null && institution.getRegion().getId() == null) {
+            regionRepository.save(institution.getRegion());
+        }*/
         Institution result = institutionRepository.save(institution);
         return ResponseEntity
             .ok()
@@ -179,7 +198,7 @@ public class InstitutionResource {
                 if (institution.getAgeGroups() != null) {
                     existingInstitution.setAgeGroups(institution.getAgeGroups());
                 }
-              
+
                 return existingInstitution;
               })
             .map(institutionRepository::save);

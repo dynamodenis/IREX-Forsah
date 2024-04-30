@@ -53,7 +53,6 @@ const Header = (props: IHeaderProps) => {
             {/* {props.isAuthenticated && props.isAdmin && <AdminMenu showOpenAPI={props.isOpenAPIEnabled} />} */}
             <AdminMenu showOpenAPI={props.isOpenAPIEnabled} /> {/*TODO: Delete this option, beacause was made to check TVET functionalities.*/}
             <LocaleMenu currentLocale={props.currentLocale} onClick={handleLocaleChange} />
-            <AccountMenu isAuthenticated={props.isAuthenticated} />
           </Nav>
         </Collapse>
       </Navbar>
