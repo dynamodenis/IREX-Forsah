@@ -1,10 +1,13 @@
 package org.irex.forsah.web.rest;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.*;
 import org.apache.commons.lang3.StringUtils;
+import org.irex.forsah.domain.Authority;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserRepository;
+import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.security.SecurityUtils;
 import org.irex.forsah.service.MailService;
 import org.irex.forsah.service.UserService;
@@ -16,7 +19,6 @@ import org.irex.forsah.web.rest.vm.ManagedUserVM;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -134,11 +136,25 @@ public class AccountResource {
      * @param mail the mail of the user.
      */
     @PostMapping(path = "/account/reset-password/init")
-    public void requestPasswordReset(@RequestBody String mail) {
+    public void requestPasswordReset(@RequestBody String mail, HttpServletRequest request) {
+        boolean doReset = true;
         Optional<User> user = userService.requestPasswordReset(mail);
         if (user.isPresent()) {
-            if (!isUnderTesting()) {
-                mailService.sendPasswordResetMail(user.orElseThrow());
+            String usernameRequester = request.getRemoteUser();
+            User userEntity = user.orElseThrow();
+            if (userEntity.getLogin() != usernameRequester) {
+                List<String> requestUserRoles = AuthenticateController.getCurrentUserRoles();
+                if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
+                    Authority rolTVETDataCollector = new Authority(AuthoritiesConstants.TVET_USER);
+                    boolean isTVETDataCollerctor = userEntity.getAuthorities().contains(rolTVETDataCollector);
+                    if (isTVETDataCollerctor == false) {
+                        doReset = false;
+                    }
+                }
+            }
+
+            if (!isUnderTesting() && doReset) {
+                mailService.sendPasswordResetMail(userEntity);
             }
         } else {
             // Pretend the request has been successful to prevent checking which emails really exist

@@ -7,8 +7,10 @@ import java.util.stream.Collectors;
 
 import org.irex.forsah.config.Constants;
 import org.irex.forsah.domain.Authority;
+import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.AuthorityRepository;
+import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.security.SecurityUtils;
@@ -40,16 +42,19 @@ public class UserService{
     private final PasswordEncoder passwordEncoder;
     private final AuthorityRepository authorityRepository;
     private final CacheManager cacheManager;
+    private final InstitutionRepository institutionRepository;
 
     public UserService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
         AuthorityRepository authorityRepository,
+        InstitutionRepository institutionRepository,
         CacheManager cacheManager
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authorityRepository = authorityRepository;
+        this.institutionRepository = institutionRepository;
         this.cacheManager = cacheManager;
     }
 
@@ -146,8 +151,18 @@ public class UserService{
         return true;
     }
 
-
     public User createUser(AdminUserDTO userDTO) {
+        return createUser(userDTO, "");
+    }
+
+    /**
+     * Create a new user.
+     * @param userDTO
+     * @param usernameTVETAdminRequester: username of the TVET Admin who requested the creation of the user
+     * It is assumed that if the parameter usernameTVETAdminRequester has a value, it corresponds to a user whose role is TVET Admin
+     * @return
+     */
+    public User createUser(AdminUserDTO userDTO, String usernameTVETAdminRequester) {
         User user = new User();
         user.setLogin(userDTO.getLogin().toLowerCase());
         user.setFirstName(userDTO.getFirstName());
@@ -176,6 +191,15 @@ public class UserService{
                 .collect(Collectors.toSet());
             user.setAuthorities(authorities);
         }
+        
+        // It is assumed that if the parameter usernameTVETAdminRequester has a value, it corresponds to a user whose role is TVET Admin
+        if (usernameTVETAdminRequester != "") {
+            Optional<User> userTVETAdminRequester = userRepository.findOneByLogin(usernameTVETAdminRequester);
+            List<Institution> institutions = institutionRepository.findByUser(userTVETAdminRequester.orElse(null).getId()); 
+            Set<Institution> institutionsSet = new HashSet<>(institutions);
+            user.setInstitutions(institutionsSet);
+        }
+        
         userRepository.save(user);
         this.clearUserCaches(user);
 
@@ -280,6 +304,11 @@ public class UserService{
     @Transactional(readOnly = true)
     public Page<AdminUserDTO> getAllManagedUsers(Pageable pageable) {
         return userRepository.findAll(pageable).map(AdminUserDTO::new);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AdminUserDTO> getAllManagedUsersByRole(Pageable pageable, Set<Authority> authorities) {
+        return userRepository.findByAuthorities(pageable, authorities).map(AdminUserDTO::new);
     }
 
     @Transactional(readOnly = true)

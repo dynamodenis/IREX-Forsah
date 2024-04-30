@@ -73,6 +73,7 @@ public class SecurityConfiguration {
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/users/validate-kobo-user")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/admin/users")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/admin/users/resend-activation-email/**")).permitAll()
+                    .requestMatchers(mvc.pattern("/api/admin/users/**")).hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.IREX_ADMIN, AuthoritiesConstants.TVET_ADMIN)
                     .requestMatchers(mvc.pattern("/api/admin/**")).hasAnyAuthority(AuthoritiesConstants.ADMIN, AuthoritiesConstants.IREX_ADMIN)
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/surveys/sync-all")).hasAuthority(AuthoritiesConstants.ADMIN)
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/surveys/usersSurveys/")).permitAll()

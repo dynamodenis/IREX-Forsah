@@ -74,6 +74,17 @@ export const deleteUser = createAsyncThunk(
   { serializeError: serializeAxiosError },
 );
 
+export const resetPassword = createAsyncThunk(
+  'userManagement/resetPassword',
+  async (pMail: string, thunkAPI) => {
+    console.log(pMail);
+    const result = await axios.post('api/account/reset-password/init', pMail, { headers: { ['Content-Type']: 'text/plain' } });
+    thunkAPI.dispatch(getUsersAsAdmin({}));
+    return result;
+  },
+  { serializeError: serializeAxiosError },
+);
+
 export type UserManagementState = Readonly<typeof initialState>;
 
 export const UserManagementSlice = createSlice({
@@ -109,17 +120,22 @@ export const UserManagementSlice = createSlice({
         state.updateSuccess = true;
         state.user = action.payload.data;
       })
+      .addMatcher(isFulfilled(resetPassword), state => {
+        state.updating = false;
+        state.loading = false;
+        state.updateSuccess = true;
+      })
       .addMatcher(isPending(getUsers, getUsersAsAdmin, getUser), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.loading = true;
       })
-      .addMatcher(isPending(createUser, updateUser, deleteUser), state => {
+      .addMatcher(isPending(createUser, updateUser, deleteUser, resetPassword), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.updating = true;
       })
-      .addMatcher(isRejected(getUsers, getUsersAsAdmin, getUser, getRoles, createUser, updateUser, deleteUser), (state, action) => {
+      .addMatcher(isRejected(getUsers, getUsersAsAdmin, getUser, getRoles, createUser, updateUser, deleteUser, resetPassword), (state, action) => {
         state.loading = false;
         state.updating = false;
         state.updateSuccess = false;

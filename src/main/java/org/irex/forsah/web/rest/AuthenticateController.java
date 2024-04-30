@@ -26,6 +26,9 @@ import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
 import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
 import org.springframework.web.bind.annotation.*;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * Controller to authenticate users.
@@ -120,5 +123,18 @@ public class AuthenticateController {
         void setIdToken(String idToken) {
             this.idToken = idToken;
         }
+    }
+
+    public static List<String> getCurrentUserRoles() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+    
+        if (authentication == null || !authentication.isAuthenticated()) {
+            return Collections.emptyList();  // Retorna una lista vacía si no hay autenticación o si no está autenticado.
+        }
+    
+        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+        return authorities.stream()
+                          .map(GrantedAuthority::getAuthority)
+                          .collect(Collectors.toList());
     }
 }
