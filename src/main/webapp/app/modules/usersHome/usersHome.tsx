@@ -85,7 +85,7 @@ export const UsersHome = () => {
                 <Translate contentKey="global.menu.datavalidation"/></NavLink>
             </NavItem>
             }
-            {isAdmin &&
+            {isAdmin && isTVETAdmin &&
             <NavItem>
               <NavLink href="#" onClick={() => navigate('/user-management')}><span className="icon dc-icon"/>
               <img src="/content/images/icons/user-management-icon.svg" alt="user icon" />
