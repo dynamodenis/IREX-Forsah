@@ -78,21 +78,21 @@ export const UsersHome = () => {
               <img src="/content/images/icons/data-viz-icon.svg" alt="data visualization icon" />
               <Translate contentKey="global.menu.datavisualization"/></NavLink>
             </NavItem>
-            {isTVETAdmin || isAdmin &&
+            {(isTVETAdmin || isAdmin) &&
             <NavItem>
               <NavLink href="#" onClick={() => navigate('/validation')}><span className="icon dv-icon"/>
                 <img src="/content/images/icons/data-viz-icon.svg" alt="data visualization icon" />
                 <Translate contentKey="global.menu.datavalidation"/></NavLink>
             </NavItem>
             }
-            {isAdmin && isTVETAdmin &&
+            { (isAdmin || isTVETAdmin) &&
             <NavItem>
               <NavLink href="#" onClick={() => navigate('/user-management')}><span className="icon dc-icon"/>
               <img src="/content/images/icons/user-management-icon.svg" alt="user icon" />
               <Translate contentKey="global.menu.usermanagement"/></NavLink>
             </NavItem>
             }
-            {isTVETAdmin || isAdmin &&
+            { (isTVETAdmin || isAdmin) &&
               <NavItem>
                 <NavLink href="#" onClick={toggleInstitutions}>
                   <img src="/content/images/icons/institution-icon.svg" alt="institution icon" />
