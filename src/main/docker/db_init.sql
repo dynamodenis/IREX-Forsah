@@ -2559,6 +2559,7 @@ COPY public.regions (id, name) FROM stdin;
 --
 
 COPY public.rel_institutions__available_facilitie (available_facilitie_id, institutions_id) FROM stdin;
+3	3952
 \.
 
 
@@ -2567,6 +2568,7 @@ COPY public.rel_institutions__available_facilitie (available_facilitie_id, insti
 --
 
 COPY public.rel_institutions__training_program_economic_sector (training_program_economic_sector_id, institutions_id) FROM stdin;
+2	3952
 \.
 
 
@@ -2586,6 +2588,8 @@ COPY public.rel_institutions__user (user_id, institutions_id) FROM stdin;
 3401	4751
 1	4751
 2	3451
+3402	4751
+3403	4751
 \.
 
 
