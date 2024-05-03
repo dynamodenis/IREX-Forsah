@@ -63,7 +63,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const ageGroups = ['10-19', '20-29', '30-39', '40-49', '50-59', '60+'];
 
   const handleClose = () => {
-    navigate('/institution');
+    navigate('/usersHome/institutions');
   };
 
   useEffect(() => {
@@ -216,7 +216,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
           users: institutionEntity?.users?.map(e => e.id.toString())
         };
 
-        
+
 
   const handleRegionChange = (e) => {
     setSelectedRegionOption(parseInt(e.target.value));
@@ -387,7 +387,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                             </div>
                           ))
                         : null}
-                      
+
                     </div>
 
                     { governorates && governorates.length > 0 &&
@@ -420,7 +420,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                       value={otherLocations}
                       onChange={(e) => setOtherLocations(e.target.value)}
                     />
-                    
+
                 </div>
               </div>
 
@@ -472,19 +472,19 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                     value={telephone}
                     onChange={handleTelephoneChange}
                   />
-                  
+
 
                 </div>
 
               </div>
 
-              
+
               <ValidatedField
                 label={translate('irexForsahApp.institution.yearOfEstablishment')}
                 id="institution-yearEstablishment"
                 name="yearEstablishment"
                 data-cy="yearEstablishment"
-                type="text"                
+                type="text"
                 validate={{
                   min: { value: 1900, message: translate('irexForsahApp.institution.validations.year') },
                   max: { value: new Date().getFullYear(), message: translate('irexForsahApp.institution.validations.year') },
@@ -497,7 +497,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 id="institution-totalSurfaceArea"
                 name="totalSurfaceArea"
                 data-cy="totalSurfaceArea"
-                type="text"                
+                type="text"
                 validate={{
                   pattern: { value: new RegExp('^[0-9]+(\.[0-9]{1})?$'), message: translate('irexForsahApp.institution.validations.totalSurfaceArea') }
                 }}
@@ -508,8 +508,8 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 <p>
                   <label className="col-3 col-form-label" htmlFor="availableFacilities">
                     <Translate contentKey="irexForsahApp.institution.availableFacilities">Available Facilities</Translate>
-                  </label> 
-                </p>                
+                  </label>
+                </p>
 
                 {availableFacilities
                   ? availableFacilities.map(otherEntity => (
@@ -526,7 +526,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                       </div>
                     ))
                   : null}
-                
+
               </div>
 
               <div className="row mb-3 mt-5">
@@ -574,7 +574,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                     ))
                   : null}
               </div>
-                
+
 
               <ValidatedField
                 label={translate('irexForsahApp.institution.numberPrograms')}
@@ -639,7 +639,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 <p>
                   <label className="col-3 col-form-label" htmlFor="ageGroupOfStudents">
                     <Translate contentKey="irexForsahApp.institution.ageGroupOfStudents">Age group of students trained</Translate>
-                  </label> 
+                  </label>
                 </p>
 
                 {ageGroups.map(ageGroup => (
@@ -679,7 +679,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 />
               }
 
-              <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/institution" replace color="info">
+              <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/usersHome/institutions" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
                 &nbsp;
                 <span className="d-none d-md-inline">

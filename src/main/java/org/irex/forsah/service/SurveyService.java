@@ -530,7 +530,7 @@ public class SurveyService {
 
         List<KoboQuestionStructureDTO> dtosWithoutXpathInQuestions = pSurveyStructure.getQuestions().stream()
             .filter(dto -> !xpathSet.contains(dto.getXpath()))
-            .collect(Collectors.toList());
+            .toList();
 
         for (KoboQuestionStructureDTO questionDto : dtosWithoutXpathInQuestions) {
             Question newQuestion = new Question();
@@ -551,7 +551,7 @@ public class SurveyService {
         //region - Questions' options
         // This is a list of questions that have options and it is separated from the list of questions because an old question can have new options.
         List<KoboQuestionStructureDTO> questionsKoboWithOptions = pSurveyStructure.getQuestions().stream()
-            .filter(dto -> dto.getChoices() != null && dto.getChoices().size() > 0)
+            .filter(dto -> dto.getChoices() != null && !dto.getChoices().isEmpty())
             .collect(Collectors.toList());
 
         for (KoboQuestionStructureDTO questionKoboWithOptDto : questionsKoboWithOptions) {
