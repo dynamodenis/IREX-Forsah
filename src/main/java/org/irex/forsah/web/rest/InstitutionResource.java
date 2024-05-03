@@ -235,6 +235,14 @@ public class InstitutionResource {
         return institutionService.getInstitutionsByUserRol(username);
     }
 
+    @GetMapping("/all-by-user/{username}")
+    public List<Institution> getAllInstitutionsByUserId(
+        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload,
+        @PathVariable("username") String username
+    ) {
+        return institutionService.getInstitutionsByUser(username);
+    }
+
     /**
      * {@code GET  /institutions/:id} : get the "id" institution.
      *

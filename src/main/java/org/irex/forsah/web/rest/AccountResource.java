@@ -146,10 +146,12 @@ public class AccountResource {
                 List<String> requestUserRoles = AuthenticateController.getCurrentUserRoles();
                 if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
                     Authority rolTVETDataCollector = new Authority(AuthoritiesConstants.TVET_USER);
-                    boolean isTVETDataCollerctor = userEntity.getAuthorities().contains(rolTVETDataCollector);
-                    if (isTVETDataCollerctor == false) {
-                        doReset = false;
-                    }
+                    boolean isTVETDataCollector = userEntity.getAuthorities().contains(rolTVETDataCollector);
+                    doReset = isTVETDataCollector;
+                } else if (requestUserRoles.contains(AuthoritiesConstants.IREX_ADMIN)) {
+                    boolean isIREXDataCollector = userEntity.getAuthorities().contains(new Authority(AuthoritiesConstants.IREX_USER));
+                    boolean isTVETAdmin = userEntity.getAuthorities().contains(new Authority(AuthoritiesConstants.TVET_ADMIN));
+                    doReset = isIREXDataCollector || isTVETAdmin;
                 }
             }
 

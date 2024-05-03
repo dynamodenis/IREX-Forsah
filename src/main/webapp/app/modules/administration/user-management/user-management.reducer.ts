@@ -13,6 +13,7 @@ const initialState = {
   updating: false,
   updateSuccess: false,
   totalItems: 0,
+  resetPasswordSuccess: false,
 };
 
 const apiUrl = 'api/users';
@@ -124,22 +125,32 @@ export const UserManagementSlice = createSlice({
         state.updating = false;
         state.loading = false;
         state.updateSuccess = true;
+        state.resetPasswordSuccess = true;
       })
       .addMatcher(isPending(getUsers, getUsersAsAdmin, getUser), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.loading = true;
+        state.resetPasswordSuccess = false;
       })
-      .addMatcher(isPending(createUser, updateUser, deleteUser, resetPassword), state => {
+      .addMatcher(isPending(createUser, updateUser, deleteUser), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.updating = true;
+        state.resetPasswordSuccess = false;
+      })
+      .addMatcher(isPending(resetPassword), state => {
+        state.errorMessage = null;
+        state.updateSuccess = false;
+        state.updating = true;
+        state.resetPasswordSuccess = false;
       })
       .addMatcher(isRejected(getUsers, getUsersAsAdmin, getUser, getRoles, createUser, updateUser, deleteUser, resetPassword), (state, action) => {
         state.loading = false;
         state.updating = false;
         state.updateSuccess = false;
         state.errorMessage = action.error.message;
+        state.resetPasswordSuccess = false;
       });
   },
 });
