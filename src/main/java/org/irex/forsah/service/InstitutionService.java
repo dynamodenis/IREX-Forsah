@@ -58,10 +58,27 @@ public class InstitutionService {
             if (isAdmin || isIrexAdmin) {
                 result = institutionRepository.findAll();
             } else if (isTvetAdmin) {
-                result = institutionRepository.findByUser(user.getId());                
+                result = institutionRepository.findByUser(user.getId());
             }
         }
 
+        return result;
+    }
+
+    public List<Institution> getInstitutionsByUser(final String pUserName) {
+        List<Institution> result = new ArrayList<Institution>();
+        Optional<User> userOptional = userService.getUserWithAuthoritiesByLogin(pUserName);
+
+        if (userOptional.isPresent()) {
+            User user = userOptional.orElseThrow(() -> new RuntimeException("User not found"));
+            result = institutionRepository.findByUser(user.getId());
+        }
+
+        return result;
+    }
+
+    public List<Institution> getInstitutionsByUserId(final Long pUserId) {
+        List<Institution> result = institutionRepository.findByUser(pUserId);
         return result;
     }
 }

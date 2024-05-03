@@ -128,6 +128,10 @@ public class Institution implements Serializable {
         return this.id;
     }
 
+    public String getIdString() {
+        return this.id.toString();
+    }
+
     public Institution id(Long id) {
         this.setId(id);
         return this;

@@ -22,6 +22,14 @@ export const cleanEntity = entity => {
  */
 export const mapIdList = (idList: ReadonlyArray<any>) => idList.filter((id: any) => id !== '').map((id: any) => ({ id }));
 
+export function extractIdsAsObj(objects: Array<{ id: number, [key: string]: any }>): Array<{ id: number }> {
+  return objects.map(obj => ({ id: obj.id }));
+}
+
+export function extractIds(objects: Array<{ id: number, [key: string]: any }>): Array<string> {
+  return objects.map(obj => (""+obj.id));
+}
+
 export const overrideSortStateWithQueryParams = (paginationBaseState: ISortBaseState, locationSearch: string) => {
   const params = new URLSearchParams(locationSearch);
   const sort = params.get('sort');
