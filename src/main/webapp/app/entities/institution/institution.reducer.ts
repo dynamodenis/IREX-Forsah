@@ -5,13 +5,20 @@ import { cleanEntity } from 'app/shared/util/entity-utils';
 import { IQueryParams, createEntitySlice, EntityState, serializeAxiosError } from 'app/shared/reducers/reducer.utils';
 import { IInstitution, defaultValue } from 'app/shared/model/institution.model';
 
-const initialState: EntityState<IInstitution> = {
+interface ExtendedEntityState<T> extends EntityState<T> {
+  institutionsByUser: ReadonlyArray<T>;
+  institutionsByUserLoading: boolean;
+}
+
+const initialState: ExtendedEntityState<IInstitution> = {
   loading: false,
   errorMessage: null,
   entities: [],
   entity: defaultValue,
   updating: false,
   updateSuccess: false,
+  institutionsByUser: [],
+  institutionsByUserLoading: false
 };
 
 const apiUrl = 'api/institutions';
@@ -19,9 +26,14 @@ let userLogin = '';
 
 // Actions
 
-export const getEntities = createAsyncThunk('institution/fetch_entity_list', async (login: string) => {
+export const getEntities = createAsyncThunk('institution/fetch_entity_list_by_userRol', async (login: string) => {
   userLogin = login;
   const requestUrl = `${apiUrl}/all-by-user-rol/${login}`;
+  return axios.get<IInstitution[]>(requestUrl);
+});
+
+export const getEntitiesByUser = createAsyncThunk('institution/fetch_entity_list_by_username', async (login: string) => {
+  const requestUrl = `${apiUrl}/all-by-user/${login}`;
   return axios.get<IInstitution[]>(requestUrl);
 });
 
@@ -92,12 +104,17 @@ export const InstitutionSlice = createEntitySlice({
         state.entity = {};
       })
       .addMatcher(isFulfilled(getEntities), (state, action) => {
-        const { data } = action.payload;
-
         return {
           ...state,
           loading: false,
-          entities: data,
+          entities: action.payload.data,
+        };
+      })
+      .addMatcher(isFulfilled(getEntitiesByUser), (state, action) => {
+        return {
+          ...state,
+          institutionsByUserLoading: false,
+          institutionsByUser: action.payload.data,
         };
       })
       .addMatcher(isFulfilled(createEntity, updateEntity, partialUpdateEntity), (state, action) => {
@@ -106,10 +123,11 @@ export const InstitutionSlice = createEntitySlice({
         state.updateSuccess = true;
         state.entity = action.payload.data;
       })
-      .addMatcher(isPending(getEntities, getEntity), state => {
+      .addMatcher(isPending(getEntities, getEntity, getEntitiesByUser), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.loading = true;
+        state.institutionsByUserLoading = true;
       })
       .addMatcher(isPending(createEntity, updateEntity, partialUpdateEntity, deleteEntity), state => {
         state.errorMessage = null;

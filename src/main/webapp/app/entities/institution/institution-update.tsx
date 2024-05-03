@@ -4,7 +4,7 @@ import { Button, Row, Col, FormText } from 'reactstrap';
 import { Translate, translate, ValidatedField, ValidatedForm } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { mapIdList } from 'app/shared/util/entity-utils';
+import { extractIdsAsObj } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getUsers } from 'app/modules/administration/user-management/user-management.reducer';
@@ -18,6 +18,8 @@ import { getEntities as getTrainingPrograms } from 'app/entities/other-reducers/
 
 import {validateField, ValidationConfig} from 'app/shared/util/field-validator';
 import { toast } from 'react-toastify';
+import DualListbox from 'app/shared/components/DualListbox';
+import { ListboxItem, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
 
 export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const dispatch = useAppDispatch();
@@ -103,9 +105,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
       setSelectedAgeGroupOptions(ungroupAgeGroups(institutionEntity.ageGroups));
       setSelectedAgeGroupOptionsTxt(institutionEntity.ageGroups);
 
-      if (isIrexAdmin) {
-        setEntityUsers(institutionEntity.users);
-      }
+      setEntityUsers(institutionEntity.users);
     }
   }, [institutionEntity]);
 
@@ -169,7 +169,6 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     if (values.id !== undefined && typeof values.id !== 'number') {
       values.id = Number(values.id);
     }
-    const users = isIrexAdmin ? mapIdList(values.users) : mapIdList(entityUsers);
 
     const entity = {
       ...institutionEntity,
@@ -180,7 +179,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
       email,
       mobilePhone,
       telephone,
-      users: mapIdList(values.users),
+      users: extractIdsAsObj(entityUsers),
       region: {id: selectedRegionOption},
       governorate: {id: selectedGovernorateOption},
       availableFacilities: mapIdFromList(selectedAvailableFacilitiesOptions),
@@ -204,6 +203,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     }
     return result;
   }
+
 
   const ungroupAgeGroups = (ageGroups) => {
     if(!ageGroups || ageGroups == "") return "";
@@ -295,6 +295,10 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     setTelephone(value);
     const isValid = validateField('institution-telephone', value, telephoneValidationConfig);
     setHaveValidationErrors(!isValid);
+  };
+
+  const handleUserSelectionChange = (newSelectedItems: ListboxItem[]) => {
+    setEntityUsers(newSelectedItems);
   };
 
 
@@ -663,22 +667,16 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
               />
 
               {
-                isIrexAdmin &&
-                <ValidatedField
+                isIrexAdmin && entityUsers &&
+
+                <DualListbox
+                  items={transformUserListToListboxItems(users)}
+                  selectedItems={transformUserListToListboxItems(entityUsers)}
                   label={translate('irexForsahApp.institution.user')}
                   id="institution-user"
-                  data-cy="user"
-                  type="select"
-                  multiple
-                  name="users">
-                  {users
-                    ? users.map(otherEntity => (
-                        <option value={otherEntity.id} key={otherEntity.id}>
-                          {otherEntity.firstName} {otherEntity.lastName}
-                        </option>
-                      ))
-                    : null}
-                </ValidatedField>
+                  name="users"
+                  onSelectionChange={handleUserSelectionChange}
+                />
               }
 
               <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/usersHome/institutions" replace color="info">

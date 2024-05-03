@@ -198,6 +198,16 @@ public class UserService{
             List<Institution> institutions = institutionRepository.findByUser(userTVETAdminRequester.orElse(null).getId()); 
             Set<Institution> institutionsSet = new HashSet<>(institutions);
             user.setInstitutions(institutionsSet);
+        } else if (userDTO.getLinkedInstitutions() != null) {
+            Set<Institution> institutions = new HashSet<>();
+            if (userDTO.getLinkedInstitutions().size() > 0)
+            {
+                for (String institutionId : userDTO.getLinkedInstitutions()) {
+                    Optional<Institution> institution = institutionRepository.findById(Long.parseLong(institutionId));
+                    institution.ifPresent(institutions::add);
+                }
+            }
+            user.setInstitutions(institutions);
         }
         
         userRepository.save(user);
@@ -239,6 +249,19 @@ public class UserService{
                     .filter(Optional::isPresent)
                     .map(Optional::get)
                     .forEach(managedAuthorities::add);
+
+                if (userDTO.getLinkedInstitutions() != null) {
+                    Set<Institution> institutions = new HashSet<>();
+                    if (userDTO.getLinkedInstitutions().size() > 0)
+                    {
+                        for (String institutionId : userDTO.getLinkedInstitutions()) {
+                            Optional<Institution> institution = institutionRepository.findById(Long.parseLong(institutionId));
+                            institution.ifPresent(institutions::add);
+                        }
+                    }
+                    user.setInstitutions(institutions);
+                }
+
                 userRepository.save(user);
                 this.clearUserCaches(user);
                 log.debug("Changed Information for User: {}", user);

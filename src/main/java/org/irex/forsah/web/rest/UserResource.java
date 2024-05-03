@@ -127,6 +127,12 @@ public class UserResource {
                     throw new UnauthorizedAlertException("TVET Admin cannot create an user with a different rol of TVET Data Collector", "userManagement", "TVETAdminRoleNotAllowed");
                 }
             }
+        } else if (requestUserRoles.contains(AuthoritiesConstants.IREX_ADMIN)) {
+            if (pUserDTO.getAuthorities() != null && pUserDTO.getAuthorities().size() > 0) {
+                if (pUserDTO.getAuthorities().contains(AuthoritiesConstants.IREX_USER) == false && pUserDTO.getAuthorities().contains(AuthoritiesConstants.TVET_ADMIN) == false) {
+                    throw new UnauthorizedAlertException("IREX Admin cannot create an user with a different rol of IREX Data Collector or TVET Admin", "userManagement", "IREXAdminRoleNotAllowed");
+                }
+            }
         }
 
         if (pUserDTO.getId() != null) {
@@ -219,6 +225,7 @@ public class UserResource {
         if (usernameRequester != null && usernameRequester.equals(pUserDTO.getLogin()) == false) {
             List<String> requestUserRoles = AuthenticateController.getCurrentUserRoles();
             if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
+                pUserDTO.setLinkedInstitutions(null);
                 if (pUserDTO.getAuthorities() != null && pUserDTO.getAuthorities().size() > 0) {
                     Optional<AdminUserDTO> userDB = userService.getUserWithAuthoritiesByLogin(pUserDTO.getLogin()).map(AdminUserDTO::new);
                     Set<String> userDBAuthorities = userDB.get().getAuthorities();
@@ -231,6 +238,21 @@ public class UserResource {
                     // Then check on the received user
                     if (pUserDTO.getAuthorities().contains(AuthoritiesConstants.TVET_USER) == false) {
                         throw new UnauthorizedAlertException("TVET Admin cannot update an user with a different rol of TVET Data Collector", "userManagement", "TVETAdminRoleNotAllowed");
+                    }
+                }
+            } else if (requestUserRoles.contains(AuthoritiesConstants.IREX_ADMIN)) {
+                if (pUserDTO.getAuthorities() != null && pUserDTO.getAuthorities().size() > 0) {
+                    Optional<AdminUserDTO> userDB = userService.getUserWithAuthoritiesByLogin(pUserDTO.getLogin()).map(AdminUserDTO::new);
+                    Set<String> userDBAuthorities = userDB.get().getAuthorities();
+                    // First check on the data base user
+                    if (existingUser.isPresent() && userDBAuthorities != null && userDBAuthorities.size() > 0) {
+                        if (userDBAuthorities.contains(AuthoritiesConstants.IREX_USER) == false && userDBAuthorities.contains(AuthoritiesConstants.TVET_ADMIN) == false) {
+                            throw new UnauthorizedAlertException("IREX Admin cannot update an user with a different rol of IREX Data Collector or TVET Admin", "userManagement", "IREXAdminRoleNotAllowed");
+                        }
+                    }
+                    // Then check on the received user
+                    if (pUserDTO.getAuthorities().contains(AuthoritiesConstants.IREX_USER) == false && pUserDTO.getAuthorities().contains(AuthoritiesConstants.TVET_ADMIN) == false) {
+                        throw new UnauthorizedAlertException("IREX Admin cannot update an user with a different rol of IREX Data Collector or TVET Admin", "userManagement", "IREXAdminRoleNotAllowed");
                     }
                 }
             }
@@ -264,8 +286,15 @@ public class UserResource {
         if (requestUserRoles.contains(AuthoritiesConstants.ADMIN)) {
             page = userService.getAllManagedUsers(pageable);
         } else if (requestUserRoles.contains(AuthoritiesConstants.TVET_ADMIN)) {
-            Authority authority = new Authority(AuthoritiesConstants.TVET_USER);
             Set<Authority> authorities = new HashSet<>();
+            Authority authority = new Authority(AuthoritiesConstants.TVET_USER);
+            authorities.add(authority);
+            page = userService.getAllManagedUsersByRole(pageable, authorities);
+        } else if (requestUserRoles.contains(AuthoritiesConstants.IREX_ADMIN)) {
+            Set<Authority> authorities = new HashSet<>();
+            Authority authority = new Authority(AuthoritiesConstants.IREX_USER);
+            authorities.add(authority);
+            authority = new Authority(AuthoritiesConstants.TVET_ADMIN);
             authorities.add(authority);
             page = userService.getAllManagedUsersByRole(pageable, authorities);
         }
@@ -299,6 +328,12 @@ public class UserResource {
                     if (user.get().getAuthorities() != null && user.get().getAuthorities().size() > 0) {
                         if (user.get().getAuthorities().contains(AuthoritiesConstants.TVET_USER) == false) {
                             throw new UnauthorizedAlertException("TVET Admin cannot get an user with a different rol of TVET Data Collector", "userManagement", "TVETAdminRoleNotAllowed");
+                        }
+                    }
+                } else if (requestUserRoles.contains(AuthoritiesConstants.IREX_ADMIN)) {
+                    if (user.get().getAuthorities() != null && user.get().getAuthorities().size() > 0) {
+                        if (user.get().getAuthorities().contains(AuthoritiesConstants.IREX_USER) == false && user.get().getAuthorities().contains(AuthoritiesConstants.TVET_ADMIN) == false) {
+                            throw new UnauthorizedAlertException("IREX Admin cannot get an user with a different rol of IREX Data Collector or TVET Admin", "userManagement", "IREXAdminRoleNotAllowed");
                         }
                     }
                 }

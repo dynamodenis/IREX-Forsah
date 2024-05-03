@@ -10,6 +10,7 @@ import { ASC, DESC, ITEMS_PER_PAGE, SORT } from 'app/shared/util/pagination.cons
 import { overridePaginationStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { getUsersAsAdmin, updateUser } from './user-management.reducer';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
+import { toast } from 'react-toastify';
 
 export const UserManagement = () => {
   const dispatch = useAppDispatch();
@@ -86,6 +87,7 @@ export const UserManagement = () => {
   const users = useAppSelector(state => state.userManagement.users);
   const totalItems = useAppSelector(state => state.userManagement.totalItems);
   const loading = useAppSelector(state => state.userManagement.loading);
+  const resetPasswordSuccess = useAppSelector(state => state.userManagement.resetPasswordSuccess);
 
   useEffect(() => {
     if (account && account.login) {
@@ -96,6 +98,12 @@ export const UserManagement = () => {
       });
     }
   }, [account]);
+
+  useEffect(() => {
+    if (resetPasswordSuccess) {
+      toast.success('Password reset successfully');
+    }
+  }, [resetPasswordSuccess]);
 
   const getSortIconByFieldName = (fieldName: string) => {
     const sortFieldName = pagination.sort;

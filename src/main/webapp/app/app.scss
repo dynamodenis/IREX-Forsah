@@ -320,3 +320,25 @@ http://stackoverflow.com/questions/23436430/bootstrap-3-input-group-100-width */
   padding: 6px 12px !important;
 }
 /* jhipster-needle-scss-add-main JHipster will add new css style */
+.mg-t-25 {
+  margin-top: 25px;
+}
+.mb-3rem {
+  margin-bottom: 3rem !important;
+}
+
+.dual-listbox-column {
+  height: 150px;
+}
+
+.dual-listbox-select {
+  min-width: 243px;
+  height: 100%;
+}
+
+.align-center-vertical {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%; /* Make sure that the parent container has a defined height. */
+}

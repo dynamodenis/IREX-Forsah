@@ -12,6 +12,7 @@ export interface IUser {
   lastModifiedBy?: string;
   lastModifiedDate?: Date | null;
   password?: string;
+  linkedInstitutions?: any[];
 }
 
 export interface IUserHome {
@@ -34,6 +35,7 @@ export const defaultValue: Readonly<IUser> = {
   lastModifiedBy: '',
   lastModifiedDate: null,
   password: '',
+  linkedInstitutions: [],
 };
 
 export const initialState: IUserHome = {

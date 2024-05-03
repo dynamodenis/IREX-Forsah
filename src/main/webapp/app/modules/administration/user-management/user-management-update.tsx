@@ -6,8 +6,13 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { locales, languages } from 'app/config/translation';
 import { getUser, getRoles, updateUser, createUser, reset, resetPassword } from './user-management.reducer';
+import { getEntities as getInstitutions, getEntitiesByUser as getInstitutionsByUser} from 'app/entities/institution/institution.reducer';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { AUTHORITIES } from 'app/config/constants';
+import DualListbox from 'app/shared/components/DualListbox';
+import { ListboxItem, transformToListboxItems } from 'app/shared/util/ListboxItem';
+import { extractIds } from 'app/shared/util/entity-utils';
+import { values } from 'lodash';
 
 export const UserManagementUpdate = () => {
   const dispatch = useAppDispatch();
@@ -15,19 +20,36 @@ export const UserManagementUpdate = () => {
   const navigate = useNavigate();
 
   const [isTvetAdmin, setIsTvetAdmin] = useState(false);
+  const [institutionsSelected, setInstitutionsSelected] = useState([])
+  const [institutionsCompleted, setInstitutionsCompleted] = useState(false);
+
 
   const { login } = useParams<'login'>();
   const isNew = login === undefined;
 
   const account = useAppSelector(state => state.authentication.account);
+  const institutions = useAppSelector(state => state.institution.entities);
+  const institutionsLoading = useAppSelector(state => state.institution.loading);
+  const institutionsByUser = useAppSelector(state => state.institution.institutionsByUser);
+  const institutionsByUserLoading = useAppSelector(state => state.institution.institutionsByUserLoading);
+
+  const isInvalid = false;
+  const user = useAppSelector(state => state.userManagement.user);
+  const loading = useAppSelector(state => state.userManagement.loading);
+  const updating = useAppSelector(state => state.userManagement.updating);
+  const authorities = useAppSelector(state => state.userManagement.authorities);
+
 
   useEffect(() => {
     if (isNew) {
       dispatch(reset());
+      setInstitutionsSelected([]);
     } else {
       dispatch(getUser(login));
+      dispatch(getInstitutionsByUser(login));
     }
     dispatch(getRoles());
+    
     return () => {
       dispatch(reset());
     };
@@ -41,8 +63,24 @@ export const UserManagementUpdate = () => {
           setIsTvetAdmin(true);
         }
       });
+      dispatch(getInstitutions(account.login));
     }
   }, [account]);
+
+  useEffect(() => {
+    setInstitutionsCompleted(false);
+    if (isNew) {
+      setInstitutionsSelected([]);
+      setInstitutionsCompleted(institutions.length > 0);
+    } else {
+      setInstitutionsSelected([]);
+      if (institutions.length > 0 && institutionsByUserLoading == false) {
+        setInstitutionsSelected(transformToListboxItems(institutionsByUser));
+        setInstitutionsCompleted(true);
+      } else setInstitutionsCompleted(false);
+    }
+
+  }, [institutions, institutionsByUser]);
 
   const handleClose = () => {
     navigate('/usersHome/user-management');
@@ -51,6 +89,8 @@ export const UserManagementUpdate = () => {
   const saveUser = values => {
     if (isTvetAdmin) {
       values.authorities = [AUTHORITIES.TVET_USER];
+    } else {
+      values.linkedInstitutions = extractIds(institutionsSelected);
     }
 
     if (isNew) {
@@ -60,21 +100,17 @@ export const UserManagementUpdate = () => {
     }
     handleClose();
   };
-
-  const isInvalid = false;
-  const user = useAppSelector(state => state.userManagement.user);
-  const loading = useAppSelector(state => state.userManagement.loading);
-  const updating = useAppSelector(state => state.userManagement.updating);
-  const authorities = useAppSelector(state => state.userManagement.authorities);
-
+ 
   const resetUserPassword = (pEmail: string) => {
     if (isNew == false) {
       dispatch(resetPassword(pEmail));
       handleClose();
     }
   }
-
-
+  const handleInstitutionSelectionChange = (newSelectedItems: ListboxItem[]) => {
+    setInstitutionsSelected(newSelectedItems);
+  };
+  
   return (
     <div>
       <Row className="justify-content-center">
@@ -201,7 +237,18 @@ export const UserManagementUpdate = () => {
                   ))}
                 </ValidatedField>
               }
-
+              {
+                isTvetAdmin == false && institutionsCompleted &&
+                <DualListbox
+                  items={transformToListboxItems(institutions)}
+                  selectedItems={institutionsSelected}
+                  label={translate('userManagement.institutions')}
+                  id="user-institution"
+                  name="institution"
+                  onSelectionChange={handleInstitutionSelectionChange}
+                />
+              }
+              
               <Row>
                 <Col>
                   <Button tag={Link} to="/usersHome/user-management" replace color="info">
@@ -219,20 +266,20 @@ export const UserManagementUpdate = () => {
                     <Translate contentKey="entity.action.save">Save</Translate>
                   </Button>
                 </Col>
-
-                <Col className="d-flex justify-content-end">
-                  <Button onClick={() => resetUserPassword(user.email)} replace color="secondary">
-                    <FontAwesomeIcon icon="sync" />
-                    &nbsp;
-                    <span className="d-none d-md-inline">
-                      <Translate contentKey="userManagement.resetPassword">Reset Password</Translate>
-                    </span>
-                  </Button>
-                </Col>
+                {
+                  isNew == false &&
+                  <Col className="d-flex justify-content-end">                  
+                    <Button onClick={() => resetUserPassword(user.email)} replace color="secondary">
+                      <FontAwesomeIcon icon="sync" />
+                      &nbsp;
+                      <span className="d-none d-md-inline">
+                        <Translate contentKey="userManagement.resetPassword">Reset Password</Translate>
+                      </span>
+                    </Button>
+                  </Col>
+                }
+                
               </Row>
-
-
-
             </ValidatedForm>
           )}
         </Col>
