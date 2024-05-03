@@ -52,7 +52,7 @@ public class Question implements Serializable {
     @ManyToOne(fetch = FetchType.LAZY)
     private Indicator indicator;
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "question")
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "question")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "question" }, allowSetters = true)
     private Set<QuestionOption> questionOptions = new HashSet<>();

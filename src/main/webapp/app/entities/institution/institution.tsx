@@ -9,8 +9,10 @@ import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntities } from './institution.reducer';
+import {hasAnyAuthority} from "app/shared/auth/private-route";
+import {AUTHORITIES} from "app/config/constants";
 
-export const Institution = ({ isIrexAdmin = false }) => {
+export const Institution = () => {
   const dispatch = useAppDispatch();
 
   const pageLocation = useLocation();
@@ -21,6 +23,14 @@ export const Institution = ({ isIrexAdmin = false }) => {
   const institutionList = useAppSelector(state => state.institution.entities);
   const loading = useAppSelector(state => state.institution.loading);
   const account = useAppSelector(state => state.authentication.account);
+
+  const {from} = pageLocation.state || {from: {pathname: '/', search: pageLocation.search}};
+  const isAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
+    [AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]));
+  const isTVETAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
+    [AUTHORITIES.TVET_ADMIN]));
+  const isUser = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
+    [AUTHORITIES.USER]));
 
   useEffect(() => {
     getAllEntities()
@@ -81,15 +91,14 @@ export const Institution = ({ isIrexAdmin = false }) => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          {
-            isIrexAdmin &&
+          {  isAdmin &&
             <Link to="/institution/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="plus" />
               &nbsp;
               <Translate contentKey="irexForsahApp.institution.home.createLabel">Create new Institution</Translate>
             </Link>
           }
-          
+
         </div>
       </h2>
       <div className="table-responsive">
@@ -106,7 +115,7 @@ export const Institution = ({ isIrexAdmin = false }) => {
                   <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
                 </th>
                 <th className="hand">
-                  <Translate contentKey="irexForsahApp.institution.region">Region</Translate>{' '}                  
+                  <Translate contentKey="irexForsahApp.institution.region">Region</Translate>{' '}
                 </th>
                 <th className="hand" onClick={sort('comment')}>
                   <Translate contentKey="irexForsahApp.institution.comment">Comment</Translate>{' '}
@@ -125,7 +134,7 @@ export const Institution = ({ isIrexAdmin = false }) => {
                   </td> */}
                   <td>{institution.name}</td>
                   <td>{institution.region?.name} {institution.governorate ? ' | ' + institution.governorate.name : ''}</td>
-                  <td>{institution.comment}</td>                  
+                  <td>{institution.comment}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/institution/${institution.id}`} color="info" size="sm" data-cy="entityDetailsButton">
@@ -153,8 +162,7 @@ export const Institution = ({ isIrexAdmin = false }) => {
                         </span>
                       </Button>
 
-                      {
-                        isIrexAdmin &&
+                      {isAdmin &&
                           <Button
                             onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}
                             color="danger"
@@ -167,7 +175,7 @@ export const Institution = ({ isIrexAdmin = false }) => {
                             </span>
                           </Button>
                       }
-                      
+
                     </div>
                   </td>
                 </tr>

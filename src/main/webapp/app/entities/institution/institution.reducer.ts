@@ -69,7 +69,6 @@ export const deleteEntity = createAsyncThunk(
   async ({ id, login }: { id: string | number; login: string }, thunkAPI) => {
     const requestUrl = `${apiUrl}/${id}`;
     const result = await axios.delete<IInstitution>(requestUrl);
-    debugger;
     thunkAPI.dispatch(getEntities(login));
     return result;
   },
