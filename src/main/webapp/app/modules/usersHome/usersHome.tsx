@@ -88,7 +88,7 @@ export const UsersHome = () => {
             <NavItem>
               <NavLink to="validation">
                 <span className="icon dv-icon"/>
-                <img src="/content/images/icons/data-viz-icon.svg" alt="data visualization icon"/>
+                <img src="/content/images/icons/data-validation-icon.svg" alt="data validation icon"/>
                 <Translate contentKey="global.menu.datavalidation"/>
               </NavLink>
             </NavItem>
@@ -122,7 +122,7 @@ export const UsersHome = () => {
             {(isAdmin || isTVETAdmin) &&
               <NavItem>
                 <NavLink to="#" onClick={toggleForms}>
-                  <img src="/content/images/icons/institution-icon.svg" alt="institution icon"/>
+                  <img src="/content/images/icons/form-management-icon.svg" alt="form management icon"/>
                   <Translate contentKey="global.menu.formmanagement"/>
                 </NavLink>
                 <Collapse isOpen={isOpenForms}>
@@ -138,7 +138,7 @@ export const UsersHome = () => {
             }
             <NavItem>
               <NavLink to="#" onClick={toggleSettings}>
-                <img src="/content/images/icons/institution-icon.svg" alt="institution icon"/>
+                <img src="/content/images/icons/settings-icon.svg" alt="settings icon"/>
                 <Translate contentKey="global.menu.account.settings"/>
               </NavLink>
               <Collapse isOpen={isOpenSettings}>
