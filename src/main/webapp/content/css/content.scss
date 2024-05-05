@@ -112,6 +112,10 @@ h1 {
       padding-top: $base-unit * 2;
     }
   }
+  h2{
+    color: $dark-green;
+  }
+
   // User home sidebar menu
   .sidebar{
     background-color: $bg-grey;
@@ -210,6 +214,65 @@ h1 {
   }
 }
 
+// Pagination
+.jhi-item-count{
+  margin-bottom: $base-unit;
+}
+
+.pagination{
+  .page-item{
+    &.active{
+      button{
+        background-color: $dark-green;
+        border: 1px solid $dark-green;
+      }
+    }
+  }
+}
+
+// Admin items list
+  .badge{
+    &.bg-info{
+      background-color: darken($bg-secondary, 15%) !important;
+    }
+  }
+
+.btn-info{
+  background-color: $light-vivid-green !important;
+  border: 1px solid $light-vivid-green !important;
+  color: $white !important;
+  &:hover{
+    @include btn-hover();
+  }
+}
+.btn-success{
+  background-color: $dark-vivid-green !important;
+  border: 1px solid $dark-vivid-green !important;
+  &:hover{
+    @include btn-hover();
+  }
+}
+.btn-primary{
+  background-color: $dark-green !important;
+  border: 1px solid $dark-green !important;
+  &:hover{
+    @include btn-hover();
+  }
+}
+.btn-secondary{
+  background-color: $orange !important;
+  border: 1px solid $orange !important;
+  &:hover{
+    @include btn-hover();
+  }
+}
+.btn-link{
+  color: $dark-vivid-green !important;
+  text-decoration: none !important;
+  &:hover{
+    @include btn-hover();
+  }
+}
 
 // Reusable styles
 .no-padding {

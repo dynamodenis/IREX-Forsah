@@ -9,6 +9,7 @@ $body-font: "Source Sans 3", sans-serif;
 $dark-blue: #354052;
 $dark-green: #19494b;
 $dark-vivid-green: #098b8e;
+$light-vivid-green: #23bec2;
 $darkest-green: #0a2c2d;
 $light-green: #9ab348;
 $bg-green: #dce6d3;
@@ -19,6 +20,7 @@ $border-light: #f8f8f8;
 $body-text-color: #4f4f4f;
 $form-label-color: #7f8fa4;
 $form-input-bg: #f8fafc;
+$orange: #ff881f;
 $white: #ffffff;
 
 // Spacing
@@ -33,4 +35,8 @@ $extend: 100%;
 }
 @mixin no-padding {
 	padding: 0;
+}
+@mixin btn-hover {
+	background-color: darken($dark-green, 10%) !important;
+	border: 1px solid  darken($dark-green, 10%) !important;
 }
