@@ -40,3 +40,30 @@ $extend: 100%;
 	background-color: darken($dark-green, 10%) !important;
 	border: 1px solid  darken($dark-green, 10%) !important;
 }
+
+// Mobile screen sizes
+// Define the breakpoint values
+$breakpoint-desktop: 1025px;
+$breakpoint-tablet: 834px;
+$breakpoint-phone: 480px;
+
+// Mixin for desktop screens
+@mixin desktop {
+	@media (min-width: $breakpoint-desktop) {
+	  @content;
+	}
+}
+
+// Mixin for tablet screens
+@mixin tablet {
+  @media (max-width: $breakpoint-tablet) {
+    @content;
+  }
+}
+
+// Mixin for phone screens
+@mixin phone {
+  @media (max-width: $breakpoint-phone) {
+    @content;
+  }
+}
