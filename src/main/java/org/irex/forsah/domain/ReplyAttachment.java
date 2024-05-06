@@ -31,7 +31,7 @@ public class ReplyAttachment implements Serializable {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(
-        value = { "survey", "authorUser", "reviewUser", "submitterUser", "institution", "replyDetails", "replyAttachments" },
+        value = { "survey", "reviewUser", "submitterUser", "institution", "replyDetails", "replyAttachments" },
         allowSetters = true
     )
     private Reply reply;

@@ -18,11 +18,9 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
 
   console.log("DualListbox: ", items, initialSelectedItems, label, name, id, onSelectionChange, showMoveAllButtons);
 
-  // const [availableItems, setAvailableItems] = useState<ListboxItem[]>(items.filter(item => !initialSelectedItems.find(si => si.id === item.id)));
-  // const [selectedItems, setSelectedItems] = useState<ListboxItem[]>(initialSelectedItems);
+  const [availableItems, setAvailableItems] = useState<ListboxItem[]>(items.filter(item => !initialSelectedItems.find(si => si.id === item.id)));
+  const [selectedItems, setSelectedItems] = useState<ListboxItem[]>(items.filter(item => initialSelectedItems.find(si => si.id === item.id)));
 
-  const [availableItems, setAvailableItems] = useState<ListboxItem[]>([]);
-  const [selectedItems, setSelectedItems] = useState<ListboxItem[]>([]);
 
   const [selectedAvailable, setSelectedAvailable] = useState<ListboxItem[]>([]);
   const [selectedSelected, setSelectedSelected] = useState<ListboxItem[]>([]);
@@ -30,7 +28,9 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
   useEffect(() => {
     cleanSelections();
     const availableItems = items.filter(item => !initialSelectedItems.find(si => si.id === item.id));
-    updateSelections(initialSelectedItems, availableItems);
+    const selectedItems = items.filter(item => initialSelectedItems.find(si => si.id === item.id));
+    setSelectedItems(selectedItems);
+    setAvailableItems(availableItems);
   }, [initialSelectedItems]);
 
   // Updates the status and notifies the consumer of the component when the selection changes

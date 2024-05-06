@@ -1,5 +1,6 @@
 package org.irex.forsah.service;
 
+import java.io.InputStream;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,15 +27,22 @@ import org.irex.forsah.repository.ReplyRepository;
 import org.irex.forsah.repository.SurveyToDoRepository;
 import org.irex.forsah.repository.UserRepository;
 import org.springframework.scheduling.annotation.Async;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
+import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.ReplyFromKoboDTO;
 import org.irex.forsah.service.dto.ResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
@@ -55,6 +63,8 @@ public class ReplyService {
     private final SurveyToDoRepository surveyToDoRepository;
     private final UserRepository userRepository;
     private final InstitutionRepository institutionRepository;
+    private final String koboBaseUrl;
+    private final String koboToken;
 
     public ReplyService(SurveyService surveyService,
                         QuestionRepository questionRepository,
@@ -63,7 +73,9 @@ public class ReplyService {
                         ReplyAttachmentRepository replyAttachmentRepository,
                         SurveyToDoRepository surveyToDoRepository,
                         UserRepository userRepository,
-                        InstitutionRepository institutionRepository) {
+                        InstitutionRepository institutionRepository,
+                        @Value("${kobo.base-url}") String pKoboBaseUrl,
+                        @Value("${kobo.token-super-admin}") String pKoboToken) {
         this.surveyService = surveyService;
         this.questionRepository = questionRepository;
         this.replyRepository = replyRepository;
@@ -72,7 +84,15 @@ public class ReplyService {
         this.surveyToDoRepository = surveyToDoRepository;
         this.userRepository = userRepository;
         this.institutionRepository = institutionRepository;
+        koboBaseUrl = pKoboBaseUrl;
+        koboToken = pKoboToken;
     }
+
+    private long totalRepliesInDB = 0;
+    private long totalRepliesFromKobo = 0;
+    private long totalNewRepliesSaved = 0;
+    private long totalRepliesOmited = 0;
+    private long totalRepliesAlreadyExists = 0;
 
     //public ReplyService() {}
 
@@ -93,7 +113,9 @@ public class ReplyService {
                 String key = entry.getKey();
                 Object value = entry.getValue();
 
-                if ("_xform_id_string".equals(key)) { // <-- Form/Survey indetifier
+                if ("_id".equals(key)) { // <-- Response indetifier
+                    replyFromKoboDto.setKoboIdResponse(((Integer) value).longValue());
+                } else if ("_xform_id_string".equals(key)) { // <-- Form/Survey indetifier
                     replyFromKoboDto.setSurveyId((String) value);
                 } else if ("__version__".equals(key)) { // <-- Version of the form
                     replyFromKoboDto.setSurveyVersion((String) value);
@@ -154,6 +176,134 @@ public class ReplyService {
     }
 
 
+    @Scheduled(initialDelay = 30 * 1000, fixedRate = 5 * 60 * 1000)
+    public void syncAllReplies() {        
+        String path = "assets/{formId}/data.json";
+        List<Survey> listAllSurveys = surveyService.getAllSurveys();
+
+        totalRepliesInDB = 0;
+        totalRepliesFromKobo = 0;
+        totalNewRepliesSaved = 0;
+        totalRepliesOmited = 0;
+        totalRepliesAlreadyExists = 0;
+
+        System.out.println("");
+        System.out.println("********************************************************");
+        System.out.println("********************************************************");
+        System.out.println("********************************************************");
+        System.out.println("************** START SYNC REPLIES PROCESS **************");
+        System.out.println("********************************************************");
+        System.out.println("********************************************************");
+        System.out.println("********************************************************");
+        System.out.println("");
+
+        for (Survey survey : listAllSurveys) {
+            String newPath = path.replace("{formId}", survey.getIdCode());
+            
+            System.out.println("");
+            System.out.println("");
+            System.out.println("********************************************************");
+            System.out.println("************** SURVEY: '" + survey.getName() + "' **************");
+            System.out.println("********************************************************");
+            System.out.println("");
+            
+            try {
+                String url = koboBaseUrl + newPath;
+                String tokenValue = "Token " + koboToken;
+                RESTServResponseDTO responseDTO = RESTService.GET(url, tokenValue);
+    
+                if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
+                    InputStream inputStream = responseDTO.getResponse();
+                    ObjectMapper objectMapper = new ObjectMapper();
+                    Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
+    
+                    checkReplies(jsonMap, survey.getId());
+                } else {
+                    // TODO: Manage error code
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        } 
+        
+        System.out.println("");
+        System.out.println("********************************************************");
+        System.out.println("********************************************************");
+        System.out.println("*************** END SYNC REPLIES PROCESS ***************");
+        System.out.println("********************************************************");
+        System.out.println("********************************************************");
+        System.out.println("*********** Replies in DB: " + totalRepliesInDB + " ***************************");
+        System.out.println("*********** Replies from Kobo: " + totalRepliesFromKobo + " *********************");
+        System.out.println("*********** Replies omited by error: " + totalRepliesOmited + " ****************");
+        System.out.println("*********** Replies found in DB: " + totalRepliesAlreadyExists + " *********************");
+        System.out.println("*********** New Replies SAVED: " + totalNewRepliesSaved + " ***********************");
+        System.out.println("********************************************************");
+        System.out.println("********************************************************");
+        System.out.println("");
+    }
+
+
+    private void checkReplies(Map<String, Object> pJsonReplies, Long pSurveyId) {
+        ResponseDTO response;
+        long repliesInDB = replyRepository.countBySurveyId(pSurveyId);
+        totalRepliesInDB += repliesInDB;
+
+        if (pJsonReplies.containsKey("count")) {
+            long repliesInKobo = ((Integer) pJsonReplies.get("count")).longValue();
+            totalRepliesFromKobo += repliesInKobo;
+
+            if (repliesInKobo > repliesInDB) {
+                List<Reply> repliesDB = replyRepository.allBySurveyId(pSurveyId);
+
+                Object resultsObj = pJsonReplies.get("results");
+                List<Map<String, Object>> results = (List<Map<String, Object>>) resultsObj;
+                
+
+                Set<Long> koboReplyIdsDB = repliesDB.stream()
+                                  .map(Reply::getKoboIdResponse)
+                                  .collect(Collectors.toSet());
+
+                for (Map<String, Object> koboReply : results) {
+                    long koboReplyId = ((Integer) koboReply.get("_id")).longValue();
+
+                    System.out.println("");
+                    System.out.println("Kobo Reply ID: #" + koboReplyId);
+                    
+                    if (koboReplyIdsDB.contains(koboReplyId) == false) {
+                        Integer locatorId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_LOCATOR_ID)) ? 
+                            Integer.parseInt((String) koboReply.get(SurveyToDoService.KOBO_PARAM_LOCATOR_ID)) : null;
+
+                        Long todoId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_TODO_ID)) ? 
+                            Long.parseLong((String) koboReply.get(SurveyToDoService.KOBO_PARAM_TODO_ID)) : null;
+
+                        Long userId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_USER)) ? 
+                            Long.parseLong((String) koboReply.get(SurveyToDoService.KOBO_PARAM_USER)) : null;
+
+                        if (locatorId != null && todoId != null && userId != null) {
+                            response = saveNewReplyFromKobo(koboReply);
+                            if (response.getIsError()) {
+                                System.out.println("¡¡¡¡¡ Error !!!!! -> " + response.getMessage());
+                                totalRepliesOmited++;
+                            } else {
+                                System.out.println("Reply saved successfully!");
+                                totalNewRepliesSaved++;
+                            }
+                        } else {
+                            System.out.println("¡¡¡¡¡ Error !!!!! ->  LocatorId, TodoId and UserId are required");
+                            totalRepliesOmited++;
+                        }
+                    } else {
+                        System.out.println("*** Already exists in DB ***");
+                        totalRepliesAlreadyExists++;
+                    }
+                }
+
+            }
+        }
+    }
+
+
+
     @Transactional(rollbackFor = Exception.class)
     @SuppressModernizer
     public ResponseDTO saveNewReplyFromKobo(Map<String, Object> pJsonRequest) {
@@ -169,6 +319,11 @@ public class ReplyService {
         }
 
         SurveyToDo surveyToDo = surveyToDoRepository.findById(replyFromKoboDTO.getTodoId()).orElse(null);
+        if (surveyToDo == null) {
+            response = new ResponseDTO("SurveyToDo ID is required", null, true);
+            return response;
+        }
+
         User userSubmitter = userRepository.findById(replyFromKoboDTO.getUserId()).orElse(null);
         Institution institution = institutionRepository.findById(surveyToDo.getInstitution().getId()).orElse(null);
       
@@ -196,6 +351,7 @@ public class ReplyService {
         reply.setSubmitterUser(userSubmitter);
         reply.setLocatorId(replyFromKoboDTO.getLocatorId());
         reply.setInstitution(institution);
+        reply.setKoboIdResponse(replyFromKoboDTO.getKoboIdResponse());
 
         try {
             reply = replyRepository.save(reply);

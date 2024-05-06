@@ -52,4 +52,5 @@
     <include file="config/liquibase/changelog/20240404102513_add_SurveyTodo_locator_id_sequence.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240419180305_edited_entity_Institution.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240422104418_add_values_to_tables_related_with_institution.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240503154523_edited_entity_Reply.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
