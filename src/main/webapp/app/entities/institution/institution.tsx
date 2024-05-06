@@ -137,7 +137,7 @@ export const Institution = () => {
                   <td>{institution.comment}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
-                      <Button tag={Link} to={`/institution/${institution.id}`} color="info" size="sm" data-cy="entityDetailsButton">
+                      <Button tag={Link} to={`/usersHome/institution/${institution.id}`} color="info" size="sm" data-cy="entityDetailsButton">
                         <FontAwesomeIcon icon="eye" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.view">View</Translate>
@@ -151,7 +151,7 @@ export const Institution = () => {
                       </Button>
 
                       <Button
-                        onClick={() => (window.location.href = `/institution/${institution.id}/survey-to-dos`)}
+                        onClick={() => navigate(`/usersHome/institution/${institution.id}/survey-to-dos`)}
                         color="secondary"
                         size="sm"
                         data-cy="entitySurveyToDosButton"

@@ -94,7 +94,7 @@ export const UserManagementDetail = () => {
           </dd>
         </dl>
       </Row>
-      <Button tag={Link} to="/admin/user-management" replace color="info">
+      <Button tag={Link} to="/usersHome/user-management" replace color="info">
         <FontAwesomeIcon icon="arrow-left" />{' '}
         <span className="d-none d-md-inline">
           <Translate contentKey="entity.action.back">Back</Translate>
