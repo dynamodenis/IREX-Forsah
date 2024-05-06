@@ -11,8 +11,8 @@ export interface IReply {
   reviewDate?: dayjs.Dayjs | null;
   reviewComment?: string | null;
   locatorId?: number | null;
+  koboIdResponse?: number | null;
   survey?: ISurvey;
-  authorUser?: IUser | null;
   reviewUser?: IUser | null;
   submitterUser?: IUser | null;
   institution?: IInstitution | null;

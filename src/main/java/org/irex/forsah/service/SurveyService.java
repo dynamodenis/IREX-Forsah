@@ -631,4 +631,8 @@ public class SurveyService {
 
         return result;
     }
+
+    public List<Survey> getAllSurveys() {
+        return surveyRepository.findAll();
+    }
 }

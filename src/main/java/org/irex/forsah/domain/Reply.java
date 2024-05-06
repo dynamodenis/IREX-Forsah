@@ -40,13 +40,16 @@ public class Reply implements Serializable {
     @Column(name = "locator_id")
     private Integer locatorId;
 
+    @Column(name = "kobo_id_response", nullable = false)
+    private Long koboIdResponse;
+
     @ManyToOne(optional = false)
     @NotNull
     @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    private User authorUser;
+    // @ManyToOne(fetch = FetchType.LAZY)
+    // private User authorUser;
 
     @ManyToOne(fetch = FetchType.EAGER)
     private User reviewUser;
@@ -135,6 +138,19 @@ public class Reply implements Serializable {
         this.locatorId = locatorId;
     }
 
+    public Long getKoboIdResponse() {
+        return this.koboIdResponse;
+    }
+
+    public Reply koboIdResponse(Long koboIdResponse) {
+        this.setKoboIdResponse(koboIdResponse);
+        return this;
+    }
+
+    public void setKoboIdResponse(Long koboIdResponse) {
+        this.koboIdResponse = koboIdResponse;
+    }
+
     public Survey getSurvey() {
         return this.survey;
     }
@@ -148,18 +164,18 @@ public class Reply implements Serializable {
         return this;
     }
 
-    public User getAuthorUser() {
-        return this.authorUser;
-    }
+    // public User getAuthorUser() {
+    //     return this.authorUser;
+    // }
 
-    public void setAuthorUser(User user) {
-        this.authorUser = user;
-    }
+    // public void setAuthorUser(User user) {
+    //     this.authorUser = user;
+    // }
 
-    public Reply authorUser(User user) {
-        this.setAuthorUser(user);
-        return this;
-    }
+    // public Reply authorUser(User user) {
+    //     this.setAuthorUser(user);
+    //     return this;
+    // }
 
     public User getReviewUser() {
         return this.reviewUser;
@@ -290,6 +306,7 @@ public class Reply implements Serializable {
             ", reviewDate='" + getReviewDate() + "'" +
             ", reviewComment='" + getReviewComment() + "'" +
             ", locatorId=" + getLocatorId() +
+            ", koboIdResponse=" + getKoboIdResponse() +
             "}";
     }
 }
