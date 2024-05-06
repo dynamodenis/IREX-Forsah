@@ -11,7 +11,6 @@ import { setInstitutionId, getEntitiesByInstitution } from './surveyToDo.reducer
 
 export const InstitutionSurveyToDoList = () => {
   const dispatch = useAppDispatch();
-
   const { id } = useParams<'id'>();
 
   const statusColors = {
@@ -22,7 +21,7 @@ export const InstitutionSurveyToDoList = () => {
 
   useEffect(() => {
     dispatch(setInstitutionId(id));
-    dispatch(getInstitutionEntity(id));    
+    dispatch(getInstitutionEntity(id));
     dispatch(getEntitiesByInstitution({ sort: "", institutionId: id }));
   }, []);
 
@@ -47,18 +46,18 @@ export const InstitutionSurveyToDoList = () => {
               <FontAwesomeIcon icon="sync" spin={loading} />{' '}
               <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
             </Button>
-            <Link to={`/institution/${institutionEntity.id}/survey-to-dos/new`} className="btn btn-primary jh-create-entity me-2" 
+            <Link to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new`} className="btn btn-primary jh-create-entity me-2"
                 id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="plus" />
               &nbsp;
               <Translate contentKey="irexForsahApp.surveyToDos.buttons.createNew">Create new Survey ToDo</Translate>
             </Link>
-            <Link to={`/institution/${institutionEntity.id}`} className="btn btn-secondary pad-t-15 me-2" 
+            <Link to={`/usersHome/institution/${institutionEntity.id}`} className="btn btn-secondary pad-t-15 me-2"
                 id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="arrow-left" />{' '}
               <Translate contentKey="irexForsahApp.surveyToDos.buttons.backInstitution">Back to Institution</Translate>
             </Link>
-            <Link to='/institution' className="btn btn-secondary pad-t-15" 
+            <Link to='/usersHome/institution' className="btn btn-secondary pad-t-15"
                 id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="arrow-left" />{' '}
               <Translate contentKey="irexForsahApp.surveyToDos.buttons.backList">Back to List</Translate>
@@ -89,21 +88,21 @@ export const InstitutionSurveyToDoList = () => {
                   </Col>
                   <Col md="3" className="text-end">
                     <ButtonGroup>
-                      <Button tag={Link} to={`/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}`} color="info" size="sm" data-cy="entityEditButton">
+                      <Button tag={Link} to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}`} color="info" size="sm" data-cy="entityEditButton">
                         <FontAwesomeIcon icon="eye" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.view">View</Translate>
                         </span>
                       </Button>
 
-                      <Button tag={Link} to={`/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}/edit`} color="info" size="sm" data-cy="entityEditButton">
+                      <Button tag={Link} to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}/edit`} color="info" size="sm" data-cy="entityEditButton">
                         <FontAwesomeIcon icon="pencil-alt" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.edit">Edit</Translate>
                         </span>
                       </Button>
                     </ButtonGroup>
-                    
+
                   </Col>
                 </Row>
               </Alert>
@@ -113,7 +112,7 @@ export const InstitutionSurveyToDoList = () => {
           <div className="alert alert-warning">
             <Translate contentKey="irexForsahApp.surveyToDos.listView.notFound">No Survey To Dos found</Translate>
           </div>
-        )}    
+        )}
 
       </dl>
       </Col>

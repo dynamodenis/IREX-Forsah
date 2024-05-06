@@ -13,14 +13,11 @@ import Visualizations from "app/modules/usersHome/visualizations";
 import Validation from "app/modules/usersHome/validation";
 import DataCollection from "app/modules/usersHome/data-visualization";
 import Welcome from "app/modules/usersHome/welcome";
-import UserManagement from "app/modules/administration/user-management";
-import Institutions from "app/entities/institution/institution";
-import InstitutionsEdit from "app/entities/institution/institution-update";
-
+import UserManagement from "app/modules/administration/user-management/index";
+import InstitutionRoutes from "app/entities/institution/index";
 import Surveys from "app/entities/survey/survey";
 import Password from "app/modules/account/password/password";
 import Settings from "app/modules/account/settings/settings";
-import Logout from "app/modules/login/logout";
 
 export const UsersHome = () => {
   const [currentRoute, setCurrentRoute] = useState('/');
@@ -56,6 +53,12 @@ export const UsersHome = () => {
     [AUTHORITIES.TVET_ADMIN]));
   const isUser = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
     [AUTHORITIES.USER]));
+
+  const handleLogout = (event) => {
+    event.preventDefault();
+    navigate('/logout');
+  }
+
   return (
     <div className="container-fluid user-home">
       <Container fluid={true}>
@@ -111,7 +114,7 @@ export const UsersHome = () => {
                 <Collapse isOpen={isOpenInstitutions}>
                   <Nav vertical>
                     <NavItem>
-                      <NavLink to="institutions">
+                      <NavLink to="institution">
                         <Translate contentKey="global.menu.entities.institution"/>
                       </NavLink>
                     </NavItem>
@@ -152,12 +155,13 @@ export const UsersHome = () => {
                     <Translate contentKey="global.menu.account.password">Password</Translate>
                   </NavLink>
                 </NavItem>
-                <NavItem>
-                  <NavLink to="logout">
-                    <Translate contentKey="global.menu.account.logout">Password</Translate>
-                  </NavLink>
-                </NavItem>
               </Collapse>
+            </NavItem>
+            <NavItem>
+              <NavLink to="#" onClick={event => handleLogout(event)}>
+                <span className="icon dc-icon"/>
+                <Translate contentKey="global.menu.account.logout">Password</Translate>
+              </NavLink>
             </NavItem>
           </Col>
 
@@ -169,12 +173,10 @@ export const UsersHome = () => {
                 <Route path="/validation" element={<Validation/>}/>
                 <Route path="/data-collection" element={<DataCollection/>}/>
                 <Route path="/user-management/*" element={<UserManagement/>}/>
-                <Route path="/institutions" element={<Institutions/>}/>
-                <Route path="/institution/:institution/edit" element={<InstitutionsEdit/>}/>
+                <Route path="/institution/*" element={<InstitutionRoutes/>}/>
                 <Route path="/surveys" element={<Surveys/>}/>
                 <Route path="/account" element={<Settings/>}/>
                 <Route path="/password" element={<Password/>}/>
-                <Route path="/logout" element={<Logout/>}/>
               </Routes>
             )}
           </Col>

@@ -10,44 +10,44 @@ import { getEntity } from './surveyToDo.reducer';
 
 export const InstitutionSurveyToDoDetails = () => {
   const dispatch = useAppDispatch();
-  
+
   const { id, surveyToDoId } = useParams();
-  
+
   useEffect(() => {
-    dispatch(getInstitutionEntity(id));    
+    dispatch(getInstitutionEntity(id));
     dispatch(getEntity(surveyToDoId));
   }, []);
-  
+
   const surveyToDoEntity = useAppSelector(state => state.surveyToDo.entity);
   const loading = useAppSelector(state => state.surveyToDo.loading);
-  
-  
+
+
   return (
     <Row>
       <Col>
         <h2 data-cy="institutionDetailsHeading">
-        
+
           <Translate contentKey="irexForsahApp.surveyToDos.detailsView.title">Survey To Do Details</Translate>
-          
-          <div className="d-flex justify-content-end">  
+
+          <div className="d-flex justify-content-end">
             <Button tag={Link} to={`/institution/${id}/survey-to-dos/${surveyToDoId}/edit`} replace color="primary" className='me-2'>
               <FontAwesomeIcon icon="pencil-alt" />{' '}
               <span className="d-none d-md-inline">
                 <Translate contentKey="entity.action.edit">Edit</Translate>
               </span>
             </Button>
-          
-            <Link to={`/institution/${id}/survey-to-dos`} className="btn btn-secondary pad-t-15 me-2" 
+
+            <Link to={`/usersHome/institution/${id}/survey-to-dos`} className="btn btn-secondary pad-t-15 me-2"
                 id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="arrow-left" />{' '}
               <Translate contentKey="irexForsahApp.surveyToDos.buttons.back">Back</Translate>
-            </Link>            
+            </Link>
           </div>
-        
+
         </h2>
-    
+
         <dl className="jh-entity-details">
-        
+
         {
           surveyToDoEntity.id != undefined ? (
             <div>
@@ -57,14 +57,14 @@ export const InstitutionSurveyToDoDetails = () => {
               </span>
             </dt>
             <dd>{surveyToDoEntity.id}</dd>
-            
+
             <dt>
               <span id="status">
                 <Translate contentKey="irexForsahApp.surveyToDos.detailsView.status">Status</Translate>
               </span>
             </dt>
             <dd>{surveyToDoEntity.status}</dd>
-            
+
             {
               surveyToDoEntity.survey && (
                 <div>
@@ -77,7 +77,7 @@ export const InstitutionSurveyToDoDetails = () => {
                 </div>
               )
             }
-            
+
             {
               surveyToDoEntity.institution && (
                 <div>
@@ -90,22 +90,22 @@ export const InstitutionSurveyToDoDetails = () => {
                 </div>
               )
             }
-            
-            
+
+
             <dt>
               <span id="comment">
                 <Translate contentKey="irexForsahApp.institution.comment">Comment</Translate>
               </span>
             </dt>
             <dd>{surveyToDoEntity.comment}</dd>
-            
+
             <dt>
               <span id="link">
                 <Translate contentKey="irexForsahApp.surveyToDos.detailsView.link">Link</Translate>
               </span>
             </dt>
             <dd><a href={surveyToDoEntity.link} target='_blank'>{surveyToDoEntity.link}</a></dd>
-            
+
             <dt>
               <span id="id">
                 <Translate contentKey="irexForsahApp.surveyToDos.detailsView.locatorId">Locator ID</Translate>
@@ -113,18 +113,17 @@ export const InstitutionSurveyToDoDetails = () => {
             </dt>
             <dd>{surveyToDoEntity.locatorId}</dd>
             </div>
-          ) 
+          )
           : (
             <div className="alert alert-warning">
               <Translate contentKey="irexForsahApp.surveyToDos.detailsView.notFound">No Survey To Do found</Translate>
             </div>
           )}
-          
+
         </dl>
       </Col>
     </Row>
     );
   };
-  
+
   export default InstitutionSurveyToDoDetails;
-  

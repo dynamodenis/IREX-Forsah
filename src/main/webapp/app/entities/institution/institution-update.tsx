@@ -63,7 +63,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const ageGroups = ['10-19', '20-29', '30-39', '40-49', '50-59', '60+'];
 
   const handleClose = () => {
-    navigate('/usersHome/institutions');
+    navigate('/usersHome/institution');
   };
 
   useEffect(() => {
@@ -679,7 +679,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 />
               }
 
-              <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/usersHome/institutions" replace color="info">
+              <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/usersHome/institution" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
                 &nbsp;
                 <span className="d-none d-md-inline">

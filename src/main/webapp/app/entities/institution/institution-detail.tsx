@@ -211,7 +211,7 @@ export const InstitutionDetail = ({isIrexAdmin = false}) => {
 
           </dt>
         </dl>
-        <Button tag={Link} to="/usersHome/institutions" replace color="info" data-cy="entityDetailsBackButton">
+        <Button tag={Link} to="/usersHome/institution" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}
           <span className="d-none d-md-inline">
             <Translate contentKey="entity.action.back">Back</Translate>
@@ -225,7 +225,7 @@ export const InstitutionDetail = ({isIrexAdmin = false}) => {
           </span>
         </Button>
         &nbsp;
-        <Button onClick={() => (window.location.href = `/institution/${institutionEntity.id}/survey-to-dos`)}
+        <Button onClick={() => (window.location.href = `usersHome/institution/${institutionEntity.id}/survey-to-dos`)}
           color="secondary" data-cy="entitySurveyToDosButton">
           <FontAwesomeIcon icon={faCheckSquare} /> {' '}
           <span className="d-none d-md-inline">
