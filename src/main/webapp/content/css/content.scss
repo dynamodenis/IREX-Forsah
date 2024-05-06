@@ -194,8 +194,6 @@ h1 {
   .survey-label{
    font-weight: 400;
    font-size: 1.1rem;
-   display: none;
-   font-weight: 700;
    @include phone{
      display: block;
    }
