@@ -305,6 +305,12 @@ h1 {
   }
 }
 
+.table-responsive{
+  td{
+    vertical-align: middle;
+  }
+}
+
 // Reusable styles
 .no-padding {
   @include no-padding;
