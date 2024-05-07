@@ -6,7 +6,7 @@
 
     <changeSet id="20240506171631" author="drossi">
         <addColumn tableName="replies">
-            <column name="kobo_id_str_response" type="bigint">
+            <column name="kobo_id_str_response" type="varchar(255)">
                 <constraints nullable="true"/>
             </column>
         </addColumn>
