@@ -55,6 +55,9 @@ class ReplyResourceIT {
     private static final Integer DEFAULT_LOCATOR_ID = 1;
     private static final Integer UPDATED_LOCATOR_ID = 2;
 
+    private static final Long DEFAULT_KOBO_ID_RESPONSE = (long) 1;
+    private static final Long UPDATED_KOBO_ID_RESPONSE = (long) 2;
+
     private static final String ENTITY_API_URL = "/api/replies";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -95,7 +98,8 @@ class ReplyResourceIT {
             .date(DEFAULT_DATE)
             .reviewDate(DEFAULT_REVIEW_DATE)
             .reviewComment(DEFAULT_REVIEW_COMMENT)
-            .locatorId(DEFAULT_LOCATOR_ID);
+            .locatorId(DEFAULT_LOCATOR_ID)
+            .koboIdResponse(DEFAULT_KOBO_ID_RESPONSE);
         // Add required entity
         Survey survey;
         if (TestUtil.findAll(em, Survey.class).isEmpty()) {
@@ -120,7 +124,8 @@ class ReplyResourceIT {
             .date(UPDATED_DATE)
             .reviewDate(UPDATED_REVIEW_DATE)
             .reviewComment(UPDATED_REVIEW_COMMENT)
-            .locatorId(UPDATED_LOCATOR_ID);
+            .locatorId(UPDATED_LOCATOR_ID)
+            .koboIdResponse(UPDATED_KOBO_ID_RESPONSE);
         // Add required entity
         Survey survey;
         if (TestUtil.findAll(em, Survey.class).isEmpty()) {
