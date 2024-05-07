@@ -68,7 +68,7 @@ public class ReplyResource {
 
     @PostMapping(value = "/new-reply-from-kobo", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<ResponseDTO> saveReplyFromKobo(@Valid @RequestBody Map<String, Object> jsonRequest) throws URISyntaxException {
-        ResponseDTO response = replyService.saveNewReplyFromKobo(jsonRequest);
+        ResponseDTO response = replyService.saveReplyFromKobo(jsonRequest);
         
         if (response.getIsError()) {
             return ResponseEntity
@@ -155,6 +155,9 @@ public class ReplyResource {
                 }
                 if (reply.getKoboIdResponse() != null) {
                     existingReply.setKoboIdResponse(reply.getKoboIdResponse());
+                }
+                if (reply.getKoboIdStrResponse() != null) {
+                    existingReply.setKoboIdStrResponse(reply.getKoboIdStrResponse());
                 }
 
                 return existingReply;
