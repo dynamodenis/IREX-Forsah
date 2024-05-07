@@ -2,7 +2,7 @@ import React, {useState, useEffect} from 'react';
 import Survey from "./types"
 import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
-import { Row } from 'reactstrap';
+import { Row, Collapse} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {getUserSurveys, userHomeSlice} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
 
@@ -12,6 +12,9 @@ export const DataCollection = () => {
   const loginError = useAppSelector(state => state.authentication.loginError);
   const account = useAppSelector(state => state.authentication.account);
   const userSurveys = useAppSelector(state => state.userHomeSlice.surveys);
+
+  const [isOpen, setIsOpen] = useState(false);
+  const toggle = () => setIsOpen(!isOpen);
 
   useEffect(() => {
     if (account && account.login) {
@@ -44,19 +47,21 @@ export const DataCollection = () => {
                   and populated into the corresponding "Step 2" form of the same section.
                   This means that you don't need to re-enter the same information when progressing to the next step</Translate></span></p>
         </Row>
+
         {Object.entries(surveysByInstitution).map(([institution, surveys]) => (
           <div key={institution} className="card survey-card my-3 mb-5">
-            <div className="card-header">
+            <div className="card-header" onClick={toggle}>
               <h3 className="pt-2">Institution: {institution}</h3>
             </div>
-            <div className="card-body sub-heading pb-1 pt-4">
-              <div className="row mb-3">
-                <div className="col">Survey</div>
-                <div className="col">Status</div>
-                <div className="col">Comments</div>
+            <Collapse isOpen={isOpen}>
+              <div className="card-body sub-heading pb-1 pt-4">
+                <div className="row mb-3">
+                  <div className="col">Survey</div>
+                  <div className="col">Status</div>
+                  <div className="col">Comments</div>
+                </div>
               </div>
-            </div>
-            <div className="card-body pb-1 pt-4 border-0">
+              <div className="card-body pb-1 pt-4 border-0">
               {(surveys as Survey[]).map((survey) => (
                 <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
                   <div className="col">
@@ -79,6 +84,7 @@ export const DataCollection = () => {
                 </div>
               ))}
             </div>
+            </Collapse>
           </div>
         ))}
       </div>
