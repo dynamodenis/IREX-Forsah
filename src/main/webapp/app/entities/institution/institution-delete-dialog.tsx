@@ -28,10 +28,10 @@ export const InstitutionDeleteDialog = () => {
     setLoadModal(true);
   };
 
-  
+
 
   const handleClose = () => {
-    navigate('/institution');
+    navigate('/usersHome/institution');
   };
 
   useEffect(() => {

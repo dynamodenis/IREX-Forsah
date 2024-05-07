@@ -15,7 +15,7 @@ import DataCollection from "app/modules/usersHome/data-visualization";
 import Welcome from "app/modules/usersHome/welcome";
 import UserManagement from "app/modules/administration/user-management/index";
 import InstitutionRoutes from "app/entities/institution/index";
-import Surveys from "app/entities/survey/survey";
+import SurveysRoutes from "app/entities/survey/index";
 import Password from "app/modules/account/password/password";
 import Settings from "app/modules/account/settings/settings";
 
@@ -131,7 +131,7 @@ export const UsersHome = () => {
                 <Collapse isOpen={isOpenForms}>
                   <Nav vertical>
                     <NavItem>
-                      <NavLink to="surveys">
+                      <NavLink to="survey">
                         <Translate contentKey="global.menu.entities.survey"/>
                       </NavLink>
                     </NavItem>
@@ -174,7 +174,7 @@ export const UsersHome = () => {
                 <Route path="/data-collection" element={<DataCollection/>}/>
                 <Route path="/user-management/*" element={<UserManagement/>}/>
                 <Route path="/institution/*" element={<InstitutionRoutes/>}/>
-                <Route path="/surveys" element={<Surveys/>}/>
+                <Route path="/survey/*" element={<SurveysRoutes/>}/>
                 <Route path="/account" element={<Settings/>}/>
                 <Route path="/password" element={<Password/>}/>
               </Routes>

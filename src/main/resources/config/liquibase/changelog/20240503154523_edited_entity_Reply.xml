@@ -11,8 +11,8 @@
 
     <changeSet id="20240503154523-2" author="drossi">
         <addColumn tableName="replies">
-            <column name="kobo_id_response" type="bigint">
-                <constraints nullable="false"/>
+            <column name="kobo_id_response" type="varchar(255)" defaultValue="default_value">
+                <constraints nullable="false" />
             </column>
         </addColumn>
     </changeSet>

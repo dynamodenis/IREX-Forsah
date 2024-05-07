@@ -59,21 +59,21 @@ export const DataCollection = () => {
             <div className="card-body pb-1 pt-4 border-0">
               {(surveys as Survey[]).map((survey) => (
                 <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
-
                   <div className="col">
                     <h5>
-                    <span className="survey-label">Survey name: </span>
-                      <a href={`${survey.link}`} target="_blank" rel="noopener noreferrer">
-                        {survey.surveyName}
-                      </a>
+                      {survey.status === 'answered' ? (
+                        <span>{survey.surveyName}</span>
+                      ) : (
+                        <a href={`${survey.link}`} target="_blank" rel="noopener noreferrer">
+                          {survey.surveyName}
+                        </a>
+                      )}
                     </h5>
                   </div>
                   <div className="col">
-                  <span className="survey-label">Status: </span>
                     <p>{survey.status}</p>
                   </div>
                   <div className="col">
-                  <span className="survey-label">Comment: </span>
                     <p>{survey.comment}</p>
                   </div>
                 </div>

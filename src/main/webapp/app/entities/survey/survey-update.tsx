@@ -25,7 +25,7 @@ export const SurveyUpdate = () => {
   const account = useAppSelector(state => state.authentication.account);
 
   const handleClose = () => {
-    navigate('/survey');
+    navigate('/usersHome/survey');
   };
 
   useEffect(() => {
@@ -114,7 +114,7 @@ export const SurveyUpdate = () => {
                     ))
                   : null}
               </ValidatedField>
-              <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/survey" replace color="info">
+              <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/usersHome/survey" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
                 &nbsp;
                 <span className="d-none d-md-inline">
