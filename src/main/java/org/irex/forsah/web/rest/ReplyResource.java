@@ -156,6 +156,9 @@ public class ReplyResource {
                 if (reply.getKoboIdResponse() != null) {
                     existingReply.setKoboIdResponse(reply.getKoboIdResponse());
                 }
+                if (reply.getKoboIdStrResponse() != null) {
+                    existingReply.setKoboIdStrResponse(reply.getKoboIdStrResponse());
+                }
 
                 return existingReply;
             })

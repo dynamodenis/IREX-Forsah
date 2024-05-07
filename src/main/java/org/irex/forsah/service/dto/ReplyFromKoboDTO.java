@@ -19,6 +19,8 @@ public class ReplyFromKoboDTO implements Serializable {
 
     private Long koboIdResponse;
 
+    private String koboIdStrResponse;
+
     private Long todoId;
 
     private Long userId;
@@ -46,6 +48,10 @@ public class ReplyFromKoboDTO implements Serializable {
     public void setLocatorId(Integer pLocatorId) { this.locatorId = pLocatorId; }
 
     public Long getKoboIdResponse() { return koboIdResponse; }
+
+    public String getKoboIdStrResponse() { return koboIdStrResponse; }
+
+    public void setKoboIdStrResponse(String pKoboIdStrResponse) { this.koboIdStrResponse = pKoboIdStrResponse; }
 
     public void setKoboIdResponse(Long pKoboIdResponse) { this.koboIdResponse = pKoboIdResponse; }
 

@@ -12,6 +12,7 @@ export interface IReply {
   reviewComment?: string | null;
   locatorId?: number | null;
   koboIdResponse?: number | null;
+  koboIdStrResponse?: string | null;
   survey?: ISurvey;
   reviewUser?: IUser | null;
   submitterUser?: IUser | null;

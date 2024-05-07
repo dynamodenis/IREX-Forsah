@@ -1,9 +1,11 @@
 package org.irex.forsah.repository;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Reply;
+import org.irex.forsah.domain.Survey;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -26,4 +28,6 @@ public interface ReplyRepository extends JpaRepository<Reply, Long> {
         "FROM Reply r " +
         "WHERE r.survey.id = :surveyId")
     List<Reply> allBySurveyId(@Param("surveyId") Long surveyId);
+
+    Optional<Reply> findByKoboIdResponse(Long koboIdResponse);
 }

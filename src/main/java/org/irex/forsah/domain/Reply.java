@@ -43,6 +43,9 @@ public class Reply implements Serializable {
     @Column(name = "kobo_id_response", nullable = false)
     private Long koboIdResponse;
 
+    @Column(name = "kobo_id_str_response")
+    private String koboIdStrResponse;
+
     @ManyToOne(optional = false)
     @NotNull
     @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
@@ -149,6 +152,19 @@ public class Reply implements Serializable {
 
     public void setKoboIdResponse(Long koboIdResponse) {
         this.koboIdResponse = koboIdResponse;
+    }
+
+    public String getKoboIdStrResponse() {
+        return this.koboIdStrResponse;
+    }
+
+    public Reply koboIdStrResponse(String koboIdStrResponse) {
+        this.setKoboIdStrResponse(koboIdStrResponse);
+        return this;
+    }
+
+    public void setKoboIdStrResponse(String koboIdStrResponse) {
+        this.koboIdStrResponse = koboIdStrResponse;
     }
 
     public Survey getSurvey() {
