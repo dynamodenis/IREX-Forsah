@@ -83,7 +83,7 @@ export const UserManagementUpdate = () => {
   }, [institutions, institutionsByUser]);
 
   const handleClose = () => {
-    navigate('/admin/user-management');
+    navigate('/usersHome/user-management');
   };
 
   const saveUser = values => {
@@ -93,7 +93,7 @@ export const UserManagementUpdate = () => {
       values.linkedInstitutions = extractIds(institutionsSelected);
     }
 
-    if (isNew) {      
+    if (isNew) {
       dispatch(createUser(values));
     } else {
       dispatch(updateUser(values));
@@ -105,9 +105,8 @@ export const UserManagementUpdate = () => {
     if (isNew == false) {
       dispatch(resetPassword(pEmail));
       handleClose();
-    }    
+    }
   }
-
   const handleInstitutionSelectionChange = (newSelectedItems: ListboxItem[]) => {
     setInstitutionsSelected(newSelectedItems);
   };
@@ -238,7 +237,6 @@ export const UserManagementUpdate = () => {
                   ))}
                 </ValidatedField>
               }
-
               {
                 isTvetAdmin == false && institutionsCompleted &&
                 <DualListbox
@@ -253,7 +251,7 @@ export const UserManagementUpdate = () => {
               
               <Row>
                 <Col>
-                  <Button tag={Link} to="/admin/user-management" replace color="info">
+                  <Button tag={Link} to="/usersHome/user-management" replace color="info">
                     <FontAwesomeIcon icon="arrow-left" />
                     &nbsp;
                     <span className="d-none d-md-inline">
@@ -261,14 +259,13 @@ export const UserManagementUpdate = () => {
                     </span>
                   </Button>
                   &nbsp;
-                  
+
                   <Button color="primary" type="submit" disabled={isInvalid || updating}>
                     <FontAwesomeIcon icon="save" />
                     &nbsp;
                     <Translate contentKey="entity.action.save">Save</Translate>
                   </Button>
                 </Col>
-
                 {
                   isNew == false &&
                   <Col className="d-flex justify-content-end">                  
@@ -283,9 +280,6 @@ export const UserManagementUpdate = () => {
                 }
                 
               </Row>
-              
-              
-              
             </ValidatedForm>
           )}
         </Col>

@@ -18,7 +18,7 @@ import { AUTHORITIES } from 'app/config/constants';
 
 const InstitutionRoutesForIrexAdmin = () => (
   <ErrorBoundaryRoutes>
-    <Route index element={<Institution isIrexAdmin={true} />} />
+    <Route index element={<Institution/>} />
     <Route path="new" element={<InstitutionUpdate isIrexAdmin={true} />} />
     <Route path=":id">
       <Route index element={<InstitutionDetail isIrexAdmin={true} />} />
@@ -36,7 +36,7 @@ const InstitutionRoutesForIrexAdmin = () => (
 
 const InstitutionRoutesForTvetAdmin = () => (
   <ErrorBoundaryRoutes>
-    <Route index element={<Institution isIrexAdmin={false} />} />
+    <Route index element={<Institution />} />
     <Route path="new" element={<InstitutionUpdate isIrexAdmin={false} />} />
     <Route path=":id">
       <Route index element={<InstitutionDetail isIrexAdmin={false} />} />
@@ -58,7 +58,7 @@ export const InstitutionRoutes = () => {
     dispatch(getSession());
   }, []);
 
-  const isIrexAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, 
+  const isIrexAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
     [AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]));
 
   return (

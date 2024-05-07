@@ -25,7 +25,7 @@ export const SurveyDeleteDialog = () => {
   const updateSuccess = useAppSelector(state => state.survey.updateSuccess);
 
   const handleClose = () => {
-    navigate('/survey');
+    navigate('/usersHome/survey');
   };
 
   useEffect(() => {

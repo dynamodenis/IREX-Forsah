@@ -114,7 +114,7 @@ export const UserManagement = () => {
       return order === ASC ? faSortUp : faSortDown;
     }
   };
-
+  debugger;
   return (
     <div>
       <h2 id="user-management-page-heading" data-cy="userManagementPageHeading">

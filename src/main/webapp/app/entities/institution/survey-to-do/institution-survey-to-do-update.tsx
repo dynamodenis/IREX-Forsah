@@ -26,25 +26,36 @@ export const InstitutionSurveyToDoEdit = () => {
 
   const { id, surveyToDoId } = useParams();
   const isNew = surveyToDoId === undefined;
+  const surveyToDoEntity = useAppSelector(state => state.surveyToDo.entity);
+  const [isFormLoaded, setIsFormLoaded] = useState(false);
 
   useEffect(() => {
-    if (isNew) {
-      dispatch(reset());
+    if (!isFormLoaded) {
+      const fetchData = async () => {
+        if (!isNew) {
+          await dispatch(getEntity(surveyToDoId));
+        } else {
+          dispatch(reset());
+        }
+        if (surveyToDoEntity?.locatorId || isNew) {
+          setLocatorIdGenerated(true);
+        }
+        await dispatch(getInstitutionEntity(id));
+        await dispatch(getAllStates());
+        await dispatch(getSurveys(id));
+        dispatch(setInstitutionId(id));
 
-    } else {
-      dispatch(getEntity(surveyToDoId));
-      setLocatorIdGenerated(true);
+        if (surveyToDoEntity && institutionEntity && states && surveys) {
+          setIsFormLoaded(true);
+        }
+      };
+
+      fetchData();
     }
-
-    dispatch(getInstitutionEntity(id));    
-    dispatch(getAllStates());
-    dispatch(getSurveys(id));
-    dispatch(setInstitutionId(id));
-  }, []);
+  }, [surveyToDoEntity, locatorId, isNew, isFormLoaded]);
 
   const institutionEntity = useAppSelector(state => state.institution.entity);
   const institutionLoading = useAppSelector(state => state.institution.loading);
-  const surveyToDoEntity = useAppSelector(state => state.surveyToDo.entity);
   const loading = useAppSelector(state => state.surveyToDo.loading);
   const updateSuccess = useAppSelector(state => state.surveyToDo.updateSuccess);
   const othersToDos = useAppSelector(state => state.surveyToDo.entities);
@@ -54,13 +65,13 @@ export const InstitutionSurveyToDoEdit = () => {
   const surveys = useAppSelector(state => state.survey.entities);
   const surveysLoading = useAppSelector(state => state.survey.loading);
 
-  useEffect(() => {    
+  useEffect(() => {
     if (surveys && surveys.length > 0) {
       setInstitutionWithoutSurvey(false);
       if (isNew) {
         setSurveySelected(surveys[0]);
       } else {
-        const surveyId = surveyToDoEntity.survey.id;
+        const surveyId = surveyToDoEntity.survey?.id;
         const survey = surveys.find(s => s.id == surveyId);
         if (survey) {
           setSurveySelected(survey);
@@ -94,13 +105,15 @@ export const InstitutionSurveyToDoEdit = () => {
   useEffect(() => {
     let othersAux = othersToDos;
     if (othersToDos && othersToDos.length > 0) {
-      if (!isNew) {
+      if (!isNew && surveyToDoEntity?.id) {
         othersAux = othersToDos.filter(todo => todo.id !== surveyToDoEntity.id);
       }
-      setPreviousLocatorIdSelected(othersAux[0].locatorId);      
+      if (othersAux.length > 0) {
+        setPreviousLocatorIdSelected(othersAux[0].locatorId);
+      }
     }
     setOthersToDosFiltered(othersAux);
-  }, [othersToDos]);
+  }, [othersToDos, surveyToDoEntity]);
 
   // eslint-disable-next-line complexity
   const saveEntity = values => {
@@ -125,12 +138,12 @@ export const InstitutionSurveyToDoEdit = () => {
   };
 
   const handleClose = () => {
-    navigate(`/institution/${id}/survey-to-dos`);
+    navigate(`/usersHome/institution/${id}/survey-to-dos`);
   };
 
-  const defaultValues = () => isNew ? {} : { 
+  const defaultValues = () => isNew ? {} : {
     ...surveyToDoEntity,
-    survey: surveyToDoEntity?.survey?.id, 
+    survey: surveyToDoEntity?.survey?.id,
   };
 
   const generateNewLocatorId = () => {
@@ -168,7 +181,7 @@ export const InstitutionSurveyToDoEdit = () => {
       setLocatorIdGenerated(true);
     }
   };
-  
+
 
   return (
     <div>
@@ -225,13 +238,13 @@ export const InstitutionSurveyToDoEdit = () => {
                   <input type='text' name="institution" value={institutionEntity.name}
                   readOnly id="survey-to-do-institution" className='form-control' />
                   </div>
-                ) 
+                )
               }
 
-              
+
               {
                 institutionWithoutSurvey ? (
-                  <Alert color="warning"> 
+                  <Alert color="warning">
                     <FontAwesomeIcon icon={faWarning} />{' '}
                     <Translate contentKey="irexForsahApp.surveyToDos.editView.noSurveyFound">No survey available</Translate>
                   </Alert>
@@ -257,7 +270,7 @@ export const InstitutionSurveyToDoEdit = () => {
                 <label htmlFor="surveyToDo-locatorId" id="locatorIdLabel" className="form-label">
                 <Translate contentKey="irexForsahApp.surveyToDos.editView.locatorId">Locator ID</Translate>
                 </label>
-                
+
                 <Row>
                   {
                     locatorIdGenerated == false ? (
@@ -275,7 +288,7 @@ export const InstitutionSurveyToDoEdit = () => {
                               <CardBody>
                                 <Row>
                                   {
-                                    othersToDosFiltered.length == 0 ? (                                     
+                                    othersToDosFiltered.length == 0 ? (
 
                                         <Alert color="warning">
                                           <Row>
@@ -291,18 +304,18 @@ export const InstitutionSurveyToDoEdit = () => {
                                           </Row>
                                         </Alert>
                                     ) : (
-                                      <Row> 
+                                      <Row>
                                         <Col md="10">
                                           <Input id="selectOtherLocatorId" name="select" type="select"
                                             onChange={handelChangeOtherLocatorId} >
                                             {
-                                              othersToDosFiltered.map(todo => (                                          
+                                              othersToDosFiltered.map(todo => (
                                                   <option key={todo.locatorId} value={todo.locatorId}>
                                                     [{todo.status}] | Locator: {todo.locatorId} | Survey: {todo.survey.name}
                                                     {
                                                       todo.comment && (' | ' + todo.comment)
                                                     }
-                                                  </option>                                          
+                                                  </option>
                                               ))
                                             }
                                             </Input>
@@ -322,7 +335,7 @@ export const InstitutionSurveyToDoEdit = () => {
                                   }
 
 
-                                  
+
                                 </Row>
                               </CardBody>
                             </Card>
@@ -348,7 +361,7 @@ export const InstitutionSurveyToDoEdit = () => {
                       <div className='row'>
                         <Col md="6">
                           <input name="locatorId" id="surveyToDo-locatorId" readOnly
-                            data-cy="locatorId" value={locatorId} type="text" 
+                            data-cy="locatorId" value={locatorId} type="text"
                             className="is-touched is-valid form-control" aria-invalid="false" />
                         </Col>
 
@@ -359,7 +372,7 @@ export const InstitutionSurveyToDoEdit = () => {
                           </Button>
 
                         </Col>
-                      
+
                       </div>
                     )
                   }
@@ -369,12 +382,12 @@ export const InstitutionSurveyToDoEdit = () => {
 
                 {
                 institutionWithoutSurvey ? (
-                  <Alert color="warning" style={{marginTop: 5}}> 
+                  <Alert color="warning" style={{marginTop: 5}}>
                     <FontAwesomeIcon icon={faWarning} />{' '}
                     <Translate contentKey="irexForsahApp.surveyToDos.editView.noSurveyFoundMessage">No survey available</Translate>
                   </Alert>
                 ) : (
-                  
+
                   <Button color="primary" className='pad-buttons' id="save-entity" data-cy="entityCreateSaveButton" type="submit" disabled={updating}>
                     <FontAwesomeIcon icon="save" />
                     &nbsp;
@@ -384,12 +397,12 @@ export const InstitutionSurveyToDoEdit = () => {
               }
               &nbsp;
 
-              <Button onClick={handleClose} className="btn btn-secondary me-2" 
+              <Button onClick={handleClose} className="btn btn-secondary me-2"
                   id="jh-create-entity" data-cy="entityCreateButton">
                 <FontAwesomeIcon icon="arrow-left" />{' '}
                 <Translate contentKey="irexForsahApp.surveyToDos.buttons.back">Back</Translate>
               </Button>
-              
+
             </ValidatedForm>
           )}
         </Col>
