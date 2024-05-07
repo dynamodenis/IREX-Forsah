@@ -117,8 +117,11 @@ export const UserManagement = () => {
   debugger;
   return (
     <div>
-      <h2 id="user-management-page-heading" data-cy="userManagementPageHeading">
-        <Translate contentKey="userManagement.home.title">Users</Translate>
+        <h1 className="bordered" id="user-management-page-heading" data-cy="userManagementPageHeading">
+          <Translate contentKey="userManagement.home.title">Users</Translate>
+        </h1>
+        <div className="spacer20"/>
+
         <div className="d-flex justify-content-end">
           <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
@@ -128,7 +131,6 @@ export const UserManagement = () => {
             <FontAwesomeIcon icon="plus" /> <Translate contentKey="userManagement.home.createLabel">Create a new user</Translate>
           </Link>
         </div>
-      </h2>
       <Table responsive striped>
         <thead>
           <tr>

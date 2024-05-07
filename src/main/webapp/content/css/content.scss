@@ -3,9 +3,18 @@
 h1 {
   color: $dark-green !important;
   font-family: $title-font;
-  font-size: 42px;
+  font-size: 22px !important;
   font-weight: 300;
+  &.bordered{
+    border-bottom: 2px solid $bg-grey;
+    padding-bottom: $base-unit;
+  }
 }
+
+.chart-container{
+  margin: $base-unit * 2 0;
+}
+
 // Buttons
 .btn-primary {
   background-color: $light-green;
@@ -106,8 +115,8 @@ h1 {
     font-size: 1.1rem;
   }
   .banner{
-    margin-top: $base-unit * 3;
-    padding: $base-unit * 3;
+    margin: $base-unit $base-unit + 5 3px $base-unit;
+    padding: $base-unit * 2;
     p{
       padding-top: $base-unit * 2;
     }
@@ -268,6 +277,10 @@ h1 {
   }
 }
 
+// Validation section
+.validation-wrapper{
+}
+
 // Admin items list
   .badge{
     &.bg-info{
@@ -321,4 +334,7 @@ h1 {
 // Reusable styles
 .no-padding {
   @include no-padding;
+}
+.spacer20{
+  height: 20px;
 }

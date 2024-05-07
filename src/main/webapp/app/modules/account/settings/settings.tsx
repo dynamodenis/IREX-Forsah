@@ -39,11 +39,12 @@ export const SettingsPage = () => {
     <div>
       <Row className="justify-content-center">
         <Col md="8">
-          <h2 id="settings-title">
+          <h1 className="bordered" id="settings-title">
             <Translate contentKey="settings.title" interpolate={{ username: account.login }}>
               User settings for {account.login}
             </Translate>
-          </h2>
+          </h1>
+          <div className="spacer20"/>
           <ValidatedForm id="settings-form" onSubmit={handleValidSubmit} defaultValues={account}>
             <ValidatedField
               name="firstName"

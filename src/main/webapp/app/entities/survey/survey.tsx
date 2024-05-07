@@ -65,15 +65,17 @@ export const Survey = () => {
 
   return (
     <div>
-      <h2 id="survey-heading" data-cy="SurveyHeading">
+      <h1 className="bordered" id="survey-heading" data-cy="SurveyHeading">
         <Translate contentKey="irexForsahApp.survey.home.title">Surveys</Translate>
+      </h1>
+      <div className="spacer20"/>
         <div className="d-flex justify-content-end">
           <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.survey.home.refreshListLabel">Refresh List</Translate>
           </Button>
         </div>
-      </h2>
+
       <div className="table-responsive">
         {surveyList && surveyList.length > 0 ? (
           <Table responsive>

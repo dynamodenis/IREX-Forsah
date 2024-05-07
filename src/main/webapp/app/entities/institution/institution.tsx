@@ -84,8 +84,10 @@ export const Institution = () => {
 
   return (
     <div>
-      <h2 id="institution-heading" data-cy="InstitutionHeading">
-        <Translate contentKey="irexForsahApp.institution.home.title">Institutions</Translate>
+      <h1 className="bordered" id="institution-heading" data-cy="InstitutionHeading">
+        <Translate contentKey="irexForsahApp.institution.home.title"/>
+      </h1>
+      <div className="spacer20"/>
         <div className="d-flex justify-content-end">
           <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
@@ -100,7 +102,7 @@ export const Institution = () => {
           }
 
         </div>
-      </h2>
+
       <div className="table-responsive">
         {institutionList && institutionList.length > 0 ? (
           <Table responsive>

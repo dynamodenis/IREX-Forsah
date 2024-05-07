@@ -1,5 +1,6 @@
 import React from 'react';
 import ReactECharts from 'echarts-for-react';
+import {Translate, translate} from 'react-jhipster';
 
 const Visualization = () => {
   const options = {
@@ -126,8 +127,14 @@ const Visualization = () => {
     ]
   };
 
-  return <ReactECharts option={options} style={{ height: '500px', width: '900px' }} />
-
+  return (
+  <div>
+  <h1 className="bordered"><Translate contentKey="global.menu.datavisualization"/></h1>
+    <div className="chart-container">
+      <ReactECharts option={options} style={{ height: '500px', width: '900px' }} />
+    </div>
+  </div>
+)
 };
 
 export default Visualization;
