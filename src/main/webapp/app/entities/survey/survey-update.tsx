@@ -73,31 +73,43 @@ export const SurveyUpdate = () => {
         <Col md="8">
           {loading ? (
             <p>Loading...</p>
-          ) : (
+          ) : (            
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity}>
-              <ValidatedField
-                label={translate('irexForsahApp.survey.idCode')}
-                id="survey-idCode"
-                name="idCode"
-                readOnly
-                data-cy="idCode"
-                type="text"
-                validate={{
-                  required: { value: true, message: translate('entity.validation.required') },
-                }}
-              />
-              <UncontrolledTooltip target="idCodeLabel">
+
+              <div className="mb-3">
+                <label htmlFor="survey-name" id="nameLabel" className="form-label">
+                  <Translate contentKey="irexForsahApp.survey.name">Name</Translate>
+                </label>
+                <input name="name" id="survey-name" readOnly data-cy="name" value={surveyEntity.name} 
+                  type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
+              </div>
+
+              <Row>
+                <Col md="4">
+                  <div className="mb-3">
+                    <label htmlFor="survey-idCode" id="idCodeLabel" className="form-label">
+                      <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>
+                    </label>
+                    <input name="idCode" id="survey-idCode" readOnly data-cy="idCode" value={surveyEntity.idCode} 
+                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" title="Read only field" />
+                  </div>
+                </Col>
+
+                <Col>
+                  <div className="mb-3">
+                    <label htmlFor="survey-publicLink" id="publicLinkLabel" className="form-label">
+                      <Translate contentKey="irexForsahApp.survey.publicLink">Public Link</Translate>
+                    </label>
+                    <input name="publicLink" id="survey-publicLink" readOnly data-cy="publicLink" value={surveyEntity.publicLink} 
+                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
+                  </div>
+                </Col>
+              </Row>
+
+              {/* <UncontrolledTooltip target="idCodeLabel">
                 <Translate contentKey="irexForsahApp.survey.help.idCode" />
-              </UncontrolledTooltip>
-              <ValidatedField
-                label={translate('irexForsahApp.survey.publicLink')}
-                id="survey-publicLink"
-                name="publicLink"
-                readOnly
-                data-cy="publicLink"
-                type="text"
-              />
-              <ValidatedField label={translate('irexForsahApp.survey.name')} id="survey-name" readOnly name="name" data-cy="name" type="text" />
+              </UncontrolledTooltip> */}
+              
               <ValidatedField
                 label={translate('irexForsahApp.survey.institution')}
                 id="survey-institution"

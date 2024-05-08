@@ -114,9 +114,9 @@ export const UserManagement = () => {
       return order === ASC ? faSortUp : faSortDown;
     }
   };
-  debugger;
+
   return (
-    <div>
+    <div className="table-responsive">
         <h1 className="bordered" id="user-management-page-heading" data-cy="userManagementPageHeading">
           <Translate contentKey="userManagement.home.title">Users</Translate>
         </h1>
@@ -131,51 +131,34 @@ export const UserManagement = () => {
             <FontAwesomeIcon icon="plus" /> <Translate contentKey="userManagement.home.createLabel">Create a new user</Translate>
           </Link>
         </div>
-      <Table responsive striped>
+      <Table responsive>
         <thead>
-          <tr>
-            <th className="hand" onClick={sort('id')}>
-              <Translate contentKey="global.field.id">ID</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('id')} />
+          <tr>            
+            <th className="hand" onClick={sort('firstName')}>
+              <Translate contentKey="userManagement.name">Name</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('firstName')} />
             </th>
             <th className="hand" onClick={sort('login')}>
               <Translate contentKey="userManagement.login">Login</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('login')} />
             </th>
-            <th className="hand" onClick={sort('email')}>
+            {/* <th className="hand" onClick={sort('email')}>
               <Translate contentKey="userManagement.email">Email</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('email')} />
-            </th>
+            </th> */}
             <th />
-            <th className="hand" onClick={sort('langKey')}>
-              <Translate contentKey="userManagement.langKey">Lang Key</Translate>{' '}
-              <FontAwesomeIcon icon={getSortIconByFieldName('langKey')} />
-            </th>
+            
             <th>
               <Translate contentKey="userManagement.profiles">Profiles</Translate>
             </th>
-            <th className="hand" onClick={sort('createdDate')}>
-              <Translate contentKey="userManagement.createdDate">Created Date</Translate>{' '}
-              <FontAwesomeIcon icon={getSortIconByFieldName('createdDate')} />
-            </th>
-            <th className="hand" onClick={sort('lastModifiedBy')}>
-              <Translate contentKey="userManagement.lastModifiedBy">Last Modified By</Translate>{' '}
-              <FontAwesomeIcon icon={getSortIconByFieldName('lastModifiedBy')} />
-            </th>
-            <th id="modified-date-sort" className="hand" onClick={sort('lastModifiedDate')}>
-              <Translate contentKey="userManagement.lastModifiedDate">Last Modified Date</Translate>{' '}
-              <FontAwesomeIcon icon={getSortIconByFieldName('lastModifiedDate')} />
-            </th>
+            
             <th />
           </tr>
         </thead>
         <tbody>
           {users.map((user, i) => (
-            <tr id={user.login} key={`user-${i}`}>
-              <td>
-                <Button tag={Link} to={user.login} color="link" size="sm">
-                  {user.id}
-                </Button>
-              </td>
+            <tr id={user.login} key={`user-${i}`}>              
+              
+              <td>{user.firstName} {user.lastName}</td>
               <td>{user.login}</td>
-              <td>{user.email}</td>
+              {/* <td>{user.email}</td> */}
               <td>
                 {user.activated ? (
                   <Button color="success" onClick={toggleActive(user)}>
@@ -187,7 +170,6 @@ export const UserManagement = () => {
                   </Button>
                 )}
               </td>
-              <td>{user.langKey}</td>
               <td>
                 {user.authorities
                   ? user.authorities.map((authority, j) => (
@@ -197,15 +179,7 @@ export const UserManagement = () => {
                     ))
                   : null}
               </td>
-              <td>
-                {user.createdDate ? <TextFormat value={user.createdDate} type="date" format={APP_DATE_FORMAT} blankOnInvalid /> : null}
-              </td>
-              <td>{user.lastModifiedBy}</td>
-              <td>
-                {user.lastModifiedDate ? (
-                  <TextFormat value={user.lastModifiedDate} type="date" format={APP_DATE_FORMAT} blankOnInvalid />
-                ) : null}
-              </td>
+              
               <td className="text-end">
                 <div className="btn-group flex-btn-group-container">
                   <Button tag={Link} to={user.login} color="info" size="sm">
