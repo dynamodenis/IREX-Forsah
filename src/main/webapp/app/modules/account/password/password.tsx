@@ -43,11 +43,12 @@ export const PasswordPage = () => {
     <div>
       <Row className="justify-content-center">
         <Col md="8">
-          <h2 id="password-title">
+          <h1 className="bordered" id="password-title">
             <Translate contentKey="password.title" interpolate={{ username: account.login }}>
               Password for {account.login}
             </Translate>
-          </h2>
+          </h1>
+          <div className="spacer20"/>
           <ValidatedForm id="password-form" onSubmit={handleValidSubmit}>
             <ValidatedField
               name="currentPassword"
