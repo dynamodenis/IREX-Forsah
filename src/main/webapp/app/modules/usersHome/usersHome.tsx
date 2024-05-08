@@ -64,7 +64,7 @@ export const UsersHome = () => {
       <Container fluid={true}>
         <Row>
           {/* Sidebar */}
-          <Col md="3" className="sidebar">
+          <Col md="2" className="sidebar">
             <div className="menu-label"><Translate contentKey="global.menu.platformmenu"/></div>
             <NavItem className="active">
               <NavLink to="welcome">
@@ -106,37 +106,53 @@ export const UsersHome = () => {
               </NavItem>
             }
             {(isAdmin || isTVETAdmin) &&
+              // <NavItem>
+              //   <NavLink to="#" onClick={toggleInstitutions}>
+              //     <img src="/content/images/icons/institution-icon.svg" alt="institution icon"/>
+              //     <Translate contentKey="global.menu.institutionmanagement"/>
+              //   </NavLink>
+              //   <Collapse isOpen={isOpenInstitutions}>
+              //     <Nav vertical>
+              //       <NavItem>
+              //         <NavLink to="institution">
+              //           <Translate contentKey="global.menu.entities.institution"/>
+              //         </NavLink>
+              //       </NavItem>
+              //     </Nav>
+              //   </Collapse>
+              // </NavItem>
+
               <NavItem>
-                <NavLink to="#" onClick={toggleInstitutions}>
+                <NavLink to="institution">
+                  <span className="icon dc-icon"/>
                   <img src="/content/images/icons/institution-icon.svg" alt="institution icon"/>
                   <Translate contentKey="global.menu.institutionmanagement"/>
                 </NavLink>
-                <Collapse isOpen={isOpenInstitutions}>
-                  <Nav vertical>
-                    <NavItem>
-                      <NavLink to="institution">
-                        <Translate contentKey="global.menu.entities.institution"/>
-                      </NavLink>
-                    </NavItem>
-                  </Nav>
-                </Collapse>
               </NavItem>
             }
             {(isAdmin || isTVETAdmin) &&
+              // <NavItem>
+              //   <NavLink to="#" onClick={toggleForms}>
+              //     <img src="/content/images/icons/form-management-icon.svg" alt="form management icon"/>
+              //     <Translate contentKey="global.menu.formmanagement"/>
+              //   </NavLink>
+              //   <Collapse isOpen={isOpenForms}>
+              //     <Nav vertical>
+              //       <NavItem>
+              //         <NavLink to="survey">
+              //           <Translate contentKey="global.menu.entities.survey"/>
+              //         </NavLink>
+              //       </NavItem>
+              //     </Nav>
+              //   </Collapse>
+              // </NavItem>
+
               <NavItem>
-                <NavLink to="#" onClick={toggleForms}>
+                <NavLink to="survey">
+                  <span className="icon dc-icon"/>
                   <img src="/content/images/icons/form-management-icon.svg" alt="form management icon"/>
                   <Translate contentKey="global.menu.formmanagement"/>
                 </NavLink>
-                <Collapse isOpen={isOpenForms}>
-                  <Nav vertical>
-                    <NavItem>
-                      <NavLink to="survey">
-                        <Translate contentKey="global.menu.entities.survey"/>
-                      </NavLink>
-                    </NavItem>
-                  </Nav>
-                </Collapse>
               </NavItem>
             }
             <NavItem>
@@ -165,10 +181,11 @@ export const UsersHome = () => {
             </NavItem>
           </Col>
 
-          <Col md="9" className="user-content">
+          <Col md="10" className="user-content">
             {isAuthenticated && account && (
               <Routes>
                 <Route path="/" element={<Welcome/>}/>
+                <Route path="/welcome" element={<Welcome/>}/>
                 <Route path="/visualizations" element={<Visualizations/>}/>
                 <Route path="/validation" element={<Validation/>}/>
                 <Route path="/data-collection" element={<DataCollection/>}/>

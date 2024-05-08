@@ -14,7 +14,7 @@ const SurveyRoutes = () => (
     <Route path=":id">
       <Route index element={<SurveyDetail />} />
       <Route path="edit" element={<SurveyUpdate />} />
-      <Route path="delete" element={<SurveyDeleteDialog />} />
+      {/* <Route path="delete" element={<SurveyDeleteDialog />} /> */}
     </Route>
   </ErrorBoundaryRoutes>
 );

@@ -73,7 +73,7 @@ public class InstitutionResource {
         Institution result = institutionRepository.save(institution);
         return ResponseEntity
             .created(new URI("/api/institutions/" + result.getId()))
-            .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
+            .headers(HeaderUtil.createAlert(applicationName, "irexForsahApp.institution.created", institution.getName()))
             .body(result);
     }
 
@@ -118,7 +118,7 @@ public class InstitutionResource {
         Institution result = institutionRepository.save(institution);
         return ResponseEntity
             .ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, institution.getId().toString()))
+            .headers(HeaderUtil.createAlert(applicationName, "irexForsahApp.institution.updated", institution.getName()))
             .body(result);
     }
 

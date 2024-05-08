@@ -8,8 +8,8 @@
         "createOrEditLabel": "Create or edit a Institution",
         "notFound": "No Institutions found"
       },
-      "created": "A new Institution is created with identifier {{ param }}",
-      "updated": "A Institution is updated with identifier {{ param }}",
+      "created": "A new Institution is created with name '{{ param }}'",
+      "updated": "The Institution '{{ param }}' was successfully updated",
       "deleted": "A Institution is deleted with identifier {{ param }}",
       "delete": {
         "question": "Are you sure you want to delete Institution {{ id }}?"

@@ -12,7 +12,7 @@ export const BrandIcon = props => (
 );
 
 export const Brand = () => (
-  <NavbarBrand tag={Link} to="/" className="brand-logo">
+  <NavbarBrand tag={Link} to="/usersHome" className="brand-logo">
     <BrandIcon />
     <span className="brand-title">
       <Translate contentKey="global.title">Forsah</Translate>
@@ -22,7 +22,7 @@ export const Brand = () => (
 
 export const Home = () => (
   <NavItem>
-    <NavLink tag={Link} to="/" className="d-flex align-items-center">
+    <NavLink tag={Link} to="/usersHome" className="d-flex align-items-center">
       <span>
         <Translate contentKey="global.menu.home">Home</Translate>
       </span>

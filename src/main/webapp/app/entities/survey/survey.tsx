@@ -81,17 +81,6 @@ export const Survey = () => {
           <Table responsive>
             <thead>
               <tr>
-                <th className="hand" onClick={sort('id')}>
-                  <Translate contentKey="irexForsahApp.survey.id">ID</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('id')} />
-                </th>
-                <th className="hand" onClick={sort('idCode')}>
-                  <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('idCode')} />
-                </th>
-                <th className="hand" onClick={sort('publicLink')}>
-                  <Translate contentKey="irexForsahApp.survey.publicLink">Public Link</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('publicLink')} />
-                </th>
                 <th className="hand" onClick={sort('name')}>
                   <Translate contentKey="irexForsahApp.survey.name">Name</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
@@ -105,13 +94,6 @@ export const Survey = () => {
             <tbody>
               {surveyList.map((survey, i) => (
                 <tr key={`entity-${i}`} data-cy="entityTable">
-                  <td>
-                    <Button tag={Link} to={`/survey/${survey.id}`} color="link" size="sm">
-                      {survey.id}
-                    </Button>
-                  </td>
-                  <td>{survey.idCode}</td>
-                  <td>{survey.publicLink}</td>
                   <td>{survey.name}</td>
                   <td>
                     {survey.institutions
@@ -137,7 +119,7 @@ export const Survey = () => {
                           <Translate contentKey="entity.action.edit">Edit</Translate>
                         </span>
                       </Button>
-                      <Button
+                      {/* <Button
                         onClick={() => (window.location.href = `/survey/${survey.id}/delete`)}
                         color="danger"
                         size="sm"
@@ -147,7 +129,7 @@ export const Survey = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
-                      </Button>
+                      </Button> */}
                     </div>
                   </td>
                 </tr>
