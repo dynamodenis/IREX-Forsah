@@ -1,19 +1,24 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Button, Row, Col, UncontrolledTooltip } from 'reactstrap';
 import { Translate, translate, ValidatedField, ValidatedForm } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { mapIdList } from 'app/shared/util/entity-utils';
+import { extractIdsAsObj, mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntities as getInstitutions } from 'app/entities/institution/institution.reducer';
 import { getEntity, updateEntity } from './survey.reducer';
+import DualListbox from 'app/shared/components/DualListbox';
+import { ListboxItem, transformToListboxItems, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
+import { set } from 'lodash';
 
 export const SurveyUpdate = () => {
   const dispatch = useAppDispatch();
 
   const navigate = useNavigate();
+
+  const [entityInstitutions, setEntityInstitutions] = useState([]);
 
   const { id } = useParams<'id'>();
 
@@ -34,6 +39,11 @@ export const SurveyUpdate = () => {
   }, []);
 
   useEffect(() => {
+    setEntityInstitutions(surveyEntity.institutions);
+  }, [surveyEntity]);
+
+
+  useEffect(() => {
     if (updateSuccess) {
       handleClose();
     }
@@ -48,7 +58,7 @@ export const SurveyUpdate = () => {
     const entity = {
       ...surveyEntity,
       ...values,
-      institutions: mapIdList(values.institutions),
+      institutions: extractIdsAsObj(entityInstitutions),
     };
 
     dispatch(updateEntity(entity));
@@ -59,6 +69,10 @@ export const SurveyUpdate = () => {
       institutions: surveyEntity?.institutions?.map(e => e.id.toString()),
   });
 
+  
+  const handleInstitutionSelectionChange = (newSelectedItems: ListboxItem[]) => {
+    setEntityInstitutions(newSelectedItems);
+  };
 
   return (
     <div>
@@ -110,22 +124,20 @@ export const SurveyUpdate = () => {
                 <Translate contentKey="irexForsahApp.survey.help.idCode" />
               </UncontrolledTooltip> */}
               
-              <ValidatedField
-                label={translate('irexForsahApp.survey.institution')}
-                id="survey-institution"
-                data-cy="institution"
-                type="select"
-                multiple
-                name="institutions"
-              >
-                {institutions
-                  ? institutions.map(otherEntity => (
-                      <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.name}
-                      </option>
-                    ))
-                  : null}
-              </ValidatedField>
+
+              {
+                entityInstitutions &&
+                <DualListbox 
+                  name="institutions" 
+                  id="survey-institution"
+                  label={translate('irexForsahApp.survey.institution')}
+                  items={transformToListboxItems(institutions)}
+                  selectedItems={transformToListboxItems(entityInstitutions)}
+                  onSelectionChange={handleInstitutionSelectionChange}
+                />
+              }
+              
+
               <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/usersHome/survey" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
                 &nbsp;

@@ -102,7 +102,7 @@ public class SurveyResource {
         Survey result = surveyRepository.save(survey);
         return ResponseEntity
             .ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, survey.getId().toString()))
+            .headers(HeaderUtil.createAlert(applicationName, "irexForsahApp.survey.updated", survey.getName()))
             .body(result);
     }
 
