@@ -10,9 +10,8 @@ import { getEntities as getInstitutions, getEntitiesByUser as getInstitutionsByU
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { AUTHORITIES } from 'app/config/constants';
 import DualListbox from 'app/shared/components/DualListbox';
-import { ListboxItem, transformToListboxItems } from 'app/shared/util/ListboxItem';
+import { ListboxItem, transformAuthoritiesListToListboxItems, transformToListboxItems } from 'app/shared/util/ListboxItem';
 import { extractIds } from 'app/shared/util/entity-utils';
-import { values } from 'lodash';
 
 export const UserManagementUpdate = () => {
   const dispatch = useAppDispatch();
@@ -22,6 +21,7 @@ export const UserManagementUpdate = () => {
   const [isTvetAdmin, setIsTvetAdmin] = useState(false);
   const [institutionsSelected, setInstitutionsSelected] = useState([])
   const [institutionsCompleted, setInstitutionsCompleted] = useState(false);
+  const [rolesSelected, setRolesSelected] = useState([])
 
 
   const { login } = useParams<'login'>();
@@ -29,7 +29,6 @@ export const UserManagementUpdate = () => {
 
   const account = useAppSelector(state => state.authentication.account);
   const institutions = useAppSelector(state => state.institution.entities);
-  const institutionsLoading = useAppSelector(state => state.institution.loading);
   const institutionsByUser = useAppSelector(state => state.institution.institutionsByUser);
   const institutionsByUserLoading = useAppSelector(state => state.institution.institutionsByUserLoading);
 
@@ -44,6 +43,7 @@ export const UserManagementUpdate = () => {
     if (isNew) {
       dispatch(reset());
       setInstitutionsSelected([]);
+      setRolesSelected([]);
     } else {
       dispatch(getUser(login));
       dispatch(getInstitutionsByUser(login));
@@ -54,6 +54,12 @@ export const UserManagementUpdate = () => {
       dispatch(reset());
     };
   }, [login]);
+
+  useEffect(() => {
+    if (user && user.authorities) {
+      setRolesSelected(transformAuthoritiesListToListboxItems(user.authorities));
+    }
+  }, [user]);
 
 
   useEffect(() => {
@@ -90,6 +96,7 @@ export const UserManagementUpdate = () => {
     if (isTvetAdmin) {
       values.authorities = [AUTHORITIES.TVET_USER];
     } else {
+      values.authorities = extractIds(rolesSelected);
       values.linkedInstitutions = extractIds(institutionsSelected);
     }
 
@@ -109,6 +116,10 @@ export const UserManagementUpdate = () => {
   }
   const handleInstitutionSelectionChange = (newSelectedItems: ListboxItem[]) => {
     setInstitutionsSelected(newSelectedItems);
+  };
+
+  const handleRolSelectionChange = (newSelectedItems: ListboxItem[]) => {
+    setRolesSelected(newSelectedItems);
   };
   
   return (
@@ -159,6 +170,19 @@ export const UserManagementUpdate = () => {
                   },
                 }}
               />
+
+              {
+                isTvetAdmin == false && authorities && authorities.length > 0 &&
+                <DualListbox
+                  items={transformAuthoritiesListToListboxItems(authorities)}
+                  selectedItems={rolesSelected}
+                  label={translate('userManagement.profiles')}
+                  id="user-authorities"
+                  name="authorities"
+                  onSelectionChange={handleRolSelectionChange}
+                />
+              }
+              
               <ValidatedField
                 type="text"
                 name="firstName"
@@ -227,16 +251,6 @@ export const UserManagementUpdate = () => {
                 ))}
               </ValidatedField>
 
-              {
-                isTvetAdmin == false &&
-                <ValidatedField type="select" name="authorities" multiple label={translate('userManagement.profiles')}>
-                  {authorities.map(role => (
-                    <option value={role} key={role}>
-                      {role}
-                    </option>
-                  ))}
-                </ValidatedField>
-              }
               {
                 isTvetAdmin == false && institutionsCompleted &&
                 <DualListbox

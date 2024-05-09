@@ -7,6 +7,15 @@ export const AUTHORITIES = {
   IREX_ADMIN: 'ROLE_IREX_ADMIN',
 };
 
+export const ROLE_DISPLAY_NAMES: { [key: string]: string } = {
+  'ROLE_ADMIN': 'Administrator',
+  'ROLE_USER': 'Standard User',
+  'ROLE_TVET_USER': 'TVET Data Collector',
+  'ROLE_TVET_ADMIN': 'TVET Administrator',
+  'ROLE_IREX_USER': 'IREX Data Collector',
+  'ROLE_IREX_ADMIN': 'IREX Administrator',
+};
+
 export const messages = {
   DATA_ERROR_ALERT: 'Internal Error',
 };
