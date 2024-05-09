@@ -20,11 +20,15 @@ import {validateField, ValidationConfig} from 'app/shared/util/field-validator';
 import { toast } from 'react-toastify';
 import DualListbox from 'app/shared/components/DualListbox';
 import { ListboxItem, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
+import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidation';
+import { set } from 'lodash';
 
 export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
+  //#region Institution props states
+  const [name, setName] = useState(''); 
   const [address, setAddress] = useState('');
   const [otherLocations, setOtherLocations] = useState('');
   const [focalPointName, setFocalPointName] = useState('');
@@ -32,6 +36,12 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const [mobilePhone, setMobilePhone] = useState('');
   const [telephone, setTelephone] = useState('');
   const [entityUsers, setEntityUsers] = useState([]);
+  const [yearEstablishment, setYearEstablishment] = useState('');
+  const [totalSurfaceArea, setTotalSurfaceArea] = useState('');
+  const [numberPrograms, setNumberPrograms] = useState('');
+  const [numberFullTimeStudents, setNumberFullTimeStudents] = useState('');
+  const [numberPartTimeStudents, setNumberPartTimeStudents] = useState('');
+  const [comment, setComment] = useState('');
 
   const [selectedRegionOption, setSelectedRegionOption] = useState(1);
   const [selectedGovernorateOption, setSelectedGovernorateOption] = useState(1);
@@ -43,8 +53,8 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const [selectedAgeGroupOptionsTxt, setSelectedAgeGroupOptionsTxt] = useState("");
 
   const [regionChanged, setRegionChanged] = useState(false);
-  const [haveValidationErrors, setHaveValidationErrors] = useState(false);
-
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: boolean }>({});
+  //#endregion
 
   const { id } = useParams<'id'>();
   const isNew = id === undefined;
@@ -83,12 +93,19 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
 
   useEffect(() => {
     if (institutionEntity && loading === false) {
+      setName(institutionEntity.name);
       setAddress(institutionEntity.address);
       setOtherLocations(institutionEntity.otherLocations);
       setFocalPointName(institutionEntity.focalPointName);
-      setEmail(institutionEntity.email);
-      setMobilePhone(institutionEntity.mobilePhone);
-      setTelephone(institutionEntity.telephone);
+      setEmail(institutionEntity.email ? institutionEntity.email : '');
+      setMobilePhone(institutionEntity.mobilePhone ? institutionEntity.mobilePhone : '');
+      setTelephone(institutionEntity.telephone ? institutionEntity.telephone : '');
+      setYearEstablishment(institutionEntity.yearEstablishment ? institutionEntity.yearEstablishment.toString() : '');
+      setTotalSurfaceArea(institutionEntity.totalSurfaceArea ? institutionEntity.totalSurfaceArea.toString() : '');
+      setNumberPrograms(institutionEntity.numberPrograms ? institutionEntity.numberPrograms.toString() : '');
+      setNumberFullTimeStudents(institutionEntity.numberFullTimeStudents ? institutionEntity.numberFullTimeStudents.toString() : '');
+      setNumberPartTimeStudents(institutionEntity.numberPartTimeStudents ? institutionEntity.numberPartTimeStudents.toString() : '');
+      setComment(institutionEntity.comment ? institutionEntity.comment : '');
 
       setSelectedRegionOption(institutionEntity.region?.id);
       if (institutionEntity.governorate) {
@@ -161,7 +178,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
 
   // eslint-disable-next-line complexity
   const saveEntity = values => {
-    if (haveValidationErrors) {
+    if (!isFormValid()) {
       toast.error(translate('irexForsahApp.institution.validations.haveErrors'));
       return;
     }
@@ -173,12 +190,19 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     const entity = {
       ...institutionEntity,
       ...values,
+      name,
       address,
       otherLocations,
       focalPointName,
       email,
       mobilePhone,
       telephone,
+      yearEstablishment,
+      totalSurfaceArea,
+      numberPrograms,
+      numberFullTimeStudents,
+      numberPartTimeStudents,
+      comment,
       users: extractIdsAsObj(entityUsers),
       region: {id: selectedRegionOption},
       governorate: {id: selectedGovernorateOption},
@@ -204,7 +228,6 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     return result;
   }
 
-
   const ungroupAgeGroups = (ageGroups) => {
     if(!ageGroups || ageGroups == "") return "";
     return ageGroups.split(';');
@@ -214,9 +237,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     isNew ? {} : {
           ...institutionEntity,
           users: institutionEntity?.users?.map(e => e.id.toString())
-        };
-
-
+  };
 
   const handleRegionChange = (e) => {
     setSelectedRegionOption(parseInt(e.target.value));
@@ -266,35 +287,15 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   }
 
 
-  // VALIDATION SECTION
-  const emailValidationConfig: ValidationConfig = {
-    emailPattern: { message: translate('irexForsahApp.institution.validations.email') }
-  };
-  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
-    setEmail(value);
-    const isValid = validateField('institution-email', value, emailValidationConfig);
-    setHaveValidationErrors(!isValid);
+  const handleFieldErrorChange = (fieldName: string, hasError: boolean) => {
+    setFieldErrors(prev => ({
+      ...prev,
+      [fieldName]: hasError
+    }));
   };
 
-  const mobilephoneValidationConfig: ValidationConfig = {
-    pattern: { value: new RegExp('^05[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.mobilephone') }
-  };
-  const handleMobilephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
-    setMobilePhone(value);
-    const isValid = validateField('institution-mobilePhone', value, mobilephoneValidationConfig);
-    setHaveValidationErrors(!isValid);
-  };
-
-  const telephoneValidationConfig: ValidationConfig = {
-    pattern: { value: new RegExp('^0[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.telephone') }
-  };
-  const handleTelephoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { value } = e.target;
-    setTelephone(value);
-    const isValid = validateField('institution-telephone', value, telephoneValidationConfig);
-    setHaveValidationErrors(!isValid);
+  const isFormValid = () => {
+    return Object.values(fieldErrors).every(error => !error);
   };
 
   const handleUserSelectionChange = (newSelectedItems: ListboxItem[]) => {
@@ -303,7 +304,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
 
 
   return (
-    <div>
+    <div key="div-institution-update">
       <Row className="justify-content-center">
         <Col md="8">
           <h2 id="irexForsahApp.institution.home.createOrEditLabel" data-cy="InstitutionCreateUpdateHeading">
@@ -316,7 +317,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
           {loading ? (
             <p>Loading...</p>
           ) : (
-            <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity}>
+            <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity} key="form-institution-update">
               {!isNew ? (
                 <ValidatedField
                   name="id"
@@ -327,12 +328,16 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                   validate={{ required: true }}
                 />
               ) : null}
-              <ValidatedField
+              
+              <FieldFormWithValidation
                 label={translate('irexForsahApp.institution.name')}
                 id="institution-name"
                 name="name"
                 data-cy="name"
                 type="text"
+                value={name}
+                onChange={setName}
+                onError={handleFieldErrorChange}
                 validate={{
                   required: { value: true, message: translate('entity.validation.required') },
                 }}
@@ -443,48 +448,59 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                       onChange={(e) => setFocalPointName(e.target.value)}
                     />
 
-                  <ValidatedField
-                      label={translate('irexForsahApp.institution.email')}
-                      id="institution-email"
-                      name="email"
-                      data-cy="email"
-                      type="email"
-                      value={email}
-                      onChange={handleEmailChange}
-                    />
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.institution.email')}
+                    id="institution-email"
+                    name="email"
+                    data-cy="email"
+                    type="email"
+                    value={email}
+                    onChange={setEmail}
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      emailPattern: { value: email, message: translate('irexForsahApp.institution.validations.email') },
+                    }}
+                  />
 
-                  <ValidatedField
+                  <FieldFormWithValidation
                     label={translate('irexForsahApp.institution.mobilePhone')}
                     id="institution-mobilePhone"
                     name="mobilePhone"
                     data-cy="mobilePhone"
                     type="text"
                     value={mobilePhone}
-                    onChange={handleMobilephoneChange}
+                    onChange={setMobilePhone}
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      pattern: { value: new RegExp('^05[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.mobilephone') }
+                    }}
                   />
 
-                  <ValidatedField
+                  <FieldFormWithValidation
                     label={translate('irexForsahApp.institution.telephone')}
                     id="institution-telephone"
                     name="telephone"
-                    data-cy="telephone"
                     type="text"
                     value={telephone}
-                    onChange={handleTelephoneChange}
+                    onChange={setTelephone}
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      pattern: { value: new RegExp('^0[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.telephone') }
+                    }}
                   />
-
 
                 </div>
 
               </div>
 
-
-              <ValidatedField
+              <FieldFormWithValidation
                 label={translate('irexForsahApp.institution.yearOfEstablishment')}
                 id="institution-yearEstablishment"
                 name="yearEstablishment"
-                data-cy="yearEstablishment"
-                type="text"
+                type="number"
+                value={yearEstablishment}
+                onChange={setYearEstablishment}
+                onError={handleFieldErrorChange}
                 validate={{
                   min: { value: 1900, message: translate('irexForsahApp.institution.validations.year') },
                   max: { value: new Date().getFullYear(), message: translate('irexForsahApp.institution.validations.year') },
@@ -492,18 +508,20 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 }}
               />
 
-              <ValidatedField
+              <FieldFormWithValidation
                 label={translate('irexForsahApp.institution.totalSurfaceArea')}
                 id="institution-totalSurfaceArea"
                 name="totalSurfaceArea"
-                data-cy="totalSurfaceArea"
-                type="text"
+                type="number"
+                value={totalSurfaceArea}
+                onChange={setTotalSurfaceArea}
+                onError={handleFieldErrorChange}
                 validate={{
                   pattern: { value: new RegExp('^[0-9]+(\.[0-9]{1})?$'), message: translate('irexForsahApp.institution.validations.totalSurfaceArea') }
                 }}
               />
 
-
+              
               <div className="row mb-3 mt-5">
                 <p>
                   <label className="col-3 col-form-label" htmlFor="availableFacilities">
@@ -576,17 +594,18 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
               </div>
 
 
-              <ValidatedField
+              <FieldFormWithValidation
                 label={translate('irexForsahApp.institution.numberPrograms')}
                 id="institution-numberPrograms"
                 name="numberPrograms"
-                data-cy="numberPrograms"
                 type="number"
+                value={numberPrograms}
+                onChange={setNumberPrograms}
+                onError={handleFieldErrorChange}
                 validate={{
                   min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
                 }}
               />
-
 
               <div className="row mb-3 mt-5">
                 <p>
@@ -613,23 +632,28 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
               </div>
 
 
-              <ValidatedField
+              <FieldFormWithValidation
                 label={translate('irexForsahApp.institution.numberFullTimeStudents')}
                 id="institution-numberFullTimeStudents"
                 name="numberFullTimeStudents"
-                data-cy="numberFullTimeStudents"
                 type="number"
+                value={numberFullTimeStudents}
+                onChange={setNumberFullTimeStudents}
+                onError={handleFieldErrorChange}
                 validate={{
                   min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
                 }}
               />
 
-              <ValidatedField
+              <FieldFormWithValidation
                 label={translate('irexForsahApp.institution.numberPartTimeStudents')}
                 id="institution-numberPartTimeStudents"
                 name="numberPartTimeStudents"
                 data-cy="numberPartTimeStudents"
                 type="number"
+                value={numberPartTimeStudents}
+                onChange={setNumberPartTimeStudents}
+                onError={handleFieldErrorChange}
                 validate={{
                   min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
                 }}
@@ -657,18 +681,20 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 ))}
               </div>
 
-
-              <ValidatedField
-                label={translate('irexForsahApp.institution.comment')}
-                id="institution-comment"
-                name="comment"
-                data-cy="comment"
-                type="textarea"
-              />
+              <div className="mb-3">
+                <label htmlFor="institution-comment" id="commentLabel" className="form-label">                  
+                  <Translate contentKey="irexForsahApp.institution.comment">Any other relevant background information</Translate>
+                </label>
+                <textarea 
+                  name="comment" 
+                  id="institution-comment" 
+                  className="form-control" 
+                  value={comment}
+                  onChange={(e) => setComment(e.target.value)} />
+              </div>
 
               {
                 isIrexAdmin && entityUsers &&
-
                 <DualListbox
                   items={transformUserListToListboxItems(users)}
                   selectedItems={transformUserListToListboxItems(entityUsers)}
