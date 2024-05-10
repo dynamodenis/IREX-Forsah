@@ -1,3 +1,4 @@
+import { ROLE_DISPLAY_NAMES } from "app/config/constants";
 import { IUser } from "../model/user.model";
 
 export interface ListboxItem {
@@ -28,4 +29,16 @@ export function transformUserListToListboxItems(input: IUser[]): ListboxItem[] {
     }   
     
     return listboxItems;
+}
+
+export function transformAuthoritiesListToListboxItems(input: any[]): ListboxItem[] {
+  const listboxItems: ListboxItem[] = [];
+  
+  for (const item of input) {
+    if (item !== undefined) {
+      listboxItems.push({ id: item, name: ROLE_DISPLAY_NAMES[item] });
+    }
+  }
+  
+  return listboxItems;
 }

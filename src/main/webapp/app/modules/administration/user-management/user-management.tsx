@@ -5,7 +5,7 @@ import { Translate, TextFormat, JhiPagination, JhiItemCount, getPaginationState 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
 
-import { APP_DATE_FORMAT, AUTHORITIES } from 'app/config/constants';
+import { APP_DATE_FORMAT, AUTHORITIES, ROLE_DISPLAY_NAMES } from 'app/config/constants';
 import { ASC, DESC, ITEMS_PER_PAGE, SORT } from 'app/shared/util/pagination.constants';
 import { overridePaginationStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { getUsersAsAdmin, updateUser } from './user-management.reducer';
@@ -87,7 +87,14 @@ export const UserManagement = () => {
   const users = useAppSelector(state => state.userManagement.users);
   const totalItems = useAppSelector(state => state.userManagement.totalItems);
   const loading = useAppSelector(state => state.userManagement.loading);
+  const updateSuccess = useAppSelector(state => state.userManagement.updateSuccess);
   const resetPasswordSuccess = useAppSelector(state => state.userManagement.resetPasswordSuccess);
+
+  useEffect(() => {
+    if (updateSuccess) {
+      handleSyncList();
+    }
+  }, [updateSuccess]);
 
   useEffect(() => {
     if (account && account.login) {
@@ -162,11 +169,13 @@ export const UserManagement = () => {
               <td>
                 {user.activated ? (
                   <Button color="success" onClick={toggleActive(user)}>
-                    <Translate contentKey="userManagement.activated">Activated</Translate>
+                    {/* <Translate contentKey="userManagement.activated">Activated</Translate> */}
+                    Activated
                   </Button>
                 ) : (
                   <Button color="danger" onClick={toggleActive(user)}>
-                    <Translate contentKey="userManagement.deactivated">Deactivated</Translate>
+                    {/* <Translate contentKey="userManagement.deactivated">Deactivated</Translate> */}
+                    Deactivated
                   </Button>
                 )}
               </td>
@@ -174,7 +183,7 @@ export const UserManagement = () => {
                 {user.authorities
                   ? user.authorities.map((authority, j) => (
                       <div key={`user-auth-${i}-${j}`}>
-                        <Badge color="info">{authority}</Badge>
+                        <Badge color="info">{ROLE_DISPLAY_NAMES[authority]}</Badge>
                       </div>
                     ))
                   : null}

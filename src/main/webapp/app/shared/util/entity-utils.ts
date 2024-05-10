@@ -26,7 +26,7 @@ export function extractIdsAsObj(objects: Array<{ id: number, [key: string]: any 
   return (objects && objects.length > 0) ? objects.map(obj => ({ id: obj.id })) : [];
 }
 
-export function extractIds(objects: Array<{ id: number, [key: string]: any }>): Array<string> {
+export function extractIds(objects: Array<{ id: number | string, [key: string]: any }>): Array<string> {
   return (objects && objects.length > 0) ? objects.map(obj => (""+obj.id)) : [];
 }
 
