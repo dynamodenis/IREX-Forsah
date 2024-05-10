@@ -3,8 +3,11 @@ package org.irex.forsah.service;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
-import org.irex.forsah.service.dto.RadarChartDTO;
-import org.irex.forsah.service.dto.RadarIndicator;
+import org.irex.forsah.service.dto.charts.RadarChartDTO;
+import org.irex.forsah.service.dto.charts.RadarData;
+import org.irex.forsah.service.dto.charts.RadarIndicator;
+import org.irex.forsah.service.dto.charts.RadarLegend;
+import org.irex.forsah.service.dto.charts.RadarSeries;
 import org.irex.forsah.service.interfaces.ChartsService;
 import org.springframework.stereotype.Service;
 
@@ -13,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
+import java.util.Objects;
 
 @Service
 public class ChartsServiceImpl implements ChartsService {
@@ -50,18 +55,37 @@ public class ChartsServiceImpl implements ChartsService {
         }
 
 
-        Map<String, Integer> groupedResults = queryResults.stream()
-            .collect(Collectors.groupingBy(r -> r.getPath()
-                    .substring(0, r.getPath().indexOf("/", r.getPath().indexOf("/") + 1)),
+        Map<CompositeKey, Integer> groupedResults = queryResults.stream()
+            .collect(Collectors.groupingBy(r -> new CompositeKey(r.getMatchingQuestion(), r.getInstitution()),
                 Collectors.summingInt(r -> Integer.parseInt(r.getReplyTxt()))));
+        List<RadarIndicator> indicators = new ArrayList<>();
 
+        RadarData data = new RadarData();
+        RadarSeries series = new RadarSeries();
+        RadarLegend legend = new RadarLegend(new ArrayList<>());
+        for (Map.Entry<CompositeKey, Integer> entry : groupedResults.entrySet()) {
+            CompositeKey key = entry.getKey();
+            String matchingQuestion = key.getMatchingQuestion();
+            String institution = key.getInstitution();
+            Integer value = entry.getValue();
 
-        RadarIndicator indicator = new RadarIndicator();
-        indicator.setMax(MAX_SCORE);
+            RadarIndicator indicator = new RadarIndicator();
+            indicator.setName(matchingQuestion);
+            indicator.setMax(MAX_SCORE);
+            data.getValues().add(value);
+            if (data.getNames().stream().noneMatch(institution::equalsIgnoreCase)) {
+                data.getNames().add(institution);
+            }
+            indicators.add(indicator);
+            legend.getData().add(institution);
+        }
 
-
-
+        series.setType("radar");
+        series.setData(data);
+        radar.setSeries(series);
+        radar.setIndicators(indicators);
         return radar;
+        
     }
 
 
@@ -69,6 +93,7 @@ public class ChartsServiceImpl implements ChartsService {
         return replyDetailsRepository.findScores();
     }
 }
+
 class QueryResult {
     private String replyTxt;
     private String path;
@@ -122,5 +147,44 @@ class QueryResult {
 
     public void setMatchingQuestion(String matchingQuestion) {
         this.matchingQuestion = matchingQuestion;
+    }
+}
+
+class CompositeKey {
+    private String matchingQuestion;
+    private String institution;
+
+    public CompositeKey(String matchingQuestion, String institution) {
+        this.matchingQuestion = matchingQuestion;
+        this.institution = institution;
+    }
+
+    public String getMatchingQuestion() {
+        return matchingQuestion;
+    }
+
+    public void setMatchingQuestion(String matchingQuestion) {
+        this.matchingQuestion = matchingQuestion;
+    }
+
+    public String getInstitution() {
+        return institution;
+    }
+
+    public void setInstitution(String institution) {
+        this.institution = institution;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        CompositeKey that = (CompositeKey) o;
+        return matchingQuestion.equals(that.matchingQuestion) && institution.equals(that.institution);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(matchingQuestion, institution);
     }
 }

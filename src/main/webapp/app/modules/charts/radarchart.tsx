@@ -1,13 +1,19 @@
 import React from 'react';
 import ReactEcharts from 'echarts-for-react';
 
-const RadarChart = () => {
+interface RadarChartProps {
+  indicators: { name: string; max: number }[];
+  series: { name: string; type: string; data: { value: number[]; name: string }[] }[];
+  legend: string[];
+}
+const RadarChart: React.FC<RadarChartProps> = ({ indicators, series, legend }) => {
+  debugger;
   const option = {
     title: {
       text: 'Basic Radar Chart'
     },
     legend: {
-      data: ['Allocated Budget', 'Actual Spending']
+      data: legend
     },
     toolbox: {
       show: true,
@@ -20,31 +26,9 @@ const RadarChart = () => {
       }
     },
     radar: {
-      indicator: [
-        { name: 'Sales', max: 6500 },
-        { name: 'Administration', max: 16000 },
-        { name: 'Information Technology', max: 30000 },
-        { name: 'Customer Support', max: 38000 },
-        { name: 'Development', max: 52000 },
-        { name: 'Marketing', max: 25000 }
-      ]
+      indicator: indicators
     },
-    series: [
-      {
-        name: 'Budget vs spending',
-        type: 'radar',
-        data: [
-          {
-            value: [4200, 3000, 20000, 35000, 50000, 18000],
-            name: 'Allocated Budget'
-          },
-          {
-            value: [5000, 14000, 28000, 26000, 42000, 21000],
-            name: 'Actual Spending'
-          }
-        ]
-      }
-    ]
+    series: series
   };
 
   return <ReactEcharts option={option} style={{ height: '500px', width: '800px' }} />;

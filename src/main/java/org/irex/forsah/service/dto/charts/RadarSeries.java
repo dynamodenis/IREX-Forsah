@@ -1,11 +1,10 @@
-package org.irex.forsah.service.dto;
-
-import java.util.List;
+package org.irex.forsah.service.dto.charts;
 
 public class RadarSeries {
     private String name;
     private String type;
-    private List<RadarData> data;
+    private RadarData data;
+    private RadarLegend legend = new RadarLegend();
 
     public String getName() {
         return name;
@@ -23,12 +22,20 @@ public class RadarSeries {
         this.type = type;
     }
 
-    public List<RadarData> getData() {
+    public RadarData getData() {
         return data;
     }
 
-    public void setData(List<RadarData> data) {
+    public void setData(RadarData data) {
         this.data = data;
+    }
+
+    public RadarLegend getLegend() {
+        return legend;
+    }
+
+    public void setLegend(RadarLegend legend) {
+        this.legend = legend;
     }
 }
 

@@ -1,4 +1,4 @@
-package org.irex.forsah.service.dto;
+package org.irex.forsah.service.dto.charts;
 
 public class RadarIndicator {
     private String name;
