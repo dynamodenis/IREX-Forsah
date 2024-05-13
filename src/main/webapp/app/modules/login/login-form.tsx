@@ -3,9 +3,9 @@ import { Translate, translate, ValidatedField } from 'react-jhipster';
 import { Button, Alert, Row, Col, Form } from 'reactstrap';
 import { Link } from 'react-router-dom';
 import { type FieldError, useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
 
 import '../../../content/css/content.scss';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 export interface LoginForm {
   loginError: boolean;
@@ -15,15 +15,14 @@ export interface LoginForm {
 
 class ILoginFormProps {
   loginError: boolean;
+  loginLoading: boolean;
   handleLogin: (username: string, password: string, rememberMe: boolean) => void;
 }
 
 const LoginForm = (props: ILoginFormProps) => {
-  const navigate = useNavigate();
-
+  const {loginError, loginLoading} = props;
   const login = ({ username, password, rememberMe }) => {
     props.handleLogin(username, password, rememberMe);
-    navigate('/usersHome');
   };
 
   const {
@@ -31,8 +30,7 @@ const LoginForm = (props: ILoginFormProps) => {
     register,
     formState: { errors, touchedFields },
   } = useForm({ mode: 'onTouched' });
-
-  const { loginError} = props;
+  
 
   const handleLoginSubmit = e => {
     handleSubmit(login)(e);
@@ -46,13 +44,24 @@ const LoginForm = (props: ILoginFormProps) => {
         <div className="login-form-content">
           <Row>
             <Col md="12" className="no-padding">
-              {loginError ? (
+              { 
+                loginLoading && 
+                <Row className="justify-content-center">
+                  <Col md="1">
+                    <FontAwesomeIcon className="justify-content-center" icon="sync" spin={true} size="4x"/> 
+                  </Col>
+                </Row>
+              }
+
+              {
+                loginError && loginLoading == false ? (
                 <Alert color="danger" data-cy="loginError">
                   <Translate contentKey="login.messages.error.authentication">
                     <strong>Failed to sign in!</strong> Please check your credentials and try again.
                   </Translate>
                 </Alert>
-              ) : null}
+                ) : null
+              }
             </Col>
             <Col md="12" className="no-padding">
               <ValidatedField

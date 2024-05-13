@@ -1,20 +1,23 @@
-import React, { useState, useEffect } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { login } from 'app/shared/reducers/authentication';
 import LoginForm from './login-form';
 
-export const LoginSection = () => {
+class ILoginSectionProps {
+  loginError: boolean;
+  loginLoading: boolean;
+}
+
+export const LoginSection = (props: ILoginSectionProps) => {
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(state => state.authentication.isAuthenticated);
-  const loginError = useAppSelector(state => state.authentication.loginError);
-  const navigate = useNavigate();
   const pageLocation = useLocation();
 
+  const {loginError, loginLoading} = props;
 
   const handleLogin = (username: string, password: string, rememberMe = false) => dispatch(login(username, password, rememberMe));
-
 
   const { from } = pageLocation.state || { from: { pathname: '/', search: pageLocation.search } };
   if (isAuthenticated) {
@@ -22,7 +25,7 @@ export const LoginSection = () => {
   }
   return (
     <div id="login-section">
-      <LoginForm handleLogin={handleLogin} loginError={false}/>
+      <LoginForm handleLogin={handleLogin} loginError={loginError} loginLoading={loginLoading}/>
     </div>
   );
 };
