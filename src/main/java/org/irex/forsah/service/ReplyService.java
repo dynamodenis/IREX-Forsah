@@ -41,7 +41,9 @@ import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
+import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.KoboSurveyDeploymentDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.ReplyFromKoboDTO;
 import org.irex.forsah.service.dto.ResponseDTO;
@@ -364,14 +366,20 @@ public class ReplyService {
         //region Survey
         if (optionalSurvey.isEmpty()) {
             surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
-            survey = surveyService.saveNewSurvey(surveyStructure);
+
+            KoboSurveyDeploymentDataDTO deploymentDataDTO = surveyService.getSurveyDeploymentData(replyFromKoboDTO.getSurveyId(), surveyStructure);
+            List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
+
+            survey = surveyService.saveNewSurvey(surveyStructure, attachmentsStructure);
         } else {
             survey = optionalSurvey.get();
             Optional<SurveyVersion> srvVersion = surveyService.getSurveyVersionByVersion(replyFromKoboDTO.getSurveyVersion());
             if (srvVersion.isEmpty()) {
                 if (surveyStructure == null) {
                     surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
-                    surveyService.saveNewVersion(surveyStructure, survey);
+                    KoboSurveyDeploymentDataDTO deploymentDataDTO = surveyService.getSurveyDeploymentData(replyFromKoboDTO.getSurveyId(), surveyStructure);
+                    List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
+                    surveyService.saveNewVersion(surveyStructure, survey, attachmentsStructure);
                 }
             }
         }

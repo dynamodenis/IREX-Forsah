@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20240513100642-1" author="drossi">
+        <addColumn tableName="reply_attachments">
+            <column name="question_x_path" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+
+    <changeSet id="20240513100642-2" author="drossi">
+        <sql endDelimiter="$$">
+            DO $$
+            BEGIN
+                UPDATE survey_versions
+                SET version = version || '-edited'
+                WHERE id IN (
+                    SELECT max(id)
+                    FROM survey_versions
+                    GROUP BY survey_id
+                );
+            END $$;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

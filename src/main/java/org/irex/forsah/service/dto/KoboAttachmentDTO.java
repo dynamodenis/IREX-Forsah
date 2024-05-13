@@ -2,9 +2,7 @@ package org.irex.forsah.service.dto;
 
 import java.io.Serializable;
 
-/**
- * A DTO representing a user, with only the public attributes.
- */
+
 public class KoboAttachmentDTO implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -12,6 +10,8 @@ public class KoboAttachmentDTO implements Serializable {
     private String name;
 
     private String urlDownload;
+
+    private String questionXPath;
 
 
     public KoboAttachmentDTO() {
@@ -39,6 +39,14 @@ public class KoboAttachmentDTO implements Serializable {
         this.urlDownload = pUrlDownload;
     }
 
+    public String getQuestionXPath() {
+        return questionXPath;
+    }
+
+    public void setQuestionXPath(String pQuestionXPath) {
+        this.questionXPath = pQuestionXPath;
+    }
+
 
     // prettier-ignore
     @Override
@@ -46,6 +54,7 @@ public class KoboAttachmentDTO implements Serializable {
         return "KoboAttachmentDTO{" +
             "name='" + getName() + "'" +
             ", urlDownload='" + getUrlDownload() + "'" +
+            ", questionXPath='" + getQuestionXPath() + "'" +
             "}";
     }
 }
