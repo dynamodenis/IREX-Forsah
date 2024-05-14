@@ -610,13 +610,15 @@ public class SurveyService {
             newQuestion.setKoboXPath(questionDto.getXpath());
             newQuestion.setKoboName(questionDto.getName());
 
-            for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
-                if (newQuestion.getKoboXPath().equals(attachment.getXpath())) {
-                    newQuestion.setQuestion(attachment.getLabel());
-                    pAttachmentsStructure.remove(attachment);
-                    break;
+            if (pAttachmentsStructure != null && pAttachmentsStructure.size() > 0) {
+                for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
+                    if (newQuestion.getKoboXPath().equals(attachment.getXpath())) {
+                        newQuestion.setQuestion(attachment.getLabel());
+                        pAttachmentsStructure.remove(attachment);
+                        break;
+                    }
                 }
-            }
+            }            
 
             try {
                 questionRepository.save(newQuestion);
@@ -626,7 +628,7 @@ public class SurveyService {
             }
         }
 
-        if (pAttachmentsStructure.size() > 0) {
+        if (pAttachmentsStructure != null && pAttachmentsStructure.size() > 0) {
             for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
                 Question newQuestion = questionRepository.findByKoboXPathAndSurveyId(attachment.getXpath(), pSurvey.getId())
                     .orElse(new Question());

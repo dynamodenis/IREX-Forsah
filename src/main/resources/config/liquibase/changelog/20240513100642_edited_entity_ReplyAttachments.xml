@@ -28,4 +28,15 @@
         </sql>
     </changeSet>
 
+    <changeSet id="20240513100642-3" author="drossi">
+        <sql endDelimiter="$$">
+            DO $$
+            BEGIN
+                UPDATE replies
+                SET kobo_id_str_response = kobo_id_str_response || '-editedV1'
+                WHERE id > 0;
+            END $$;
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>
