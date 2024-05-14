@@ -29,6 +29,9 @@ public class ReplyAttachment implements Serializable {
     @Column(name = "url")
     private String url;
 
+    @Column(name = "question_x_path")
+    private String questionXPath;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JsonIgnoreProperties(
         value = { "survey", "reviewUser", "submitterUser", "institution", "replyDetails", "replyAttachments" },
@@ -77,6 +80,19 @@ public class ReplyAttachment implements Serializable {
         this.url = url;
     }
 
+    public String getQuestionXPath() {
+        return this.questionXPath;
+    }
+
+    public ReplyAttachment questionXPath(String questionXPath) {
+        this.setQuestionXPath(questionXPath);
+        return this;
+    }
+
+    public void setQuestionXPath(String questionXPath) {
+        this.questionXPath = questionXPath;
+    }
+
     public Reply getReply() {
         return this.reply;
     }
@@ -116,6 +132,7 @@ public class ReplyAttachment implements Serializable {
             "id=" + getId() +
             ", fileName='" + getFileName() + "'" +
             ", url='" + getUrl() + "'" +
+            ", questionXPath='" + getQuestionXPath() + "'" +
             "}";
     }
 }

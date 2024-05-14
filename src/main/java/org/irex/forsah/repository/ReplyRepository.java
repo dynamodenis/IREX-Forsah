@@ -30,7 +30,8 @@ public interface ReplyRepository extends JpaRepository<Reply, Long> {
         "WHERE r.survey.id = :surveyId")
     List<Reply> allBySurveyId(@Param("surveyId") Long surveyId);
 
-    Optional<Reply> findByKoboIdResponse(Long koboIdResponse);
-
-
+    @Query("SELECT r " +
+        "FROM Reply r " +
+        "WHERE r.koboIdResponse = :koboIdResponse")
+    Reply findByKoboIdResponse(@Param("koboIdResponse") Long koboIdResponse);
 }

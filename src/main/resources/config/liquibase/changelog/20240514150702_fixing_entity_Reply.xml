@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20240507165621" author="drossi">
+        <sql>ALTER TABLE replies ALTER COLUMN kobo_id_response DROP NOT NULL;</sql>
+        <sql>ALTER TABLE replies ALTER COLUMN kobo_id_response DROP DEFAULT;</sql>
+        <sql>UPDATE replies SET kobo_id_response = NULL WHERE kobo_id_response = 'default_value';</sql>
+        <modifyDataType tableName="replies" columnName="kobo_id_response" newDataType="bigint"/>
+    </changeSet>
+
+
+</databaseChangeLog>

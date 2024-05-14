@@ -1,15 +1,25 @@
 import './home.scss';
 import '../../../content/css/content.scss';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Translate, translate, ValidatedField } from 'react-jhipster';
 import { Row, Col, Alert} from 'reactstrap';
 import { LoginSection } from '../login/login-section';
 
 import { useAppSelector } from 'app/config/store';
+import { useNavigate } from 'react-router';
 
 export const Home = () => {
   const account = useAppSelector(state => state.authentication.account);
+  const loginError = useAppSelector(state => state.authentication.loginError);
+  const loginLoading = useAppSelector(state => state.authentication.loading);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (account?.login) {
+      navigate('/usersHome');
+    }
+  }, [account]);
 
 
   return (
@@ -41,10 +51,10 @@ own business, in increasingly in-demand technical sectors.</Translate></p>
       </div>
       </Col>
       <Col md="6" className="col-right">
-        <h2>
-          Log in
-        </h2>
-        <LoginSection/>
+        <h2> Log in </h2>
+
+        <LoginSection loginError={loginError} loginLoading={loginLoading}/>
+
         {account?.login ? (
           <div>
             <Alert color="success">
