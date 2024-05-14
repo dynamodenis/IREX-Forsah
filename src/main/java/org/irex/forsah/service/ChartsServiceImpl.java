@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,7 +41,7 @@ public class ChartsServiceImpl implements ChartsService {
         RadarChartDTO radar = new RadarChartDTO();
         List<Question> questions = questionsRepository.findAll();
         List<Object[]> result = processCustomQuery();
-        List<QueryResult> queryResults = new ArrayList<>();
+        Set<QueryResult> queryResults = new LinkedHashSet<>();
 
         for (Object[] row : result) {
             String section = "";
@@ -60,28 +62,19 @@ public class ChartsServiceImpl implements ChartsService {
                 Create a list of QueryResult objects
             * */
 
-            QueryResult queryResult = new QueryResult(row[0].toString(), row[1].toString(),
-                row[2].toString(), row[3].toString(), section);
+            QueryResult queryResult = new QueryResult(row[0].toString(), row[1].toString(), row[2].toString(), section);
             queryResults.add(queryResult);
         }
 
-        /* Group results by questions and institution */
-        Map<CompositeKey, Integer> groupedResults = queryResults.stream()
-            .collect(Collectors.groupingBy(r -> new CompositeKey(r.getMatchingQuestion(), r.getInstitution()),
-                Collectors.summingInt(r -> Integer.parseInt(r.getReplyTxt()))));
-
-        Map<String, Set<RadarData>> institutionDataMap = new HashMap<>();
-
-
-        Set<RadarIndicator> indicators = new HashSet<>();
+        Map<String, Set<RadarData>> institutionDataMap = new LinkedHashMap<>();
+        Set<RadarIndicator> indicators = new LinkedHashSet<>();
         RadarLegend legend = new RadarLegend();
-        Set<RadarSeries> seriesList = new HashSet<>();
+        Set<RadarSeries> seriesList = new LinkedHashSet<>();
 
-        for (Map.Entry<CompositeKey, Integer> entry : groupedResults.entrySet()) {
-            CompositeKey key = entry.getKey();
-            String matchingQuestion = key.getMatchingQuestion();
-            String institution = key.getInstitution();
-            Integer value = entry.getValue();
+        for (QueryResult entry : queryResults) {
+            String matchingQuestion = entry.getMatchingQuestion();
+            String institution = entry.getInstitution();
+            Integer value = Integer.valueOf(entry.getReplyTxt());
             RadarIndicator indicator = new RadarIndicator();
             indicator.setName(matchingQuestion.trim());
             int MAX_SCORE = 20;
@@ -97,7 +90,7 @@ public class ChartsServiceImpl implements ChartsService {
                 RadarData rData = new RadarData();
                 rData.getValue().add(value);
                 rData.setName(institution);
-                Set<RadarData> newRadarDataSet = new HashSet<>();
+                Set<RadarData> newRadarDataSet = new LinkedHashSet<>();
                 newRadarDataSet.add(rData);
                 institutionDataMap.put(institution, newRadarDataSet);
             }
@@ -124,7 +117,6 @@ public class ChartsServiceImpl implements ChartsService {
 
     }
 
-
     public List<Object[]> processCustomQuery() {
         return replyDetailsRepository.findScores();
     }
@@ -133,14 +125,12 @@ public class ChartsServiceImpl implements ChartsService {
 class QueryResult {
     private String replyTxt;
     private String path;
-    private String name;
     private String institution;
     private String matchingQuestion;
 
-    public QueryResult(String replyTxt, String path, String name, String institution, String matchingQuestion) {
+    public QueryResult(String replyTxt, String path, String institution, String matchingQuestion) {
         this.replyTxt = replyTxt;
         this.path = path;
-        this.name = name;
         this.institution = institution;
         this.matchingQuestion = matchingQuestion;
     }
@@ -159,14 +149,6 @@ class QueryResult {
 
     public void setPath(String path) {
         this.path = path;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
     }
 
     public String getInstitution() {

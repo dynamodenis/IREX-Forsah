@@ -19,6 +19,7 @@ const RadarChart: React.FC<RadarChartProps> = ({ indicators, series,
     },
     legend: {
       data: legend.data,
+      inactiveColor: '#777'
     },
     toolbox: {
       show: true,
@@ -31,7 +32,7 @@ const RadarChart: React.FC<RadarChartProps> = ({ indicators, series,
       }
     },
     radar: {
-      indicator: indicators
+      indicator: indicators,
     },
     series: series
   };

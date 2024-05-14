@@ -1,12 +1,12 @@
 package org.irex.forsah.service.dto.charts;
 
 import java.io.Serializable;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
 public class RadarData implements Serializable {
-    private Set<Integer> value = new HashSet<>();
+    private Set<Integer> value = new LinkedHashSet<>();
     private String name;
 
     public RadarData() {
