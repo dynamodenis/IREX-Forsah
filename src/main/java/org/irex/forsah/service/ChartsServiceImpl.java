@@ -12,16 +12,18 @@ import org.irex.forsah.service.interfaces.ChartsService;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import java.util.Objects;
 
 @Service
 public class ChartsServiceImpl implements ChartsService {
-    private final Integer MAX_SCORE = 20;
     private final ReplyDetailsRepository replyDetailsRepository;
     private final QuestionRepository questionsRepository;
 
@@ -49,43 +51,74 @@ public class ChartsServiceImpl implements ChartsService {
                 section = matchingQuestion.get().getQuestion();
             }
 
+            //TODO: Refactor this code to use a POJO class instead of using the same file
+            /* *
+                QueryResul class i defined in this same file I could dbe moved to a separate POJO file
+                Create a list of QueryResult objects
+            * */
+
             QueryResult queryResult = new QueryResult(row[0].toString(), row[1].toString(),
                 row[2].toString(), row[3].toString(), section);
             queryResults.add(queryResult);
         }
 
-
+        /* Group results by questions and institution */
         Map<CompositeKey, Integer> groupedResults = queryResults.stream()
             .collect(Collectors.groupingBy(r -> new CompositeKey(r.getMatchingQuestion(), r.getInstitution()),
                 Collectors.summingInt(r -> Integer.parseInt(r.getReplyTxt()))));
-        List<RadarIndicator> indicators = new ArrayList<>();
 
-        RadarData data = new RadarData();
-        RadarSeries series = new RadarSeries();
-        RadarLegend legend = new RadarLegend(new ArrayList<>());
+        Map<String, Set<RadarData>> institutionDataMap = new HashMap<>();
+
+
+        Set<RadarIndicator> indicators = new HashSet<>();
+        RadarLegend legend = new RadarLegend();
+        Set<RadarSeries> seriesList = new HashSet<>();
+
         for (Map.Entry<CompositeKey, Integer> entry : groupedResults.entrySet()) {
             CompositeKey key = entry.getKey();
             String matchingQuestion = key.getMatchingQuestion();
             String institution = key.getInstitution();
             Integer value = entry.getValue();
-
             RadarIndicator indicator = new RadarIndicator();
-            indicator.setName(matchingQuestion);
+            indicator.setName(matchingQuestion.trim());
+            int MAX_SCORE = 20;
             indicator.setMax(MAX_SCORE);
-            data.getValues().add(value);
-            if (data.getNames().stream().noneMatch(institution::equalsIgnoreCase)) {
-                data.getNames().add(institution);
-            }
             indicators.add(indicator);
+            if (institutionDataMap.containsKey(institution)) {
+                institutionDataMap.get(institution).forEach(rData -> {
+                    if (rData.getName().equals(institution)) {
+                        rData.getValue().add(value);
+                    }
+                });
+            } else {
+                RadarData rData = new RadarData();
+                rData.getValue().add(value);
+                rData.setName(institution);
+                Set<RadarData> newRadarDataSet = new HashSet<>();
+                newRadarDataSet.add(rData);
+                institutionDataMap.put(institution, newRadarDataSet);
+            }
+
+            /* Add the institution name to chart the legend*/
             legend.getData().add(institution);
         }
 
-        series.setType("radar");
-        series.setData(data);
-        radar.setSeries(series);
+        /* Create a RadarSeries for each institution and add it to the seriesList */
+        for (Map.Entry<String, Set<RadarData>> entry : institutionDataMap.entrySet()) {
+            String institution = entry.getKey();
+            Set<RadarData> rData = entry.getValue();
+            RadarSeries rSeries = new RadarSeries();
+            rSeries.setName(institution);
+            rSeries.setType("radar");
+            rSeries.setData(rData);
+            seriesList.add(rSeries);
+        }
+
+        radar.setSeries(seriesList);
         radar.setIndicators(indicators);
+        radar.setLegend(legend);
         return radar;
-        
+
     }
 
 

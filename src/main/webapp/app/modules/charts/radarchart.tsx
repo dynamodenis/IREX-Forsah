@@ -4,16 +4,21 @@ import ReactEcharts from 'echarts-for-react';
 interface RadarChartProps {
   indicators: { name: string; max: number }[];
   series: { name: string; type: string; data: { value: number[]; name: string }[] }[];
-  legend: string[];
+  legend: {data: string[]};
+  title: string;
 }
-const RadarChart: React.FC<RadarChartProps> = ({ indicators, series, legend }) => {
+const RadarChart: React.FC<RadarChartProps> = ({ indicators, series,
+                                                 legend, title   }) => {
   debugger;
   const option = {
     title: {
-      text: 'Basic Radar Chart'
+      text: title,
+    },
+    tooltip: {
+      trigger: 'item'
     },
     legend: {
-      data: legend
+      data: legend.data,
     },
     toolbox: {
       show: true,

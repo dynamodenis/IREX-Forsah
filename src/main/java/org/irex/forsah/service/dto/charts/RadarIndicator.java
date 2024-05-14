@@ -1,5 +1,7 @@
 package org.irex.forsah.service.dto.charts;
 
+import java.util.Objects;
+
 public class RadarIndicator {
     private String name;
     private int max;
@@ -26,5 +28,18 @@ public class RadarIndicator {
 
     public void setMax(int max) {
         this.max = max;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        RadarIndicator that = (RadarIndicator) o;
+        return Objects.equals(name, that.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
     }
 }

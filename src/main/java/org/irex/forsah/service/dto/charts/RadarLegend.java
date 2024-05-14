@@ -1,20 +1,21 @@
 package org.irex.forsah.service.dto.charts;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Set;
 
-public class RadarLegend {
-    private List<String> data = new ArrayList<>();
+public class RadarLegend implements Serializable {
+    private Set<String> data = new HashSet<>();
 
-    public RadarLegend(List<String> data) {
+    public RadarLegend() {
+    }
+
+    public RadarLegend(Set<String> data) {
         this.data = data;
     }
 
-    public List<String> getData() {
+    public Set<String> getData() {
         return data;
     }
 
-    public void setData(List<String> data) {
-        this.data = data;
-    }
 }

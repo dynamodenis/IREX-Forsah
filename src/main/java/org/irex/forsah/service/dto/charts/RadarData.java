@@ -1,27 +1,49 @@
 package org.irex.forsah.service.dto.charts;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.io.Serializable;
+import java.util.HashSet;
+import java.util.Objects;
+import java.util.Set;
 
-public class RadarData {
-    private List<Integer> values = new ArrayList<>();
-    private List<String> names = new ArrayList<>();
+public class RadarData implements Serializable {
+    private Set<Integer> value = new HashSet<>();
+    private String name;
 
-    public List<Integer> getValues() {
-        return Optional.ofNullable(values).orElse(new ArrayList<>());
+    public RadarData() {
     }
 
-    public void setValues(List<Integer> values) {
-        this.values = values;
+    public RadarData(Set<Integer> values, String name) {
+        this.value = values;
+        this.name = name;
     }
 
-    public List<String> getNames() {
-        return Optional.ofNullable(names).orElse(new ArrayList<>());
+    public Set<Integer> getValue() {
+        return value;
     }
 
-    public void setNames(List<String> names) {
-        this.names = names;
+    public void setValue(Set<Integer> value) {
+        this.value = value;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        RadarData that = (RadarData) o;
+        return Objects.equals(name, that.name);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(name);
     }
 }
 

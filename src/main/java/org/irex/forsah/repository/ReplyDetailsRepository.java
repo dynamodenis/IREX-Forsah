@@ -22,18 +22,19 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
     void deleteByReplyId(@Param("replyId") Long replyId);
 
 
-    @Query(value = "WITH numbered_rows AS (\n" +
-        "    SELECT rp.reply_txt, q.kobo_x_path as path, s.name, i.name as institution,\n" +
-        "           ROW_NUMBER() OVER(PARTITION BY q.kobo_x_path ORDER BY rp.reply_txt) as row_num\n" +
-        "    FROM reply_details as rp\n" +
-        "             INNER JOIN questions as q ON rp.question_id = q.id\n" +
-        "             INNER JOIN surveys s ON q.survey_id = s.id\n" +
-        "             INNER JOIN survey_to_dos as std ON s.id = std.survey_id\n" +
-        "             INNER JOIN institutions as i ON std.institution_id = i.id\n" +
-        "    WHERE question_x_path LIKE 'fup_section_%/fup_section_%/fup_section_%/fup_score_%'\n" +
-        ")\n" +
-        "SELECT reply_txt, path, name, institution\n" +
-        "FROM numbered_rows\n" +
-        "WHERE row_num = 1;", nativeQuery = true)
+    @Query(value = """
+        WITH numbered_rows AS (
+            SELECT rp.reply_txt, q.kobo_x_path as path, s.name, i.name as institution,
+                   ROW_NUMBER() OVER(PARTITION BY i.name, q.kobo_x_path ORDER BY rp.reply_txt) as row_num
+            FROM reply_details as rp
+                     INNER JOIN questions as q ON rp.question_id = q.id
+                     INNER JOIN surveys s ON q.survey_id = s.id
+                     INNER JOIN survey_to_dos as std ON s.id = std.survey_id
+                     INNER JOIN institutions as i ON std.institution_id = i.id
+            WHERE question_x_path LIKE 'fup_section_%/fup_section_%/fup_section_%/fup_score_%'
+        )
+        SELECT reply_txt, path, name, institution
+        FROM numbered_rows
+        WHERE row_num = 1;;""", nativeQuery = true)
     List<Object[]> findScores();
 }
