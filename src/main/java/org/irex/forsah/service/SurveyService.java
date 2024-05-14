@@ -30,12 +30,10 @@ import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.service.dto.KoboQuestionChoiceDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
-import org.irex.forsah.service.dto.KoboSurveyPublicDataDTO;
+import org.irex.forsah.service.dto.KoboSurveyDeploymentDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
 import org.irex.forsah.service.utils.StringUtil;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,7 +45,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 @Service
 public class SurveyService {
 
-    private final Logger log = LoggerFactory.getLogger(SurveyService.class);
     private final SurveyRepository surveyRepository;
     private final SurveyVersionRepository surveyVersionRepository;
     private final QuestionRepository questionRepository;
@@ -184,17 +181,25 @@ public class SurveyService {
                 }
 
                 if (searchVersion) {
+                    KoboSurveyDeploymentDataDTO deploymentDataDTO = null;
                     surveyStructure = getSurveyFromKobo(surveyBasic.getSurveyId(), surveyBasic.getSurveyVersion());
-                    saveNewVersion(surveyStructure, survey);
+                    if (surveyBasic.getHasDeployment()) {
+                        deploymentDataDTO = getSurveyDeploymentData(surveyBasic.getSurveyId(), surveyStructure);
+                    }
+                    List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
+                    saveNewVersion(surveyStructure, survey, attachmentsStructure);
                     onlyVersionsSaved++;
                 }
             } else {
+                KoboSurveyDeploymentDataDTO deploymentDataDTO = null;
                 surveyStructure = getSurveyFromKobo(surveyBasic.getSurveyId(), surveyBasic.getSurveyVersion());
                 if (surveyBasic.getHasDeployment()) {
-                    surveyStructure = setSurveyPublicData(surveyBasic.getSurveyId(), surveyStructure);
+                    deploymentDataDTO = getSurveyDeploymentData(surveyBasic.getSurveyId(), surveyStructure);
+                    surveyStructure = setSurveyPublicData(surveyBasic.getSurveyId(), surveyStructure,deploymentDataDTO);
                     publicLinkSearched++;
                 }
-                survey = saveNewSurvey(surveyStructure);
+                List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
+                survey = saveNewSurvey(surveyStructure, attachmentsStructure);
                 surveysSaved++;
             }
 
@@ -225,7 +230,8 @@ public class SurveyService {
         int publicLinkSearched = 0;
 
         for (Survey survey : surveysWithoutPublicLink) {
-            surveyStructure = setSurveyPublicData(survey.getIdCode(), null);
+            KoboSurveyDeploymentDataDTO deploymentDataDTO = getSurveyDeploymentData(survey.getIdCode(), null);
+            surveyStructure = setSurveyPublicData(survey.getIdCode(), null, deploymentDataDTO);
             survey.setPublicLink(surveyStructure.getPublicLink());
             surveyRepository.save(survey);
             publicLinkSearched++;
@@ -255,9 +261,12 @@ public class SurveyService {
                 InputStream inputStream = responseDTO.getResponse();
                 ObjectMapper objectMapper = new ObjectMapper();
                 Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
-
+                
                 result = processSurveyJson(jsonMap, pIdCodeSurveyKobo);
-                result = setSurveyPublicData(pIdCodeSurveyKobo, result);
+                KoboSurveyDeploymentDataDTO deploymentDataDTO = getSurveyDeploymentData(result.getSurveyId(), result);
+                if (deploymentDataDTO != null) {
+                    result = setSurveyPublicData(pIdCodeSurveyKobo, result, deploymentDataDTO);
+                }                
             } else {
                 // TODO: Manage error code
             }
@@ -364,8 +373,31 @@ public class SurveyService {
      * @param pSurveyFromKoboDTO
      * @return
      */
-    public SurveyFromKoboDTO setSurveyPublicData(String pIdCodeSurveyKobo, SurveyFromKoboDTO pSurveyFromKoboDTO) {
-        SurveyFromKoboDTO result = new SurveyFromKoboDTO();
+    public SurveyFromKoboDTO setSurveyPublicData(String pIdCodeSurveyKobo, SurveyFromKoboDTO pSurveyFromKoboDTO, KoboSurveyDeploymentDataDTO pDeploymentData) {
+        SurveyFromKoboDTO result = null;
+
+        try {
+            if (pSurveyFromKoboDTO != null) {
+                pSurveyFromKoboDTO.setPublicLink(pDeploymentData.getLink());
+                pSurveyFromKoboDTO.setName(pDeploymentData.getName());
+                result = pSurveyFromKoboDTO;
+            } else {
+                result = new SurveyFromKoboDTO();
+                String idCodeSurveyKobo = pSurveyFromKoboDTO != null ? pSurveyFromKoboDTO.getSurveyId() : pIdCodeSurveyKobo;
+                result.setSurveyId(idCodeSurveyKobo);
+                result.setPublicLink(pDeploymentData.getLink());
+                result.setName(pDeploymentData.getName());
+            }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return result;
+    }
+
+
+    public KoboSurveyDeploymentDataDTO getSurveyDeploymentData(String pIdCodeSurveyKobo, SurveyFromKoboDTO pSurveyFromKoboDTO) {
+        KoboSurveyDeploymentDataDTO result = null;
         String idCodeSurveyKobo = pSurveyFromKoboDTO != null ? pSurveyFromKoboDTO.getSurveyId() : pIdCodeSurveyKobo;
         String path = "assets/" + idCodeSurveyKobo + "/deployment/?format=json";
 
@@ -379,19 +411,10 @@ public class SurveyService {
                 ObjectMapper objectMapper = new ObjectMapper();
                 Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
 
-                KoboSurveyPublicDataDTO publicData = processSurveyDeploymentJson(jsonMap, idCodeSurveyKobo);
-                if (pSurveyFromKoboDTO != null) {
-                    pSurveyFromKoboDTO.setPublicLink(publicData.getLink());
-                    pSurveyFromKoboDTO.setName(publicData.getName());
-                    result = pSurveyFromKoboDTO;
-                } else {
-                    result.setSurveyId(idCodeSurveyKobo);
-                    result.setPublicLink(publicData.getLink());
-                    result.setName(publicData.getName());
-                }
+                KoboSurveyDeploymentDataDTO deploymentData = processSurveyDeploymentJson(jsonMap, idCodeSurveyKobo);
+                result = deploymentData;                
             } else {
-                // TODO: Manage error code
-                if (pSurveyFromKoboDTO != null) result = pSurveyFromKoboDTO;
+                // TODO: handle error
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -408,8 +431,8 @@ public class SurveyService {
      * @return String with the public link of the survey, or an empty string if the public link is not found.
      */
     @SuppressWarnings({"unchecked"})
-    private KoboSurveyPublicDataDTO processSurveyDeploymentJson(Map<String, Object> pJson, String pIdCodeSurvey) {
-        KoboSurveyPublicDataDTO surveyPublicData = new KoboSurveyPublicDataDTO();
+    private KoboSurveyDeploymentDataDTO processSurveyDeploymentJson(Map<String, Object> pJson, String pIdCodeSurvey) {
+        KoboSurveyDeploymentDataDTO surveyPublicData = new KoboSurveyDeploymentDataDTO();
 
         if (pJson.containsKey("asset")) {
             Map<String, Object> asset = (Map<String, Object>) pJson.get("asset");
@@ -422,6 +445,46 @@ public class SurveyService {
                     surveyPublicData.setName((String) asset.get("name"));
                 }
             }
+
+            if (asset.containsKey("content")) {
+                Map<String, Object> content = (Map<String, Object>) asset.get("content");
+
+                if (content.containsKey("survey")) {
+                    Object surveyObj = content.get("survey");
+                    List<Map<String, Object>> questions = (List<Map<String, Object>>) surveyObj;
+
+                    List<KoboQuestionStructureDTO> attachments = new ArrayList<KoboQuestionStructureDTO>();
+                    List<KoboQuestionStructureDTO> beginGroups = new ArrayList<KoboQuestionStructureDTO>();
+
+                    for (Map<String, Object> question : questions) {
+                        if (question.containsKey("type") && question.get("type").equals("file")) {
+                            String xpath = (String) question.get("$xpath");
+                            ArrayList labels = (ArrayList) question.get("label");
+                            String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255) : "";                            
+                            attachments.add(new KoboQuestionStructureDTO(xpath, "", label));                          
+                        } else if (question.containsKey("type") && question.get("type").equals("begin_group")) {
+                            String xpath = (String) question.get("$xpath");
+                            ArrayList labels = (ArrayList) question.get("label");
+                            String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255) : "";
+                            beginGroups.add(new KoboQuestionStructureDTO(xpath, "", label));
+                        }
+                    }
+
+                    for (KoboQuestionStructureDTO attachment : attachments) {
+                        String[] parts = attachment.getXpath().split("/");
+                        String xPathSection = String.join("/", Arrays.copyOfRange(parts, 0, parts.length - 2));
+
+                        for (KoboQuestionStructureDTO beginGroup : beginGroups) {
+                            if (beginGroup.getXpath().equals(xPathSection)) {
+                                attachment.setLabel(beginGroup.getLabel() + " | Evidences" );
+                                break;
+                            }
+                        }
+                    }
+
+                    surveyPublicData.setAttachments(attachments);
+                }
+            }
         }
 
         return surveyPublicData;
@@ -429,7 +492,7 @@ public class SurveyService {
 
 
     @Transactional(rollbackFor = Exception.class)
-    public Survey saveNewSurvey(SurveyFromKoboDTO pSurveyStructure) {
+    public Survey saveNewSurvey(SurveyFromKoboDTO pSurveyStructure, List<KoboQuestionStructureDTO> pAttachmentsStructure) {
         Survey tmpSurvey = new Survey();
         Survey newSurvey = new Survey();
 
@@ -472,6 +535,14 @@ public class SurveyService {
             newQuestion.setKoboXPath(questionDto.getXpath());
             newQuestion.setKoboName(questionDto.getName());
 
+            for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
+                if (newQuestion.getKoboXPath().equals(attachment.getXpath())) {
+                    newQuestion.setQuestion(attachment.getLabel());
+                    pAttachmentsStructure.remove(attachment);
+                    break;
+                }
+            }
+
             try {
                 questionRepository.save(newQuestion);
             } catch (Exception e) {
@@ -504,7 +575,7 @@ public class SurveyService {
 
     @Transactional(rollbackFor = Exception.class)
     @SuppressModernizer
-    public SurveyVersion saveNewVersion(SurveyFromKoboDTO pSurveyStructure, Survey pSurvey) {
+    public SurveyVersion saveNewVersion(SurveyFromKoboDTO pSurveyStructure, Survey pSurvey, List<KoboQuestionStructureDTO> pAttachmentsStructure) {
         SurveyVersion newSurveyVersion;
 
         //region - Version
@@ -539,11 +610,39 @@ public class SurveyService {
             newQuestion.setKoboXPath(questionDto.getXpath());
             newQuestion.setKoboName(questionDto.getName());
 
+            if (pAttachmentsStructure != null && pAttachmentsStructure.size() > 0) {
+                for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
+                    if (newQuestion.getKoboXPath().equals(attachment.getXpath())) {
+                        newQuestion.setQuestion(attachment.getLabel());
+                        pAttachmentsStructure.remove(attachment);
+                        break;
+                    }
+                }
+            }            
+
             try {
                 questionRepository.save(newQuestion);
             } catch (Exception e) {
                 // TODO: handle exception
                 System.out.println("Error ocurred: " + e.toString());
+            }
+        }
+
+        if (pAttachmentsStructure != null && pAttachmentsStructure.size() > 0) {
+            for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
+                Question newQuestion = questionRepository.findByKoboXPathAndSurveyId(attachment.getXpath(), pSurvey.getId())
+                    .orElse(new Question());
+                newQuestion.setSurvey(pSurvey);
+                newQuestion.setQuestion(attachment.getLabel());
+                newQuestion.setKoboXPath(attachment.getXpath());
+                newQuestion.setKoboName("");
+
+                try {
+                    questionRepository.save(newQuestion);
+                } catch (Exception e) {
+                    // TODO: handle exception
+                    System.out.println("Error ocurred: " + e.toString());
+                }
             }
         }
         //endregion

@@ -41,7 +41,9 @@ import java.util.stream.Collectors;
 import java.util.regex.Matcher;
 
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
+import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.KoboSurveyDeploymentDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.ReplyFromKoboDTO;
 import org.irex.forsah.service.dto.ResponseDTO;
@@ -112,6 +114,26 @@ public class ReplyService {
         Matcher matcher;
 
         try {
+
+            //#region Attachments (part of information)
+            if (jsonRequest.containsKey("_attachments")) {
+                Object attachmentsObject = jsonRequest.get("_attachments");
+                List<Map<String, Object>> attachments = (List<Map<String, Object>>) attachmentsObject;
+
+                for (Map<String, Object> attachment : attachments) {
+                    String downloadUrl = (String) attachment.get("download_url");
+
+                    String filename = (String) attachment.get("filename");
+                    String[] filenameParts = filename.split("/");
+                    filename = filenameParts[filenameParts.length - 1];
+                    filename = filename.replace("_", " ");
+
+                    KoboAttachmentDTO attachmentDTO = new KoboAttachmentDTO(filename, downloadUrl);
+                    attachmentDTOs.add(attachmentDTO);
+                }  
+            }
+            //#endregion
+
             for (Map.Entry<String, Object> entry : jsonRequest.entrySet()) {
                 String key = entry.getKey();
                 Object value = entry.getValue();
@@ -129,19 +151,7 @@ public class ReplyService {
                 } else if (SurveyToDoService.KOBO_PARAM_TODO_ID.equals(key)) { // <-- SurveyToDo Id
                     replyFromKoboDto.setTodoId(Long.parseLong((String) value));
                 } else if (SurveyToDoService.KOBO_PARAM_USER.equals(key)) { // <-- Application user
-                    replyFromKoboDto.setUserId(Long.parseLong((String) value));
-                } else if ("_attachments".equals(key)) { // <-- Attachments
-                    List<Map<String, Object>> attachments = (List<Map<String, Object>>) value;
-
-                    for (Map<String, Object> attachment : attachments) {
-                        String filename = (String) attachment.get("filename");
-                        String downloadUrl = (String) attachment.get("download_url");
-
-                        KoboAttachmentDTO attachmentDTO = new KoboAttachmentDTO(filename, downloadUrl);
-                        attachmentDTOs.add(attachmentDTO);
-                    }
-
-                    replyFromKoboDto.setAttachments(attachmentDTOs);
+                    replyFromKoboDto.setUserId(Long.parseLong((String) value));                
                 } else {
                     //region Calculated fields
                     matcher = patternCalculatedFields.matcher(key);
@@ -154,9 +164,31 @@ public class ReplyService {
                     //region Fields
                     else if (key.indexOf("/") > 0) {
                         ignore = shouldIgnoreField(key);
-                        if (!ignore && value instanceof String) {
-                            Map<String, String> field = Map.of(key, (String) value);
-                            replies.add(field);
+                        if (ignore == false) {
+                            if (value instanceof String) {
+                                Map<String, String> field = Map.of(key, (String) value);
+                                replies.add(field);
+                            } else if (value instanceof List) {
+                                List<Map<String, Object>> valueList = (List<Map<String, Object>>) value;
+                                for (Map<String, Object> subMap : valueList) {
+                                    for (Map.Entry<String, Object> subEntry : subMap.entrySet()) {
+                                        String subKey = subEntry.getKey();
+                                        Object subValue = subEntry.getValue();
+                                        
+                                        if (subKey.indexOf("evidences") > 0 && subValue instanceof String) {
+                                            String filenameAux = (String) subValue;
+                                            filenameAux = filenameAux.replace("_", " ");
+
+                                            for (KoboAttachmentDTO attachmentDTO : attachmentDTOs) {
+                                                if (attachmentDTO.getName().equals(filenameAux)) {
+                                                    attachmentDTO.setQuestionXPath(subKey);
+                                                    attachmentDTO.setName((String) subValue);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }   
+                            }
                         }
                     }
                     //endregion
@@ -165,6 +197,7 @@ public class ReplyService {
         } catch (Exception e) {
             e.printStackTrace();
         }
+        replyFromKoboDto.setAttachments(attachmentDTOs);
         replyFromKoboDto.setCalculatedFields(calculatedFields);
         replyFromKoboDto.setReplies(replies);
         return replyFromKoboDto;
@@ -181,7 +214,7 @@ public class ReplyService {
     }
 
 
-    @Scheduled(initialDelay = 30 * 1000, fixedRate = 5 * 60 * 1000)
+    @Scheduled(initialDelay = 15 * 1000, fixedRate = 5 * 60 * 1000)
     public void syncAllReplies() {
         String path = "assets/{formId}/data.json";
         List<Survey> listAllSurveys = surveyService.getAllSurveys();
@@ -364,14 +397,20 @@ public class ReplyService {
         //region Survey
         if (optionalSurvey.isEmpty()) {
             surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
-            survey = surveyService.saveNewSurvey(surveyStructure);
+
+            KoboSurveyDeploymentDataDTO deploymentDataDTO = surveyService.getSurveyDeploymentData(replyFromKoboDTO.getSurveyId(), surveyStructure);
+            List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
+
+            survey = surveyService.saveNewSurvey(surveyStructure, attachmentsStructure);
         } else {
             survey = optionalSurvey.get();
             Optional<SurveyVersion> srvVersion = surveyService.getSurveyVersionByVersion(replyFromKoboDTO.getSurveyVersion());
             if (srvVersion.isEmpty()) {
                 if (surveyStructure == null) {
                     surveyStructure = surveyService.getSurveyFromKobo(replyFromKoboDTO.getSurveyId(), replyFromKoboDTO.getSurveyVersion());
-                    surveyService.saveNewVersion(surveyStructure, survey);
+                    KoboSurveyDeploymentDataDTO deploymentDataDTO = surveyService.getSurveyDeploymentData(replyFromKoboDTO.getSurveyId(), surveyStructure);
+                    List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
+                    surveyService.saveNewVersion(surveyStructure, survey, attachmentsStructure);
                 }
             }
         }
@@ -483,6 +522,7 @@ public class ReplyService {
             replyAttachment.setReply(reply);
             replyAttachment.setFileName(attachmentDTO.getName());
             replyAttachment.setUrl(attachmentDTO.getUrlDownload());
+            replyAttachment.setQuestionXPath(attachmentDTO.getQuestionXPath());
 
             try {
                 replyAttachmentRepository.save(replyAttachment);
