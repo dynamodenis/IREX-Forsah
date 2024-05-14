@@ -1,6 +1,7 @@
 package org.irex.forsah.service;
 
 import org.irex.forsah.domain.Question;
+import org.irex.forsah.domain.ReplyDetails;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import java.util.Objects;
@@ -36,8 +38,12 @@ public class ChartsServiceImpl implements ChartsService {
     public RadarChartDTO getRadarChart(String username) {
         RadarChartDTO radar = new RadarChartDTO();
         List<Question> questions = questionsRepository.findAll();
+        List<ReplyDetails> replyDetails = replyDetailsRepository.findAll();
+
+
         List<Object[]> result = processCustomQuery();
         List<QueryResult> queryResults = new ArrayList<>();
+
         for (Object[] row : result) {
             String section = "";
             String str = row[1].toString();

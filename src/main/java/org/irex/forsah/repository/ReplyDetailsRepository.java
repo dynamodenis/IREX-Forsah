@@ -35,6 +35,6 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         )
         SELECT reply_txt, path, name, institution
         FROM numbered_rows
-        WHERE row_num = 1;;""", nativeQuery = true)
+        WHERE row_num = 1;""", nativeQuery = true)
     List<Object[]> findScores();
 }
