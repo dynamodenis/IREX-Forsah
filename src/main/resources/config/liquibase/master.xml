@@ -56,4 +56,5 @@
     <include file="config/liquibase/changelog/20240506171631_edited_entity_Reply.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240507165621_edited_entity_Reply.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240513100642_edited_entity_ReplyAttachments.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240514150702_fixing_entity_Reply.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

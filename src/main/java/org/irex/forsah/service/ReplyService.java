@@ -428,7 +428,8 @@ public class ReplyService {
             reply.setSurvey(survey);
             reply.setKoboIdResponse(replyFromKoboDTO.getKoboIdResponse());
         } else {
-            reply = replyRepository.findByKoboIdResponse(replyFromKoboDTO.getKoboIdResponse()).orElse(null);
+            Long koboIdResponse = replyFromKoboDTO.getKoboIdResponse();
+            reply = replyRepository.findByKoboIdResponse(koboIdResponse);
             if (reply == null) {
                 totalRepliesWithError++;
                 response = new ResponseDTO("Reply not found in DB", null, true);

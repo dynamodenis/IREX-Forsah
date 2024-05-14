@@ -195,8 +195,10 @@ public class SurveyService {
                 surveyStructure = getSurveyFromKobo(surveyBasic.getSurveyId(), surveyBasic.getSurveyVersion());
                 if (surveyBasic.getHasDeployment()) {
                     deploymentDataDTO = getSurveyDeploymentData(surveyBasic.getSurveyId(), surveyStructure);
-                    surveyStructure = setSurveyPublicData(surveyBasic.getSurveyId(), surveyStructure,deploymentDataDTO);
-                    publicLinkSearched++;
+                    if (deploymentDataDTO != null) {
+                        surveyStructure = setSurveyPublicData(surveyBasic.getSurveyId(), surveyStructure, deploymentDataDTO);
+                        publicLinkSearched++;
+                    }
                 }
                 List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
                 survey = saveNewSurvey(surveyStructure, attachmentsStructure);
@@ -231,10 +233,12 @@ public class SurveyService {
 
         for (Survey survey : surveysWithoutPublicLink) {
             KoboSurveyDeploymentDataDTO deploymentDataDTO = getSurveyDeploymentData(survey.getIdCode(), null);
-            surveyStructure = setSurveyPublicData(survey.getIdCode(), null, deploymentDataDTO);
-            survey.setPublicLink(surveyStructure.getPublicLink());
-            surveyRepository.save(survey);
-            publicLinkSearched++;
+            if (deploymentDataDTO != null) {
+                surveyStructure = setSurveyPublicData(survey.getIdCode(), null, deploymentDataDTO);
+                survey.setPublicLink(surveyStructure.getPublicLink());
+                surveyRepository.save(survey);
+                publicLinkSearched++;
+            }            
         }
 
         System.out.println("#### Public link searched: " + publicLinkSearched + " ####");
@@ -535,11 +539,13 @@ public class SurveyService {
             newQuestion.setKoboXPath(questionDto.getXpath());
             newQuestion.setKoboName(questionDto.getName());
 
-            for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
-                if (newQuestion.getKoboXPath().equals(attachment.getXpath())) {
-                    newQuestion.setQuestion(attachment.getLabel());
-                    pAttachmentsStructure.remove(attachment);
-                    break;
+            if (pAttachmentsStructure != null && pAttachmentsStructure.size() > 0) {
+                for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
+                    if (newQuestion.getKoboXPath().equals(attachment.getXpath())) {
+                        newQuestion.setQuestion(attachment.getLabel());
+                        pAttachmentsStructure.remove(attachment);
+                        break;
+                    }
                 }
             }
 
