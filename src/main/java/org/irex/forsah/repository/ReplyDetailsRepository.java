@@ -23,18 +23,26 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
 
 
     @Query(value = """
+
         WITH numbered_rows AS (
-            SELECT rp.reply_txt, q.kobo_x_path as path, s.name, i.name as institution,
-                   ROW_NUMBER() OVER(PARTITION BY i.name, q.kobo_x_path ORDER BY rp.reply_txt) as row_num
-            FROM reply_details as rp
-                     INNER JOIN questions as q ON rp.question_id = q.id
-                     INNER JOIN surveys s ON q.survey_id = s.id
-                     INNER JOIN survey_to_dos as std ON s.id = std.survey_id
-                     INNER JOIN institutions as i ON std.institution_id = i.id
-            WHERE question_x_path LIKE 'fup_section_%/fup_section_%/fup_section_%/fup_score_%'
-        )
-        SELECT reply_txt, path, name, institution
-        FROM numbered_rows
-        WHERE row_num = 1;""", nativeQuery = true)
+           SELECT rp.reply_txt,
+                  q.kobo_x_path as path,
+                  s.name,
+                  i.name as institution,
+                  ROW_NUMBER() OVER(PARTITION BY rp.reply_txt, q.kobo_x_path, s.name, i.name ORDER BY q.kobo_x_path) as row_num
+           FROM (
+                    SELECT DISTINCT id, kobo_x_path, survey_id
+                    FROM questions
+                    WHERE kobo_x_path ~ 'fup_section_\\d+/fup_section_\\d+_\\d+/fup_score_\\d+_\\d+'
+                       OR kobo_x_path ~ 'fup_section_\\d+/fup_section_\\d+_\\d+/calculation'
+                ) as q
+                    INNER JOIN reply_details as rp ON q.id = rp.question_id
+                    INNER JOIN surveys s ON q.survey_id = s.id
+                    INNER JOIN survey_to_dos as std ON s.id = std.survey_id
+                    INNER JOIN institutions as i ON std.institution_id = i.id
+       )
+       SELECT reply_txt, path, name, institution
+       FROM numbered_rows
+       WHERE row_num = 1;""", nativeQuery = true)
     List<Object[]> findScores();
 }

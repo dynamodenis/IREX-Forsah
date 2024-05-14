@@ -38,9 +38,6 @@ public class ChartsServiceImpl implements ChartsService {
     public RadarChartDTO getRadarChart(String username) {
         RadarChartDTO radar = new RadarChartDTO();
         List<Question> questions = questionsRepository.findAll();
-        List<ReplyDetails> replyDetails = replyDetailsRepository.findAll();
-
-
         List<Object[]> result = processCustomQuery();
         List<QueryResult> queryResults = new ArrayList<>();
 
