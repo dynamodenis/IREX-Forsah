@@ -1,8 +1,7 @@
 import axios from 'axios';
 import {serializeAxiosError, UserHomeState} from "app/shared/reducers/reducer.utils";
-import {IUser, IUserHome} from "app/shared/model/user.model";
+import {IUserHome} from "app/shared/model/user.model";
 import {createAsyncThunk, createSlice, isFulfilled, isPending, isRejected} from '@reduxjs/toolkit';
-import Survey from "app/entities/survey";
 
 const initialState: UserHomeState<IUserHome> = {
   loading: false,

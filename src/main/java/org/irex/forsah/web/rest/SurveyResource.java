@@ -34,7 +34,7 @@ public class SurveyResource {
     private final Logger log = LoggerFactory.getLogger(SurveyResource.class);
 
     private static final String ENTITY_NAME = "survey";
-    private final UserRepository userRepository;
+
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
@@ -48,7 +48,6 @@ public class SurveyResource {
                           UserRepository userRepository) {
         this.surveyRepository = surveyRepository;
         this.surveyService = surveyService;
-        this.userRepository = userRepository;
 
     }
 

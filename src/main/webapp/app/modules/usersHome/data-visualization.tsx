@@ -4,7 +4,7 @@ import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
 import { Row, Collapse} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import {getUserSurveys, userHomeSlice} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
+import {getUserSurveys} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
 
 export const DataCollection = () => {
   const dispatch = useAppDispatch();
