@@ -1,15 +1,20 @@
 package org.irex.forsah.web.rest;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.irex.forsah.domain.SurveyToDo;
+import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.SurveyToDoRepository;
+import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.service.SurveyToDoService;
+import org.irex.forsah.service.dto.ReviewHeaderObjectDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,11 +42,14 @@ public class SurveyToDoResource {
 
     private final SurveyToDoRepository surveyToDoRepository;
     private final SurveyToDoService surveyToDoService;
+    private final UserRepository userRepository;
 
     public SurveyToDoResource(SurveyToDoRepository surveyToDoRepository,
-        SurveyToDoService surveyToDoService) {
+                                SurveyToDoService surveyToDoService,
+                                UserRepository userRepository) {
         this.surveyToDoRepository = surveyToDoRepository;
         this.surveyToDoService = surveyToDoService;
+        this.userRepository = userRepository;
     }
 
     /**
@@ -230,6 +238,17 @@ public class SurveyToDoResource {
     @GetMapping("/generate-new-locator-id")
     public int generateNewLocatorId() {
         return surveyToDoService.generateNewLocatorId();
+    }
+
+
+    @GetMapping("/all-to-review")
+    public List<ReviewHeaderObjectDTO> getAllToReview(HttpServletRequest request) {
+        String userLogged = request.getRemoteUser();
+        User user = userRepository.findOneByLogin(userLogged).orElse(null);
+        if (user == null) {
+            return new ArrayList<>();
+        }
+        return surveyToDoService.getSurveyToDoForReview(user.getId());
     }
 
 }

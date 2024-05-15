@@ -7,7 +7,7 @@
     <changeSet id="20240507165621" author="drossi">
         <sql>ALTER TABLE replies ALTER COLUMN kobo_id_response DROP NOT NULL;</sql>
         <sql>ALTER TABLE replies ALTER COLUMN kobo_id_response DROP DEFAULT;</sql>
-        <sql>UPDATE replies SET kobo_id_response = NULL WHERE kobo_id_response = 'default_value';</sql>
+        <!-- <sql>UPDATE replies SET kobo_id_response = NULL WHERE kobo_id_response = 'default_value';</sql> -->
         <modifyDataType tableName="replies" columnName="kobo_id_response" newDataType="bigint"/>
     </changeSet>
 

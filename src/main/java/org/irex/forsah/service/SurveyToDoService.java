@@ -1,11 +1,21 @@
 package org.irex.forsah.service;
 
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.irex.forsah.constants.SurveyToDoStatusConstants;
+import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.SurveyToDo;
+import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.repository.ReplyAttachmentRepository;
 import org.irex.forsah.repository.SurveyToDoRepository;
+import org.irex.forsah.repository.projections.ReplyAttachmentProjection;
+import org.irex.forsah.service.dto.ReviewDetailAttachmentGroupDTO;
+import org.irex.forsah.service.dto.ReviewDetailObjectDTO;
+import org.irex.forsah.service.dto.ReviewHeaderObjectDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;  
@@ -28,9 +38,15 @@ public class SurveyToDoService {
     private final Logger log = LoggerFactory.getLogger(SurveyToDoService.class);
     
     private final SurveyToDoRepository surveyToDoRepository;
+    private final InstitutionRepository institutionRepository;
+    private final ReplyAttachmentRepository replyAttachmentRepository;
 
-    public SurveyToDoService(SurveyToDoRepository surveyToDoRepository) {
+    public SurveyToDoService(SurveyToDoRepository surveyToDoRepository,
+        InstitutionRepository institutionRepository, 
+        ReplyAttachmentRepository replyAttachmentRepository) {
         this.surveyToDoRepository = surveyToDoRepository;
+        this.institutionRepository = institutionRepository;
+        this.replyAttachmentRepository = replyAttachmentRepository;
     }
 
     //public SurveyToDoService() {}
@@ -57,6 +73,92 @@ public class SurveyToDoService {
 
     public String addUserToLink(String pLink, Long pIdUser) {
         return pLink + "&d["+KOBO_PARAM_USER+"]=" + pIdUser;
+    }
+
+    public List<ReviewHeaderObjectDTO> getSurveyToDoForReview(Long pUserId) {
+        List<ReviewHeaderObjectDTO> resultList = new ArrayList();
+
+        // Step 1: Get all institutions linked to the user
+        List<Institution> institutions = institutionRepository.findByUser(pUserId);
+        for (Institution institution : institutions) {
+            
+            //#region Review Header (Institution Information)
+            ReviewHeaderObjectDTO reviewHeaderObjectDTO = new ReviewHeaderObjectDTO();
+            reviewHeaderObjectDTO.setInstitutionName(institution.getName());
+            reviewHeaderObjectDTO.setInstitutionAddress(institution.getAddress());
+            reviewHeaderObjectDTO.setInstitutionRegion(institution.getRegion().getName());
+
+            String governorate = institution.getGovernorate() != null ? institution.getGovernorate().getName() : "";
+            reviewHeaderObjectDTO.setInstitutionGovernorate(governorate);
+
+            reviewHeaderObjectDTO.setInstitutionContactName(institution.getFocalPointName());
+            reviewHeaderObjectDTO.setInstitutionEmail(institution.getEmail());
+            reviewHeaderObjectDTO.setInstitutionPhone(institution.getTelephone());
+            reviewHeaderObjectDTO.setInstitutionMobilePhone(institution.getMobilePhone());
+            //#endregion
+
+            // Step 2: Get all SurveyToDo linked to the institution
+            List<SurveyToDo> surveyToDos = surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), SurveyToDoStatusConstants.ANSWERED);
+            surveyToDos.addAll(surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), SurveyToDoStatusConstants.RE_ANSWERED));
+
+            List<ReviewDetailObjectDTO> details = new ArrayList();
+            for (SurveyToDo surveyToDo : surveyToDos) {
+                
+                //#region Review Detail (SurveyToDo Information)
+                ReviewDetailObjectDTO reviewDetailObjectDTO = new ReviewDetailObjectDTO();
+                reviewDetailObjectDTO.setTodoId(surveyToDo.getId());
+                reviewDetailObjectDTO.setTodoStatus(surveyToDo.getStatus());
+                reviewDetailObjectDTO.setTodoSurveyId(surveyToDo.getSurvey().getId());
+                reviewDetailObjectDTO.setTodoReplyId(surveyToDo.getReply().getId());
+                reviewDetailObjectDTO.setTodoComment(surveyToDo.getComment());
+                //#endregion
+
+                //#region Review Detail (Survey Information)
+                reviewDetailObjectDTO.setSurveyName(surveyToDo.getSurvey().getName());
+                reviewDetailObjectDTO.setSurveyKoboId(surveyToDo.getSurvey().getIdCode());
+                //#endregion
+
+                //#region Review Detail (Reply Information)
+                reviewDetailObjectDTO.setReplyKoboId(surveyToDo.getReply().getKoboIdResponse());
+
+                String submitter = surveyToDo.getReply().getSubmitterUser() != null ? 
+                    surveyToDo.getReply().getSubmitterUser().getFirstName() + " " + surveyToDo.getReply().getSubmitterUser().getLastName() : "";
+                reviewDetailObjectDTO.setReplySubmmitter(submitter);
+
+                reviewDetailObjectDTO.setReplyDate(surveyToDo.getReply().getDate().toString());
+
+                //Step 3: Get all attachments linked to the Reply belongs to SurveyToDo
+                //#region Review Detail (Attachments Information)
+                List<ReviewDetailAttachmentGroupDTO> attachments = new ArrayList();
+                List<ReplyAttachmentProjection> attachmentsDB = replyAttachmentRepository.findAttachmentsByReply(surveyToDo.getReply().getId());
+                if (attachmentsDB != null) {
+                    attachments = groupAttachmentsByQuestionLabel(attachmentsDB);
+                }
+
+                reviewDetailObjectDTO.setAttachments(attachments);
+                //#endregion
+
+                details.add(reviewDetailObjectDTO);
+                //#endregion
+            }
+            reviewHeaderObjectDTO.setDetails(details);
+            
+            resultList.add(reviewHeaderObjectDTO);
+        }
+
+        return resultList;
+    }
+
+    private List<ReviewDetailAttachmentGroupDTO> groupAttachmentsByQuestionLabel(List<ReplyAttachmentProjection> projections) {
+        Map<String, ReviewDetailAttachmentGroupDTO> groupedByLabel = new HashMap<>();
+
+        for (ReplyAttachmentProjection projection : projections) {
+            String questionLabel = projection.getQuestionLabel();
+            ReviewDetailAttachmentGroupDTO group = groupedByLabel.computeIfAbsent(questionLabel, ReviewDetailAttachmentGroupDTO::new);
+            group.addFile(new ReviewDetailAttachmentGroupDTO.FileDTO(projection.getFilename(), projection.getUrl()));
+        }
+
+        return new ArrayList<>(groupedByLabel.values());
     }
 
 
