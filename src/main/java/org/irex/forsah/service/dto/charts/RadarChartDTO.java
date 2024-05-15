@@ -1,14 +1,13 @@
 package org.irex.forsah.service.dto.charts;
 import java.io.Serializable;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 public class RadarChartDTO implements Serializable {
     private String title;
     private Set<RadarSeries> series = new HashSet<>();
     private Set<RadarIndicator> indicators;
-    private RadarLegend legend;
+    private ChartLegend legend;
 
 
     public String getTitle() {
@@ -35,11 +34,11 @@ public class RadarChartDTO implements Serializable {
         this.indicators = indicators;
     }
 
-    public RadarLegend getLegend() {
+    public ChartLegend getLegend() {
         return legend;
     }
 
-    public void setLegend(RadarLegend legend) {
+    public void setLegend(ChartLegend legend) {
         this.legend = legend;
     }
 }

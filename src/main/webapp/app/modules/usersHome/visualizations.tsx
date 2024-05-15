@@ -25,6 +25,9 @@ const Visualization = () => {
           legend={legendData}
           series={series}/>}
       </div>
+      <div>
+        <Barchart/>
+      </div>
     </div>
   )
 };
