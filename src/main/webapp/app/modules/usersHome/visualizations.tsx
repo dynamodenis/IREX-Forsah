@@ -34,10 +34,10 @@ const Visualization = () => {
             series={series}/>}
         </div>
         <div>
-          
+
         </div>
       </div>
     );
   };
 
-  export default Visualization;
+export default Visualization;
