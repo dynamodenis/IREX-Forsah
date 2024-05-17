@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+
+import org.irex.forsah.constants.ReplyTypeTempLinkConstants;
 import org.irex.forsah.domain.Reply;
 import org.irex.forsah.repository.ReplyRepository;
 import org.irex.forsah.service.ReplyService;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
+import org.irex.forsah.service.dto.KoboReplyTempLinkDTO;
 import org.irex.forsah.service.dto.ResponseDTO;
 
 /**
@@ -209,4 +212,36 @@ public class ReplyResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
+
+    /**
+     * Get the temporary view link for a reply
+     * @param idResponseKobo (Long)
+     * @param idCodeSurveyKobo (String)
+     * @return
+     */
+    @GetMapping("/temp-view-link/{idResponseKobo}/{idCodeSurveyKobo}")
+    public ResponseEntity<String> getTempViewLink(@PathVariable("idResponseKobo") Long idResponseKobo,
+                                                                @PathVariable("idCodeSurveyKobo") String idCodeSurveyKobo) {        
+        KoboReplyTempLinkDTO result = getTempLink(idCodeSurveyKobo, idResponseKobo, ReplyTypeTempLinkConstants.READ_ONLY);
+        return ResponseUtil.wrapOrNotFound(Optional.ofNullable(result.getUrl()));
+    }
+
+    /**
+     * Get the temporary edit link for a reply
+     * @param idResponseKobo (Long)
+     * @param idCodeSurveyKobo (String)
+     * @return
+     */
+    @GetMapping("/temp-edit-link/{idResponseKobo}/{idCodeSurveyKobo}")
+    public ResponseEntity<String> getTempEditLink(@PathVariable("idResponseKobo") Long idResponseKobo,
+                                                                @PathVariable("idCodeSurveyKobo") String idCodeSurveyKobo) {        
+        KoboReplyTempLinkDTO result = getTempLink(idCodeSurveyKobo, idResponseKobo, ReplyTypeTempLinkConstants.EDIT);
+        return ResponseUtil.wrapOrNotFound(Optional.ofNullable(result.getUrl()));
+    }
+
+    private KoboReplyTempLinkDTO getTempLink(String pIdCodeSurveyKobo, Long pIdResponseKobo, String pType) {
+        return replyService.getTempLink(pIdCodeSurveyKobo, pIdResponseKobo, pType);
+    }
+
+    
 }

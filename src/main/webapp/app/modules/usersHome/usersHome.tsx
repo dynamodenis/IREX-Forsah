@@ -11,7 +11,7 @@ import {AUTHORITIES} from "app/config/constants";
 /* Pages imports */
 import Visualizations from "app/modules/usersHome/visualizations";
 import Validation from "app/modules/usersHome/validation";
-import DataCollection from "app/modules/usersHome/data-visualization";
+import DataCollection from "app/modules/usersHome/data-collection";
 import Welcome from "app/modules/usersHome/welcome";
 import UserManagement from "app/modules/administration/user-management/index";
 import InstitutionRoutes from "app/entities/institution/index";

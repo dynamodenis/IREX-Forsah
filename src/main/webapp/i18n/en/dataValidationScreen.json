@@ -1,0 +1,43 @@
+{
+  "irexForsahApp": {
+    "dataValidation": {
+      "home": {
+        "title": "Data Validation"
+      },
+      "infoTitles": {
+        "contactName": "Contact Name",
+        "contactNumber": "Contact Number / Email"
+      },
+      "table": {
+        "submittedSurvey": "Submitted Survey",
+        "dataCollector": "Data Collector",
+        "dateSubmitted": "Date Submitted",
+        "comment": "Comment",
+        "status": "Status",
+        "actions": "Actions"
+      },
+      "messages":{
+        "loadingTempLink": "Preparing form in Kobo..."
+      },
+      "modal": {
+        "approve": {
+          "title": "Are you certain you approve of this response?",
+          "placeholder": "You can add comments to the approval",
+          "button": "Approve"
+        },
+        "reject": {
+          "title": "Are you certain you reject this response?",
+          "placeholder": "You must write down the reasons for the rejection",
+          "alert": "To <strong>Reject</strong> this reply, you must write down the reasons for the rejection",
+          "button": "Reject"
+        },
+        "comments": {
+          "title": "Review comments"
+        },
+        "subtitle": "Review comments of survey <strong> {{ surveyName }} </strong> submitted by <em> {{ replySubmmitter }} </em> on <em> {{ replyDate }} </em>",
+        "commentsTitle": "Comments",
+        "close": "Close"
+      }
+    }
+  }
+}

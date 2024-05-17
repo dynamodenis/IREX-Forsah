@@ -20,6 +20,8 @@ public class ReviewDetailObjectDTO {
     private String replySubmmitter;
     private String replyDate;
     private String replyTmpLink;
+    private String replyReviewComment;
+
 
     private List<ReviewDetailAttachmentGroupDTO> attachments;
 
@@ -72,6 +74,10 @@ public class ReviewDetailObjectDTO {
     public String getReplyTmpLink() { return replyTmpLink; }
 
     public void setReplyTmpLink(String pReplyTmpLink) { this.replyTmpLink = pReplyTmpLink; }
+
+    public String getReplyReviewComment() { return replyReviewComment; }
+
+    public void setReplyReviewComment(String pReplyReviewComment) { this.replyReviewComment = pReplyReviewComment; }
 
     public List<ReviewDetailAttachmentGroupDTO> getAttachments() { return attachments; }
 
