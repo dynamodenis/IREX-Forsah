@@ -116,7 +116,7 @@ public class SurveyService {
      * and returns a list of KoboSurveyBasicDataDTO objects.
      *
      * @param pJson
-     * @return
+     * @return List<KoboSurveyBasicDataDTO> List of all surveys in Kobo's server.
      */
     @SuppressWarnings({"unchecked"})
     private List<KoboSurveyBasicDataDTO> processAllSurveysJson(Map<String, Object> pJson) {
@@ -436,8 +436,8 @@ public class SurveyService {
     /**
      * This method searches for a deployment info about a survey in Kobo.
      *
-     * @param pJson
-     * @param pIdCodeSurvey
+     * @param pJson        The JSON with the deployment info.
+     * @param pIdCodeSurvey The ID code of the survey.
      * @return String with the public link of the survey, or an empty string if the public link is not found.
      */
     @SuppressWarnings({"unchecked"})
