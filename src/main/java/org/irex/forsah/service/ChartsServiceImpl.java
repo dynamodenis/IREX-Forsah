@@ -53,7 +53,7 @@ public class ChartsServiceImpl implements ChartsService {
                 .filter(question -> question.getKoboXPath().equals(rootPath)).findFirst();
 
             if (matchingQuestion.isPresent()) {
-                section = matchingQuestion.get().getQuestion();
+                section = matchingQuestion.orElseThrow().getQuestion();
             }
 
             //TODO: Refactor this code to use a POJO class instead of using the same file

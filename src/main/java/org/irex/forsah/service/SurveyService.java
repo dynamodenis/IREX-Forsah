@@ -173,7 +173,7 @@ public class SurveyService {
             log.info("------- STARTING WITH Survey: " + surveyBasic.getName() + "-------");
             surveyOptional = getByIdCode(surveyBasic.getSurveyId());
             if (surveyOptional.isPresent()) {
-                survey = surveyOptional.get();
+                survey = surveyOptional.orElseThrow();
                 // Check if the survey's name has changed in Kobo
                 if (!survey.getName().equals(surveyBasic.getName())) {
                     // Update the survey's name in the database
