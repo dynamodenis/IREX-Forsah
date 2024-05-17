@@ -28,4 +28,12 @@ public interface UserSurveyProjection {
     String getComment();
 
     void setComment(String comment);
+
+    String getSurveyKoboIdStr();
+
+    void setSurveyKoboIdStr(String surveyKoboIdStr);
+
+    Long getReplyKoboId();
+
+    void setReplyKoboId(Long replyKoboId);
 }

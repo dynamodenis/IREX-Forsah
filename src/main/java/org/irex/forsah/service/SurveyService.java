@@ -730,6 +730,8 @@ public class SurveyService {
                 dto.setLink(surveyToDoService.addUserToLink(projection.getLink(), user.getId()));
                 dto.setStatus(projection.getStatus());
                 dto.setComment(projection.getComment());
+                dto.setSurveyKoboIdStr(projection.getSurveyKoboIdStr());
+                dto.setReplyKoboId(projection.getReplyKoboId());
                 result.add(dto);
             }
         }

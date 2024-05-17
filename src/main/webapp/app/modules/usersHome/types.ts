@@ -5,5 +5,7 @@ type Survey = {
   link: string;
   status: string;
   comment: string;
+  surveyKoboIdStr: string;
+  replyKoboId: number;
 };
 export default Survey;

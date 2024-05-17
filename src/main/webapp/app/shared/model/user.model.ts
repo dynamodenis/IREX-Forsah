@@ -19,6 +19,9 @@ export interface IUserHome {
   loading: boolean;
   errorMessage: string | null;
   surveys: [];
+  tempEditLink: string;
+  loadingLink: boolean;
+  linkSuccess: boolean;
 }
 
 export const defaultValue: Readonly<IUser> = {
@@ -42,4 +45,7 @@ export const initialState: IUserHome = {
   loading: false,
   errorMessage: null,
   surveys: [],
+  tempEditLink: '',
+  loadingLink: false,
+  linkSuccess: false
 };
