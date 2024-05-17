@@ -175,7 +175,7 @@ public class SurveyService {
             if (surveyOptional.isPresent()) {
                 survey = surveyOptional.orElseThrow();
                 // Check if the survey's name has changed in Kobo
-                if (!survey.getName().equals(surveyBasic.getName())) {
+                if (survey.getName() != null && !survey.getName().equals(surveyBasic.getName())) {
                     // Update the survey's name in the database
                     survey.setName(surveyBasic.getName());
                     surveyRepository.save(survey);

@@ -27,7 +27,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             from reply_details as rp
                      inner join replies as r on rp.reply_id = r.id
                      inner join institutions as i on r.institution_id = i.id
-            WHERE rp.question_x_path ~ 'total_score_\\d+'
+            WHERE rp.question_x_path ~ '.*\\/total_score'
             ORDER BY i.name, rp.question_x_path;""", nativeQuery = true)
     List<Object[]> findScores();
 }
