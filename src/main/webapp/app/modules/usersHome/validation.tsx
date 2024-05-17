@@ -26,10 +26,13 @@ export const Validation = () => {
   const [modalCommentIsOpen, setModalCommentIsOpen] = useState(false);
   const [modalReviewComentText, setModalReviewComentText] = useState("");
 
+  const [updateDispached, setUpdateDispached] = useState(false);
+
 
   const account = useAppSelector(state => state.authentication.account);
   const itemsToReview = useAppSelector(state => state.dataValidationReducer.entities);
   const loadingLink = useAppSelector(state => state.dataValidationReducer.loadingLink);
+  const loading = useAppSelector(state => state.dataValidationReducer.loading);
   const linkSuccess = useAppSelector(state => state.dataValidationReducer.linkSuccess);
   const tempViewLink = useAppSelector(state => state.dataValidationReducer.tempViewLink);
   const updateSuccess = useAppSelector(state => state.dataValidationReducer.updateSuccess);
@@ -44,7 +47,7 @@ export const Validation = () => {
  
   useEffect(() => {
     if (account && account.login) {
-      dispatch(getRepliesToReview());
+      handleSyncList();
     }
   }, [account]);
 
@@ -86,6 +89,9 @@ export const Validation = () => {
     }
   }, [tempViewLink]);
 
+  const handleSyncList = () => {
+    dispatch(getRepliesToReview());
+  }
   // const calculateFilesCount = (attachments) => {
   //   let count = 0;
   //   attachments.forEach(attachment => {
@@ -116,16 +122,20 @@ export const Validation = () => {
       dispatch(approveReply({todoId: todoIdSelected, reviewComment: modalActionComments}));
     } else {
       dispatch(rejectReply({todoId: todoIdSelected, reviewComment: modalActionComments}));
-    }    
+    }
+    setUpdateDispached(true);
   }
 
-  useEffect(() => {    
-    if (updating == false && updateSuccess == false) {
-      toast.error(errorMessage);
-    } else if (updating == false && updateSuccess == true) {
-      setModalIsOpen(false); 
-      toast.success(message);
-      dispatch(getRepliesToReview());
+  useEffect(() => {
+    if (updateDispached) {
+      setUpdateDispached(false);
+      if (updating == false && updateSuccess == false) {
+        toast.error(errorMessage);
+      } else if (updating == false && updateSuccess == true) {
+        setModalIsOpen(false); 
+        toast.success(message);
+        handleSyncList();
+      }
     }
   }, [updating, updateSuccess]);
 
@@ -140,7 +150,15 @@ export const Validation = () => {
   return (
     <div className="validation-wrapper">
 
-      <h1 className="bordered"><Translate contentKey="irexForsahApp.dataValidation.home.title"/></h1>
+      <h1 className="bordered">
+        <Translate contentKey="irexForsahApp.dataValidation.home.title"/>
+      </h1>
+      <div className="d-flex justify-content-end">
+        <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
+          <FontAwesomeIcon icon="sync" spin={loading} />{' '}
+          <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
+        </Button>
+      </div>
       <div className="spacer20"/>
 
       { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataValidation.messages.loadingTempLink') } /> }

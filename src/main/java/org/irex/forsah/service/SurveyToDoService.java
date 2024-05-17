@@ -222,9 +222,12 @@ public class SurveyToDoService {
                     return response;
                 } else {
                     surveyToDo.setStatus(pNewStatus);
-                    String newComment = reply.getReviewComment() + "\n  ------------------------- \n";
-                    newComment += " --- New review comment at " + LocalDate.now().toString() + "---";
-                    newComment += "\n  ------------------------- \n" + pReviewComment;
+                    String newComment = "";
+                    if (reply.getReviewComment() != null && !reply.getReviewComment().isEmpty()) {
+                        newComment = reply.getReviewComment() + "<br /><br />    ----------------------------------------------  <br />";
+                        newComment += " --- New review comment at " + LocalDate.now().toString() + "---";
+                        newComment += "<br />    ----------------------------------------------  <br /><br />" + pReviewComment;
+                    }
                     reply.setReviewComment(newComment);
                     reply.setReviewUser(user);
                     reply.setReviewDate(LocalDate.now());

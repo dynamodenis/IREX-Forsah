@@ -44,7 +44,6 @@ import java.util.regex.Matcher;
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.KoboReplyTempLinkDTO;
-import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
 import org.irex.forsah.service.dto.KoboSurveyDeploymentDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.ReplyFromKoboDTO;
@@ -426,7 +425,6 @@ public class ReplyService {
             Institution institution = institutionRepository.findById(surveyToDo.getInstitution().getId()).orElse(null);
             reply.setInstitution(institution);
             reply.setLocatorId(replyFromKoboDTO.getLocatorId());
-            reply.setDate(LocalDate.now());
             reply.setSurvey(survey);
             reply.setKoboIdResponse(replyFromKoboDTO.getKoboIdResponse());
         } else {
@@ -438,7 +436,8 @@ public class ReplyService {
                 return response;
             }
         }
-        
+
+        reply.setDate(LocalDate.now());
         reply.setSubmitterUser(userSubmitter);
         reply.setKoboIdStrResponse(replyFromKoboDTO.getKoboIdStrResponse());
 
@@ -539,7 +538,10 @@ public class ReplyService {
 
 
         //region SurveyToDo
-        surveyToDo.setStatus(SurveyToDoStatusConstants.ANSWERED);
+        if (surveyToDo.getStatus().equals(SurveyToDoStatusConstants.REJECTED) && pIsNew == false) {
+            surveyToDo.setStatus(SurveyToDoStatusConstants.RE_ANSWERED);
+        } else surveyToDo.setStatus(SurveyToDoStatusConstants.ANSWERED);
+        
         surveyToDo.setReply(reply);
 
         try {

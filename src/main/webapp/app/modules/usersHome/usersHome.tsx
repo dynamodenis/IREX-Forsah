@@ -87,7 +87,7 @@ export const UsersHome = () => {
                 <Translate contentKey="global.menu.datavisualization"/>
               </NavLink>
             </NavItem>
-            {isAdmin &&
+            {(isAdmin || isTVETAdmin) &&
             <NavItem>
               <NavLink to="validation">
                 <span className="icon dv-icon"/>
