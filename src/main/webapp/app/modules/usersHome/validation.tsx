@@ -166,7 +166,8 @@ export const Validation = () => {
       { itemsToReview.map((item, index) => (
             <React.Fragment key={index}>
               <div className="card institution-card">
-                <div className={`card-header ${collapseIsOpen[index] ? 'card-selected' : ''}`} onClick={() => toggleCollapse(index)}>
+                <div className={`card-header ${collapseIsOpen[index] ? 'card-selected' : ''}`} 
+                  onClick={() => toggleCollapse(index)}>
                   <h2 className="pt-2">{item.institutionName}</h2>
                 </div>
               </div>

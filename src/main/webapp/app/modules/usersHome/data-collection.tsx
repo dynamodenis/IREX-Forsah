@@ -21,8 +21,14 @@ export const DataCollection = () => {
 
   const [tempLinkRequested, setTempLinkRequested] = useState(false);
 
-  const [isOpen, setIsOpen] = useState(false);
-  const toggle = () => setIsOpen(!isOpen);
+  const [collapseIsOpen, setCollapseIsOpen] = useState([]);
+
+  const toggleCollapse = (index) => {
+    debugger;
+    let collapseCopy = [...collapseIsOpen];
+    collapseCopy[index] = !collapseCopy[index];
+    setCollapseIsOpen(collapseCopy);
+  }
 
   useEffect(() => {
     if (account && account.login) {
@@ -60,7 +66,9 @@ export const DataCollection = () => {
     <div>
     {isAuthenticated && account && (
       <div>
-      <h1 className="bordered">Data Collection</h1>
+      <h1 className="bordered">        
+        <Translate contentKey="global.form.dataCollection.title"/>
+      </h1>
 
       { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataValidation.messages.loadingTempLink') } /> }
 
@@ -76,12 +84,12 @@ export const DataCollection = () => {
           </div>
         </Row>
 
-        {Object.entries(surveysByInstitution).map(([institution, surveys]) => (
+        {Object.entries(surveysByInstitution).map(([institution, surveys], index) => (
           <div key={institution} className="card survey-card my-3 mb-5">
-            <div className="card-header" onClick={toggle}>
+            <div className="card-header" onClick={() => toggleCollapse(index)}>
               <h3 className="pt-2">Institution: {institution}</h3>
             </div>
-            <Collapse isOpen={isOpen}>
+            <Collapse isOpen={collapseIsOpen[index]}>
               <div className="card-body sub-heading pb-1 pt-4">
                 <div className="row mb-3">
                   <div className="col">Survey</div>
