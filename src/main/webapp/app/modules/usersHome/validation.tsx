@@ -127,16 +127,17 @@ export const Validation = () => {
   }
 
   useEffect(() => {
-    if (updateDispached) {
+    if (updateDispached && updating == false && updateSuccess == false) {
       setUpdateDispached(false);
-      if (updating == false && updateSuccess == false) {
-        toast.error(errorMessage);
-      } else if (updating == false && updateSuccess == true) {
-        setModalIsOpen(false); 
-        toast.success(message);
-        handleSyncList();
-      }
+      toast.error(errorMessage);
+    } else if (updateDispached && updating == false && updateSuccess == true) {
+      setUpdateDispached(false);
+      setModalIsOpen(false); 
+      toast.success(message);
+      handleSyncList();
     }
+
+
   }, [updating, updateSuccess]);
 
   const openCommentModal = (surveyName, replyDate, replySubmmitter, reviewComment) => {    

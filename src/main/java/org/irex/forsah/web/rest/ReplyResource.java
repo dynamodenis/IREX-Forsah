@@ -223,7 +223,20 @@ public class ReplyResource {
     public ResponseEntity<String> getTempViewLink(@PathVariable("idResponseKobo") Long idResponseKobo,
                                                                 @PathVariable("idCodeSurveyKobo") String idCodeSurveyKobo) {        
         KoboReplyTempLinkDTO result = getTempLink(idCodeSurveyKobo, idResponseKobo, ReplyTypeTempLinkConstants.READ_ONLY);
-        return ResponseUtil.wrapOrNotFound(Optional.ofNullable(result.getUrl()));
+        if (result.getUrl() != null) {
+            return ResponseEntity.ok(result.getUrl());
+        } else if (result.getErrorMessage() != null) {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, result.getErrorMessage()))
+                .body(null);
+        } else {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, "Error getting the temporary view link"))
+                .body(null);
+        }
+        //return ResponseUtil.wrapOrNotFound(Optional.ofNullable(result.getUrl()));
     }
 
     /**
@@ -236,7 +249,19 @@ public class ReplyResource {
     public ResponseEntity<String> getTempEditLink(@PathVariable("idResponseKobo") Long idResponseKobo,
                                                                 @PathVariable("idCodeSurveyKobo") String idCodeSurveyKobo) {        
         KoboReplyTempLinkDTO result = getTempLink(idCodeSurveyKobo, idResponseKobo, ReplyTypeTempLinkConstants.EDIT);
-        return ResponseUtil.wrapOrNotFound(Optional.ofNullable(result.getUrl()));
+        if (result.getUrl() != null) {
+            return ResponseEntity.ok(result.getUrl());
+        } else if (result.getErrorMessage() != null) {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, result.getErrorMessage()))
+                .body(null);
+        } else {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, "Error getting the temporary edit link"))
+                .body(null);
+        }
     }
 
     private KoboReplyTempLinkDTO getTempLink(String pIdCodeSurveyKobo, Long pIdResponseKobo, String pType) {

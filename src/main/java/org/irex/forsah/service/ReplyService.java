@@ -580,6 +580,8 @@ public class ReplyService {
                     result.setUrl((String) jsonMap.get("url"));
                     result.setVersionUId((String) jsonMap.get("version_uid"));
                 }
+            } else if (responseDTO.getCode() == 405 || responseDTO.getCode() == 429) {
+                result.setErrorMessage("Please wait a 30 seconds and try again.");
             }
         } catch (Exception e) {
             e.printStackTrace();

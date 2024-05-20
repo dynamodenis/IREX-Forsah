@@ -223,7 +223,7 @@ public class SurveyToDoService {
                 } else {
                     surveyToDo.setStatus(pNewStatus);
                     String newComment = "";
-                    if (reply.getReviewComment() != null && !reply.getReviewComment().isEmpty()) {
+                    if (reply.getReviewComment() != null && !reply.getReviewComment().isEmpty() && pReviewComment != null && !pReviewComment.isEmpty()) {
                         newComment = reply.getReviewComment() + "<br /><br />    ----------------------------------------------  <br />";
                         newComment += " --- New review comment at " + LocalDate.now().toString() + "---";
                         newComment += "<br />    ----------------------------------------------  <br /><br />" + pReviewComment;

@@ -5,6 +5,7 @@ package org.irex.forsah.service.dto;
 public class KoboReplyTempLinkDTO {
     private String url;
     private String versionUId;
+    private String errorMessage;
 
     public KoboReplyTempLinkDTO() {
         // Empty constructor needed for Jackson.
@@ -17,5 +18,9 @@ public class KoboReplyTempLinkDTO {
     public String getVersionUId() { return versionUId; }
 
     public void setVersionUId(String pVersionUId) { this.versionUId = pVersionUId; }
+
+    public String getErrorMessage() { return errorMessage; }
+
+    public void setErrorMessage(String pErrorMessage) { this.errorMessage = pErrorMessage; }
     
 }
