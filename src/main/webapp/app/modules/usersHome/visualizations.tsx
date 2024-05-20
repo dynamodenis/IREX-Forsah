@@ -1,140 +1,32 @@
-import React from 'react';
-import ReactECharts from 'echarts-for-react';
-import {Translate, translate} from 'react-jhipster';
+import React, { useEffect } from 'react';
+import {useAppSelector, useAppDispatch} from "app/config/store";
+import Barchart from "app/modules/charts/barchart";
+import Radar from "app/modules/charts/radarchart";
+import { getRadarData } from "app/modules/usersHome/viusalizations-reducer";
 
 const Visualization = () => {
-  const options = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      }
-    },
-    legend: {
-      data: ['Forest', 'Steppe', 'Desert', 'Wetland']
-    },
-    toolbox: {
-      show: true,
-      orient: 'vertical',
-      left: 'right',
-      top: 'center',
-      feature: {
-        mark: { show: true },
-        dataView: { show: true, readOnly: false },
-        magicType: { show: true, type: ['line', 'bar', 'stack'] },
-        restore: { show: true },
-        saveAsImage: { show: true }
-      }
-    },
-    xAxis: [
-      {
-        type: 'category',
-        axisTick: { show: false },
-        data: ['2012', '2013', '2014', '2015', '2016']
-      }
-    ],
-    yAxis: [
-      {
-        type: 'value'
-      }
-    ],
-    series: [
-      {
-        name: 'Forest',
-        type: 'bar',
-        barGap: 0,
-        label: {
-          show: true,
-          position: 'insideBottom',
-          distance: 15,
-          align: 'left',
-          verticalAlign: 'middle',
-          rotate: 90,
-          formatter: '{c}  {name|{a}}',
-          fontSize: 16,
-          rich: {
-            name: {}
-          }
-        },
-        emphasis: {
-          focus: 'series'
-        },
-        data: [320, 332, 301, 334, 390]
-      },
-      {
-        name: 'Steppe',
-        type: 'bar',
-        label: {
-          show: true,
-          position: 'insideBottom',
-          distance: 15,
-          align: 'left',
-          verticalAlign: 'middle',
-          rotate: 90,
-          formatter: '{c}  {name|{a}}',
-          fontSize: 16,
-          rich: {
-            name: {}
-          }
-        },
-        emphasis: {
-          focus: 'series'
-        },
-        data: [220, 182, 191, 234, 290]
-      },
-      {
-        name: 'Desert',
-        type: 'bar',
-        label: {
-          show: true,
-          position: 'insideBottom',
-          distance: 15,
-          align: 'left',
-          verticalAlign: 'middle',
-          rotate: 90,
-          formatter: '{c}  {name|{a}}',
-          fontSize: 16,
-          rich: {
-            name: {}
-          }
-        },
-        emphasis: {
-          focus: 'series'
-        },
-        data: [150, 232, 201, 154, 190]
-      },
-      {
-        name: 'Wetland',
-        type: 'bar',
-        label: {
-          show: true,
-          position: 'insideBottom',
-          distance: 15,
-          align: 'left',
-          verticalAlign: 'middle',
-          rotate: 90,
-          formatter: '{c}  {name|{a}}',
-          fontSize: 16,
-          rich: {
-            name: {}
-          }
-        },
-        emphasis: {
-          focus: 'series'
-        },
-        data: [98, 77, 101, 99, 40]
-      }
-    ]
-  };
+  const dispatch = useAppDispatch();
+  const series = useAppSelector(state => state.chartsSlice.radarData.series);
+  const indicators = useAppSelector(state => state.chartsSlice.radarData.indicators);
+  const legendData = useAppSelector(state => state.chartsSlice.radarData.legend);
+  const title = useAppSelector(state => state.chartsSlice.radarData.title);
+  useEffect(() => {
+    dispatch(getRadarData());
+  }, [dispatch]);
 
   return (
-  <div>
-  <h1 className="bordered"><Translate contentKey="global.menu.datavisualization"/></h1>
-    <div className="chart-container">
-      <ReactECharts option={options} style={{ height: '500px', width: '900px' }} />
+    <div>
+      <div>
+      </div>
+      <div>
+        {series && <Radar
+          title={title}
+          indicators={indicators}
+          legend={legendData}
+          series={series}/>}
+      </div>
     </div>
-  </div>
-)
+  )
 };
 
 export default Visualization;

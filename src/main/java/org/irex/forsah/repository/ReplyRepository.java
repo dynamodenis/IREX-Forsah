@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 @SuppressWarnings("unused")
 @Repository
 public interface ReplyRepository extends JpaRepository<Reply, Long> {
+
     @Query("select reply from Reply reply where reply.reviewUser.login = ?#{authentication.name}")
     List<Reply> findByReviewUserIsCurrentUser();
 
