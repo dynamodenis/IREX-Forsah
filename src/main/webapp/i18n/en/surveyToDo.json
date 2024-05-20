@@ -24,7 +24,8 @@
       "reply": "Reply",
       "link": "Link",
       "locatorId": "Locator Id",
-      "comment": "Comment"
+      "comment": "Comment",
+      "year": "Year"
     }
   }
 }

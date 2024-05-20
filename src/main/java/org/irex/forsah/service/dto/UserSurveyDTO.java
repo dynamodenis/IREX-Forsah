@@ -111,4 +111,14 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
     public void setReplyKoboId(Long replyKoboId) {
         this.replyKoboId = replyKoboId;
     }
+
+    @Override
+    public Integer getYear() {
+        return 0;
+    }
+
+    @Override
+    public void setYear(Integer year) {
+
+    }
 }

@@ -70,7 +70,7 @@ export const InstitutionSurveyToDoList = () => {
 
         {surveyToDoList && surveyToDoList.length > 0 ? (
           <Col>
-            {surveyToDoList.map((surveyToDo, i) => (
+            {[...surveyToDoList].sort((a, b) => a.year - b.year).map((surveyToDo, i) => (
               <Alert color={i % 2 === 0 ? "dark" : "secondary"}>
                 <Row>
                   <Col md="9">
@@ -78,7 +78,7 @@ export const InstitutionSurveyToDoList = () => {
                       <Badge color={statusColors[surveyToDo.status] || "default"}>
                         {surveyToDo.status}
                       </Badge> &nbsp;
-                        <strong>{surveyToDo.survey.name}</strong>
+                        <strong>{surveyToDo.survey.name + " " + surveyToDo.year}</strong>
                       </div>
                       <br />
 
