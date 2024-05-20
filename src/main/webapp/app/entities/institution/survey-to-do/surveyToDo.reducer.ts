@@ -84,7 +84,7 @@ export const getEntity = createAsyncThunk(
 export const createEntity = createAsyncThunk(
   'surveyToDo/create_entity',
   async (entity: ISurveyToDo, thunkAPI) => {
-    
+
     const result = await axios.post<ISurveyToDo>(apiUrl, cleanEntity(entity));
     thunkAPI.dispatch(getEntitiesByInstitution({}));
     return result;

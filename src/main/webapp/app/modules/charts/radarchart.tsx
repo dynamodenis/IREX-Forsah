@@ -9,7 +9,6 @@ interface RadarChartProps {
 }
 const RadarChart: React.FC<RadarChartProps> = ({ indicators, series,
                                                  legend, title   }) => {
-  debugger;
   const option = {
     title: {
       text: title,

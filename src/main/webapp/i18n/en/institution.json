@@ -88,7 +88,8 @@
         "bntNewLocatorId": "Generate new LocatorID",
         "btnGetLocatorFromPrevious": "Get LocatorID from previous ToDo",
         "noPreviousSurveyToDoFound": "No previous Survey To Do found",
-        "btnEdit": "Edit Locator ID"
+        "btnEdit": "Edit Locator ID",
+        "year": "Year"
       },
       "buttons": {
         "goToSurvey": "Go to Survey",

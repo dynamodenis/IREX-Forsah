@@ -69,6 +69,9 @@ public class SurveyToDoResource {
         if (surveyToDo.getId() != null) {
             throw new BadRequestAlertException("A new surveyToDo cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        if (surveyToDoService.existsByInstitutionSurveyAndYear(surveyToDo.getInstitution(), surveyToDo.getSurvey(), surveyToDo.getYear())) {
+            throw new BadRequestAlertException("A SurveyToDo already exists with the same institution, survey, and year", ENTITY_NAME, "surveyToDoexists");
+        }
         SurveyToDo result = surveyToDoRepository.save(surveyToDo);
         String entityLink = surveyToDoService.buildLink(result);
         result.setLink(entityLink);
@@ -104,6 +107,13 @@ public class SurveyToDoResource {
 
         if (!surveyToDoRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+
+        Optional<SurveyToDo> existingSurveyToDo = surveyToDoRepository.findById(id);
+        if (existingSurveyToDo.isPresent() && !Objects.equals(existingSurveyToDo.get().getYear(), surveyToDo.getYear())) {
+            if (surveyToDoService.existsByInstitutionSurveyAndYear(surveyToDo.getInstitution(), surveyToDo.getSurvey(), surveyToDo.getYear())) {
+                throw new BadRequestAlertException("A SurveyToDo already exists with the same institution, survey, and year", ENTITY_NAME, "surveyToDoexists");
+            }
         }
 
         String entityLink = surveyToDoService.buildLink(surveyToDo);
@@ -186,7 +196,7 @@ public class SurveyToDoResource {
 
     /**
      * Get all the surveyToDos by Institution Id.
-     * 
+     *
      * @param institutionId
      * @return
      */
@@ -260,9 +270,9 @@ public class SurveyToDoResource {
     }
 
     @PatchMapping(value = "/approve/{id}")
-    public ResponseDTO approveSurveyToDo ( 
-        @PathVariable(value = "id", required = true) final Long id, 
-        @RequestBody Reply replyWithComment, 
+    public ResponseDTO approveSurveyToDo (
+        @PathVariable(value = "id", required = true) final Long id,
+        @RequestBody Reply replyWithComment,
         HttpServletRequest request
     ) throws URISyntaxException {
         String userLogged = request.getRemoteUser();
@@ -270,9 +280,9 @@ public class SurveyToDoResource {
     }
 
     @PatchMapping(value = "/reject/{id}")
-    public ResponseDTO rejectSurveyToDo ( 
-        @PathVariable(value = "id", required = true) final Long id, 
-        @RequestBody Reply replyWithComment, 
+    public ResponseDTO rejectSurveyToDo (
+        @PathVariable(value = "id", required = true) final Long id,
+        @RequestBody Reply replyWithComment,
         HttpServletRequest request
     ) throws URISyntaxException {
         String userLogged = request.getRemoteUser();

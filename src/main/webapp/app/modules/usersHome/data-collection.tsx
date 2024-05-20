@@ -24,7 +24,6 @@ export const DataCollection = () => {
   const [collapseIsOpen, setCollapseIsOpen] = useState([]);
 
   const toggleCollapse = (index) => {
-    debugger;
     let collapseCopy = [...collapseIsOpen];
     collapseCopy[index] = !collapseCopy[index];
     setCollapseIsOpen(collapseCopy);
@@ -54,7 +53,7 @@ export const DataCollection = () => {
   }
 
   useEffect(() => {
-    if (tempLinkRequested) {      
+    if (tempLinkRequested) {
       if (loadingLink == false && linkSuccess && tempEditLink) {
         setTempLinkRequested(false);
         window.open(tempEditLink, '_blank');
@@ -66,7 +65,7 @@ export const DataCollection = () => {
     <div>
     {isAuthenticated && account && (
       <div>
-      <h1 className="bordered">        
+      <h1 className="bordered">
         <Translate contentKey="global.form.dataCollection.title"/>
       </h1>
 

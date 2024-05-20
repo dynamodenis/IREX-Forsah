@@ -41,7 +41,7 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         return this.fetchBagRelationships(pInstitutionId);
     }
     @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment, " +
-        " s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId " +
+        " std.year, s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId " +
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
         "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +

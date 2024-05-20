@@ -28,6 +28,7 @@ export const InstitutionSurveyToDoEdit = () => {
   const isNew = surveyToDoId === undefined;
   const surveyToDoEntity = useAppSelector(state => state.surveyToDo.entity);
   const [isFormLoaded, setIsFormLoaded] = useState(false);
+  const [originalYear, setOriginalYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
     if (!isFormLoaded) {
@@ -64,6 +65,8 @@ export const InstitutionSurveyToDoEdit = () => {
   const newLocatorIdCreated = useAppSelector(state => state.surveyToDo.newLocatorId);
   const surveys = useAppSelector(state => state.survey.entities);
   const surveysLoading = useAppSelector(state => state.survey.loading);
+  const [year, setYear] = useState(new Date().getFullYear());
+
 
   useEffect(() => {
     if (surveys && surveys.length > 0) {
@@ -104,6 +107,8 @@ export const InstitutionSurveyToDoEdit = () => {
 
   useEffect(() => {
     let othersAux = othersToDos;
+    console.log('othersToDos:', othersToDos);
+    console.log('surveyToDoEntity:', surveyToDoEntity);
     if (othersToDos && othersToDos.length > 0) {
       if (!isNew && surveyToDoEntity?.id) {
         othersAux = othersToDos.filter(todo => todo.id !== surveyToDoEntity.id);
@@ -112,6 +117,7 @@ export const InstitutionSurveyToDoEdit = () => {
         setPreviousLocatorIdSelected(othersAux[0].locatorId);
       }
     }
+    console.log('othersAux:', othersAux);
     setOthersToDosFiltered(othersAux);
   }, [othersToDos, surveyToDoEntity]);
 
@@ -120,7 +126,6 @@ export const InstitutionSurveyToDoEdit = () => {
     if (values.id !== undefined && typeof values.id !== 'number') {
       values.id = Number(values.id);
     }
-
     const entity = {
       ...surveyToDoEntity,
       ...values,
@@ -262,6 +267,16 @@ export const InstitutionSurveyToDoEdit = () => {
                   </ValidatedField>
                 )
               }
+
+              <ValidatedField
+                label={translate('irexForsahApp.surveyToDos.editView.year')}
+                id="surveyToDo-year"
+                name="year"
+                value={year}
+                data-cy="year"
+                type="number"
+                onChange={event => setYear(parseInt(event.target.value))}
+              />
 
               <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.comment')}
                 id="surveyToDo-comment" name="comment" data-cy="comment" type="text" />

@@ -53,6 +53,8 @@ public class SurveyToDo implements Serializable {
     )
     private Reply reply;
 
+    private Integer year;
+
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
     public Long getId() {
@@ -159,6 +161,9 @@ public class SurveyToDo implements Serializable {
         return this;
     }
 
+    public Integer getYear() {
+        return year;
+    }
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
