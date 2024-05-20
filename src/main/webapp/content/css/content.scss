@@ -304,6 +304,9 @@ h1 {
       font-size: 1.2rem;
     }
   }
+  .card-selected {
+    background-color: $bg-grey !important;
+  }
 }
 .inst-info-label{
   font-size: 0.9rem;

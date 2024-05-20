@@ -40,20 +40,24 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
     default List<Survey> findAllByInstitutionId(int pInstitutionId) {
         return this.fetchBagRelationships(pInstitutionId);
     }
-    @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment " +
+    @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment, " +
+        " s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId " +
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
         "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
         "INNER JOIN Survey s ON std.survey.id = s.id " +
+        "INNER JOIN Reply r ON std.reply.id = r.id " +
         "WHERE ru.id = :userId")
     List<UserSurveyProjection> findSurveysToDoByUser(@Param("userId") Long userId);
 
-    @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment " +
+    @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment, " +
+        " s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId " +
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
         "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
         "INNER JOIN Survey s ON std.survey.id = s.id " +
-        "GROUP BY ins.name, s.name, std.locatorId, std.link, std.status, std.comment")
+        "INNER JOIN Reply r ON std.reply.id = r.id " +
+        "GROUP BY ins.name, s.name, std.locatorId, std.link, std.status, std.comment, s.idCode, r.koboIdResponse")
     List<UserSurveyProjection> findAllSurveys();
 
 }

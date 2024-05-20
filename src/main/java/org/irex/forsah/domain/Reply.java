@@ -51,9 +51,6 @@ public class Reply implements Serializable {
     @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
-    // @ManyToOne(fetch = FetchType.LAZY)
-    // private User authorUser;
-
     @ManyToOne(fetch = FetchType.EAGER)
     private User reviewUser;
 
@@ -179,19 +176,6 @@ public class Reply implements Serializable {
         this.setSurvey(survey);
         return this;
     }
-
-    // public User getAuthorUser() {
-    //     return this.authorUser;
-    // }
-
-    // public void setAuthorUser(User user) {
-    //     this.authorUser = user;
-    // }
-
-    // public Reply authorUser(User user) {
-    //     this.setAuthorUser(user);
-    //     return this;
-    // }
 
     public User getReviewUser() {
         return this.reviewUser;

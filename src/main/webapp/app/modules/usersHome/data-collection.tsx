@@ -2,9 +2,11 @@ import React, {useState, useEffect} from 'react';
 import Survey from "./types"
 import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
-import { Row, Collapse} from 'reactstrap';
+import { Row, Collapse, Button} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import {getUserSurveys} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
+import {getUserSurveys, userHomeSlice, getTempEditLink } from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
+import { SURVEYTODO_STATUS } from 'app/config/constants';
+import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 
 export const DataCollection = () => {
   const dispatch = useAppDispatch();
@@ -12,6 +14,12 @@ export const DataCollection = () => {
   const loginError = useAppSelector(state => state.authentication.loginError);
   const account = useAppSelector(state => state.authentication.account);
   const userSurveys = useAppSelector(state => state.userHomeSlice.surveys);
+
+  const loadingLink = useAppSelector(state => state.userHomeSlice.loadingLink);
+  const linkSuccess = useAppSelector(state => state.userHomeSlice.linkSuccess);
+  const tempEditLink = useAppSelector(state => state.userHomeSlice.tempEditLink);
+
+  const [tempLinkRequested, setTempLinkRequested] = useState(false);
 
   const [isOpen, setIsOpen] = useState(false);
   const toggle = () => setIsOpen(!isOpen);
@@ -34,11 +42,28 @@ export const DataCollection = () => {
     return acc;
   }, {} as { [key: string]: Survey[] });
 
+  const getTempLinkEdit = (surveyKoboId, replyKoboId) => {
+    setTempLinkRequested(true);
+    dispatch(getTempEditLink({surveyKoboId, replyKoboId}));
+  }
+
+  useEffect(() => {
+    if (tempLinkRequested) {      
+      if (loadingLink == false && linkSuccess && tempEditLink) {
+        setTempLinkRequested(false);
+        window.open(tempEditLink, '_blank');
+      }
+    }
+  }, [tempEditLink]);
+
   return (
     <div>
     {isAuthenticated && account && (
       <div>
       <h1 className="bordered">Data Collection</h1>
+
+      { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataValidation.messages.loadingTempLink') } /> }
+
         <Row>
           <div className="col banner">
             <p><span ><Translate contentKey="main.welcome"  interpolate={{login: account.login}}>Welcome !
@@ -69,13 +94,21 @@ export const DataCollection = () => {
                 <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
                   <div className="col">
                     <h5>
-                      {survey.status === 'answered' ? (
-                        <span>{survey.surveyName}</span>
-                      ) : (
+
+                      {survey.status === SURVEYTODO_STATUS.PENDING ? (
                         <a href={`${survey.link}`} target="_blank" rel="noopener noreferrer">
                           {survey.surveyName}
                         </a>
+                      ) : (
+                        survey.status === SURVEYTODO_STATUS.REJECTED ? (
+                          <Button color="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                            {survey.surveyName}
+                          </Button>
+                        ) : (
+                          <span>{survey.surveyName}</span>
+                        )
                       )}
+
                     </h5>
                   </div>
                   <div className="col">

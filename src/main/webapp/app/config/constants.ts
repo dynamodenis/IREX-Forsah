@@ -16,6 +16,19 @@ export const ROLE_DISPLAY_NAMES: { [key: string]: string } = {
   'ROLE_IREX_ADMIN': 'IREX Administrator',
 };
 
+export const SURVEYTODO_STATUS = {
+  PENDING: 'pending',
+  ANSWERED: 'answered',
+  REJECTED: 'rejected',
+  RE_ANSWERED: 'reAnswered',
+  APPROVED: 'approved'
+};
+
+export const SURVEYTODO_STATUS_DISPLAY_VALIDATION: { [key: string]: string } = {
+  'answered': 'Pending',
+  'reAnswered': 'Re-Opened'
+};
+
 export const messages = {
   DATA_ERROR_ALERT: 'Internal Error',
 };

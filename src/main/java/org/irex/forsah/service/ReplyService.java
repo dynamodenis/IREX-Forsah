@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
+import org.irex.forsah.constants.ReplyTypeTempLinkConstants;
 import org.irex.forsah.constants.SurveyToDoStatusConstants;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Question;
@@ -42,7 +43,7 @@ import java.util.regex.Matcher;
 
 import org.irex.forsah.service.dto.KoboAttachmentDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
-import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.KoboReplyTempLinkDTO;
 import org.irex.forsah.service.dto.KoboSurveyDeploymentDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.ReplyFromKoboDTO;
@@ -424,7 +425,6 @@ public class ReplyService {
             Institution institution = institutionRepository.findById(surveyToDo.getInstitution().getId()).orElse(null);
             reply.setInstitution(institution);
             reply.setLocatorId(replyFromKoboDTO.getLocatorId());
-            reply.setDate(LocalDate.now());
             reply.setSurvey(survey);
             reply.setKoboIdResponse(replyFromKoboDTO.getKoboIdResponse());
         } else {
@@ -436,7 +436,8 @@ public class ReplyService {
                 return response;
             }
         }
-        
+
+        reply.setDate(LocalDate.now());
         reply.setSubmitterUser(userSubmitter);
         reply.setKoboIdStrResponse(replyFromKoboDTO.getKoboIdStrResponse());
 
@@ -537,7 +538,10 @@ public class ReplyService {
 
 
         //region SurveyToDo
-        surveyToDo.setStatus(SurveyToDoStatusConstants.ANSWERED);
+        if (surveyToDo.getStatus().equals(SurveyToDoStatusConstants.REJECTED) && pIsNew == false) {
+            surveyToDo.setStatus(SurveyToDoStatusConstants.RE_ANSWERED);
+        } else surveyToDo.setStatus(SurveyToDoStatusConstants.ANSWERED);
+        
         surveyToDo.setReply(reply);
 
         try {
@@ -553,6 +557,35 @@ public class ReplyService {
         return response;
     }
 
+
+    /*
+     * Get the temporary link to edit or view a reply in Kobo.
+     */
+    public KoboReplyTempLinkDTO getTempLink(String pIdCodeSurveyKobo, Long pIdResponseKobo, String pType) {
+        KoboReplyTempLinkDTO result = new KoboReplyTempLinkDTO();
+        String path = "assets/" + pIdCodeSurveyKobo + "/data/" + pIdResponseKobo;
+        path += (pType == ReplyTypeTempLinkConstants.EDIT) ? "/enketo/edit/?return_url=false" : "/enketo/view/?return_url=false";
+
+        try {
+            String url = koboBaseUrl + path;
+            String tokenValue = "Token " + koboToken;
+            RESTServResponseDTO responseDTO = RESTService.GET(url, tokenValue);
+
+            if (responseDTO.getCode() >= 200 && responseDTO.getCode() < 400) {
+                InputStream inputStream = responseDTO.getResponse();
+                ObjectMapper objectMapper = new ObjectMapper();
+                Map<String, Object> jsonMap = objectMapper.readValue(inputStream, Map.class);
+
+                if (jsonMap.containsKey("url")) {
+                    result.setUrl((String) jsonMap.get("url"));
+                    result.setVersionUId((String) jsonMap.get("version_uid"));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return result;
+    }
 
 
 }

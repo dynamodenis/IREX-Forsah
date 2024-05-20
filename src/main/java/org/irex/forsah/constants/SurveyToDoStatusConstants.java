@@ -7,10 +7,13 @@ import java.util.List;
  */
 public final class SurveyToDoStatusConstants {
     public static final String PENDING = "pending";
-    public static final String OPENED = "opened";
     public static final String ANSWERED = "answered";
+    public static final String REJECTED = "rejected";
+    public static final String RE_ANSWERED = "reAnswered";
+    public static final String APPROVED = "approved";
 
-    public static final List<String> ALL_STATES = List.of(PENDING, OPENED, ANSWERED);
+
+    public static final List<String> ALL_STATES = List.of(PENDING, REJECTED, ANSWERED, RE_ANSWERED, APPROVED);
 
     private SurveyToDoStatusConstants() {}
 }

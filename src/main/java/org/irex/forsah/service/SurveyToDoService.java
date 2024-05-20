@@ -1,11 +1,29 @@
 package org.irex.forsah.service;
 
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.irex.forsah.constants.SurveyToDoStatusConstants;
+import org.irex.forsah.domain.Institution;
+import org.irex.forsah.domain.Reply;
 import org.irex.forsah.domain.SurveyToDo;
+import org.irex.forsah.domain.User;
+import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.repository.ReplyAttachmentRepository;
+import org.irex.forsah.repository.ReplyRepository;
 import org.irex.forsah.repository.SurveyToDoRepository;
+import org.irex.forsah.repository.UserRepository;
+import org.irex.forsah.repository.projections.ReplyAttachmentProjection;
+import org.irex.forsah.service.dto.ResponseDTO;
+import org.irex.forsah.service.dto.ReviewDetailAttachmentGroupDTO;
+import org.irex.forsah.service.dto.ReviewDetailObjectDTO;
+import org.irex.forsah.service.dto.ReviewHeaderObjectDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;  
@@ -13,6 +31,7 @@ import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+import jakarta.transaction.Transactional;
 
 /**
  * Service for handling SurveyToDos.
@@ -28,9 +47,21 @@ public class SurveyToDoService {
     private final Logger log = LoggerFactory.getLogger(SurveyToDoService.class);
     
     private final SurveyToDoRepository surveyToDoRepository;
+    private final InstitutionRepository institutionRepository;
+    private final ReplyAttachmentRepository replyAttachmentRepository;
+    private final UserRepository userRepository;
+    private final ReplyRepository replyRepository;
 
-    public SurveyToDoService(SurveyToDoRepository surveyToDoRepository) {
+    public SurveyToDoService(SurveyToDoRepository surveyToDoRepository,
+        InstitutionRepository institutionRepository, 
+        ReplyAttachmentRepository replyAttachmentRepository,
+        UserRepository userRepository,
+        ReplyRepository replyRepository) {
         this.surveyToDoRepository = surveyToDoRepository;
+        this.institutionRepository = institutionRepository;
+        this.replyAttachmentRepository = replyAttachmentRepository;
+        this.userRepository = userRepository;
+        this.replyRepository = replyRepository;
     }
 
     //public SurveyToDoService() {}
@@ -59,5 +90,161 @@ public class SurveyToDoService {
         return pLink + "&d["+KOBO_PARAM_USER+"]=" + pIdUser;
     }
 
+    public List<ReviewHeaderObjectDTO> getSurveyToDoForReview(Long pUserId) {
+        List<ReviewHeaderObjectDTO> resultList = new ArrayList();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM-dd-yyyy");
 
+        // Step 1: Get all institutions linked to the user
+        List<Institution> institutions = institutionRepository.findByUser(pUserId);
+        for (Institution institution : institutions) {
+            
+            //#region Review Header (Institution Information)
+            ReviewHeaderObjectDTO reviewHeaderObjectDTO = new ReviewHeaderObjectDTO();
+            reviewHeaderObjectDTO.setInstitutionName(institution.getName());
+            reviewHeaderObjectDTO.setInstitutionAddress(institution.getAddress());
+            reviewHeaderObjectDTO.setInstitutionRegion(institution.getRegion().getName());
+
+            String governorate = institution.getGovernorate() != null ? institution.getGovernorate().getName() : "";
+            reviewHeaderObjectDTO.setInstitutionGovernorate(governorate);
+
+            reviewHeaderObjectDTO.setInstitutionContactName(institution.getFocalPointName());
+            reviewHeaderObjectDTO.setInstitutionEmail(institution.getEmail());
+            reviewHeaderObjectDTO.setInstitutionPhone(institution.getTelephone());
+            reviewHeaderObjectDTO.setInstitutionMobilePhone(institution.getMobilePhone());
+            //#endregion
+
+            // Step 2: Get all SurveyToDo linked to the institution
+            List<SurveyToDo> surveyToDos = surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), SurveyToDoStatusConstants.ANSWERED);
+            surveyToDos.addAll(surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), SurveyToDoStatusConstants.RE_ANSWERED));
+
+            List<ReviewDetailObjectDTO> details = new ArrayList();
+            for (SurveyToDo surveyToDo : surveyToDos) {
+                
+                //#region Review Detail (SurveyToDo Information)
+                ReviewDetailObjectDTO reviewDetailObjectDTO = new ReviewDetailObjectDTO();
+                reviewDetailObjectDTO.setTodoId(surveyToDo.getId());
+                reviewDetailObjectDTO.setTodoStatus(surveyToDo.getStatus());
+                reviewDetailObjectDTO.setTodoSurveyId(surveyToDo.getSurvey().getId());
+                reviewDetailObjectDTO.setTodoReplyId(surveyToDo.getReply().getId());
+                reviewDetailObjectDTO.setTodoComment(surveyToDo.getComment());
+                //#endregion
+
+                //#region Review Detail (Survey Information)
+                reviewDetailObjectDTO.setSurveyName(surveyToDo.getSurvey().getName());
+                reviewDetailObjectDTO.setSurveyKoboId(surveyToDo.getSurvey().getIdCode());
+                //#endregion
+
+                //#region Review Detail (Reply Information)
+                reviewDetailObjectDTO.setReplyKoboId(surveyToDo.getReply().getKoboIdResponse());
+
+                String submitter = surveyToDo.getReply().getSubmitterUser() != null ? 
+                    surveyToDo.getReply().getSubmitterUser().getFirstName() + " " + surveyToDo.getReply().getSubmitterUser().getLastName() : "";
+                reviewDetailObjectDTO.setReplySubmmitter(submitter);
+                
+                String formattedDate = surveyToDo.getReply().getDate().format(formatter);
+                reviewDetailObjectDTO.setReplyDate(formattedDate);
+                reviewDetailObjectDTO.setReplyReviewComment(surveyToDo.getReply().getReviewComment());
+
+                //Step 3: Get all attachments linked to the Reply belongs to SurveyToDo
+                //#region Review Detail (Attachments Information)
+                List<ReviewDetailAttachmentGroupDTO> attachments = new ArrayList();
+                List<ReplyAttachmentProjection> attachmentsDB = replyAttachmentRepository.findAttachmentsByReply(surveyToDo.getReply().getId());
+                if (attachmentsDB != null) {
+                    attachments = groupAttachmentsByQuestionLabel(attachmentsDB);
+                }
+
+                reviewDetailObjectDTO.setAttachments(attachments);
+                //#endregion
+
+                details.add(reviewDetailObjectDTO);
+                //#endregion
+            }
+            reviewHeaderObjectDTO.setDetails(details);
+            
+            resultList.add(reviewHeaderObjectDTO);
+        }
+
+        return resultList;
+    }
+
+    private List<ReviewDetailAttachmentGroupDTO> groupAttachmentsByQuestionLabel(List<ReplyAttachmentProjection> projections) {
+        Map<String, ReviewDetailAttachmentGroupDTO> groupedByLabel = new HashMap<>();
+
+        for (ReplyAttachmentProjection projection : projections) {
+            String questionLabel = projection.getQuestionLabel();
+            ReviewDetailAttachmentGroupDTO group = groupedByLabel.computeIfAbsent(questionLabel, ReviewDetailAttachmentGroupDTO::new);
+            group.addFile(new ReviewDetailAttachmentGroupDTO.FileDTO(projection.getFilename(), projection.getUrl()));
+        }
+
+        return new ArrayList<>(groupedByLabel.values());
+    }
+
+
+    
+    
+    
+    /**
+     * Change the status of a SurveyToDo from Validation screen.
+     * @param pSurveyToDoId
+     * @param pReviewComment
+     * @param pUserReviewer
+     * @param pNewStatus: Approve or Reject
+     * @return
+     */
+    @Transactional
+    public ResponseDTO changeSurveyToDoStatus(Long pSurveyToDoId, String pReviewComment, String pUserReviewer, String pNewStatus) {
+        ResponseDTO response;
+        SurveyToDo surveyToDo = surveyToDoRepository.findById(pSurveyToDoId).orElse(null);
+
+        if (surveyToDo == null) {
+            response = new ResponseDTO("SurveyToDo not found with id #" + pSurveyToDoId, null, true);
+            return response;
+        } else {
+            if (!SurveyToDoStatusConstants.ALL_STATES.contains(pNewStatus)) {
+                response = new ResponseDTO("Invalid status: " + pNewStatus, null, true);
+                return response;
+            }
+            
+            List<String> validStates = Arrays.asList(SurveyToDoStatusConstants.ANSWERED, SurveyToDoStatusConstants.RE_ANSWERED);
+            if (!validStates.contains(surveyToDo.getStatus())) {
+                response = new ResponseDTO("SurveyToDo status must be ANSWERED or RE_ANSWERED to be approved or rejected", null, true);
+                return response;
+            }
+            
+            Reply reply = surveyToDo.getReply();
+            if (reply == null) {
+                response = new ResponseDTO("Reply not found in SurveyToDo #" + pSurveyToDoId, null, true);
+                return response;
+            } else {
+                User user = userRepository.findOneByLogin(pUserReviewer).orElse(null);
+                if (user == null) {
+                    response = new ResponseDTO("User not found with username: " + pUserReviewer, null, true);
+                    return response;
+                } else {
+                    surveyToDo.setStatus(pNewStatus);
+                    String newComment = "";
+                    if (reply.getReviewComment() != null && !reply.getReviewComment().isEmpty()) {
+                        newComment = reply.getReviewComment() + "<br /><br />    ----------------------------------------------  <br />";
+                        newComment += " --- New review comment at " + LocalDate.now().toString() + "---";
+                        newComment += "<br />    ----------------------------------------------  <br /><br />" + pReviewComment;
+                    }
+                    reply.setReviewComment(newComment);
+                    reply.setReviewUser(user);
+                    reply.setReviewDate(LocalDate.now());
+
+                    try {
+                        replyRepository.save(reply);
+                        surveyToDo.setReply(reply);
+                        surveyToDoRepository.save(surveyToDo);
+                        
+                        response = new ResponseDTO("SurveyToDo status changed to: " + pNewStatus, null, false);
+                    } catch (Exception e) {
+                        response = new ResponseDTO("Error changing SurveyToDo status to: " + pNewStatus + ". | Exception: " + e.getMessage(), null, true);
+                    }
+                }
+            }
+        }
+
+        return response;
+    }
 }

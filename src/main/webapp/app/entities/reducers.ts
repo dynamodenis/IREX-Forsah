@@ -16,6 +16,7 @@ import availableFacilities from 'app/entities/other-reducers/availableFacilities
 import accreditationBody from 'app/entities/other-reducers/accreditationBodies-reducer';
 import programLevel from 'app/entities/other-reducers/programsLevel-reducer';
 import trainingProgram from 'app/entities/other-reducers/trainingProgram-reducer';
+import dataValidationReducer from 'app/modules/usersHome/data-validation.reducer';
 
 const entitiesReducers = {
   survey,
@@ -35,7 +36,8 @@ const entitiesReducers = {
   availableFacilities,
   accreditationBody,
   programLevel,
-  trainingProgram
+  trainingProgram,
+  dataValidationReducer
 };
 
 export default entitiesReducers;

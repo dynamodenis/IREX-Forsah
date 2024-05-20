@@ -16,7 +16,6 @@ import org.irex.forsah.service.InstitutionService;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,17 +40,10 @@ public class InstitutionResource {
 
     private final InstitutionRepository institutionRepository;
     private final InstitutionService institutionService;
-    private final AccreditationBodyRepository accreditationBodyRepository;
-    private final ProgramLevelRepository programLevelRepository;
-    private final RegionRepository regionRepository;
-
     public InstitutionResource(InstitutionRepository institutionRepository,
                                InstitutionService institutionService, AccreditationBodyRepository accreditationBodyRepository, ProgramLevelRepository programLevelRepository, RegionRepository regionRepository) {
         this.institutionRepository = institutionRepository;
         this.institutionService = institutionService;
-        this.accreditationBodyRepository = accreditationBodyRepository;
-        this.programLevelRepository = programLevelRepository;
-        this.regionRepository = regionRepository;
     }
 
     /**

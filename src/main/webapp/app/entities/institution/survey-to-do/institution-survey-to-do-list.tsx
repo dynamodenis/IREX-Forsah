@@ -15,8 +15,9 @@ export const InstitutionSurveyToDoList = () => {
 
   const statusColors = {
     pending: "warning",
-    opened: "info",
-    answered: "success"
+    answered: "primary",
+    reAnswered: "primary",
+    approved: "success"
   };
 
   useEffect(() => {

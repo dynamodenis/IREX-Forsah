@@ -12,4 +12,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long> {
     List<SurveyToDo> findAllByInstitutionId(Long institutionId);
+
+    List<SurveyToDo> findAllByInstitutionIdAndStatus(Long institutionId, String status);
+
 }

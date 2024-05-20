@@ -12,16 +12,20 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
     private String link;
     private String status;
     private String comment;
+    private String surveyKoboIdStr;
+    private Long replyKoboId;
 
     //(ins.name, s.name, std.locatorId, std.link, std.status, std.comment)
     public UserSurveyDTO(String institutionName, String surveyName, Integer locatorId, String link,
-                         String status, String comment) {
+                         String status, String comment, String surveyKoboIdStr, Long replyKoboId) {
         this.institutionName = institutionName;
         this.surveyName = surveyName;
         this.locatorId = locatorId;
         this.link = link;
         this.status = status;
         this.comment = comment;
+        this.surveyKoboIdStr = surveyKoboIdStr;
+        this.replyKoboId = replyKoboId;
     }
 
     // Constructors
@@ -86,5 +90,25 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
     @Override
     public void setComment(String comment) {
         this.comment = comment;
+    }
+
+    @Override
+    public String getSurveyKoboIdStr() {
+        return surveyKoboIdStr;
+    }
+
+    @Override
+    public void setSurveyKoboIdStr(String surveyKoboIdStr) {
+        this.surveyKoboIdStr = surveyKoboIdStr;
+    }
+
+    @Override
+    public Long getReplyKoboId() {
+        return replyKoboId;
+    }
+
+    @Override
+    public void setReplyKoboId(Long replyKoboId) {
+        this.replyKoboId = replyKoboId;
     }
 }
