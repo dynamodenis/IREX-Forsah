@@ -34,7 +34,7 @@ const Visualization = () => {
             series={series}/>}
         </div>
         <div>
-          
+
         </div>
       </div>
     );
