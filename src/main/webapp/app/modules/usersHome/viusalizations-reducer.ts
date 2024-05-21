@@ -1,7 +1,7 @@
 import axios from 'axios';
-import {createAsyncThunk, createSlice, isFulfilled, isPending, isRejected} from '@reduxjs/toolkit';
+import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
 import {IChartsModel} from "app/shared/model/charts.model";
-
+import {IFilter} from 'app/shared/model/forsah-filter.model';
 
 
 const initialState: IChartsModel = {
@@ -10,17 +10,12 @@ const initialState: IChartsModel = {
   radarData: [],
   barChartData: [],
 }
-
 const radarUrl = 'api/charts/radar';
 
 export const getRadarData = createAsyncThunk(
   'charts/fetch_radar_data',
-  async () => {
-    const requestUrl = radarUrl;
-    const data = {
-      "test": "test"
-    };
-    return axios.post<IChartsModel>(requestUrl, data);
+  async (filter: IFilter) => {
+    return axios.post<IChartsModel>(radarUrl, filter);
   }
 );
 
