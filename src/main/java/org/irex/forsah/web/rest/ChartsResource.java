@@ -1,5 +1,6 @@
 package org.irex.forsah.web.rest;
 
+import org.irex.forsah.service.dto.ForsahFilter;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
 import org.irex.forsah.service.interfaces.ChartsService;
 import org.springframework.http.ResponseEntity;
@@ -21,8 +22,8 @@ public class ChartsResource {
     }
 
     @PostMapping("/radar")
-    public RadarChartDTO postRadarChart(@RequestBody String radarChartData) {
-        return chartsService.getRadarChart(radarChartData);
+    public RadarChartDTO postRadarChart(@RequestBody ForsahFilter filter) {
+        return chartsService.getRadarChart(filter);
     }
 
     @PostMapping("/barchart")
