@@ -169,7 +169,7 @@ export const Validation = () => {
               <div className="card institution-card">
                 <div className={`card-header ${collapseIsOpen[index] ? 'card-selected' : ''}`} 
                   onClick={() => toggleCollapse(index)}>
-                  <h2 className="pt-2">{item.institutionName}</h2>
+                  <h2 className="pt-2 h2-with-circle bold">{item.institutionName}</h2>
                 </div>
               </div>
 
@@ -199,13 +199,13 @@ export const Validation = () => {
                 <Table striped responsive className="survey-table">
                   <thead>
                     <tr>
-                      <th> <Translate contentKey="irexForsahApp.dataValidation.table.submittedSurvey"/> </th>
-                      {/* <th> Attachments </th> */}
-                      <th> <Translate contentKey="irexForsahApp.dataValidation.table.dataCollector"/> </th>
-                      <th> <Translate contentKey="irexForsahApp.dataValidation.table.dateSubmitted"/> </th>
-                      <th> <Translate contentKey="irexForsahApp.dataValidation.table.comment"/> </th>
-                      <th> <Translate contentKey="irexForsahApp.dataValidation.table.status"/> </th>
-                      <th> <Translate contentKey="irexForsahApp.dataValidation.table.actions"/> </th>
+                      <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.submittedSurvey"/> </th>
+                      {/* <th className='bold'> Attachments </th> */}
+                      <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.dataCollector"/> </th>
+                      <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.dateSubmitted"/> </th>
+                      <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.comment"/> </th>
+                      <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.status"/> </th>
+                      <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.actions"/> </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -243,7 +243,7 @@ export const Validation = () => {
                             <Tooltip autohide={true} flip={true} target={'approveButton-' + detail.todoReplyId}
                               isOpen={tooltipIsOpen.find(t => t.id == 'app-' + detail.todoReplyId && t.status) } 
                               toggle={() => toggleTooltip('app-' + detail.todoReplyId)} >
-                              Approve this subbmission
+                              Approve this submission
                             </Tooltip>
 
 
@@ -253,7 +253,7 @@ export const Validation = () => {
                             <Tooltip autohide={true} flip={true} target={'rejectButton-' + detail.todoReplyId}
                               isOpen={tooltipIsOpen.find(t => t.id == 'rej-' + detail.todoReplyId && t.status) } 
                               toggle={() => toggleTooltip('rej-' + detail.todoReplyId)} >
-                              Reject this subbmission
+                              Reject this submission
                             </Tooltip>
                           </td>
                         </tr>
