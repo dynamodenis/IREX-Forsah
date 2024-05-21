@@ -62,7 +62,10 @@
       "confirmpassword.label": "New password confirmation",
       "confirmpassword.placeholder": "Confirm the new password",
       "email.label": "Email",
-      "email.placeholder": "Your email"
+      "email.placeholder": "Your email",
+      "dataCollection": {
+        "title": "Data Collection & Analysis"
+      }
     },
     "messages": {
       "info": {
@@ -157,6 +160,8 @@
     "idexists": "A new {{ entityName }} cannot already have an ID",
     "idnull": "Invalid ID",
     "idinvalid": "Invalid ID",
+    "type.null": "'Type' cannot be null or empty",
+    "type.invalid": "'Type' value is invalid",
     "idnotfound": "ID cannot be found",
     "file": {
       "could.not.extract": "Could not extract file",

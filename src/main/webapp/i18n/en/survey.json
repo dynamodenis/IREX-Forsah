@@ -22,6 +22,7 @@
       "publicLink": "Public Link",
       "name": "Name",
       "institution": "Institution",
+      "type": "Type",
       "help": {
         "idCode": "&#39;IdCode&#39; is the unique identifier of the survey in KoboToolbox"
       }

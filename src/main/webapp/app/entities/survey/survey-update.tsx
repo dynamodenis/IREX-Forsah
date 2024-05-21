@@ -8,10 +8,11 @@ import { extractIdsAsObj, mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntities as getInstitutions } from 'app/entities/institution/institution.reducer';
-import { getEntity, updateEntity } from './survey.reducer';
+import { getEntity, updateEntity, getAllTypes } from './survey.reducer';
 import DualListbox from 'app/shared/components/DualListbox';
 import { ListboxItem, transformToListboxItems, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
 import { set } from 'lodash';
+import { SURVEY_TYPE_DISPLAY } from 'app/config/constants';
 
 export const SurveyUpdate = () => {
   const dispatch = useAppDispatch();
@@ -24,6 +25,7 @@ export const SurveyUpdate = () => {
 
   const institutions = useAppSelector(state => state.institution.entities);
   const surveyEntity = useAppSelector(state => state.survey.entity);
+  const surveyTypes = useAppSelector(state => state.survey.types);
   const loading = useAppSelector(state => state.survey.loading);
   const updating = useAppSelector(state => state.survey.updating);
   const updateSuccess = useAppSelector(state => state.survey.updateSuccess);
@@ -36,6 +38,7 @@ export const SurveyUpdate = () => {
   useEffect(() => {
     dispatch(getEntity(id));
     dispatch(getInstitutions(account.login));
+    dispatch(getAllTypes());
   }, []);
 
   useEffect(() => {
@@ -123,6 +126,17 @@ export const SurveyUpdate = () => {
               {/* <UncontrolledTooltip target="idCodeLabel">
                 <Translate contentKey="irexForsahApp.survey.help.idCode" />
               </UncontrolledTooltip> */}
+
+              <ValidatedField label={translate('irexForsahApp.survey.type')}
+                id="survey-type" name="type" data-cy="type" type="select">
+                  {surveyTypes
+                  ? surveyTypes.map(type => (
+                      <option value={type} key={type}>
+                        {SURVEY_TYPE_DISPLAY[type]}
+                      </option>
+                    ))
+                  : null}
+              </ValidatedField>
               
 
               {
