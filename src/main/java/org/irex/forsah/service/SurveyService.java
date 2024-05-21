@@ -21,6 +21,7 @@ import java.util.stream.Collectors;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyVersion;
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
+import org.irex.forsah.constants.SurveyTypeConstants;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.domain.QuestionOption;
 import org.irex.forsah.repository.SurveyRepository;
@@ -178,6 +179,11 @@ public class SurveyService {
                 if (survey.getName() != null && !survey.getName().equals(surveyBasic.getName())) {
                     // Update the survey's name in the database
                     survey.setName(surveyBasic.getName());
+                    if (surveyBasic.getName().toLowerCase().indexOf("data collection") != -1) {
+                        survey.setType(SurveyTypeConstants.DATA_COLLECTION);
+                    } else if (surveyBasic.getName().toLowerCase().indexOf("data analysis") != -1) {
+                        survey.setType(SurveyTypeConstants.DATA_ANALYSIS_SCORING);
+                    }
                     surveyRepository.save(survey);
                 }
                 versionOptional = getSurveyVersionByVersion(surveyBasic.getSurveyVersion());
@@ -509,6 +515,11 @@ public class SurveyService {
         tmpSurvey.setIdCode(pSurveyStructure.getSurveyId());
         tmpSurvey.setPublicLink(pSurveyStructure.getPublicLink());
         tmpSurvey.setName(pSurveyStructure.getName());
+        if (tmpSurvey.getName().toLowerCase().indexOf("data collection") != -1) {
+            tmpSurvey.setType(SurveyTypeConstants.DATA_COLLECTION);
+        } else if (tmpSurvey.getName().toLowerCase().indexOf("data analysis") != -1) {
+            tmpSurvey.setType(SurveyTypeConstants.DATA_ANALYSIS_SCORING);
+        }
 
         try {
             newSurvey = surveyRepository.save(tmpSurvey);
@@ -746,5 +757,9 @@ public class SurveyService {
 
     public List<Survey> getAllSurveys() {
         return surveyRepository.findAll();
+    }
+
+    public List<String> getAllTypes() {
+        return SurveyTypeConstants.ALL_TYPES;
     }
 }

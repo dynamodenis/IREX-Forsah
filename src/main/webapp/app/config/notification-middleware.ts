@@ -86,6 +86,8 @@ export default () => next => action => {
               }
             } else if (typeof data === 'string' && data !== '') {
               addErrorAlert(data);
+            } else if (data?.message.includes('.') && data?.message.includes(' ') == false) {
+              addErrorAlert("", data?.message);
             } else {
               toast.error(data?.message || data?.error || data?.title || 'Unknown error!');
             }

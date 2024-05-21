@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Table } from 'reactstrap';
+import { Badge, Button, Table } from 'reactstrap';
 import { Translate, getSortState } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
@@ -9,6 +9,7 @@ import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntities } from './survey.reducer';
+import { SURVEY_TYPE_DISPLAY } from 'app/config/constants';
 
 export const Survey = () => {
   const dispatch = useAppDispatch();
@@ -85,6 +86,9 @@ export const Survey = () => {
                   <Translate contentKey="irexForsahApp.survey.name">Name</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
                 </th>
+                <th  onClick={sort('type')}>
+                  <Translate contentKey="irexForsahApp.survey.type">Type</Translate> <FontAwesomeIcon icon="sort" />
+                </th>
                 <th>
                   <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
@@ -95,6 +99,7 @@ export const Survey = () => {
               {surveyList.map((survey, i) => (
                 <tr key={`entity-${i}`} data-cy="entityTable">
                   <td>{survey.name}</td>
+                  <td><Badge color="info">{SURVEY_TYPE_DISPLAY[survey.type]} </Badge></td>
                   <td>
                     {survey.institutions
                       ? survey.institutions.map((val, j) => (

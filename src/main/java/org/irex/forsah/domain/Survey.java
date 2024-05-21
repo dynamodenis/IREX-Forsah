@@ -41,6 +41,9 @@ public class Survey implements Serializable {
     @Column(name = "name")
     private String name;
 
+    @Column(name = "type")
+    private String type;
+
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "rel_surveys__institution",
@@ -103,6 +106,19 @@ public class Survey implements Serializable {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getType() {
+        return this.type;
+    }
+
+    public Survey type(String type) {
+        this.setType(type);
+        return this;
+    }
+
+    public void setType(String type) {
+        this.type = type;
     }
 
     public Set<Institution> getInstitutions() {

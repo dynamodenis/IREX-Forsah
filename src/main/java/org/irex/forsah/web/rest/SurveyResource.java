@@ -7,6 +7,8 @@ import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+
+import org.irex.forsah.constants.SurveyTypeConstants;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.repository.UserRepository;
@@ -64,6 +66,11 @@ public class SurveyResource {
         if (survey.getId() != null) {
             throw new BadRequestAlertException("A new survey cannot already have an ID", ENTITY_NAME, "idexists");
         }
+        if (survey.getType() == null || survey.getType().isEmpty()) {
+            throw new BadRequestAlertException("Type cannot be empty", ENTITY_NAME, "type.null");
+        } else if (!survey.getType().equals(SurveyTypeConstants.DATA_COLLECTION) && !survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+            throw new BadRequestAlertException("Invalid type", ENTITY_NAME, "type.invalid");
+        }
         Survey result = surveyRepository.save(survey);
         return ResponseEntity
             .created(new URI("/api/surveys/" + result.getId()))
@@ -86,16 +93,19 @@ public class SurveyResource {
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody Survey survey
     ) throws URISyntaxException {
-        log.debug("REST request to update Survey : {}, {}", id, survey);
         if (survey.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
         if (!Objects.equals(id, survey.getId())) {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
-
         if (!surveyRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+        if (survey.getType() == null || survey.getType().isEmpty()) {
+            throw new BadRequestAlertException("Type cannot be empty", ENTITY_NAME, "type.null");
+        } else if (!survey.getType().equals(SurveyTypeConstants.DATA_COLLECTION) && !survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+            throw new BadRequestAlertException("Invalid type", ENTITY_NAME, "type.invalid");
         }
 
         Survey result = surveyRepository.save(survey);
@@ -132,6 +142,10 @@ public class SurveyResource {
         if (!surveyRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+        if (survey.getType() != null && survey.getType().isEmpty() == false &&
+            !survey.getType().equals(SurveyTypeConstants.DATA_COLLECTION) && !survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+            throw new BadRequestAlertException("Invalid type", ENTITY_NAME, "type.invalid");
+        }
 
         Optional<Survey> result = surveyRepository
             .findById(survey.getId())
@@ -144,6 +158,9 @@ public class SurveyResource {
                 }
                 if (survey.getName() != null) {
                     existingSurvey.setName(survey.getName());
+                }
+                if (survey.getType() != null) {
+                    existingSurvey.setType(survey.getType());
                 }
 
                 return existingSurvey;
@@ -225,5 +242,11 @@ public class SurveyResource {
         log.debug("REST request to get Surveys for User : {}", login);
          List<UserSurveyDTO> surveys = surveyService.getSurveysByUser(login);
          return ResponseEntity.ok().body(surveys);
+    }
+
+
+    @GetMapping("/all-types")
+    public List<String> getAllTypes() {
+        return surveyService.getAllTypes();
     }
 }

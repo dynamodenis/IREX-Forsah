@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20240521104352" author="drossi">
+        <!-- onFail="HALT": If any of the conditions are not met, the execution will be stopped. -->
+        <preConditions onFail="HALT">
+            <tableExists tableName="surveys"/>
+            <columnExists tableName="surveys" columnName="type"/>
+        </preConditions>
+        
+        <sql>UPDATE surveys SET type = 'data_collection' WHERE name LIKE '%Data Collection%';</sql>
+        <sql>UPDATE surveys SET type = 'data_analysis' WHERE name LIKE '%Data Analysis and Scoring%';</sql>
+    </changeSet>
+
+</databaseChangeLog>

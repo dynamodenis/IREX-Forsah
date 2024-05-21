@@ -29,6 +29,16 @@ export const SURVEYTODO_STATUS_DISPLAY_VALIDATION: { [key: string]: string } = {
   'reAnswered': 'Re-Opened'
 };
 
+export const SURVEY_TYPE = {
+  DATA_COLLECTION: 'data_collection',
+  DATA_ANALYSIS_SCORING: 'data_analysis'
+};
+
+export const SURVEY_TYPE_DISPLAY: { [key: string]: string } = {
+  'data_collection': 'Data Collection',
+  'data_analysis': 'Data Analysis and Scoring'
+};
+
 export const messages = {
   DATA_ERROR_ALERT: 'Internal Error',
 };

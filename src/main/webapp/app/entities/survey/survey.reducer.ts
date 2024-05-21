@@ -5,13 +5,18 @@ import { cleanEntity } from 'app/shared/util/entity-utils';
 import { IQueryParams, createEntitySlice, EntityState, serializeAxiosError } from 'app/shared/reducers/reducer.utils';
 import { ISurvey, defaultValue } from 'app/shared/model/survey.model';
 
-const initialState: EntityState<ISurvey> = {
+interface ExtendedEntityState<T> extends EntityState<T> {
+  types?: ReadonlyArray<any>;
+}
+
+const initialState: ExtendedEntityState<ISurvey> = {
   loading: false,
   errorMessage: null,
   entities: [],
   entity: defaultValue,
   updating: false,
   updateSuccess: false,
+  types: []
 };
 
 const apiUrl = 'api/surveys';
@@ -22,6 +27,15 @@ export const getEntities = createAsyncThunk('survey/fetch_entity_list', async ({
   const requestUrl = `${apiUrl}?${sort ? `sort=${sort}&` : ''}cacheBuster=${new Date().getTime()}`;
   return axios.get<ISurvey[]>(requestUrl);
 });
+
+export const getAllTypes = createAsyncThunk(
+  'survey/fetch_all_types',
+  async () => {
+    const requestUrl = `${apiUrl}/all-types`;
+    return axios.get<any>(requestUrl);
+  },
+  { serializeError: serializeAxiosError },
+);
 
 export const getEntity = createAsyncThunk(
   'survey/fetch_entity',
@@ -133,7 +147,11 @@ export const SurveySlice = createEntitySlice({
         state.errorMessage = null;
         state.updateSuccess = false;
         state.updating = true;
-      });
+      })
+      .addMatcher(isFulfilled(getAllTypes), (state, action) => {
+        state.loading = false;
+        state.types = action.payload.data;
+    });
   },
 });
 
