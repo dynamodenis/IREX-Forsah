@@ -1,9 +1,12 @@
 package org.irex.forsah.service;
 
 import org.irex.forsah.domain.Question;
-import org.irex.forsah.domain.ReplyDetails;
+import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
+import org.irex.forsah.security.AuthoritiesConstants;
+import org.irex.forsah.service.dto.ForsahFilter;
+import org.irex.forsah.service.dto.charts.BarChartDTO;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
 import org.irex.forsah.service.dto.charts.RadarData;
 import org.irex.forsah.service.dto.charts.RadarIndicator;
@@ -128,6 +131,7 @@ public class ChartsServiceImpl implements ChartsService {
     public BarChartDTO getBarChart(ForsahFilter filter) {
         return null;
     }
+
 }
 
 class QueryResult {
