@@ -1,8 +1,12 @@
 package org.irex.forsah.service;
 
 import org.irex.forsah.domain.Question;
+import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
+import org.irex.forsah.security.AuthoritiesConstants;
+import org.irex.forsah.service.dto.ForsahFilter;
+import org.irex.forsah.service.dto.charts.BarChartDTO;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
 import org.irex.forsah.service.dto.charts.RadarData;
 import org.irex.forsah.service.dto.charts.RadarIndicator;
@@ -22,19 +26,33 @@ import java.util.Set;
 public class ChartsServiceImpl implements ChartsService {
     private final ReplyDetailsRepository replyDetailsRepository;
     private final QuestionRepository questionsRepository;
+    private final UserService userService;
 
-    public ChartsServiceImpl(ReplyDetailsRepository replyDetailsRepository, QuestionRepository questionsRepository) {
+    public ChartsServiceImpl(ReplyDetailsRepository replyDetailsRepository, QuestionRepository questionsRepository, UserService userService) {
         this.replyDetailsRepository = replyDetailsRepository;
         this.questionsRepository = questionsRepository;
+        this.userService = userService;
     }
 
     @Override
-    public RadarChartDTO getRadarChart(String username) {
+    public RadarChartDTO    getRadarChart(ForsahFilter filter) {
         RadarChartDTO radar = new RadarChartDTO();
-        List<Question> questions = questionsRepository.findAll();
-        List<Object[]> result = processCustomQuery();
-        Set<QueryResult> queryResults = new LinkedHashSet<>();
+        Optional<User> userOptional = userService.getUserWithAuthoritiesByLogin(filter.getLoginName());
 
+        List<Question> questions = questionsRepository.findAll();
+
+        List<Object[]> result = null;
+
+        if (userOptional.orElseThrow().getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.ADMIN)
+            || a.getName().equals(AuthoritiesConstants.IREX_ADMIN))) {
+            result = replyDetailsRepository.findAllScores();
+        } else if (userOptional.orElseThrow().getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_ADMIN))) {
+            result = replyDetailsRepository.findScoresByUser(userOptional.orElseThrow().getId());
+        }
+
+
+        Set<QueryResult> queryResults = new LinkedHashSet<>();
+        assert result != null;
         for (Object[] row : result) {
             String section = "";
             String str = row[1].toString();
@@ -109,9 +127,11 @@ public class ChartsServiceImpl implements ChartsService {
 
     }
 
-    public List<Object[]> processCustomQuery() {
-        return replyDetailsRepository.findScores();
+    @Override
+    public BarChartDTO getBarChart(ForsahFilter filter) {
+        return null;
     }
+
 }
 
 class QueryResult {

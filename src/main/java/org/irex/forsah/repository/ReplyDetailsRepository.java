@@ -23,11 +23,24 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
 
 
     @Query(value = """
-            select distinct rp.reply_txt, rp.question_x_path, i.name
+
+        select distinct rp.reply_txt, rp.question_x_path, i.name
             from reply_details as rp
                      inner join replies as r on rp.reply_id = r.id
                      inner join institutions as i on r.institution_id = i.id
             WHERE rp.question_x_path ~ '.*\\/total_score'
             ORDER BY i.name, rp.question_x_path;""", nativeQuery = true)
-    List<Object[]> findScores();
+    List<Object[]> findAllScores();
+
+    @Query(value =
+    """
+        select distinct rp.reply_txt, rp.question_x_path, i.name
+        from reply_details as rp
+            inner join replies as r on rp.reply_id = r.id
+            inner join institutions as i on r.institution_id = i.id
+            inner join rel_institutions__user as ri on i.id = ri.institutions_id
+            WHERE rp.question_x_path ~ '.*\\/total_score' AND ri.user_id = :userId
+            ORDER BY i.name, rp.question_x_path;""", nativeQuery = true)
+    List<Object[]> findScoresByUser(Long userId);
+
 }
