@@ -45,8 +45,8 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
         "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
-        "INNER JOIN Survey s ON std.survey.id = s.id " +
-        "INNER JOIN Reply r ON std.reply.id = r.id " +
+        "LEFT JOIN Survey s ON std.survey.id = s.id " +
+        "LEFT JOIN Reply r ON std.reply.id = r.id " +
         "WHERE ru.id = :userId")
     List<UserSurveyProjection> findSurveysToDoByUser(@Param("userId") Long userId);
 
@@ -55,8 +55,8 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
         "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
-        "INNER JOIN Survey s ON std.survey.id = s.id " +
-        "INNER JOIN Reply r ON std.reply.id = r.id " +
+        "LEFT JOIN Survey s ON std.survey.id = s.id " +
+        "LEFT JOIN Reply r ON std.reply.id = r.id " +
         "GROUP BY ins.name, s.name, std.locatorId, std.link, std.status, std.comment, s.idCode, r.koboIdResponse")
     List<UserSurveyProjection> findAllSurveys();
 
