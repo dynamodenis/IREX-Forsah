@@ -132,6 +132,7 @@ export const SurveyToDoSlice = createEntitySlice({
     builder
     .addCase(setInstitutionId.fulfilled, (state, action) => {
       state.institutionId = action.payload;
+      state.loading = false;
     })
     .addCase(getEntity.fulfilled, (state, action) => {
         state.loading = false;

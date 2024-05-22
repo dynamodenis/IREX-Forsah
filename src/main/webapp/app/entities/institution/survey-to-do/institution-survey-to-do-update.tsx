@@ -27,33 +27,21 @@ export const InstitutionSurveyToDoEdit = () => {
   const { id, surveyToDoId } = useParams();
   const isNew = surveyToDoId === undefined;
   const surveyToDoEntity = useAppSelector(state => state.surveyToDo.entity);
-  const [isFormLoaded, setIsFormLoaded] = useState(false);
-  const [originalYear, setOriginalYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
-    if (!isFormLoaded) {
-      const fetchData = async () => {
         if (!isNew) {
-          await dispatch(getEntity(surveyToDoId));
+          dispatch(getEntity(surveyToDoId));
         } else {
           dispatch(reset());
         }
         if (surveyToDoEntity?.locatorId || isNew) {
           setLocatorIdGenerated(true);
         }
-        await dispatch(getInstitutionEntity(id));
-        await dispatch(getAllStates());
-        await dispatch(getSurveys(id));
-        dispatch(setInstitutionId(id));
-
-        if (surveyToDoEntity && institutionEntity && states && surveys) {
-          setIsFormLoaded(true);
-        }
-      };
-
-      fetchData();
-    }
-  }, [surveyToDoEntity, locatorId, isNew, isFormLoaded]);
+         dispatch(getInstitutionEntity(id));
+         dispatch(getSurveys(id));
+         dispatch(getAllStates());
+         dispatch(setInstitutionId(id));
+  }, []);
 
   const institutionEntity = useAppSelector(state => state.institution.entity);
   const institutionLoading = useAppSelector(state => state.institution.loading);
@@ -65,10 +53,8 @@ export const InstitutionSurveyToDoEdit = () => {
   const newLocatorIdCreated = useAppSelector(state => state.surveyToDo.newLocatorId);
   const surveys = useAppSelector(state => state.survey.entities);
   const surveysLoading = useAppSelector(state => state.survey.loading);
-  const [year, setYear] = useState(new Date().getFullYear());
 
-
-  useEffect(() => {
+useEffect(() => {
     if (surveys && surveys.length > 0) {
       setInstitutionWithoutSurvey(false);
       if (isNew) {
@@ -187,7 +173,6 @@ export const InstitutionSurveyToDoEdit = () => {
     }
   };
 
-
   return (
     <div>
       <Row className="justify-content-center">
@@ -272,10 +257,8 @@ export const InstitutionSurveyToDoEdit = () => {
                 label={translate('irexForsahApp.surveyToDos.editView.year')}
                 id="surveyToDo-year"
                 name="year"
-                value={year}
                 data-cy="year"
                 type="number"
-                onChange={event => setYear(parseInt(event.target.value))}
               />
 
               <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.comment')}
