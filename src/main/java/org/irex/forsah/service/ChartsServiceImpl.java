@@ -1,10 +1,8 @@
 package org.irex.forsah.service;
 
 import org.irex.forsah.domain.Question;
-import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
-import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.dto.ForsahFilter;
 import org.irex.forsah.service.dto.charts.BarChartDTO;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
@@ -26,31 +24,17 @@ import java.util.Set;
 public class ChartsServiceImpl implements ChartsService {
     private final ReplyDetailsRepository replyDetailsRepository;
     private final QuestionRepository questionsRepository;
-    private final UserService userService;
 
     public ChartsServiceImpl(ReplyDetailsRepository replyDetailsRepository, QuestionRepository questionsRepository, UserService userService) {
         this.replyDetailsRepository = replyDetailsRepository;
         this.questionsRepository = questionsRepository;
-        this.userService = userService;
     }
 
     @Override
-    public RadarChartDTO    getRadarChart(ForsahFilter filter) {
+    public RadarChartDTO getRadarChart(ForsahFilter filter) {
         RadarChartDTO radar = new RadarChartDTO();
-        Optional<User> userOptional = userService.getUserWithAuthoritiesByLogin(filter.getLoginName());
-
         List<Question> questions = questionsRepository.findAll();
-
-        List<Object[]> result = null;
-
-        if (userOptional.orElseThrow().getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.ADMIN)
-            || a.getName().equals(AuthoritiesConstants.IREX_ADMIN))) {
-            result = replyDetailsRepository.findAllScores();
-        } else if (userOptional.orElseThrow().getAuthorities().stream().anyMatch(a -> a.getName().equals(AuthoritiesConstants.TVET_ADMIN))) {
-            result = replyDetailsRepository.findScoresByUser(userOptional.orElseThrow().getId());
-        }
-
-
+        List<Object[]> result = replyDetailsRepository.findAllScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
         Set<QueryResult> queryResults = new LinkedHashSet<>();
         assert result != null;
         for (Object[] row : result) {

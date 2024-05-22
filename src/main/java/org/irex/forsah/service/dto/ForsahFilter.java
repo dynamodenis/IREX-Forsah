@@ -1,14 +1,17 @@
 package org.irex.forsah.service.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.irex.forsah.domain.Institution;
 
+import java.io.Serializable;
 import java.util.List;
 
-public class ForsahFilter {
+public class ForsahFilter implements Serializable {
     private List<Institution> institutions;
-
     private List<Integer> years;
-
+    private List<Integer> selectedInstitutions;
+    private List<Integer> selectedYears;
+    @JsonIgnoreProperties
     private String loginName;
 
 
@@ -34,5 +37,21 @@ public class ForsahFilter {
 
     public void setLoginName(String loginName) {
         this.loginName = loginName;
+    }
+
+    public List<Integer> getSelectedInstitutions() {
+        return selectedInstitutions;
+    }
+
+    public void setSelectedInstitutions(List<Integer> selectedInstitutions) {
+        this.selectedInstitutions = selectedInstitutions;
+    }
+
+    public List<Integer> getSelectedYears() {
+        return selectedYears;
+    }
+
+    public void setSelectedYears(List<Integer> selectedYears) {
+        this.selectedYears = selectedYears;
     }
 }
