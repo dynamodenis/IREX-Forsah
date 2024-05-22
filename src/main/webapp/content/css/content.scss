@@ -366,6 +366,12 @@ h1 {
   }
 }
 
+.validation-wrapper{
+  .table-responsive{
+    overflow: hidden;
+  }
+}
+
 // Admin items list
   .badge{
     &.bg-info{
