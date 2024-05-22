@@ -73,11 +73,10 @@ export const InstitutionSurveyToDoDetails = () => {
                     <Translate contentKey="irexForsahApp.surveyToDos.detailsView.survey">Survey</Translate>
                   </span>
                       </dt>
-                      <dd>{surveyToDoEntity.survey.name}</dd>
+                      <dd>{surveyToDoEntity.survey.name} {surveyToDoEntity.year}</dd>
                     </div>
                   )
                 }
-
 
                 {
                   surveyToDoEntity.institution && (
