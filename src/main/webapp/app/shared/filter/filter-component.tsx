@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { IInstitution } from 'app/shared/model/institution.model';
-import { IFilter } from 'app/shared/model/forsah-filter.model';
-import {Translate, translate} from 'react-jhipster';
 import axios from 'axios';
-import { FormGroup, Label, Input } from 'reactstrap';
+import Select from 'react-select';
 
 interface FilterComponentProps {
   onFilterChange: (filter: { institution: IInstitution[]; years: number[] }) => void;
@@ -16,8 +14,6 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => 
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
 
   useEffect(() => {
-    // Fetch institutions and years from the server
-    // Replace the URLs with your actual endpoints
     axios.get<IInstitution[]>('api/institutions').then(response => setInstitutions(response.data));
     axios.get<number[]>('api/years').then(response => setYears(response.data));
   }, []);
@@ -26,34 +22,32 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => 
     onFilterChange({ institution: selectedInstitutions, years: selectedYears });
   }, [selectedInstitutions, selectedYears, onFilterChange]);
 
-const handleInstitutionChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-  const selectedOptions = Array.from((event.target as unknown as HTMLSelectElement).selectedOptions, option => option.value);
-  setSelectedInstitutions(institutions.filter(inst => selectedOptions.includes(inst.id.toString())));
-};
+  const handleInstitutionChange = (selectedOptions: any) => {
+    setSelectedInstitutions(selectedOptions.map((option: any) => option.value));
+  };
 
-const handleYearChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-  const selectedOptions = Array.from((event.target as unknown as HTMLSelectElement).selectedOptions, option => option.value);
-  setSelectedYears(years.filter(year => selectedOptions.includes(year.toString())));
-};
+  const handleYearChange = (selectedOptions: any) => {
+    setSelectedYears(selectedOptions.map((option: any) => option.value));
+  };
 
   return (
     <div>
-      <FormGroup>
-        <Label for="institution-select">Institutions</Label>
-        <Input type="select" name="selectMulti" id="institution-select" multiple onChange={handleInstitutionChange}>
-          {institutions.map((institution) => (
-            <option key={institution.id} value={institution.id}>{institution.name}</option>
-          ))}
-        </Input>
-      </FormGroup>
-      <FormGroup>
-        <Label for="year-select">Years</Label>
-        <Input type="select" name="selectMulti" id="year-select" multiple onChange={handleYearChange}>
-          {years.map((year) => (
-            <option key={year} value={year}>{year}</option>
-          ))}
-        </Input>
-      </FormGroup>
+      <Select
+        isMulti
+        name="institutions"
+        options={institutions.map(institution => ({ value: institution, label: institution.name }))}
+        className="basic-multi-select"
+        classNamePrefix="select"
+        onChange={handleInstitutionChange}
+      />
+      <Select
+        isMulti
+        name="years"
+        options={years.map(year => ({ value: year, label: year.toString() }))}
+        className="basic-multi-select"
+        classNamePrefix="select"
+        onChange={handleYearChange}
+      />
     </div>
   );
 };
