@@ -132,7 +132,7 @@ useEffect(() => {
     navigate(`/usersHome/institution/${id}/survey-to-dos`);
   };
 
-  const defaultValues = () => isNew ? {} : {
+  const defaultValues = () => isNew ? { year: new Date().getFullYear() } : {
     ...surveyToDoEntity,
     survey: surveyToDoEntity?.survey?.id,
   };
