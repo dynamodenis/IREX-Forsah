@@ -37,15 +37,37 @@ export const SettingsPage = () => {
 
   return (
     <div>
-      <Row className="justify-content-center">
-        <Col md="8">
+      <Row className="justify-content-center admin-wrapper">
+        <Col md="10">
           <h1 className="bordered" id="settings-title">
             <Translate contentKey="settings.title" interpolate={{ username: account.login }}>
-              User settings for {account.login}
+              Available settings for {account.login}
             </Translate>
           </h1>
           <div className="spacer20"/>
+
           <ValidatedForm id="settings-form" onSubmit={handleValidSubmit} defaultValues={account}>
+            <h3 className="arrow"><Translate contentKey="settings.form.languageSelect">
+              Select your default language</Translate>
+            </h3>
+            <div className="spacer10"/>
+            <Row>
+            <Col md="3">
+            <ValidatedField type="select" id="langKey" className="lang-select" name="langKey" label={translate('settings.form.language')} data-cy="langKey">
+              {locales.map(locale => (
+                <option value={locale} key={locale}>
+                  {languages[locale].name}
+                </option>
+              ))}
+            </ValidatedField>
+            </Col>
+            </Row>
+
+            <div className="divider with-space"/>
+
+            <h3 className="arrow">User Details</h3>
+            <Row>
+            <Col md="3">
             <ValidatedField
               name="firstName"
               label={translate('settings.form.firstname')}
@@ -58,6 +80,9 @@ export const SettingsPage = () => {
               }}
               data-cy="firstname"
             />
+            </Col>
+
+            <Col md="3">
             <ValidatedField
               name="lastName"
               label={translate('settings.form.lastname')}
@@ -70,6 +95,9 @@ export const SettingsPage = () => {
               }}
               data-cy="lastname"
             />
+            </Col>
+
+            <Col md="3">
             <ValidatedField
               name="email"
               label={translate('global.form.email.label')}
@@ -83,13 +111,10 @@ export const SettingsPage = () => {
               }}
               data-cy="email"
             />
-            <ValidatedField type="select" id="langKey" name="langKey" label={translate('settings.form.language')} data-cy="langKey">
-              {locales.map(locale => (
-                <option value={locale} key={locale}>
-                  {languages[locale].name}
-                </option>
-              ))}
-            </ValidatedField>
+            </Col>
+
+            </Row>
+
             <Button color="primary" type="submit" data-cy="submit">
               <Translate contentKey="settings.form.button">Save</Translate>
             </Button>
