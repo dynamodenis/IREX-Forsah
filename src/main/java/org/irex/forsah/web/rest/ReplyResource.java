@@ -2,12 +2,17 @@ package org.irex.forsah.web.rest;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.irex.forsah.constants.ReplyTypeTempLinkConstants;
 import org.irex.forsah.domain.Reply;
@@ -20,6 +25,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
@@ -49,6 +56,56 @@ public class ReplyResource {
         this.replyService = replyService;
     }
 
+    //#region SSE (Server-Sent Events)
+
+    private List<SseEmitter> emitters = new ArrayList<>();
+
+    @GetMapping("/stream")
+    public SseEmitter streamSurveys() {
+        SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);
+        emitters.add(emitter);
+        emitter.onCompletion(() -> emitters.remove(emitter));
+        emitter.onTimeout(() -> {
+            emitters.remove(emitter);
+            emitter.complete();
+        });
+
+        // Enviar evento de prueba
+        // try {
+        //     emitter.send(SseEmitter.event().name("init").data("Connection established!"));
+        // } catch (IOException e) {
+        //     emitters.remove(emitter);
+        // }
+
+        // Mantener la conexión activa enviando pings periódicos
+        Executors.newSingleThreadScheduledExecutor().scheduleAtFixedRate(() -> {
+            try {
+                emitter.send(SseEmitter.event().name("ping").data("keep-alive - " + System.currentTimeMillis() + " ms"));
+            } catch (IOException e) {
+                emitters.remove(emitter);
+            }
+        }, 0, 30, TimeUnit.SECONDS); // Enviar un ping cada 30 segundos
+    
+        return emitter;
+    }
+
+    public void sendSurveyUpdate(String pKoboResponse) {
+        List<SseEmitter> deadEmitters = new ArrayList<>();
+        emitters.forEach(emitter -> {
+            try {
+                emitter.send(SseEmitter.event().name("koboResponseReceived").data(pKoboResponse + " - " + System.currentTimeMillis()));
+            } catch (Exception e) {
+                deadEmitters.add(emitter);
+            }
+        });
+        emitters.removeAll(deadEmitters);
+    }
+
+
+    
+    //#endregion
+
+
     /**
      * {@code POST  /replies} : Create a new reply.
      *
@@ -71,6 +128,7 @@ public class ReplyResource {
 
     @PostMapping(value = "/new-reply-from-kobo", consumes = { "application/json", "application/merge-patch+json" })
     public ResponseEntity<ResponseDTO> saveReplyFromKobo(@Valid @RequestBody Map<String, Object> jsonRequest) throws URISyntaxException {
+        sendSurveyUpdate("New reply received from Kobo!");
         ResponseDTO response = replyService.saveNewReplyFromKobo(jsonRequest);
         
         if (response.getIsError()) {
@@ -78,7 +136,10 @@ public class ReplyResource {
                 .badRequest()
                 .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, response.getMessage()))
                 .body(response);
-        } else return ResponseEntity.ok(response);
+        } else {
+            sendSurveyUpdate(response.getMessage());
+            return ResponseEntity.ok(response);
+        }
     }
 
     /**

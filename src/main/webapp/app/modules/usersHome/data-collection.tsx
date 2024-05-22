@@ -23,6 +23,10 @@ export const DataCollection = () => {
 
   const [collapseIsOpen, setCollapseIsOpen] = useState([]);
 
+  
+  const [messageFromBE, setMessageFromBE] = useState('');
+  const [pingMessage, setPingMessage] = useState('');
+
   const toggleCollapse = (index) => {
     let collapseCopy = [...collapseIsOpen];
     collapseCopy[index] = !collapseCopy[index];
@@ -31,9 +35,70 @@ export const DataCollection = () => {
 
   useEffect(() => {
     if (account && account.login) {
-      dispatch(getUserSurveys(account.login));
+      // dispatch(getUserSurveys(account.login));
+      searchSurveys();
     }
   }, [account]);
+
+  const searchSurveys = () => {
+    if (account && account.login) {
+      console.log(" ############################ searching surveys ############################");
+      dispatch(getUserSurveys(account.login));
+    }
+  }
+
+  useEffect(() => {
+    const eventSource = new EventSource('/api/replies/stream');
+
+    // eventSource.onmessage = (event) => {
+    //     const updatedSurvey = JSON.parse(event.data);
+    //     console.log(" ############################ updatedSurvey ############################", updatedSurvey);
+    //     searchSurveys();
+    //     // setSurveys((prevSurveys) => 
+    //     //     prevSurveys.map((survey) =>
+    //     //         survey.id === updatedSurvey.id ? updatedSurvey : survey
+    //     //     )
+    //     // );
+    // };
+
+    // eventSource.addEventListener('init', (event) => {
+    //   setInitMessage(event.data);
+    // });
+
+    eventSource.addEventListener('ping', (event) => {
+        setPingMessage(event.data);
+    });
+
+    eventSource.addEventListener('koboResponseReceived', (event) => {
+        console.log(" ############################ updatedSurvey  ---------->", event.data);
+        setMessageFromBE(event.data);
+        searchSurveys();
+    });
+
+    eventSource.onerror = (error) => {
+      console.error('EventSource failed: ', error);
+      // Intentar reconectar después de un tiempo
+      setTimeout(() => {
+          const newEventSource = new EventSource('/api/replies/stream');
+          newEventSource.onmessage = eventSource.onmessage;
+          newEventSource.addEventListener('ping', (event) => {
+              setPingMessage(event.data);
+          });
+          newEventSource.addEventListener('koboResponseReceived', (event) => {
+            setMessageFromBE(event.data);
+            console.log(" ############################ updatedSurvey  ---------->", event.data);
+            searchSurveys();
+          });
+          newEventSource.onerror = eventSource.onerror;
+      }, 5000); // Espera 5 segundos antes de intentar reconectar
+  };
+
+    return () => {
+        eventSource.close();
+    };
+  }, []);
+
+
 
   // Group surveys by institution
   const surveysByInstitution = userSurveys.reduce((acc, surveyGroup: Survey[]) => {
@@ -72,6 +137,8 @@ export const DataCollection = () => {
       { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataValidation.messages.loadingTempLink') } /> }
 
         <Row>
+        <p>BE message: <strong>{messageFromBE}</strong></p>
+        <p>PING: {pingMessage}</p>
           <div className="col banner">
             <p><span ><Translate contentKey="main.welcome"  interpolate={{login: account.login}}>Welcome !
                   Below are the survey forms assigned to you.
@@ -88,6 +155,7 @@ export const DataCollection = () => {
             <div className="card-header" onClick={() => toggleCollapse(index)}>
               <h3 className="pt-2">Institution: {institution}</h3>
             </div>
+
             <Collapse isOpen={collapseIsOpen[index]}>
               <div className="card-body sub-heading pb-1 pt-4">
                 <div className="row mb-3">
@@ -97,8 +165,8 @@ export const DataCollection = () => {
                 </div>
               </div>
               <div className="card-body pb-1 pt-4 border-0">
-              {(surveys as Survey[]).map((survey) => (
-                <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
+              {(surveys as Survey[]).map((survey, index) => (
+                <div key={`${survey.institutionName}-${survey.surveyName}-${index}`} className="row mb-3">
                   <div className="col">
                     <h5>
 
