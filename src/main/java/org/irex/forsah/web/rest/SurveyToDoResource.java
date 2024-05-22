@@ -110,7 +110,7 @@ public class SurveyToDoResource {
         }
 
         Optional<SurveyToDo> existingSurveyToDo = surveyToDoRepository.findById(id);
-        if (existingSurveyToDo.isPresent() && !Objects.equals(existingSurveyToDo.get().getYear(), surveyToDo.getYear())) {
+        if (existingSurveyToDo.isPresent() && !Objects.equals(existingSurveyToDo.orElseThrow().getYear(), surveyToDo.getYear())) {
             if (surveyToDoService.existsByInstitutionSurveyAndYear(surveyToDo.getInstitution(), surveyToDo.getSurvey(), surveyToDo.getYear())) {
                 throw new BadRequestAlertException("A SurveyToDo already exists with the same institution, survey, and year", ENTITY_NAME, "surveyToDoexists");
             }
