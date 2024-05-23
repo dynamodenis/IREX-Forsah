@@ -94,7 +94,7 @@ export const UsersHome = () => {
             }
 
 
-            {(isSuperAdmin || isValidator) &&
+            {(isSuperAdmin || isValidator || isTVETAdmin) &&
             <NavItem>
               <NavLink to="validation">
                 <span className="icon dv-icon"/>
