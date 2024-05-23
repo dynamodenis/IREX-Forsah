@@ -1,15 +1,13 @@
 import {IUserHome} from "app/shared/model/user.model";
 
-export interface IChartsModel {
+export interface IRadarChartsModel {
   loading: boolean;
   radarData: any;
-  barChartData: any;
   errorMessage: string | null;
 }
 
-export const initialState: IChartsModel = {
+export const initialState: IRadarChartsModel = {
   loading: false,
   errorMessage: null,
   radarData: [],
-  barChartData: [],
 };
