@@ -18,15 +18,11 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => 
   const [selectedInstitutions, setSelectedInstitutions] = useState<number[]>([]);
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
   const [pendingInstitutions, setPendingInstitutions] = useState<number[]>();
-  const [pendingYears, setPendingYears] = useState<number[]>(years[0] ? [years[0]] : []);
+  const [pendingYears, setPendingYears] = useState<number[]>();
 
   useEffect(() => {
     dispatch(getFilter(loginName));
   }, [dispatch]);
-
-  useEffect(() => {
-    onFilterChange({ selectedInstitutions: selectedInstitutions, selectedYears: selectedYears });
-  }, [selectedInstitutions, selectedYears, onFilterChange]);
 
   const handleInstitutionChange = (selectedOptions: any) => {
     setPendingInstitutions(selectedOptions.map((option: any) => option.value.id));
@@ -39,7 +35,9 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => 
   const handleApply = () => {
     setSelectedInstitutions(pendingInstitutions);
     setSelectedYears(pendingYears);
+    onFilterChange({ selectedInstitutions: pendingInstitutions, selectedYears: pendingYears });
   };
+
   return (
     <div>
       <div className="filter-header">Filters</div>
@@ -74,7 +72,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => 
             onChange={handleYearChange}
           />
         </div>
-        <div>
+        <div className="filter-button">
           <button onClick={handleApply}>Apply</button>
         </div>
       </div>

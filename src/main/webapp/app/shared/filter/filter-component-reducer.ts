@@ -1,22 +1,24 @@
 import axios from 'axios';
-import {serializeAxiosError, UserHomeState} from "app/shared/reducers/reducer.utils";
-import {IUserHome} from "app/shared/model/user.model";
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
 import {IFilter} from "app/shared/model/forsah-filter.model";
-import {getRadarData} from "app/modules/usersHome/viusalizations-reducer";
+
 
 const filterState: IFilter = {
   loading: false,
   errorMessage: null,
-  institution: [],
+  selectedInstitutions: [],
+  selectedYears: [],
+  institutions: [],
   years: [],
   loginName: null
 }
 
+const apiURL = 'api/filter/all-by-user';
+
 export const getFilter = createAsyncThunk(
   'data/fetch',
-  async () => {
-    const response = await axios.get('api/data');
+  async (userLogin: string) => {
+    const response = await axios.post<IFilter>(`${apiURL}`, userLogin);
     return response.data;
   }
 );
@@ -26,9 +28,8 @@ export const filterSlice = createSlice({
     builder
       .addCase(getFilter.fulfilled, (state, action) => {
         state.loading = false;
-        state.institution = action.payload.institution;
+        state.institutions = action.payload.institutions;
         state.years = action.payload.years;
-        state.loginName = action.payload.loginName;
       })
       .addCase(getFilter.pending, state => {
         state.loading = true;

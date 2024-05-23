@@ -17,7 +17,6 @@ import accreditationBody from 'app/entities/other-reducers/accreditationBodies-r
 import programLevel from 'app/entities/other-reducers/programsLevel-reducer';
 import trainingProgram from 'app/entities/other-reducers/trainingProgram-reducer';
 import dataValidationReducer from 'app/modules/usersHome/data-validation.reducer';
-
 const entitiesReducers = {
   survey,
   question,
