@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Button, Col, Row } from 'reactstrap';
 import { Translate, translate, ValidatedField, ValidatedForm, isEmail } from 'react-jhipster';
 import { toast } from 'react-toastify';
@@ -6,25 +6,34 @@ import { toast } from 'react-toastify';
 import { locales, languages } from 'app/config/translation';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { getSession } from 'app/shared/reducers/authentication';
-import { saveAccountSettings, reset } from './settings.reducer';
+import { saveAccountSettings, reset as settingsReset } from './settings.reducer';
+
+import PasswordStrengthBar from 'app/shared/layout/password/password-strength-bar';
+import { savePassword, reset as passwordReset } from '../password/password.reducer';
 
 export const SettingsPage = () => {
+  const [password, setPassword] = useState('');
   const dispatch = useAppDispatch();
   const account = useAppSelector(state => state.authentication.account);
   const successMessage = useAppSelector(state => state.settings.successMessage);
+  const errorMessage = useAppSelector(state => state.password.errorMessage);
 
   useEffect(() => {
+    dispatch(settingsReset());
     dispatch(getSession());
     return () => {
-      dispatch(reset());
+      dispatch(settingsReset());
     };
   }, []);
 
   useEffect(() => {
     if (successMessage) {
       toast.success(translate(successMessage));
+    } else if (errorMessage) {
+      toast.error(translate(errorMessage));
     }
-  }, [successMessage]);
+    dispatch(passwordReset());
+  }, [successMessage, errorMessage]);
 
   const handleValidSubmit = values => {
     dispatch(
@@ -35,17 +44,45 @@ export const SettingsPage = () => {
     );
   };
 
+  const handleValidPasswordSubmit = ({ currentPassword, newPassword }) => {
+    dispatch(savePassword({ currentPassword, newPassword }));
+  };
+
+  const updatePassword = event => setPassword(event.target.value);
+
   return (
     <div>
-      <Row className="justify-content-center">
-        <Col md="8">
+      <Row className="justify-content-center admin-wrapper">
+        <Col md="10">
           <h1 className="bordered" id="settings-title">
             <Translate contentKey="settings.title" interpolate={{ username: account.login }}>
-              User settings for {account.login}
+              Available settings for {account.login}
             </Translate>
           </h1>
           <div className="spacer20"/>
+
           <ValidatedForm id="settings-form" onSubmit={handleValidSubmit} defaultValues={account}>
+            <h3 className="arrow"><Translate contentKey="settings.form.languageSelect">
+              Select your default language</Translate>
+            </h3>
+            <div className="spacer10"/>
+            <Row>
+            <Col md="3">
+            <ValidatedField type="select" id="langKey" className="lang-select" name="langKey" label={translate('settings.form.language')} data-cy="langKey">
+              {locales.map(locale => (
+                <option value={locale} key={locale}>
+                  {languages[locale].name}
+                </option>
+              ))}
+            </ValidatedField>
+            </Col>
+            </Row>
+
+            <div className="divider with-space"/>
+
+            <h3 className="arrow">User Details</h3>
+            <Row>
+            <Col md="3">
             <ValidatedField
               name="firstName"
               label={translate('settings.form.firstname')}
@@ -58,6 +95,9 @@ export const SettingsPage = () => {
               }}
               data-cy="firstname"
             />
+            </Col>
+
+            <Col md="3">
             <ValidatedField
               name="lastName"
               label={translate('settings.form.lastname')}
@@ -70,6 +110,9 @@ export const SettingsPage = () => {
               }}
               data-cy="lastname"
             />
+            </Col>
+
+            <Col md="3">
             <ValidatedField
               name="email"
               label={translate('global.form.email.label')}
@@ -83,17 +126,86 @@ export const SettingsPage = () => {
               }}
               data-cy="email"
             />
-            <ValidatedField type="select" id="langKey" name="langKey" label={translate('settings.form.language')} data-cy="langKey">
-              {locales.map(locale => (
-                <option value={locale} key={locale}>
-                  {languages[locale].name}
-                </option>
-              ))}
-            </ValidatedField>
+            </Col>
+
+            </Row>
+
             <Button color="primary" type="submit" data-cy="submit">
               <Translate contentKey="settings.form.button">Save</Translate>
             </Button>
           </ValidatedForm>
+        </Col>
+      </Row>
+
+      {/* Password reset section */}
+      <Row className="justify-content-center admin-wrapper">
+        <Col md="10">
+          <div className="spacer30"/>
+          <h4><Translate contentKey="password.changeTitle">Change your password</Translate></h4>
+          <p><Translate contentKey="password.changeDescription">Enter a new password to change your current password</Translate></p>
+
+
+          <ValidatedForm id="password-form" onSubmit={handleValidPasswordSubmit}>
+          <Row>
+          <Col md="3">
+            <ValidatedField
+              name="currentPassword"
+              label={translate('global.form.currentpassword.label')}
+              placeholder={translate('global.form.currentpassword.placeholder')}
+              type="password"
+              validate={{
+                required: { value: true, message: translate('global.messages.validate.newpassword.required') },
+              }}
+              data-cy="currentPassword"
+            />
+            </Col>
+            <Col md="3">
+            <ValidatedField
+              name="newPassword"
+              label={translate('global.form.newpassword.label')}
+              placeholder={translate('global.form.newpassword.placeholder')}
+              type="password"
+              validate={{
+                required: { value: true, message: translate('global.messages.validate.newpassword.required') },
+                minLength: { value: 4, message: translate('global.messages.validate.newpassword.minlength') },
+                maxLength: { value: 50, message: translate('global.messages.validate.newpassword.maxlength') },
+              }}
+              onChange={updatePassword}
+              data-cy="newPassword"
+            />
+            </Col>
+
+            <Row>
+            <Col md="3">
+            <ValidatedField
+              name="confirmPassword"
+              label={translate('global.form.confirmpassword.label')}
+              placeholder={translate('global.form.confirmpassword.placeholder')}
+              type="password"
+              validate={{
+                required: { value: true, message: translate('global.messages.validate.confirmpassword.required') },
+                minLength: { value: 4, message: translate('global.messages.validate.confirmpassword.minlength') },
+                maxLength: { value: 50, message: translate('global.messages.validate.confirmpassword.maxlength') },
+                validate: v => v === password || translate('global.messages.error.dontmatch'),
+              }}
+              data-cy="confirmPassword"
+            />
+            </Col>
+
+            <Col md="3">
+              <PasswordStrengthBar password={password} />
+            </Col>
+            </Row>
+
+            <Col md="3">
+              <Button color="success" type="submit" data-cy="submit">
+                <Translate contentKey="password.form.button">Save</Translate>
+              </Button>
+            </Col>
+            </Row>
+
+          </ValidatedForm>
+
         </Col>
       </Row>
     </div>

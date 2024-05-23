@@ -135,22 +135,10 @@ export const UsersHome = () => {
             }
 
             <NavItem>
-              <NavLink to="#" onClick={toggleSettings}>
+              <NavLink to="account">
                 <img src="/content/images/icons/settings-icon.svg" alt="settings icon"/>
                 <Translate contentKey="global.menu.account.settings"/>
               </NavLink>
-              <Collapse isOpen={isOpenSettings}>
-                <NavItem>
-                  <NavLink to="account">
-                    <Translate contentKey="global.menu.account.main"/>
-                  </NavLink>
-                </NavItem>
-                <NavItem>
-                  <NavLink to="password">
-                    <Translate contentKey="global.menu.account.password">Password</Translate>
-                  </NavLink>
-                </NavItem>
-              </Collapse>
             </NavItem>
             <NavItem>
               <NavLink to="#" onClick={event => handleLogout(event)}>
