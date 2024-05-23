@@ -418,12 +418,26 @@ h1 {
 
 // Administration - user settings
 .admin-wrapper{
+  .form-control,
+  .form-select{
+    border-radius: 3px !important;
+  	-webkit-border-radius: 3px !important;
+  	-moz-border-radius: 3px !important;
+    border: 2px solid darken($border-light, 2%) !important;
+    font-size: 0.9rem;
+    padding: 10px;
+  }
+
   .form-label{
     font-size: 0.9rem;
     font-weight: 600;
   }
   h1{
     margin-left: -35px;
+  }
+  h4{
+    font-size: 1.1rem;
+    font-weight: 700;
   }
 }
 
