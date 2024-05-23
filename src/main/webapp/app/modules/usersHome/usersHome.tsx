@@ -1,6 +1,6 @@
 import React, {useState, useEffect} from 'react';
  import {useAppDispatch, useAppSelector} from "app/config/store"
-import {hasAnyAuthority} from 'app/shared/auth/private-route';
+import PrivateRoute, {hasAnyAuthority} from 'app/shared/auth/private-route';
 
 import {Translate, translate} from 'react-jhipster';
 import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
@@ -47,12 +47,11 @@ export const UsersHome = () => {
     navigate('/');
   };
   const {from} = pageLocation.state || {from: {pathname: '/', search: pageLocation.search}};
-  const isAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
-    [AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]));
-  const isTVETAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
-    [AUTHORITIES.TVET_ADMIN]));
-  const isUser = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
-    [AUTHORITIES.USER]));
+  const isSuperAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.ADMIN]));
+  const isAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]));
+  const isTVETAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.TVET_ADMIN]));
+  const isUser = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.USER]));
+  const isValidator = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.VALIDATOR]));
 
   const handleLogout = (event) => {
     event.preventDefault();
@@ -73,6 +72,8 @@ export const UsersHome = () => {
                 <Translate contentKey="global.menu.home"/>
               </NavLink>
             </NavItem>
+
+            {(!isUser && !isValidator) &&
             <NavItem>
               <NavLink to="data-collection">
                 <span className="icon dc-icon"/>
@@ -80,6 +81,9 @@ export const UsersHome = () => {
                 <Translate contentKey="global.menu.datacollection"/>
               </NavLink>
             </NavItem>
+            }
+
+            {(!isUser && !isValidator) &&
             <NavItem>
               <NavLink to="visualizations">
                 <span className="icon dv-icon"/>
@@ -87,7 +91,10 @@ export const UsersHome = () => {
                 <Translate contentKey="global.menu.datavisualization"/>
               </NavLink>
             </NavItem>
-            {(isAdmin || isTVETAdmin) &&
+            }
+
+
+            {(isSuperAdmin || isValidator) &&
             <NavItem>
               <NavLink to="validation">
                 <span className="icon dv-icon"/>
@@ -96,6 +103,7 @@ export const UsersHome = () => {
               </NavLink>
             </NavItem>
             }
+
             {(isAdmin || isTVETAdmin) &&
               <NavItem>
                 <NavLink to="user-management">
@@ -105,23 +113,8 @@ export const UsersHome = () => {
                 </NavLink>
               </NavItem>
             }
-            {(isAdmin || isTVETAdmin) &&
-              // <NavItem>
-              //   <NavLink to="#" onClick={toggleInstitutions}>
-              //     <img src="/content/images/icons/institution-icon.svg" alt="institution icon"/>
-              //     <Translate contentKey="global.menu.institutionmanagement"/>
-              //   </NavLink>
-              //   <Collapse isOpen={isOpenInstitutions}>
-              //     <Nav vertical>
-              //       <NavItem>
-              //         <NavLink to="institution">
-              //           <Translate contentKey="global.menu.entities.institution"/>
-              //         </NavLink>
-              //       </NavItem>
-              //     </Nav>
-              //   </Collapse>
-              // </NavItem>
 
+            {(isAdmin || isTVETAdmin) &&
               <NavItem>
                 <NavLink to="institution">
                   <span className="icon dc-icon"/>
@@ -130,23 +123,8 @@ export const UsersHome = () => {
                 </NavLink>
               </NavItem>
             }
-            {(isAdmin || isTVETAdmin) &&
-              // <NavItem>
-              //   <NavLink to="#" onClick={toggleForms}>
-              //     <img src="/content/images/icons/form-management-icon.svg" alt="form management icon"/>
-              //     <Translate contentKey="global.menu.formmanagement"/>
-              //   </NavLink>
-              //   <Collapse isOpen={isOpenForms}>
-              //     <Nav vertical>
-              //       <NavItem>
-              //         <NavLink to="survey">
-              //           <Translate contentKey="global.menu.entities.survey"/>
-              //         </NavLink>
-              //       </NavItem>
-              //     </Nav>
-              //   </Collapse>
-              // </NavItem>
 
+            {(isAdmin || isTVETAdmin) &&
               <NavItem>
                 <NavLink to="survey">
                   <span className="icon dc-icon"/>
@@ -155,6 +133,7 @@ export const UsersHome = () => {
                 </NavLink>
               </NavItem>
             }
+
             <NavItem>
               <NavLink to="#" onClick={toggleSettings}>
                 <img src="/content/images/icons/settings-icon.svg" alt="settings icon"/>
@@ -186,12 +165,48 @@ export const UsersHome = () => {
               <Routes>
                 <Route path="/" element={<Welcome/>}/>
                 <Route path="/welcome" element={<Welcome/>}/>
-                <Route path="/visualizations" element={<Visualizations/>}/>
-                <Route path="/validation" element={<Validation/>}/>
-                <Route path="/data-collection" element={<DataCollection/>}/>
-                <Route path="/user-management/*" element={<UserManagement/>}/>
-                <Route path="/institution/*" element={<InstitutionRoutes/>}/>
-                <Route path="/survey/*" element={<SurveysRoutes/>}/>
+
+                <Route path="/visualizations" element={
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN, AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
+                      <Visualizations />
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route path="/validation" element={
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.VALIDATOR]}>
+                      <Validation />
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route path="/data-collection" element={
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN, AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
+                      <DataCollection />
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route path="/user-management/*" element={
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
+                      <UserManagement />
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route path="/institution/*" element={
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
+                      <InstitutionRoutes />
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route path="/survey/*" element={
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
+                      <SurveysRoutes />
+                    </PrivateRoute>
+                  }
+                />
                 <Route path="/account" element={<Settings/>}/>
                 <Route path="/password" element={<Password/>}/>
               </Routes>
