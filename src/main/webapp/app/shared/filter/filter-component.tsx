@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { IInstitution } from 'app/shared/model/institution.model';
 import Select from 'react-select';
 import {getFilter} from './filter-component-reducer';
 import './filter.css';

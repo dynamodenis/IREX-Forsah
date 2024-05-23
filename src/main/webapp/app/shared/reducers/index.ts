@@ -11,7 +11,7 @@ import entitiesReducers from 'app/entities/reducers';
 import applicationProfile from './application-profile';
 import authentication from './authentication';
 import locale from './locale';
-import chartsSlice from 'app/modules/usersHome/viusalizations-reducer';
+import radarChartsSlice from 'app/modules/charts/radar-chart-reducer';
 import filterSlice from "app/shared/filter/filter-component-reducer";
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
 
@@ -26,7 +26,7 @@ const rootReducer: ReducersMapObject = {
   password,
   settings,
   loadingBar,
-  chartsSlice,
+  radarChartsSlice,
   filterSlice,
   /* jhipster-needle-add-reducer-combine - JHipster will add reducer here */
   ...entitiesReducers,

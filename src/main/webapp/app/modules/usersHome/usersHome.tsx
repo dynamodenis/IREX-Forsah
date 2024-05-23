@@ -1,7 +1,6 @@
 import React, {useState, useEffect} from 'react';
  import {useAppDispatch, useAppSelector} from "app/config/store"
 import PrivateRoute, {hasAnyAuthority} from 'app/shared/auth/private-route';
-
 import {Translate, translate} from 'react-jhipster';
 import 'bootstrap/dist/css/bootstrap.min.css'; // Import Bootstrap CSS
 import {NavLink, useNavigate, useLocation, Routes, Route} from 'react-router-dom';
