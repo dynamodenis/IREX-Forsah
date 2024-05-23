@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
@@ -58,16 +59,26 @@ public class ReplyResource {
 
     //#region SSE (Server-Sent Events)
 
-    private List<SseEmitter> emitters = new ArrayList<>();
+    private List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
 
     @GetMapping("/stream")
     public SseEmitter streamSurveys() {
         SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);
         emitters.add(emitter);
-        emitter.onCompletion(() -> emitters.remove(emitter));
+        emitter.onCompletion(() -> {
+            System.out.println(" +++++ Emitter completed +++++");
+            emitters.remove(emitter);
+        });
         emitter.onTimeout(() -> {
+            System.out.println(" +++++ Emitter Time Out +++++");
             emitters.remove(emitter);
             emitter.complete();
+        });
+
+        emitter.onError((e) -> {
+            System.out.println(" +++++ Emitter Error +++++");
+            System.out.println(" +++++ Emitter error: " + e.getMessage());
+            emitters.remove(emitter);
         });
 
         // Enviar evento de prueba
@@ -78,13 +89,13 @@ public class ReplyResource {
         // }
 
         // Mantener la conexión activa enviando pings periódicos
-        Executors.newSingleThreadScheduledExecutor().scheduleAtFixedRate(() -> {
-            try {
-                emitter.send(SseEmitter.event().name("ping").data("keep-alive - " + System.currentTimeMillis() + " ms"));
-            } catch (IOException e) {
-                emitters.remove(emitter);
-            }
-        }, 0, 30, TimeUnit.SECONDS); // Enviar un ping cada 30 segundos
+        // Executors.newSingleThreadScheduledExecutor().scheduleAtFixedRate(() -> {
+        //     try {
+        //         emitter.send(SseEmitter.event().name("ping").data("keep-alive - " + System.currentTimeMillis() + " ms"));
+        //     } catch (IOException e) {
+        //         emitters.remove(emitter);
+        //     }
+        // }, 0, 30, TimeUnit.SECONDS); // Enviar un ping cada 30 segundos
     
         return emitter;
     }
@@ -95,6 +106,7 @@ public class ReplyResource {
             try {
                 emitter.send(SseEmitter.event().name("koboResponseReceived").data(pKoboResponse + " - " + System.currentTimeMillis()));
             } catch (Exception e) {
+                System.out.println(" +++++ Error sending survey update: " + e.getMessage());
                 deadEmitters.add(emitter);
             }
         });

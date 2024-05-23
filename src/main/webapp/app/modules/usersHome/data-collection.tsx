@@ -26,6 +26,7 @@ export const DataCollection = () => {
   
   const [messageFromBE, setMessageFromBE] = useState('');
   const [pingMessage, setPingMessage] = useState('');
+  let eventSource;
 
   const toggleCollapse = (index) => {
     let collapseCopy = [...collapseIsOpen];
@@ -48,54 +49,71 @@ export const DataCollection = () => {
   }
 
   useEffect(() => {
-    const eventSource = new EventSource('/api/replies/stream');
 
-    // eventSource.onmessage = (event) => {
-    //     const updatedSurvey = JSON.parse(event.data);
-    //     console.log(" ############################ updatedSurvey ############################", updatedSurvey);
-    //     searchSurveys();
-    //     // setSurveys((prevSurveys) => 
-    //     //     prevSurveys.map((survey) =>
-    //     //         survey.id === updatedSurvey.id ? updatedSurvey : survey
-    //     //     )
-    //     // );
-    // };
+    const connectSSE = () => {
+      eventSource = new EventSource('/api/replies/stream');
 
-    // eventSource.addEventListener('init', (event) => {
-    //   setInitMessage(event.data);
-    // });
+      // eventSource.onmessage = (event) => {
+      //     const updatedSurvey = JSON.parse(event.data);
+      //     console.log(" ############################ updatedSurvey ############################", updatedSurvey);
+      //     searchSurveys();
+      //     // setSurveys((prevSurveys) => 
+      //     //     prevSurveys.map((survey) =>
+      //     //         survey.id === updatedSurvey.id ? updatedSurvey : survey
+      //     //     )
+      //     // );
+      // };
 
-    eventSource.addEventListener('ping', (event) => {
-        setPingMessage(event.data);
-    });
+      // eventSource.addEventListener('init', (event) => {
+      //   setInitMessage(event.data);
+      // });
 
-    eventSource.addEventListener('koboResponseReceived', (event) => {
-        console.log(" ############################ updatedSurvey  ---------->", event.data);
-        setMessageFromBE(event.data);
-        searchSurveys();
-    });
+      eventSource.addEventListener('ping', (event) => {
+          setPingMessage(event.data);
+      });
 
-    eventSource.onerror = (error) => {
-      console.error('EventSource failed: ', error);
-      // Intentar reconectar después de un tiempo
-      setTimeout(() => {
-          const newEventSource = new EventSource('/api/replies/stream');
-          newEventSource.onmessage = eventSource.onmessage;
-          newEventSource.addEventListener('ping', (event) => {
-              setPingMessage(event.data);
-          });
-          newEventSource.addEventListener('koboResponseReceived', (event) => {
-            setMessageFromBE(event.data);
-            console.log(" ############################ updatedSurvey  ---------->", event.data);
-            searchSurveys();
-          });
-          newEventSource.onerror = eventSource.onerror;
-      }, 5000); // Espera 5 segundos antes de intentar reconectar
+      eventSource.addEventListener('koboResponseReceived', (event) => {
+          console.log(" ############################ koboResponseReceived  ---------->", event.data);
+          setMessageFromBE(event.data);
+          searchSurveys();
+      });
+
+      // eventSource.onerror = (error) => {
+      //   console.error('EventSource failed: ', error);
+      //   // Intentar reconectar después de un tiempo
+      //   setTimeout(() => {
+      //       const newEventSource = new EventSource('/api/replies/stream');
+      //       newEventSource.onmessage = eventSource.onmessage;
+      //       newEventSource.addEventListener('ping', (event) => {
+      //           setPingMessage(event.data);
+      //       });
+      //       newEventSource.addEventListener('koboResponseReceived', (event) => {
+      //         setMessageFromBE(event.data);
+      //         console.log(" ############################ updatedSurvey  ---------->", event.data);
+      //         searchSurveys();
+      //       });
+      //       newEventSource.onerror = eventSource.onerror;
+      //   }, 5000); // Espera 5 segundos antes de intentar reconectar
+      // };
+
+      eventSource.onerror = (error) => {
+        console.error('EventSource failed: ', error);
+        eventSource.close();
+        setTimeout(connectSSE, 5000); // Intentar reconectar después de 5 segundos
+    };
+
+
+
+
   };
 
-    return () => {
-        eventSource.close();
-    };
+  connectSSE();
+
+  return () => {
+      if (eventSource) {
+          eventSource.close();
+      }
+  };
   }, []);
 
 
