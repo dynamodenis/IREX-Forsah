@@ -226,7 +226,8 @@ public class SurveyToDoService {
                         newComment = reply.getReviewComment() + "<br /><br />    ----------------------------------------------  <br />";
                         newComment += " --- New review comment at " + LocalDate.now().toString() + "---";
                         newComment += "<br />    ----------------------------------------------  <br /><br />" + pReviewComment;
-                    }
+                    } else if (pReviewComment != null && !pReviewComment.isEmpty()) newComment = pReviewComment;
+                    
                     reply.setReviewComment(newComment);
                     reply.setReviewUser(user);
                     reply.setReviewDate(LocalDate.now());

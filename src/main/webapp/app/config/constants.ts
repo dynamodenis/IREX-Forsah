@@ -5,6 +5,7 @@ export const AUTHORITIES = {
   TVET_ADMIN: 'ROLE_TVET_ADMIN',
   IREX_USER: 'ROLE_IREX_USER',
   IREX_ADMIN: 'ROLE_IREX_ADMIN',
+  VALIDATOR: 'ROLE_VALIDATOR'
 };
 
 export const ROLE_DISPLAY_NAMES: { [key: string]: string } = {
@@ -14,6 +15,7 @@ export const ROLE_DISPLAY_NAMES: { [key: string]: string } = {
   'ROLE_TVET_ADMIN': 'TVET Administrator',
   'ROLE_IREX_USER': 'IREX Data Collector',
   'ROLE_IREX_ADMIN': 'IREX Administrator',
+  'ROLE_VALIDATOR': 'Validator'
 };
 
 export const SURVEYTODO_STATUS = {

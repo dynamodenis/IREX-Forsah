@@ -284,7 +284,7 @@ export const Validation = () => {
           }
         </ModalHeader>
         <ModalBody>
-          <Label dangerouslySetInnerHTML={{ __html: modalDataSelected }} />
+          <p><Label dangerouslySetInnerHTML={{ __html: modalDataSelected }} /></p>
           <Label style={{marginTop: 10}}>
             <Translate contentKey="irexForsahApp.dataValidation.modal.commentsTitle"/>
           </Label>
