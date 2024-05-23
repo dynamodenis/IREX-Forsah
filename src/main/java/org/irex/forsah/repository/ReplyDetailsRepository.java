@@ -22,12 +22,15 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
     void deleteByReplyId(@Param("replyId") Long replyId);
 
 
-    @Query(value = """
-            select distinct rp.reply_txt, rp.question_x_path, i.name
-            from reply_details as rp
-                     inner join replies as r on rp.reply_id = r.id
-                     inner join institutions as i on r.institution_id = i.id
-            WHERE rp.question_x_path ~ '.*\\/total_score'
+    @Query(value =
+    """
+        select distinct rp.reply_txt, rp.question_x_path, i.name
+        from reply_details as rp
+            inner join replies as r on rp.reply_id = r.id
+            inner join institutions as i on r.institution_id = i.id
+            inner join survey_to_dos as sto on r.id = sto.reply_id
+            WHERE rp.question_x_path ~ '.*\\/total_score' AND i.id IN :institutions AND sto.year IN :years
             ORDER BY i.name, rp.question_x_path;""", nativeQuery = true)
-    List<Object[]> findScores();
+    List<Object[]> findAllScores(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
+
 }

@@ -7,8 +7,7 @@ interface RadarChartProps {
   legend: {data: string[]};
   title: string;
 }
-const RadarChart: React.FC<RadarChartProps> = ({ indicators, series,
-                                                 legend, title   }) => {
+const RadarChart: React.FC<RadarChartProps> = ({ indicators, series, legend, title   }) => {
   const option = {
     title: {
       text: title,

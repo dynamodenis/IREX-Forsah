@@ -1,0 +1,19 @@
+/* FilterComponent.css */
+
+.filter-container {
+  display: flex;
+  justify-content: flex-start; /* Adjust this property */
+  align-items: center;
+}
+
+.filter-header {
+  font-size: 1.2em;
+  font-weight: bold;
+}
+
+.filter-select {
+  width: 45%;
+}
+.filter-select-small {
+  width: 20%;
+}

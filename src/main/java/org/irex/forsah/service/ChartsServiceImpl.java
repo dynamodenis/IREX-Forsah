@@ -1,48 +1,42 @@
 package org.irex.forsah.service;
 
 import org.irex.forsah.domain.Question;
-import org.irex.forsah.domain.ReplyDetails;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
+import org.irex.forsah.service.dto.ForsahFilter;
+import org.irex.forsah.service.dto.charts.BarChartDTO;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
 import org.irex.forsah.service.dto.charts.RadarData;
 import org.irex.forsah.service.dto.charts.RadarIndicator;
-import org.irex.forsah.service.dto.charts.RadarLegend;
+import org.irex.forsah.service.dto.charts.ChartLegend;
 import org.irex.forsah.service.dto.charts.RadarSeries;
 import org.irex.forsah.service.interfaces.ChartsService;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
-
-import java.util.Objects;
 
 @Service
 public class ChartsServiceImpl implements ChartsService {
     private final ReplyDetailsRepository replyDetailsRepository;
     private final QuestionRepository questionsRepository;
 
-    public ChartsServiceImpl(ReplyDetailsRepository replyDetailsRepository, QuestionRepository questionsRepository) {
+    public ChartsServiceImpl(ReplyDetailsRepository replyDetailsRepository, QuestionRepository questionsRepository, UserService userService) {
         this.replyDetailsRepository = replyDetailsRepository;
         this.questionsRepository = questionsRepository;
     }
 
     @Override
-    public RadarChartDTO getRadarChart(String username) {
+    public RadarChartDTO getRadarChart(ForsahFilter filter) {
         RadarChartDTO radar = new RadarChartDTO();
         List<Question> questions = questionsRepository.findAll();
-        List<Object[]> result = processCustomQuery();
+        List<Object[]> result = replyDetailsRepository.findAllScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
         Set<QueryResult> queryResults = new LinkedHashSet<>();
-
+        assert result != null;
         for (Object[] row : result) {
             String section = "";
             String str = row[1].toString();
@@ -68,7 +62,7 @@ public class ChartsServiceImpl implements ChartsService {
 
         Map<String, Set<RadarData>> institutionDataMap = new LinkedHashMap<>();
         Set<RadarIndicator> indicators = new LinkedHashSet<>();
-        RadarLegend legend = new RadarLegend();
+        ChartLegend legend = new ChartLegend();
         Set<RadarSeries> seriesList = new LinkedHashSet<>();
 
         for (QueryResult entry : queryResults) {
@@ -117,9 +111,11 @@ public class ChartsServiceImpl implements ChartsService {
 
     }
 
-    public List<Object[]> processCustomQuery() {
-        return replyDetailsRepository.findScores();
+    @Override
+    public BarChartDTO getBarChart(ForsahFilter filter) {
+        return null;
     }
+
 }
 
 class QueryResult {
@@ -168,41 +164,3 @@ class QueryResult {
     }
 }
 
-class CompositeKey {
-    private String matchingQuestion;
-    private String institution;
-
-    public CompositeKey(String matchingQuestion, String institution) {
-        this.matchingQuestion = matchingQuestion;
-        this.institution = institution;
-    }
-
-    public String getMatchingQuestion() {
-        return matchingQuestion;
-    }
-
-    public void setMatchingQuestion(String matchingQuestion) {
-        this.matchingQuestion = matchingQuestion;
-    }
-
-    public String getInstitution() {
-        return institution;
-    }
-
-    public void setInstitution(String institution) {
-        this.institution = institution;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || getClass() != o.getClass()) return false;
-        CompositeKey that = (CompositeKey) o;
-        return matchingQuestion.equals(that.matchingQuestion) && institution.equals(that.institution);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(matchingQuestion, institution);
-    }
-}

@@ -21,4 +21,6 @@ public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long> {
 
     Optional<SurveyToDo> findByInstitutionAndSurveyAndYear(Institution institution, Survey survey, Integer year);
 
+    @Query("select distinct s.year from SurveyToDo s order by s.year desc")
+    List<Integer> getAvailableYears();
 }
