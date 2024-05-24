@@ -14,10 +14,12 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
     private String comment;
     private String surveyKoboIdStr;
     private Long replyKoboId;
+    private Long todoId;
+    private Integer todoYear;
 
     //(ins.name, s.name, std.locatorId, std.link, std.status, std.comment)
     public UserSurveyDTO(String institutionName, String surveyName, Integer locatorId, String link,
-                         String status, String comment, String surveyKoboIdStr, Long replyKoboId) {
+                         String status, String comment, String surveyKoboIdStr, Long replyKoboId, Long todoId, Integer todoYear) {
         this.institutionName = institutionName;
         this.surveyName = surveyName;
         this.locatorId = locatorId;
@@ -26,6 +28,8 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
         this.comment = comment;
         this.surveyKoboIdStr = surveyKoboIdStr;
         this.replyKoboId = replyKoboId;
+        this.todoId = todoId;
+        this.todoYear = todoYear;
     }
 
     // Constructors
@@ -114,11 +118,21 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
 
     @Override
     public Integer getYear() {
-        return 0;
+        return todoYear;
     }
 
     @Override
     public void setYear(Integer year) {
+        this.todoYear = year;
+    }
 
+    @Override
+    public Long getTodoId() {
+        return todoId;
+    }
+
+    @Override
+    public void setTodoId(Long todoId) {
+        this.todoId = todoId;
     }
 }

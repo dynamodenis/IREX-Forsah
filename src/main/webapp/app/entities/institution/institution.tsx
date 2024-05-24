@@ -88,20 +88,20 @@ export const Institution = () => {
         <Translate contentKey="irexForsahApp.institution.home.title"/>
       </h1>
       <div className="spacer20"/>
-        <div className="d-flex justify-content-end">
-          <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
-            <FontAwesomeIcon icon="sync" spin={loading} />{' '}
-            <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
-          </Button>
-          {  isAdmin &&
-            <Link to="/institution/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
-              <FontAwesomeIcon icon="plus" />
-              &nbsp;
-              <Translate contentKey="irexForsahApp.institution.home.createLabel">Create new Institution</Translate>
-            </Link>
-          }
+      <div className="d-flex justify-content-end">
+        <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
+          <FontAwesomeIcon icon="sync" spin={loading} />{' '}
+          <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
+        </Button>
+        {  isAdmin &&
+          <Link to="/institution/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+            <FontAwesomeIcon icon="plus" />
+            &nbsp;
+            <Translate contentKey="irexForsahApp.institution.home.createLabel">Create new Institution</Translate>
+          </Link>
+        }
 
-        </div>
+      </div>
 
       <div className="table-responsive">
         {institutionList && institutionList.length > 0 ? (
