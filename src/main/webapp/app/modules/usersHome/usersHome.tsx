@@ -73,7 +73,7 @@ export const UsersHome = () => {
               </NavLink>
             </NavItem>
 
-            {(!isUser && !isValidator) &&
+            {(!isUser && !isValidator && !isTVETAdmin) &&
             <NavItem>
               <NavLink to="data-collection">
                 <span className="icon dc-icon"/>
@@ -94,7 +94,7 @@ export const UsersHome = () => {
             }
 
 
-            {(isSuperAdmin || isValidator || isTVETAdmin) &&
+            {(isSuperAdmin || isValidator ) &&
             <NavItem>
               <NavLink to="validation">
                 <span className="icon dv-icon"/>
