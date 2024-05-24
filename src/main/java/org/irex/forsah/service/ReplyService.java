@@ -268,6 +268,10 @@ public class ReplyService {
             }
         }
 
+        if (totalNewRepliesSaved > 0 || totalRepliesUpdated > 0) {
+            ServerSentEventService.sendKoboResponseReceived("Replies updated: " + totalRepliesUpdated + " | Replies saved: " + totalNewRepliesSaved);
+        }
+
         System.out.println("");
         System.out.println("********************************************************");
         System.out.println("********************************************************");

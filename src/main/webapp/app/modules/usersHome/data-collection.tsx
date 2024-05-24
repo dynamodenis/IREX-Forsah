@@ -7,13 +7,14 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import {getUserSurveys, userHomeSlice, getTempEditLink } from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
 import { SURVEYTODO_STATUS } from 'app/config/constants';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 export const DataCollection = () => {
   const dispatch = useAppDispatch();
   const isAuthenticated = useAppSelector(state => state.authentication.isAuthenticated);
-  const loginError = useAppSelector(state => state.authentication.loginError);
   const account = useAppSelector(state => state.authentication.account);
   const userSurveys = useAppSelector(state => state.userHomeSlice.surveys);
+  const loading = useAppSelector(state => state.userHomeSlice.loading);
 
   const loadingLink = useAppSelector(state => state.userHomeSlice.loadingLink);
   const linkSuccess = useAppSelector(state => state.userHomeSlice.linkSuccess);
@@ -22,6 +23,12 @@ export const DataCollection = () => {
   const [tempLinkRequested, setTempLinkRequested] = useState(false);
 
   const [collapseIsOpen, setCollapseIsOpen] = useState([]);
+  const [surveyOpened, setSurveyOpened] = useState([]);
+
+  const [connectToSSE, setConnectToSSE] = useState(true);
+  const [messageFromBE, setMessageFromBE] = useState('');
+  const [pingMessage, setPingMessage] = useState('');
+  let eventSource;
 
   const toggleCollapse = (index) => {
     let collapseCopy = [...collapseIsOpen];
@@ -31,9 +38,62 @@ export const DataCollection = () => {
 
   useEffect(() => {
     if (account && account.login) {
-      dispatch(getUserSurveys(account.login));
+      searchSurveys();
     }
   }, [account]);
+
+  const searchSurveys = () => {
+    setSurveyOpened([]);
+    if (account && account.login) {
+      console.log(" ############################ searching surveys ############################");
+      dispatch(getUserSurveys(account.login));
+    }
+  }
+
+  // SSE: Sent-Service Events
+  // This is a way to push data from the server to the client
+  useEffect(() => {
+
+    const connectSSE = () => {
+      eventSource = new EventSource('/api/sse/stream');
+
+      // eventSource.addEventListener('init', (event) => {
+      //   setInitMessage(event.data);
+      // });
+
+      eventSource.addEventListener('ping', (event) => {
+          setPingMessage(event.data);
+      });
+
+      eventSource.addEventListener('koboResponseReceived', (event) => {
+        console.log(" ############################ Event received from BE: koboResponseReceived");
+          setMessageFromBE(event.data);
+          setTimeout(searchSurveys, 2000); // Refresh the surveys after 2 seconds          
+      });
+
+      eventSource.onerror = (error) => {
+        if (eventSource.readyState === EventSource.CLOSED || error.currentTarget.readyState === EventSource.CLOSED) {
+          console.log(' ###### EventSource closed.');
+        } else {
+          console.error(' ###### EventSource failed: ', error);
+        }
+        eventSource.close();
+        setTimeout(connectSSE, 5000); // Try reconecting after 5 seconds
+      };
+    };
+
+    if (connectToSSE) {
+      connectSSE();
+    }
+
+    return () => {
+        if (eventSource) {
+            eventSource.close();
+        }
+    };
+  }, []);
+
+
 
   // Group surveys by institution
   const surveysByInstitution = userSurveys.reduce((acc, surveyGroup: Survey[]) => {
@@ -46,6 +106,11 @@ export const DataCollection = () => {
     });
     return acc;
   }, {} as { [key: string]: Survey[] });
+
+  const openSurvey = (todoId, url) => {
+    setSurveyOpened([...surveyOpened, todoId]);
+    window.open(url, '_blank');
+  }
 
   const getTempLinkEdit = (surveyKoboId, replyKoboId) => {
     setTempLinkRequested(true);
@@ -69,9 +134,19 @@ export const DataCollection = () => {
         <Translate contentKey="global.form.dataCollection.title"/>
       </h1>
 
+      <div className="spacer20"/>
+      <div className="d-flex justify-content-end">
+        <Button className="me-2" color="info" onClick={searchSurveys} disabled={loading}>
+          <FontAwesomeIcon icon="sync" spin={loading} />{' '}
+          <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
+        </Button>
+      </div>
+
+      { loading && <LoadingSpinner /> }
       { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataValidation.messages.loadingTempLink') } /> }
 
         <Row>
+        <input type='hidden' value={`BE message: ${messageFromBE}`} />
           <div className="col banner">
             <p><span ><Translate contentKey="main.welcome"  interpolate={{login: account.login}}>Welcome !
                   Below are the survey forms assigned to you.
@@ -88,6 +163,7 @@ export const DataCollection = () => {
             <div className="card-header" onClick={() => toggleCollapse(index)}>
               <h3 className="pt-2">Institution: {institution}</h3>
             </div>
+
             <Collapse isOpen={collapseIsOpen[index]}>
               <div className="card-body sub-heading pb-1 pt-4">
                 <div className="row mb-3">
@@ -97,22 +173,27 @@ export const DataCollection = () => {
                 </div>
               </div>
               <div className="card-body pb-1 pt-4 border-0">
-              {(surveys as Survey[]).map((survey) => (
-                <div key={`${survey.institutionName}-${survey.surveyName}`} className="row mb-3">
+              {(surveys as Survey[]).map((survey, index) => (
+                <div key={`${survey.institutionName}-${survey.surveyName}-${index}`} className="row mb-3">
                   <div className="col">
                     <h5>
-
-                      {survey.status === SURVEYTODO_STATUS.PENDING ? (
-                        <a href={`${survey.link}`} target="_blank" rel="noopener noreferrer">
-                          {survey.surveyName}
-                        </a>
+                      { surveyOpened.includes(survey.todoId) ? (
+                        <>
+                          <span><FontAwesomeIcon icon="ban" className='orange-text'/> {' ' + survey.surveyName}</span>
+                        </>
                       ) : (
-                        survey.status === SURVEYTODO_STATUS.REJECTED ? (
-                          <Button color="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                        survey.status === SURVEYTODO_STATUS.PENDING ? (
+                          <Button color="link" onClick={() => openSurvey(survey.todoId, survey.link)}>
                             {survey.surveyName}
                           </Button>
                         ) : (
-                          <span>{survey.surveyName}</span>
+                          survey.status === SURVEYTODO_STATUS.REJECTED ? (
+                            <Button color="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                              {survey.surveyName}
+                            </Button>
+                          ) : (
+                            <span>{survey.surveyName}</span>
+                          )
                         )
                       )}
 
@@ -124,6 +205,10 @@ export const DataCollection = () => {
                   <div className="col">
                     <p>{survey.comment}</p>
                   </div>
+
+                  { surveyOpened.includes(survey.todoId) && (
+                      <p className='small-text orange-text'><em>Item opened and blocked to avoid duplicates responses. To unblock, please refresh the list.</em></p>
+                    )}
                 </div>
               ))}
             </div>

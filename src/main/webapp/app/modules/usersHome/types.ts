@@ -7,5 +7,7 @@ type Survey = {
   comment: string;
   surveyKoboIdStr: string;
   replyKoboId: number;
+  todoId: number;
+  todoYear: number;
 };
 export default Survey;

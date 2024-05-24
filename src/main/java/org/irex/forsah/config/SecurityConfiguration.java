@@ -70,6 +70,7 @@ public class SecurityConfiguration {
                     .requestMatchers(mvc.pattern("/api/account/reset-password/init")).permitAll()
                     .requestMatchers(mvc.pattern("/api/account/reset-password/finish")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/replies/new-reply-from-kobo")).permitAll()
+                    .requestMatchers(mvc.pattern("/api/sse/stream")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/users/validate-kobo-user")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.POST, "/api/admin/users")).permitAll()
                     .requestMatchers(mvc.pattern(HttpMethod.GET, "/api/admin/users/resend-activation-email/**")).permitAll()

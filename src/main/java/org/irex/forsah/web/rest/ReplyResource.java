@@ -2,17 +2,18 @@ package org.irex.forsah.web.rest;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-
 import org.irex.forsah.constants.ReplyTypeTempLinkConstants;
 import org.irex.forsah.domain.Reply;
 import org.irex.forsah.repository.ReplyRepository;
 import org.irex.forsah.service.ReplyService;
+import org.irex.forsah.service.ServerSentEventService;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -78,7 +79,10 @@ public class ReplyResource {
                 .badRequest()
                 .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, response.getMessage()))
                 .body(response);
-        } else return ResponseEntity.ok(response);
+        } else {
+            ServerSentEventService.sendKoboResponseReceived(response.getMessage());
+            return ResponseEntity.ok(response);
+        }
     }
 
     /**

@@ -40,4 +40,8 @@ public interface UserSurveyProjection {
     Integer getYear();
 
     void setYear(Integer year);
+
+    Long getTodoId();
+
+    void setTodoId(Long todoId);
 }

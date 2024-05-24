@@ -41,7 +41,7 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         return this.fetchBagRelationships(pInstitutionId);
     }
     @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment, " +
-        " std.year, s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId " +
+        " std.year, s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId, std.year as todoYear, std.id as todoId " +
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
         "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
@@ -51,13 +51,13 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
     List<UserSurveyProjection> findSurveysToDoByUser(@Param("userId") Long userId);
 
     @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment, " +
-        " s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId " +
+        " s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId, std.year as todoYear, std.id as todoId " +
         "FROM Institution ins " +
         "INNER JOIN ins.users ru " +
         "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
         "LEFT JOIN Survey s ON std.survey.id = s.id " +
         "LEFT JOIN Reply r ON std.reply.id = r.id " +
-        "GROUP BY ins.name, s.name, std.locatorId, std.link, std.status, std.comment, s.idCode, r.koboIdResponse")
+        "GROUP BY ins.name, s.name, std.locatorId, std.link, std.status, std.comment, s.idCode, r.koboIdResponse, std.year, std.id")
     List<UserSurveyProjection> findAllSurveys();
 
 }
