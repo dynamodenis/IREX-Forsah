@@ -1,27 +1,27 @@
 package org.irex.forsah.service.dto.charts;
 
 import java.io.Serializable;
-import java.util.LinkedHashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 
 public class RadarData implements Serializable {
-    private Set<Integer> value = new LinkedHashSet<>();
+    private List<Integer> value = new ArrayList<>();
     private String name;
 
     public RadarData() {
     }
 
-    public RadarData(Set<Integer> values, String name) {
+    public RadarData(List<Integer> values, String name) {
         this.value = values;
         this.name = name;
     }
 
-    public Set<Integer> getValue() {
+    public List<Integer> getValue() {
         return value;
     }
 
-    public void setValue(Set<Integer> value) {
+    public void setValue(List<Integer> value) {
         this.value = value;
     }
 
@@ -46,4 +46,3 @@ public class RadarData implements Serializable {
         return Objects.hash(name);
     }
 }
-
