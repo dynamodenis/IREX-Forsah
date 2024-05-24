@@ -1,6 +1,5 @@
 /* FilterComponent.css */
 
-
 .filter-container {
   display: flex;
   justify-content: flex-start;
@@ -20,7 +19,7 @@
 
 .filter-select {
 	margin-right: 20px;
-  width: 40%;
+  width: 30%;
 }
 
 .filter-select-small {
