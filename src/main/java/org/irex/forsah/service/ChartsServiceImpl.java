@@ -12,8 +12,6 @@ import org.irex.forsah.service.dto.charts.ChartLegend;
 import org.irex.forsah.service.dto.charts.RadarSeries;
 import org.irex.forsah.service.interfaces.ChartsService;
 import org.springframework.stereotype.Service;
-
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -45,8 +43,9 @@ public class ChartsServiceImpl implements ChartsService {
             int secondSlash = str.indexOf("/", firstSlash + 1);
             String rootPath = str.substring(0, secondSlash);
             Optional<Question> matchingQuestion = questions.stream()
-                .filter(question -> question.getKoboXPath().equals(rootPath))
-                .max(Comparator.comparingInt(question -> question.getKoboXPath().length()));
+                .filter(question -> question.getQuestion().length() > 4)
+                .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath))
+                .findFirst();
 
                 if (matchingQuestion.isPresent()) {
                 section = matchingQuestion.orElseThrow().getQuestion();
