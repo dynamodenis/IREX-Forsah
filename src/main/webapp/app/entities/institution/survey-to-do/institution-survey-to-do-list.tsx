@@ -8,17 +8,13 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntity as getInstitutionEntity } from '../institution.reducer';
 import { setInstitutionId, getEntitiesByInstitution } from './surveyToDo.reducer';
+import { SURVEY_STATUS_COLORS } from 'app/config/constants';
 
 export const InstitutionSurveyToDoList = () => {
   const dispatch = useAppDispatch();
   const { id } = useParams<'id'>();
 
-  const statusColors = {
-    pending: "warning",
-    answered: "primary",
-    reAnswered: "primary",
-    approved: "success"
-  };
+  
 
   useEffect(() => {
     dispatch(setInstitutionId(id));
@@ -32,6 +28,7 @@ export const InstitutionSurveyToDoList = () => {
 
   const handleSyncList = () => {
     dispatch(getEntitiesByInstitution({ sort: "", institutionId: id }));
+    // sort=id,asc
   };
 
   return (
@@ -75,10 +72,10 @@ export const InstitutionSurveyToDoList = () => {
                 <Row>
                   <Col md="9">
                     <div>
-                      <Badge color={statusColors[surveyToDo.status] || "default"}>
+                      <Badge color={SURVEY_STATUS_COLORS[surveyToDo.status] || "default"}>
                         {surveyToDo.status}
                       </Badge> &nbsp;
-                        <strong>{surveyToDo.survey.name + " " + surveyToDo.year}</strong>
+                        <strong><em>{surveyToDo.year}</em>{' | ' + surveyToDo.survey.name}</strong>
                       </div>
                       <br />
 

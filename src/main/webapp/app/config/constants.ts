@@ -26,6 +26,14 @@ export const SURVEYTODO_STATUS = {
   APPROVED: 'approved'
 };
 
+export const SURVEY_STATUS_COLORS = {
+  pending: "warning",
+  answered: "primary",
+  reAnswered: "primary",
+  approved: "success",
+  rejected: "danger"
+};
+
 export const SURVEYTODO_STATUS_DISPLAY_VALIDATION: { [key: string]: string } = {
   'answered': 'Pending',
   'reAnswered': 'Re-Opened'

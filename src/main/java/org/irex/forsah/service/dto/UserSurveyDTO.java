@@ -117,13 +117,13 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
     }
 
     @Override
-    public Integer getYear() {
+    public Integer getTodoYear() {
         return todoYear;
     }
 
     @Override
-    public void setYear(Integer year) {
-        this.todoYear = year;
+    public void setTodoYear(Integer todoYear) {
+        this.todoYear = todoYear;
     }
 
     @Override

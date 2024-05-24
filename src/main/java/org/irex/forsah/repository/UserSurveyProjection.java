@@ -37,9 +37,9 @@ public interface UserSurveyProjection {
 
     void setReplyKoboId(Long replyKoboId);
 
-    Integer getYear();
+    Integer getTodoYear();
 
-    void setYear(Integer year);
+    void setTodoYear(Integer todoYear);
 
     Long getTodoId();
 
