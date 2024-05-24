@@ -33,15 +33,15 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             ORDER BY i.name, rp.question_x_path;""", nativeQuery = true)
     List<Object[]> findAllScores(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
 
-    @Query(value = """
-    SELECT i.name, rp.question_x_path, SUM(cast(rp.reply_txt as integer)) AS total_score
-    FROM reply_details AS rp
-    INNER JOIN replies AS r ON rp.reply_id = r.id
-    INNER JOIN institutions AS i ON r.institution_id = i.id
-    INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
-    WHERE rp.question_x_path ~ '.*\\/total_score'
-    GROUP BY i.name, rp.question_x_path
-    ORDER BY i.name, rp.question_x_path;
-    """, nativeQuery = true)
+    @Query (value = """
+        SELECT i.name, rp.question_x_path, SUM(rp.reply_txt::integer) AS total_score
+        FROM reply_details AS rp
+        INNER JOIN replies AS r ON rp.reply_id = r.id
+        INNER JOIN institutions AS i ON r.institution_id = i.id
+        INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
+        WHERE rp.question_x_path ~ '.*\\/total_score'
+        GROUP BY i.name, rp.question_x_path
+        ORDER BY i.name, rp.question_x_path;
+        """, nativeQuery = true)
     List<Object[]> findBarChartScores();
 }
