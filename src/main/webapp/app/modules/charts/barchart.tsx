@@ -1,132 +1,51 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 
-
 const BarChart = () => {
-  const options = {
-    tooltip: {
-      trigger: 'axis',
-      axisPointer: {
-        type: 'shadow'
-      }
+  const [option, setOption] = useState({
+    xAxis: {
+      type: 'category',
+      data: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
     },
-    legend: {
-      data: ['Forest', 'Steppe', 'Desert', 'Wetland']
+    yAxis: {
+      type: 'value'
     },
-    toolbox: {
-      show: true,
-      orient: 'vertical',
-      left: 'right',
-      top: 'center',
-      feature: {
-        mark: {show: true},
-        dataView: {show: true, readOnly: false},
-        magicType: {show: true, type: ['line', 'bar', 'stack']},
-        restore: {show: true},
-        saveAsImage: {show: true}
-      }
-    },
-    xAxis: [
-      {
-        type: 'category',
-        axisTick: {show: false},
-        data: ['2012', '2013', '2014', '2015', '2017']
-      }
-    ],
-    yAxis: [
-      {
-        type: 'value'
-      }
-    ],
-    series: [
-      {
-        name: 'Forest',
-        type: 'bar',
-        barGap: 0,
-        label: {
-          show: true,
-          position: 'insideBottom',
-          distance: 15,
-          align: 'left',
-          verticalAlign: 'middle',
-          rotate: 90,
-          formatter: '{c}  {name|{a}}',
-          fontSize: 16,
-          rich: {
-            name: {}
-          }
-        },
-        emphasis: {
-          focus: 'series'
-        },
-        data: [320, 332, 301, 334, 390]
-      },
-      {
-        name: 'Steppe',
-        type: 'bar',
-        label: {
-          show: true,
-          position: 'insideBottom',
-          distance: 15,
-          align: 'left',
-          verticalAlign: 'middle',
-          rotate: 90,
-          formatter: '{c}  {name|{a}}',
-          fontSize: 16,
-          rich: {
-            name: {}
-          }
-        },
-        emphasis: {
-          focus: 'series'
-        },
-        data: [220, 182, 191, 234, 290]
-      },
-      {
-        name: 'Desert',
-        type: 'bar',
-        label: {
-          show: true,
-          position: 'insideBottom',
-          distance: 15,
-          align: 'left',
-          verticalAlign: 'middle',
-          rotate: 90,
-          formatter: '{c}  {name|{a}}',
-          fontSize: 16,
-          rich: {
-            name: {}
-          }
-        },
-        emphasis: {
-          focus: 'series'
-        },
-        data: [150, 232, 201, 154, 190]
-      },
-      {
-        name: 'Wetland',
-        type: 'bar',
-        label: {
-          show: true,
-          position: 'insideBottom',
-          distance: 15,
-          align: 'left',
-          verticalAlign: 'middle',
-          rotate: 90,
-          formatter: '{c}  {name|{a}}',
-          fontSize: 16,
-          rich: {
-            name: {}
-          }
-        },
-        emphasis: {
-          focus: 'series'
-        },
-        data: [98, 77, 101, 99, 40]
-      }
-    ]
+    series: [{
+      data: [120, 200, 150, 80, 70, 110, 130],
+      type: 'bar',
+      name: 'Sales'
+    }]
+  });
+
+  const detailedData = {
+    'Mon': [10, 20, 30, 40, 50, 60, 70],
+    'Tue': [20, 30, 40, 50, 60, 70, 80],
+    'Wed': [30, 40, 50, 60, 70, 80, 90],
+    // Add more data as needed
   };
 
-  return <ReactECharts option={options} style={{ height: '500px', width: '800px' }} />
+  const onEvents = {
+    'click': (params) => {
+      if (params.componentType === 'series') {
+        setOption({
+          xAxis: {
+            type: 'category',
+            data: ['1', '2', '3', '4', '5', '6', '7']
+          },
+          yAxis: {
+            type: 'value'
+          },
+          series: [{
+            data: detailedData[params.name],
+            type: 'bar',
+            name: 'Sales'
+          }]
+        });
+      }
+    }
+  };
+
+  return <ReactECharts option={option} onEvents={onEvents} style={{ height: '500px', width: '800px' }} />
 }
+
 export default BarChart;
