@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Select from 'react-select';
 import {getFilter} from './filter-component-reducer';
+import { Button, Col, Row } from 'reactstrap';
 import './filter.css';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 
@@ -39,7 +40,6 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => 
 
   return (
     <div>
-      <div className="filter-header">Filters</div>
       <div className="filter-container">
         <div className="filter-select">
           <div className="filter-header">Institutions</div>
@@ -60,6 +60,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => 
             })}
           />
         </div>
+
         <div className="filter-select filter-select-small">
           <div className="filter-header">Years</div>
           <Select
