@@ -41,15 +41,21 @@ export const PasswordPage = () => {
 
   return (
     <div>
-      <Row className="justify-content-center">
-        <Col md="8">
+      <Row className="justify-content-center admin-wrapper">
+        <Col md="10">
           <h1 className="bordered" id="password-title">
             <Translate contentKey="password.title" interpolate={{ username: account.login }}>
               Password for {account.login}
             </Translate>
           </h1>
           <div className="spacer20"/>
+          <h4><Translate contentKey="password.changeTitle">Change your password</Translate></h4>
+          <p><Translate contentKey="password.changeDescription">Enter a new password to change your current password</Translate></p>
+
+
           <ValidatedForm id="password-form" onSubmit={handleValidSubmit}>
+          <Row>
+          <Col md="3">
             <ValidatedField
               name="currentPassword"
               label={translate('global.form.currentpassword.label')}
@@ -60,6 +66,8 @@ export const PasswordPage = () => {
               }}
               data-cy="currentPassword"
             />
+            </Col>
+            <Col md="3">
             <ValidatedField
               name="newPassword"
               label={translate('global.form.newpassword.label')}
@@ -73,7 +81,10 @@ export const PasswordPage = () => {
               onChange={updatePassword}
               data-cy="newPassword"
             />
-            <PasswordStrengthBar password={password} />
+            </Col>
+
+            <Row>
+            <Col md="3">
             <ValidatedField
               name="confirmPassword"
               label={translate('global.form.confirmpassword.label')}
@@ -87,10 +98,22 @@ export const PasswordPage = () => {
               }}
               data-cy="confirmPassword"
             />
-            <Button color="success" type="submit" data-cy="submit">
-              <Translate contentKey="password.form.button">Save</Translate>
-            </Button>
+            </Col>
+
+            <Col md="3">
+              <PasswordStrengthBar password={password} />
+            </Col>
+            </Row>
+
+            <Col md="3">
+              <Button color="success" type="submit" data-cy="submit">
+                <Translate contentKey="password.form.button">Save</Translate>
+              </Button>
+            </Col>
+            </Row>
+            
           </ValidatedForm>
+
         </Col>
       </Row>
     </div>

@@ -1,41 +1,24 @@
 import axios from 'axios';
-import {createAsyncThunk, createSlice, isFulfilled, isPending, isRejected} from '@reduxjs/toolkit';
-import {IChartsModel} from "app/shared/model/charts.model";
+import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
+import {IRadarChartsModel} from "app/shared/model/charts.model";
+import {IFilter} from 'app/shared/model/forsah-filter.model';
 
 
-
-const initialState: IChartsModel = {
+const initialState: IRadarChartsModel = {
   loading: false,
   errorMessage: null,
   radarData: [],
-  barChartData: [],
 }
-
 const radarUrl = 'api/charts/radar';
 
 export const getRadarData = createAsyncThunk(
   'charts/fetch_radar_data',
-  async () => {
-    const requestUrl = radarUrl;
-    const data = {
-      "test": "test"
-    };
-    return axios.post<IChartsModel>(requestUrl, data);
+  async (filter: IFilter) => {
+    return axios.post<IRadarChartsModel>(radarUrl, filter);
   }
 );
 
-export const getBarChartData = createAsyncThunk(
-  'charts/fetch_barchart_data',
-  async () => {
-    const requestUrl = '/api/charts/barchart';
-    const data = {
-      "test": "test"
-    };
-    return axios.post(requestUrl, data);
-  }
-);
-
-export const chartsSlice = createSlice({
+export const radarSlice = createSlice({
   extraReducers(builder) {
     builder
       .addCase(getRadarData.fulfilled, (state, action) => {
@@ -52,7 +35,7 @@ export const chartsSlice = createSlice({
       });
   },
   initialState,
-  name: 'visualization',
+  name: 'radarChart',
   reducers: {
     reset() {
       return initialState;
@@ -60,4 +43,4 @@ export const chartsSlice = createSlice({
   },
 });
 
-export default chartsSlice.reducer;
+export default radarSlice.reducer;

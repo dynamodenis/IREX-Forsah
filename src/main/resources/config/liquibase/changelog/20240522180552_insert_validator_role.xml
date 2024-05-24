@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20240522180552" author="drossi">
+        <!-- onFail="HALT": If any of the conditions are not met, the execution will be stopped. -->
+        <preConditions onFail="CONTINUE">
+            <tableExists tableName="jhi_authority"/>
+            <sqlCheck expectedResult="0">
+                SELECT COUNT(*) FROM jhi_authority WHERE name = 'ROLE_VALIDATOR';
+            </sqlCheck>
+        </preConditions>
+
+        <sql>INSERT INTO jhi_authority (name) values ('ROLE_VALIDATOR')</sql>
+    </changeSet>
+
+</databaseChangeLog>
