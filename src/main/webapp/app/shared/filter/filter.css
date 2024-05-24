@@ -1,19 +1,46 @@
 /* FilterComponent.css */
 
+
 .filter-container {
   display: flex;
-  justify-content: flex-start; /* Adjust this property */
-  align-items: center;
+  justify-content: flex-start;
+  align-items: flex-end;
 }
 
 .filter-header {
-  font-size: 1.2em;
-  font-weight: bold;
+  font-size: 0.9em;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.filter-container .select__control{
+	border-color: #e1e1e1;
+	border-width: 2px;
 }
 
 .filter-select {
-  width: 45%;
+	margin-right: 20px;
+  width: 40%;
 }
+
 .filter-select-small {
   width: 20%;
+}
+
+/* Apply button */
+.filter-button{
+	margin-top: 5px;
+}
+
+.filter-button button{
+	color: #ffffff;
+	height: 38px;
+	line-height: 38px;
+	padding-bottom: 0;
+	padding-top: 0;
+}
+
+.filter-button button:hover{
+	background-color: #0a2c2d !important;
+	border: 1px solid #0a2c2d !important;
 }

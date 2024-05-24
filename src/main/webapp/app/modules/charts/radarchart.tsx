@@ -66,7 +66,7 @@ return (
     <div style={{ marginBottom: '20px' }}>
       <Filter onFilterChange={handleFilterChange}/>
     </div>
-    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+    <div style={{ display: 'flex', justifyContent: 'center', height: '100%', border: '1px solid #eeeeee' }}>
       {loading ? (
         <Spinner style={{ width: '3rem', height: '3rem' }} />
       ) : (
