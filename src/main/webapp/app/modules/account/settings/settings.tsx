@@ -12,11 +12,26 @@ import PasswordStrengthBar from 'app/shared/layout/password/password-strength-ba
 import { savePassword, reset as passwordReset } from '../password/password.reducer';
 
 export const SettingsPage = () => {
-  const [password, setPassword] = useState('');
+  
   const dispatch = useAppDispatch();
   const account = useAppSelector(state => state.authentication.account);
   const successMessage = useAppSelector(state => state.settings.successMessage);
-  const errorMessage = useAppSelector(state => state.password.errorMessage);
+  const errorMessage = useAppSelector(state => state.settings.errorMessage);  
+
+  const [langKey, setLangKey] = useState(account.langKey);
+  const [firstName, setFirstName] = useState(account.firstName);
+  const [lastName, setLastName] = useState(account.lastName);
+  const [email, setEmail] = useState(account.email);
+
+  const passErrorMessage = useAppSelector(state => state.password.errorMessage);
+  const passSuccessMessage = useAppSelector(state => state.password.successMessage);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  
+
 
   useEffect(() => {
     dispatch(settingsReset());
@@ -39,16 +54,38 @@ export const SettingsPage = () => {
     dispatch(
       saveAccountSettings({
         ...account,
-        ...values,
+        langKey,
+        firstName,
+        lastName,
+        email
       }),
     );
   };
 
-  const handleValidPasswordSubmit = ({ currentPassword, newPassword }) => {
+  const handleValidPasswordSubmit = () => {
+    if (currentPassword == '' || newPassword == '') {
+      toast.error(translate('global.messages.error.empty'));
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast.error(translate('global.messages.error.dontmatch'));
+      return;
+    }
     dispatch(savePassword({ currentPassword, newPassword }));
   };
 
-  const updatePassword = event => setPassword(event.target.value);
+  useEffect(() => {
+    if (passSuccessMessage) {
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      toast.success(translate(passSuccessMessage));
+    } else if (passErrorMessage) {
+      toast.error(translate(passErrorMessage));
+    }
+    dispatch(passwordReset());
+  }, [passSuccessMessage, passErrorMessage]);
 
   return (
     <div>
@@ -67,66 +104,73 @@ export const SettingsPage = () => {
             </h3>
             <div className="spacer10"/>
             <Row>
-            <Col md="3">
-            <ValidatedField type="select" id="langKey" className="lang-select" name="langKey" label={translate('settings.form.language')} data-cy="langKey">
-              {locales.map(locale => (
-                <option value={locale} key={locale}>
-                  {languages[locale].name}
-                </option>
-              ))}
-            </ValidatedField>
-            </Col>
+              <Col md="3">
+                <ValidatedField type="select" id="langKey" className="lang-select" name="langKey" label={translate('settings.form.language')} data-cy="langKey"
+                value={langKey} onChange={(event) => setLangKey(event.target.value)}>
+                  {locales.map(locale => (
+                    <option value={locale} key={locale}>
+                      {languages[locale].name}
+                    </option>
+                  ))}
+                </ValidatedField>
+              </Col>
             </Row>
 
             <div className="divider with-space"/>
 
             <h3 className="arrow">User Details</h3>
             <Row>
-            <Col md="3">
-            <ValidatedField
-              name="firstName"
-              label={translate('settings.form.firstname')}
-              id="firstName"
-              placeholder={translate('settings.form.firstname.placeholder')}
-              validate={{
-                required: { value: true, message: translate('settings.messages.validate.firstname.required') },
-                minLength: { value: 1, message: translate('settings.messages.validate.firstname.minlength') },
-                maxLength: { value: 50, message: translate('settings.messages.validate.firstname.maxlength') },
-              }}
-              data-cy="firstname"
-            />
-            </Col>
+              <Col md="3">
+                <ValidatedField
+                  name="firstName"
+                  label={translate('settings.form.firstname')}
+                  id="firstName"
+                  placeholder={translate('settings.form.firstname.placeholder')}
+                  validate={{
+                    required: { value: true, message: translate('settings.messages.validate.firstname.required') },
+                    minLength: { value: 1, message: translate('settings.messages.validate.firstname.minlength') },
+                    maxLength: { value: 50, message: translate('settings.messages.validate.firstname.maxlength') },
+                  }}
+                  data-cy="firstname"
+                  value={firstName}
+                  onChange={(event) => setFirstName(event.target.value)}
+                />
+              </Col>
 
-            <Col md="3">
-            <ValidatedField
-              name="lastName"
-              label={translate('settings.form.lastname')}
-              id="lastName"
-              placeholder={translate('settings.form.lastname.placeholder')}
-              validate={{
-                required: { value: true, message: translate('settings.messages.validate.lastname.required') },
-                minLength: { value: 1, message: translate('settings.messages.validate.lastname.minlength') },
-                maxLength: { value: 50, message: translate('settings.messages.validate.lastname.maxlength') },
-              }}
-              data-cy="lastname"
-            />
-            </Col>
+              <Col md="3">
+                <ValidatedField
+                  name="lastName"
+                  label={translate('settings.form.lastname')}
+                  id="lastName"
+                  placeholder={translate('settings.form.lastname.placeholder')}
+                  validate={{
+                    required: { value: true, message: translate('settings.messages.validate.lastname.required') },
+                    minLength: { value: 1, message: translate('settings.messages.validate.lastname.minlength') },
+                    maxLength: { value: 50, message: translate('settings.messages.validate.lastname.maxlength') },
+                  }}
+                  data-cy="lastname"
+                  value={lastName}
+                  onChange={(event) => setLastName(event.target.value)}
+                />
+              </Col>
 
-            <Col md="3">
-            <ValidatedField
-              name="email"
-              label={translate('global.form.email.label')}
-              placeholder={translate('global.form.email.placeholder')}
-              type="email"
-              validate={{
-                required: { value: true, message: translate('global.messages.validate.email.required') },
-                minLength: { value: 5, message: translate('global.messages.validate.email.minlength') },
-                maxLength: { value: 254, message: translate('global.messages.validate.email.maxlength') },
-                validate: v => isEmail(v) || translate('global.messages.validate.email.invalid'),
-              }}
-              data-cy="email"
-            />
-            </Col>
+              <Col md="3">
+                <ValidatedField
+                  name="email"
+                  label={translate('global.form.email.label')}
+                  placeholder={translate('global.form.email.placeholder')}
+                  type="email"
+                  validate={{
+                    required: { value: true, message: translate('global.messages.validate.email.required') },
+                    minLength: { value: 5, message: translate('global.messages.validate.email.minlength') },
+                    maxLength: { value: 254, message: translate('global.messages.validate.email.maxlength') },
+                    validate: v => isEmail(v) || translate('global.messages.validate.email.invalid'),
+                  }}
+                  data-cy="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </Col>
 
             </Row>
 
@@ -137,64 +181,72 @@ export const SettingsPage = () => {
         </Col>
       </Row>
 
+      <div className="divider with-space"/>
+
       {/* Password reset section */}
       <Row className="justify-content-center admin-wrapper">
         <Col md="10">
           <div className="spacer30"/>
-          <h4><Translate contentKey="password.changeTitle">Change your password</Translate></h4>
+          <h3 className="arrow">
+            <Translate contentKey="password.changeTitle">Change your password</Translate>
+          </h3>
           <p><Translate contentKey="password.changeDescription">Enter a new password to change your current password</Translate></p>
-
 
           <ValidatedForm id="password-form" onSubmit={handleValidPasswordSubmit}>
           <Row>
-          <Col md="3">
-            <ValidatedField
-              name="currentPassword"
-              label={translate('global.form.currentpassword.label')}
-              placeholder={translate('global.form.currentpassword.placeholder')}
-              type="password"
-              validate={{
-                required: { value: true, message: translate('global.messages.validate.newpassword.required') },
-              }}
-              data-cy="currentPassword"
-            />
+            <Col md="3">
+              <ValidatedField
+                name="currentPassword"
+                label={translate('global.form.currentpassword.label')}
+                placeholder={translate('global.form.currentpassword.placeholder')}
+                type="password"
+                validate={{
+                  required: { value: true, message: translate('global.messages.validate.newpassword.required') },
+                }}
+                data-cy="currentPassword"
+                value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+              />
             </Col>
             <Col md="3">
-            <ValidatedField
-              name="newPassword"
-              label={translate('global.form.newpassword.label')}
-              placeholder={translate('global.form.newpassword.placeholder')}
-              type="password"
-              validate={{
-                required: { value: true, message: translate('global.messages.validate.newpassword.required') },
-                minLength: { value: 4, message: translate('global.messages.validate.newpassword.minlength') },
-                maxLength: { value: 50, message: translate('global.messages.validate.newpassword.maxlength') },
-              }}
-              onChange={updatePassword}
-              data-cy="newPassword"
-            />
-            </Col>
-
-            <Row>
-            <Col md="3">
-            <ValidatedField
-              name="confirmPassword"
-              label={translate('global.form.confirmpassword.label')}
-              placeholder={translate('global.form.confirmpassword.placeholder')}
-              type="password"
-              validate={{
-                required: { value: true, message: translate('global.messages.validate.confirmpassword.required') },
-                minLength: { value: 4, message: translate('global.messages.validate.confirmpassword.minlength') },
-                maxLength: { value: 50, message: translate('global.messages.validate.confirmpassword.maxlength') },
-                validate: v => v === password || translate('global.messages.error.dontmatch'),
-              }}
-              data-cy="confirmPassword"
-            />
+              <ValidatedField
+                name="newPassword"
+                label={translate('global.form.newpassword.label')}
+                placeholder={translate('global.form.newpassword.placeholder')}
+                type="password"
+                validate={{
+                  required: { value: true, message: translate('global.messages.validate.newpassword.required') },
+                  minLength: { value: 4, message: translate('global.messages.validate.newpassword.minlength') },
+                  maxLength: { value: 50, message: translate('global.messages.validate.newpassword.maxlength') },
+                }}
+                data-cy="newPassword"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+              />
             </Col>
 
             <Col md="3">
-              <PasswordStrengthBar password={password} />
-            </Col>
+                <ValidatedField
+                  name="confirmPassword"
+                  label={translate('global.form.confirmpassword.label')}
+                  placeholder={translate('global.form.confirmpassword.placeholder')}
+                  type="password"
+                  validate={{
+                    required: { value: true, message: translate('global.messages.validate.confirmpassword.required') },
+                    minLength: { value: 4, message: translate('global.messages.validate.confirmpassword.minlength') },
+                    maxLength: { value: 50, message: translate('global.messages.validate.confirmpassword.maxlength') },
+                    validate: v => v === newPassword || translate('global.messages.error.dontmatch'),
+                  }}
+                  data-cy="confirmPassword"
+                  value={confirmPassword}
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                />
+              </Col>
+
+            <Row>             
+              <Col md={{ offset: 3, size: 3 }}>
+                <PasswordStrengthBar password={newPassword} />
+              </Col>
             </Row>
 
             <Col md="3">

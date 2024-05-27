@@ -80,7 +80,8 @@
         }
       },
       "error": {
-        "dontmatch": "The password and its confirmation do not match!"
+        "dontmatch": "The password and its confirmation do not match!",
+        "empty": "The password cannot be empty to perform the change!"
       },
       "validate": {
         "newpassword": {
