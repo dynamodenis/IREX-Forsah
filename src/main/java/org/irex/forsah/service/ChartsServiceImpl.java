@@ -1,15 +1,16 @@
 package org.irex.forsah.service;
 
+import org.aspectj.lang.annotation.Before;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.service.dto.ForsahFilter;
 import org.irex.forsah.service.dto.charts.BarChartDTO;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
-import org.irex.forsah.service.dto.charts.RadarData;
+import org.irex.forsah.service.dto.charts.SeriesData;
 import org.irex.forsah.service.dto.charts.RadarIndicator;
 import org.irex.forsah.service.dto.charts.ChartLegend;
-import org.irex.forsah.service.dto.charts.RadarSeries;
+import org.irex.forsah.service.dto.charts.Series;
 import org.irex.forsah.service.interfaces.ChartsService;
 import org.springframework.stereotype.Service;
 import java.util.LinkedHashMap;
@@ -18,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class ChartsServiceImpl implements ChartsService {
@@ -30,6 +32,7 @@ public class ChartsServiceImpl implements ChartsService {
     }
 
     @Override
+    @Before(value = "execution(* org.irex.forsah.service.ChartsServiceImpl.getRadarChart(..))", argNames = "filter")
     public RadarChartDTO getRadarChart(ForsahFilter filter) {
         RadarChartDTO radar = new RadarChartDTO();
         List<Question> questions = questionsRepository.findAll();
@@ -61,10 +64,10 @@ public class ChartsServiceImpl implements ChartsService {
             queryResults.add(queryResult);
         }
 
-        Map<String, Set<RadarData>> institutionDataMap = new LinkedHashMap<>();
+        Map<String, Set<SeriesData>> institutionDataMap = new LinkedHashMap<>();
         Set<RadarIndicator> indicators = new LinkedHashSet<>();
         ChartLegend legend = new ChartLegend();
-        Set<RadarSeries> seriesList = new LinkedHashSet<>();
+        Set<Series> seriesList = new LinkedHashSet<>();
 
         for (QueryResult entry : queryResults) {
             String matchingQuestion = entry.getMatchingQuestion();
@@ -82,12 +85,12 @@ public class ChartsServiceImpl implements ChartsService {
                     }
                 });
             } else {
-                RadarData rData = new RadarData();
+                SeriesData rData = new SeriesData();
                 rData.getValue().add(value);
                 rData.setName(institution);
-                Set<RadarData> newRadarDataSet = new LinkedHashSet<>();
-                newRadarDataSet.add(rData);
-                institutionDataMap.put(institution, newRadarDataSet);
+                Set<SeriesData> newSeriesDataSet = new LinkedHashSet<>();
+                newSeriesDataSet.add(rData);
+                institutionDataMap.put(institution, newSeriesDataSet);
             }
 
             /* Add the institution name to chart the legend*/
@@ -95,10 +98,10 @@ public class ChartsServiceImpl implements ChartsService {
         }
 
         /* Create a RadarSeries for each institution and add it to the seriesList */
-        for (Map.Entry<String, Set<RadarData>> entry : institutionDataMap.entrySet()) {
+        for (Map.Entry<String, Set<SeriesData>> entry : institutionDataMap.entrySet()) {
             String institution = entry.getKey();
-            Set<RadarData> rData = entry.getValue();
-            RadarSeries rSeries = new RadarSeries();
+            Set<SeriesData> rData = entry.getValue();
+            Series rSeries = new Series();
             rSeries.setName(institution);
             rSeries.setType("radar");
             rSeries.setData(rData);
@@ -114,6 +117,14 @@ public class ChartsServiceImpl implements ChartsService {
 
     @Override
     public BarChartDTO getBarChart(ForsahFilter filter) {
+        List<Object[]> result = replyDetailsRepository.findBarChartScores();
+
+        List<QueryResult> queryOutputs = result.stream()
+            .map(row -> new QueryResult(row[2].toString(), row[1].toString(), row[0].toString(), null))
+            .toList();
+        Map<String, List<QueryResult>> groupedByQuestionXPath = queryOutputs.stream()
+            .collect(Collectors.groupingBy(QueryResult::getPath));
+
         return null;
     }
 

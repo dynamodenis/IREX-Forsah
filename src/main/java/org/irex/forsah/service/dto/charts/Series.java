@@ -1,14 +1,13 @@
 package org.irex.forsah.service.dto.charts;
 
 import java.io.Serializable;
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
-public class RadarSeries implements Serializable {
+public class Series implements Serializable {
     private String name;
     private String type;
-    private Set<RadarData> data;
+    private Set<SeriesData> data;
 
     public String getName() {
         return name;
@@ -26,11 +25,11 @@ public class RadarSeries implements Serializable {
         this.type = type;
     }
 
-    public Set<RadarData> getData() {
+    public Set<SeriesData> getData() {
         return data;
     }
 
-    public void setData(Set<RadarData> data) {
+    public void setData(Set<SeriesData> data) {
         this.data = data;
     }
 
@@ -38,7 +37,7 @@ public class RadarSeries implements Serializable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        RadarSeries that = (RadarSeries) o;
+        Series that = (Series) o;
         return Objects.equals(name, that.name) &&
             Objects.equals(type, that.type) &&
             Objects.equals(data, that.data);
