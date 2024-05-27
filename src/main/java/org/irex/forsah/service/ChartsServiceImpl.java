@@ -119,6 +119,8 @@ public class ChartsServiceImpl implements ChartsService {
     public BarChartDTO getBarChart(ForsahFilter filter) {
         List<Object[]> result = replyDetailsRepository.findBarChartScores();
 
+
+
         List<QueryResult> queryOutputs = result.stream()
             .map(row -> new QueryResult(row[2].toString(), row[1].toString(), row[0].toString(), null))
             .toList();
