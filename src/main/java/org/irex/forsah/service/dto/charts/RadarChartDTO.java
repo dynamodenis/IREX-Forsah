@@ -5,7 +5,7 @@ import java.util.Set;
 
 public class RadarChartDTO implements Serializable {
     private String title;
-    private Set<RadarSeries> series = new HashSet<>();
+    private Set<Series> series = new HashSet<>();
     private Set<RadarIndicator> indicators;
     private ChartLegend legend;
 
@@ -18,11 +18,11 @@ public class RadarChartDTO implements Serializable {
         this.title = title;
     }
 
-    public Set<RadarSeries> getSeries() {
+    public Set<Series> getSeries() {
         return series;
     }
 
-    public void setSeries(Set<RadarSeries> series) {
+    public void setSeries(Set<Series> series) {
         this.series = series;
     }
 
