@@ -25,8 +25,10 @@
       "link": "Link",
       "locatorId": "Locator Id",
       "comment": "Comment",
+      "comments": "Comments",
       "year": "Year",
-      "yearError": "Year must be a number of 4 digits"
+      "yearError": "Year must be a number of 4 digits",
+      "forInstitution": "For Institution: "
     }
   }
 }
