@@ -748,7 +748,7 @@ public class SurveyService {
                 dto.setComment(projection.getComment());
                 dto.setSurveyKoboIdStr(projection.getSurveyKoboIdStr());
                 dto.setReplyKoboId(projection.getReplyKoboId());
-                dto.setYear(projection.getYear());
+                dto.setTodoYear(projection.getTodoYear());
                 dto.setTodoId(projection.getTodoId());
                 result.add(dto);
             }

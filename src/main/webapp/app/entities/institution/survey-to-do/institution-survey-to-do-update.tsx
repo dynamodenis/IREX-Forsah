@@ -10,6 +10,9 @@ import { getEntity as getInstitutionEntity } from '../institution.reducer';
 import { updateEntity, createEntity, getEntity, reset, getAllStates, getNewLocatorId, setInstitutionId, getEntitiesByInstitution } from './surveyToDo.reducer';
 
 import { getEntitiesByInstitution as getSurveys } from 'app/entities/survey/survey.reducer';
+import { set } from 'lodash';
+import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidation';
+import { SURVEYTODO_STATUS } from 'app/config/constants';
 
 
 export const InstitutionSurveyToDoEdit = () => {
@@ -20,27 +23,31 @@ export const InstitutionSurveyToDoEdit = () => {
   const [institutionWithoutSurvey, setInstitutionWithoutSurvey] = useState(false);
   const [locatorId, setLocatorId] = useState(null);
   const [surveySelected, setSurveySelected] = useState(null);
+  const [comment, setComment] = useState('');
+  const [status, setStatus] = useState('');
   const [showGetLocatorIdFromPrevious, setShowGetLocatorIdFromPrevious] = useState(false);
   const [previousLocatorIdSelected, setPreviousLocatorIdSelected] = useState(-1);
   const [othersToDosFiltered, setOthersToDosFiltered] = useState([]);
+  const [year, setYear] = useState('' + new Date().getFullYear());
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: boolean }>({});
 
   const { id, surveyToDoId } = useParams();
   const isNew = surveyToDoId === undefined;
   const surveyToDoEntity = useAppSelector(state => state.surveyToDo.entity);
 
   useEffect(() => {
-        if (!isNew) {
-          dispatch(getEntity(surveyToDoId));
-        } else {
-          dispatch(reset());
-        }
-        if (surveyToDoEntity?.locatorId || isNew) {
-          setLocatorIdGenerated(true);
-        }
-         dispatch(getInstitutionEntity(id));
-         dispatch(getSurveys(id));
-         dispatch(getAllStates());
-         dispatch(setInstitutionId(id));
+    
+    if (isNew) {
+      dispatch(reset());
+      setLocatorIdGenerated(false);
+    } else {
+      dispatch(getEntity(surveyToDoId));
+      setLocatorIdGenerated(true);
+    }
+    dispatch(getInstitutionEntity(id));
+    dispatch(getSurveys(id));
+    dispatch(getAllStates());
+    dispatch(setInstitutionId(id));
   }, []);
 
   const institutionEntity = useAppSelector(state => state.institution.entity);
@@ -64,6 +71,8 @@ useEffect(() => {
         const survey = surveys.find(s => s.id == surveyId);
         if (survey) {
           setSurveySelected(survey);
+        } else {
+          setSurveySelected(surveys[0]);
         }
       }
     } else {
@@ -80,8 +89,14 @@ useEffect(() => {
 
 
   useEffect(() => {
-    if (!isNew) {
+    if (isNew) {
+      setLocatorIdGenerated(false);
+      (states && states.length > 0) ? setStatus(states[0]) : setStatus(SURVEYTODO_STATUS.PENDING);
+    } else {
       setLocatorId(surveyToDoEntity.locatorId);
+      setYear(surveyToDoEntity.year);
+      setComment(surveyToDoEntity.comment);
+      setStatus(surveyToDoEntity.status);
     }
   }, [surveyToDoEntity]);
 
@@ -93,8 +108,6 @@ useEffect(() => {
 
   useEffect(() => {
     let othersAux = othersToDos;
-    console.log('othersToDos:', othersToDos);
-    console.log('surveyToDoEntity:', surveyToDoEntity);
     if (othersToDos && othersToDos.length > 0) {
       if (!isNew && surveyToDoEntity?.id) {
         othersAux = othersToDos.filter(todo => todo.id !== surveyToDoEntity.id);
@@ -103,7 +116,6 @@ useEffect(() => {
         setPreviousLocatorIdSelected(othersAux[0].locatorId);
       }
     }
-    console.log('othersAux:', othersAux);
     setOthersToDosFiltered(othersAux);
   }, [othersToDos, surveyToDoEntity]);
 
@@ -118,7 +130,10 @@ useEffect(() => {
       institution: institutionEntity,
 
       locatorId,
-      survey: surveySelected
+      survey: surveySelected,
+      year,
+      comment,
+      status
     };
 
     if (isNew) {
@@ -135,6 +150,7 @@ useEffect(() => {
   const defaultValues = () => isNew ? { year: new Date().getFullYear() } : {
     ...surveyToDoEntity,
     survey: surveyToDoEntity?.survey?.id,
+    year: surveyToDoEntity?.year
   };
 
   const generateNewLocatorId = () => {
@@ -143,7 +159,7 @@ useEffect(() => {
 
   const getLocatorIdFromPrevious = () => {
     setShowGetLocatorIdFromPrevious(true);
-    dispatch(getEntitiesByInstitution({ sort: 'id,desc', institutionId: id }));
+    dispatch(getEntitiesByInstitution({ sort: '', institutionId: id }));
   };
 
   const handleLocatorIdEdition = () => {
@@ -155,6 +171,10 @@ useEffect(() => {
     const survey = surveys.find(s => s.id == surveyId);
     setSurveySelected(survey);
   };
+
+  const handleYearChange = event => {
+    setYear(event.target.value);
+  }
 
   const handelChangeOtherLocatorId = event => {
     setPreviousLocatorIdSelected(event.target.value);
@@ -173,6 +193,13 @@ useEffect(() => {
     }
   };
 
+  const handleFieldErrorChange = (fieldName: string, hasError: boolean) => {
+    setFieldErrors(prev => ({
+      ...prev,
+      [fieldName]: hasError
+    }));
+  };
+
   return (
     <div>
       <Row className="justify-content-center">
@@ -186,83 +213,105 @@ useEffect(() => {
             )}
 
           </h2>
+
+          {
+              institutionEntity && institutionEntity.name && (
+                <p>
+                  <h5>
+                    <Translate contentKey="irexForsahApp.surveyToDo.forInstitution">For Institution</Translate>
+                    <em>'{institutionEntity.name}'</em>
+                  </h5>
+                </p>              
+              )
+            }
         </Col>
       </Row>
 
-      <Row className="justify-content-center">
+      <Row className="justify-content-center" style={{marginTop: 10}}>
         <Col md="8">
         {(loading || institutionLoading || surveysLoading) ? (
             <p>Loading... <FontAwesomeIcon icon={faSpinner} spin={true}/></p>
           ) : (
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity}>
-
+              <Row>
               {!isNew ? (
-                <ValidatedField
-                  name="id"
-                  required
-                  readOnly
-                  id="survey-to-do-id"
-                  label={translate('global.field.id')}
-                  validate={{ required: true }}
-                />
+                <Col md="2">
+                  <ValidatedField
+                    name="id"
+                    required
+                    readOnly
+                    id="survey-to-do-id"
+                    label={translate('global.field.id')}
+                    validate={{ required: true }}
+                    value={surveyToDoEntity.id}
+                  />
+                </Col>
+                
               ) : null}
+                
 
-              <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.status')}
-                id="survey-to-do-status" name="status" data-cy="status" type="select">
-                  {states
-                  ? states.map(state => (
-                      <option value={state} key={state}>
-                        {state}
-                      </option>
-                    ))
-                  : null}
-              </ValidatedField>
-
-
-              {
-                institutionEntity && institutionEntity.name && (
-                <div className='mb-3'>
-                  <label className='form-label'>
-                    <Translate contentKey="irexForsahApp.surveyToDos.editView.institution">Institution</Translate>
-                  </label>
-                  <input type='text' name="institution" value={institutionEntity.name}
-                  readOnly id="survey-to-do-institution" className='form-control' />
-                  </div>
-                )
-              }
-
-
-              {
-                institutionWithoutSurvey ? (
-                  <Alert color="warning">
-                    <FontAwesomeIcon icon={faWarning} />{' '}
-                    <Translate contentKey="irexForsahApp.surveyToDos.editView.noSurveyFound">No survey available</Translate>
-                  </Alert>
-                ) : (
-                  <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.survey')}
-                    id="surveyToDo-survey" data-cy="survey" type="select" name="survey"
-                    onChange={handleSurveyChange}>
-                    {surveys
-                      ? surveys.map(otherEntity => (
-                          <option value={otherEntity.id} key={otherEntity.id}>
-                            {otherEntity.name}
+                <Col md={isNew ? "4" : "2"}>
+                  <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.status')}
+                    id="survey-to-do-status" name="status" data-cy="status" type="select"
+                    value={status} onChange={(event) => setStatus(event.target.value)}>
+                      {states
+                      ? states.map(state => (
+                          <option value={state} key={state}>
+                            {state}
                           </option>
                         ))
                       : null}
                   </ValidatedField>
-                )
-              }
+                </Col>
 
-              <ValidatedField
-                label={translate('irexForsahApp.surveyToDos.editView.year')}
-                id="surveyToDo-year"
-                name="year"
-                data-cy="year"
-                type="number"
-              />
+                <Col md="8">
+                    {
+                      institutionWithoutSurvey ? (
+                        <Alert color="warning" style={{marginBottom: 0, marginTop: 13}}>
+                          <FontAwesomeIcon icon={faWarning} />{' '}
+                          <Translate contentKey="irexForsahApp.surveyToDos.editView.noSurveyFound">No survey available</Translate>
+                        </Alert>
+                      ) : (
+                        surveySelected &&
+                        <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.survey')}
+                          id="surveyToDo-survey" data-cy="survey" type="select" name="survey"
+                          onChange={handleSurveyChange} value={surveySelected.id}>
+                          {surveys
+                            ? surveys.map(otherEntity => (
+                                <option value={otherEntity.id} key={otherEntity.id}>
+                                  {otherEntity.name}
+                                </option>
+                              ))
+                            : null}
+                        </ValidatedField>
+                      )
+                    }
+                </Col>
+              </Row>
 
-              <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.comment')}
-                id="surveyToDo-comment" name="comment" data-cy="comment" type="text" />
+              <Row>
+                <Col md="2">
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.surveyToDos.editView.year')}
+                    id="surveyToDo-year"
+                    name="year"
+                    data-cy="year"
+                    type="number"
+                    value={year}
+                    onChange={setYear}                
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      pattern: { value: new RegExp('^[0-9]{4}$'), message: translate('irexForsahApp.surveyToDo.yearError') }
+                    }}
+                  />
+                </Col>
+
+                <Col md="10">
+                  <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.comment')}
+                    id="surveyToDo-comment" name="comment" data-cy="comment" type="text"
+                    value={comment} onChange={(event) => setComment(event.target.value)} /> 
+                </Col>
+              </Row>
 
               <div className="mb-3">
                 <label htmlFor="surveyToDo-locatorId" id="locatorIdLabel" className="form-label">
@@ -309,7 +358,7 @@ useEffect(() => {
                                             {
                                               othersToDosFiltered.map(todo => (
                                                   <option key={todo.locatorId} value={todo.locatorId}>
-                                                    [{todo.status}] | Locator: {todo.locatorId} | Survey: {todo.survey.name}
+                                                    {`[${todo.status}] | Locator: ${todo.locatorId} | Survey: (${todo.year}) ${todo.survey.name}`}
                                                     {
                                                       todo.comment && (' | ' + todo.comment)
                                                     }

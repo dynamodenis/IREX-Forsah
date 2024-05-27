@@ -2,10 +2,10 @@ import React, {useState, useEffect} from 'react';
 import Survey from "./types"
 import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
-import { Row, Collapse, Button} from 'reactstrap';
+import { Row, Collapse, Button, Badge} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {getUserSurveys, userHomeSlice, getTempEditLink } from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
-import { SURVEYTODO_STATUS } from 'app/config/constants';
+import { SURVEYTODO_STATUS, SURVEY_STATUS_COLORS } from 'app/config/constants';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -179,28 +179,38 @@ export const DataCollection = () => {
                     <h5>
                       { surveyOpened.includes(survey.todoId) ? (
                         <>
-                          <span><FontAwesomeIcon icon="ban" className='orange-text'/> {' ' + survey.surveyName}</span>
+                          <span>
+                            <FontAwesomeIcon icon="ban" className='orange-text'/>
+                            {' '}
+                            <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
+                            {survey.surveyName}
+                          </span>
                         </>
                       ) : (
-                        survey.status === SURVEYTODO_STATUS.PENDING ? (
-                          <Button color="link" onClick={() => openSurvey(survey.todoId, survey.link)}>
-                            {survey.surveyName}
-                          </Button>
-                        ) : (
-                          survey.status === SURVEYTODO_STATUS.REJECTED ? (
-                            <Button color="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                        <>
+                          <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
+                          {survey.status === SURVEYTODO_STATUS.PENDING ? (
+                            <Button color="link" onClick={() => openSurvey(survey.todoId, survey.link)}>
                               {survey.surveyName}
                             </Button>
                           ) : (
-                            <span>{survey.surveyName}</span>
-                          )
-                        )
+                            survey.status === SURVEYTODO_STATUS.REJECTED ? (
+                              <Button color="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                                {survey.surveyName}
+                              </Button>
+                            ) : (
+                              <span>{survey.surveyName}</span>
+                            )
+                          )}
+                        </>
                       )}
 
                     </h5>
                   </div>
                   <div className="col">
-                    <p>{survey.status}</p>
+                    <Badge color={SURVEY_STATUS_COLORS[survey.status] || "default"}>
+                      {survey.status}
+                    </Badge>
                   </div>
                   <div className="col">
                     <p>{survey.comment}</p>

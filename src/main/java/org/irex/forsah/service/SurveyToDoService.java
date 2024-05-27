@@ -131,7 +131,7 @@ public class SurveyToDoService {
                 //#endregion
 
                 //#region Review Detail (Survey Information)
-                reviewDetailObjectDTO.setSurveyName(surveyToDo.getSurvey().getName());
+                reviewDetailObjectDTO.setSurveyName(surveyToDo.getYear() + " | " + surveyToDo.getSurvey().getName());
                 reviewDetailObjectDTO.setSurveyKoboId(surveyToDo.getSurvey().getIdCode());
                 //#endregion
 
