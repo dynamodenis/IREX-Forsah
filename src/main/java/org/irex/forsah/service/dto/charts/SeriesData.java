@@ -5,14 +5,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-public class RadarData implements Serializable {
+public class SeriesData implements Serializable {
     private List<Integer> value = new ArrayList<>();
     private String name;
 
-    public RadarData() {
+    public SeriesData() {
     }
 
-    public RadarData(List<Integer> values, String name) {
+    public SeriesData(List<Integer> values, String name) {
         this.value = values;
         this.name = name;
     }
@@ -37,7 +37,7 @@ public class RadarData implements Serializable {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        RadarData that = (RadarData) o;
+        SeriesData that = (SeriesData) o;
         return Objects.equals(name, that.name);
     }
 
