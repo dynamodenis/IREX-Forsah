@@ -28,7 +28,6 @@ export const InstitutionSurveyToDoList = () => {
 
   const handleSyncList = () => {
     dispatch(getEntitiesByInstitution({ sort: "", institutionId: id }));
-    // sort=id,asc
   };
 
   return (

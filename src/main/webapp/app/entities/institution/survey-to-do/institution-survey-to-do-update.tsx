@@ -10,6 +10,8 @@ import { getEntity as getInstitutionEntity } from '../institution.reducer';
 import { updateEntity, createEntity, getEntity, reset, getAllStates, getNewLocatorId, setInstitutionId, getEntitiesByInstitution } from './surveyToDo.reducer';
 
 import { getEntitiesByInstitution as getSurveys } from 'app/entities/survey/survey.reducer';
+import { set } from 'lodash';
+import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidation';
 
 
 export const InstitutionSurveyToDoEdit = () => {
@@ -23,24 +25,26 @@ export const InstitutionSurveyToDoEdit = () => {
   const [showGetLocatorIdFromPrevious, setShowGetLocatorIdFromPrevious] = useState(false);
   const [previousLocatorIdSelected, setPreviousLocatorIdSelected] = useState(-1);
   const [othersToDosFiltered, setOthersToDosFiltered] = useState([]);
+  const [year, setYear] = useState('' + new Date().getFullYear());
+  const [fieldErrors, setFieldErrors] = useState<{ [key: string]: boolean }>({});
 
   const { id, surveyToDoId } = useParams();
   const isNew = surveyToDoId === undefined;
   const surveyToDoEntity = useAppSelector(state => state.surveyToDo.entity);
 
   useEffect(() => {
-        if (!isNew) {
-          dispatch(getEntity(surveyToDoId));
-        } else {
-          dispatch(reset());
-        }
-        if (surveyToDoEntity?.locatorId || isNew) {
-          setLocatorIdGenerated(true);
-        }
-         dispatch(getInstitutionEntity(id));
-         dispatch(getSurveys(id));
-         dispatch(getAllStates());
-         dispatch(setInstitutionId(id));
+    
+    if (isNew) {
+      dispatch(reset());
+      setLocatorIdGenerated(false);
+    } else {
+      dispatch(getEntity(surveyToDoId));
+      setLocatorIdGenerated(true);
+    }
+    dispatch(getInstitutionEntity(id));
+    dispatch(getSurveys(id));
+    dispatch(getAllStates());
+    dispatch(setInstitutionId(id));
   }, []);
 
   const institutionEntity = useAppSelector(state => state.institution.entity);
@@ -80,8 +84,11 @@ useEffect(() => {
 
 
   useEffect(() => {
-    if (!isNew) {
+    if (isNew) {
+      setLocatorIdGenerated(false);
+    } else {
       setLocatorId(surveyToDoEntity.locatorId);
+      setYear(surveyToDoEntity.year);
     }
   }, [surveyToDoEntity]);
 
@@ -93,8 +100,6 @@ useEffect(() => {
 
   useEffect(() => {
     let othersAux = othersToDos;
-    console.log('othersToDos:', othersToDos);
-    console.log('surveyToDoEntity:', surveyToDoEntity);
     if (othersToDos && othersToDos.length > 0) {
       if (!isNew && surveyToDoEntity?.id) {
         othersAux = othersToDos.filter(todo => todo.id !== surveyToDoEntity.id);
@@ -103,7 +108,6 @@ useEffect(() => {
         setPreviousLocatorIdSelected(othersAux[0].locatorId);
       }
     }
-    console.log('othersAux:', othersAux);
     setOthersToDosFiltered(othersAux);
   }, [othersToDos, surveyToDoEntity]);
 
@@ -118,7 +122,8 @@ useEffect(() => {
       institution: institutionEntity,
 
       locatorId,
-      survey: surveySelected
+      survey: surveySelected,
+      year
     };
 
     if (isNew) {
@@ -135,6 +140,7 @@ useEffect(() => {
   const defaultValues = () => isNew ? { year: new Date().getFullYear() } : {
     ...surveyToDoEntity,
     survey: surveyToDoEntity?.survey?.id,
+    year: surveyToDoEntity?.year
   };
 
   const generateNewLocatorId = () => {
@@ -143,7 +149,7 @@ useEffect(() => {
 
   const getLocatorIdFromPrevious = () => {
     setShowGetLocatorIdFromPrevious(true);
-    dispatch(getEntitiesByInstitution({ sort: 'id,desc', institutionId: id }));
+    dispatch(getEntitiesByInstitution({ sort: '', institutionId: id }));
   };
 
   const handleLocatorIdEdition = () => {
@@ -155,6 +161,10 @@ useEffect(() => {
     const survey = surveys.find(s => s.id == surveyId);
     setSurveySelected(survey);
   };
+
+  const handleYearChange = event => {
+    setYear(event.target.value);
+  }
 
   const handelChangeOtherLocatorId = event => {
     setPreviousLocatorIdSelected(event.target.value);
@@ -171,6 +181,13 @@ useEffect(() => {
     if (locatorId) {
       setLocatorIdGenerated(true);
     }
+  };
+
+  const handleFieldErrorChange = (fieldName: string, hasError: boolean) => {
+    setFieldErrors(prev => ({
+      ...prev,
+      [fieldName]: hasError
+    }));
   };
 
   return (
@@ -253,12 +270,18 @@ useEffect(() => {
                 )
               }
 
-              <ValidatedField
+              <FieldFormWithValidation
                 label={translate('irexForsahApp.surveyToDos.editView.year')}
                 id="surveyToDo-year"
                 name="year"
                 data-cy="year"
                 type="number"
+                value={year}
+                onChange={setYear}                
+                onError={handleFieldErrorChange}
+                validate={{
+                  pattern: { value: new RegExp('^[0-9]{4}$'), message: translate('irexForsahApp.surveyToDo.yearError') }
+                }}
               />
 
               <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.comment')}
@@ -309,7 +332,7 @@ useEffect(() => {
                                             {
                                               othersToDosFiltered.map(todo => (
                                                   <option key={todo.locatorId} value={todo.locatorId}>
-                                                    [{todo.status}] | Locator: {todo.locatorId} | Survey: {todo.survey.name}
+                                                    {`[${todo.status}] | Locator: ${todo.locatorId} | Survey: (${todo.year}) ${todo.survey.name}`}
                                                     {
                                                       todo.comment && (' | ' + todo.comment)
                                                     }
