@@ -17,6 +17,8 @@ public class KoboQuestionStructureDTO implements Serializable {
     
     private String label;
 
+    private String description;
+
     private List<KoboQuestionChoiceDTO> choices;
 
 
@@ -25,10 +27,11 @@ public class KoboQuestionStructureDTO implements Serializable {
         choices = new ArrayList<KoboQuestionChoiceDTO>();
     }
 
-    public KoboQuestionStructureDTO(String pXpath, String pName, String pLabel) {
+    public KoboQuestionStructureDTO(String pXpath, String pName, String pLabel, String pDescription) {
         this.xpath = pXpath;
         this.name = pName;
         this.label = pLabel;
+        this.description = pDescription;
         this.choices = new ArrayList<KoboQuestionChoiceDTO>();
     }    
 
@@ -54,6 +57,14 @@ public class KoboQuestionStructureDTO implements Serializable {
 
     public void setLabel(String pLabel) {
         this.label = pLabel;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String pDescription) {
+        this.description = pDescription;
     }
 
     public List<KoboQuestionChoiceDTO> getChoices() {

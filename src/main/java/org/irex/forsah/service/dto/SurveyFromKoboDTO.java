@@ -23,6 +23,8 @@ public class SurveyFromKoboDTO implements Serializable {
 
     private String publicLink;
 
+    private String description;
+
     public SurveyFromKoboDTO() {
         // Empty constructor needed for Jackson.
     }
@@ -53,6 +55,10 @@ public class SurveyFromKoboDTO implements Serializable {
     public String getPublicLink() { return publicLink; }
 
     public void setPublicLink(String pPublicLink) { this.publicLink = pPublicLink; }
+
+    public String getDescription() { return description; }
+
+    public void setDescription(String pDescription) { this.description = pDescription; }
 
     public String getName() { return name; }
 

@@ -347,6 +347,8 @@ public class SurveyService {
                         String xpathValue = (String) srvQuestion.get("$xpath");
                         String nameValue = (String) srvQuestion.get("name");
                         ArrayList labels = (ArrayList) srvQuestion.get("label");
+                        ArrayList descriptions = (ArrayList) srvQuestion.get("hint");
+
                         String choiceListName = "";
 
                         if (!shouldIgnoreField(xpathValue)) {
@@ -359,7 +361,8 @@ public class SurveyService {
 
                             //TODO: Do not take the index 0, but take the index according to the array of languages
                             String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255) : "";
-                            KoboQuestionStructureDTO question = new KoboQuestionStructureDTO(xpathValue, nameValue, label);
+                            String description = (descriptions != null) ? (String) descriptions.get(0) : "";
+                            KoboQuestionStructureDTO question = new KoboQuestionStructureDTO(xpathValue, nameValue, label, description);
                             if (specificGroupChoices != null && !specificGroupChoices.isEmpty()) {
                                 question.setChoices(specificGroupChoices);
                             }
@@ -477,11 +480,11 @@ public class SurveyService {
                         if (question.containsKey("type") && question.get("type").equals("file")) {
                             ArrayList<String> labels = (ArrayList<String>) question.get("label");
                             String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255) : "";
-                            attachments.add(new KoboQuestionStructureDTO(xpath, "", label));
+                            attachments.add(new KoboQuestionStructureDTO(xpath, "", label, ""));
                         } else if (question.containsKey("type") && question.get("type").equals("begin_group")) {
                             ArrayList<String> labels = (ArrayList<String>) question.get("label");
                             String label = (labels != null) ? StringUtil.truncateString((String) labels.get(0), 255) : "";
-                            beginGroups.add(new KoboQuestionStructureDTO(xpath, "", label));
+                            beginGroups.add(new KoboQuestionStructureDTO(xpath, "", label, ""));
                         }
                     }
 
@@ -554,6 +557,7 @@ public class SurveyService {
             newQuestion.setQuestion(questionDto.getLabel());
             newQuestion.setKoboXPath(questionDto.getXpath());
             newQuestion.setKoboName(questionDto.getName());
+            newQuestion.setDescription(questionDto.getDescription());
 
             if (pAttachmentsStructure != null && !pAttachmentsStructure.isEmpty()) {
                 for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
@@ -633,6 +637,7 @@ public class SurveyService {
             newQuestion.setQuestion(questionDto.getLabel());
             newQuestion.setKoboXPath(questionDto.getXpath());
             newQuestion.setKoboName(questionDto.getName());
+            newQuestion.setDescription(questionDto.getDescription());
 
             if (pAttachmentsStructure != null && !pAttachmentsStructure.isEmpty()) {
                 for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
@@ -668,6 +673,7 @@ public class SurveyService {
                 questionDB.setQuestion(questionDto.getLabel());
                 questionDB.setKoboXPath(questionDto.getXpath());
                 questionDB.setKoboName(questionDto.getName());
+                questionDB.setDescription(questionDto.getDescription());
 
                 if (pAttachmentsStructure != null && !pAttachmentsStructure.isEmpty()) {
                     for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
@@ -696,6 +702,7 @@ public class SurveyService {
                 newQuestion.setQuestion(attachment.getLabel());
                 newQuestion.setKoboXPath(attachment.getXpath());
                 newQuestion.setKoboName("");
+                newQuestion.setDescription(attachment.getDescription());
 
                 try {
                     questionRepository.save(newQuestion);
