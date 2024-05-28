@@ -11,8 +11,11 @@ import org.irex.forsah.service.dto.charts.SeriesData;
 import org.irex.forsah.service.dto.charts.RadarIndicator;
 import org.irex.forsah.service.dto.charts.ChartLegend;
 import org.irex.forsah.service.dto.charts.Series;
+import org.irex.forsah.service.dto.charts.xAxis;
 import org.irex.forsah.service.interfaces.ChartsService;
 import org.springframework.stereotype.Service;
+
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -46,11 +49,9 @@ public class ChartsServiceImpl implements ChartsService {
             int secondSlash = str.indexOf("/", firstSlash + 1);
             String rootPath = str.substring(0, secondSlash);
             Optional<Question> matchingQuestion = questions.stream()
-                .filter(question -> question.getQuestion().length() > 4)
-                .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath))
-                .findFirst();
+                .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath)).findFirst();
 
-                if (matchingQuestion.isPresent()) {
+            if (matchingQuestion.isPresent()) {
                 section = matchingQuestion.orElseThrow().getQuestion();
             }
 
@@ -117,15 +118,53 @@ public class ChartsServiceImpl implements ChartsService {
 
     @Override
     public BarChartDTO getBarChart(ForsahFilter filter) {
+        List<Question> questions = questionsRepository.findAll();
         List<Object[]> result = replyDetailsRepository.findBarChartScores();
+        Set<QueryResult> queryResults = new LinkedHashSet<>();
+        for (Object[] row : result) {
+            String section = "";
+            String str = row[1].toString();
+            int firstSlash = str.indexOf("/");
+            String rootPath = str.substring(0, firstSlash);
+            Optional<Question> matchingQuestion = questions.stream()
+                .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath)).findFirst();
 
-        List<QueryResult> queryOutputs = result.stream()
-            .map(row -> new QueryResult(row[2].toString(), row[1].toString(), row[0].toString(), null))
-            .toList();
-        Map<String, List<QueryResult>> groupedByQuestionXPath = queryOutputs.stream()
-            .collect(Collectors.groupingBy(QueryResult::getPath));
+            if (matchingQuestion.isPresent()) {
+                section = matchingQuestion.orElseThrow().getQuestion();
+            }
 
-        return null;
+            QueryResult queryResult = new QueryResult(row[0].toString(), row[1].toString(), row[2].toString(), section);
+            queryResults.add(queryResult);
+        }
+
+        Map<String, List<QueryResult>> groupedBySection = queryResults.stream()
+            .collect(Collectors.groupingBy(QueryResult::getMatchingQuestion))
+            .entrySet().stream()
+            .sorted(Map.Entry.comparingByKey(Comparator.comparing(key -> key.split(":")[0])))
+            .collect(Collectors.toMap(
+                Map.Entry::getKey,
+                Map.Entry::getValue,
+                (oldValue, newValue) -> oldValue, // merge function, in case of key collision
+                LinkedHashMap::new // supply a LinkedHashMap to maintain insertion order
+            ));
+
+        BarChartDTO barChartDTO = new BarChartDTO();
+        xAxis xAxis = new xAxis();
+        for (Map.Entry<String, List<QueryResult>> entry : groupedBySection.entrySet()) {
+            Series series = new Series();
+            series.setName(entry.getKey());
+            List<QueryResult> values = entry.getValue();
+            SeriesData seriesData = new SeriesData();
+            seriesData.setName(entry.getKey());
+            xAxis.getData().add(entry.getKey());
+            for (QueryResult queryResult : values) {
+                seriesData.getValue().add(Integer.valueOf(queryResult.getReplyTxt()));
+            }
+            series.getData().add(seriesData);
+            barChartDTO.getSeries().add(series);
+        }
+        barChartDTO.setxAxis(xAxis);
+        return barChartDTO;
     }
 
 }

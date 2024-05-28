@@ -1,13 +1,14 @@
 package org.irex.forsah.service.dto.charts;
 
 import java.io.Serializable;
+import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
 public class Series implements Serializable {
     private String name;
     private String type;
-    private Set<SeriesData> data;
+    private Set<SeriesData> data = new HashSet<>();
 
     public String getName() {
         return name;

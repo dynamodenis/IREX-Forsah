@@ -12,6 +12,10 @@ public class xAxis {
         this.data = data;
     }
 
+    public xAxis() {
+
+    }
+
     public String getType() {
         return type;
     }
