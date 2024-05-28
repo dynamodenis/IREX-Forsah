@@ -11,3 +11,11 @@ export const initialState: IRadarChartsModel = {
   errorMessage: null,
   radarData: [],
 };
+
+
+export interface IBarChartsModel {
+  loading: boolean;
+  barChartData: any;
+  errorMessage: string | null;
+}
+

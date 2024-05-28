@@ -13,17 +13,29 @@ public class KoboSurveyDeploymentDataDTO {
         attachments = new ArrayList<KoboQuestionStructureDTO>();
     }
 
-    public String getName() { return name; }
+    public String getName() {
+        return name;
+    }
 
-    public void setName(String pName) { this.name = pName; }
+    public void setName(String pName) {
+        this.name = pName;
+    }
 
-    public String getLink() { return link; }
+    public String getLink() {
+        return link;
+    }
 
-    public void setLink(String pLink) { this.link = pLink; }
+    public void setLink(String pLink) {
+        this.link = pLink;
+    }
 
-    public List<KoboQuestionStructureDTO> getAttachments() { return attachments; }
+    public List<KoboQuestionStructureDTO> getAttachments() {
+        return attachments;
+    }
 
-    public void setAttachments(List<KoboQuestionStructureDTO> pAttachments) { this.attachments = pAttachments; }
+    public void setAttachments(List<KoboQuestionStructureDTO> pAttachments) {
+        this.attachments = pAttachments;
+    }
 
     public void addAttachment(KoboQuestionStructureDTO attachment) {
         this.attachments.add(attachment);
@@ -36,5 +48,5 @@ public class KoboSurveyDeploymentDataDTO {
     public void addAttachments(List<KoboQuestionStructureDTO> attachments) {
         this.attachments.addAll(attachments);
     }
-    
+
 }

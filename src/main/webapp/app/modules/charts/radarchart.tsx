@@ -37,7 +37,7 @@ const RadarChart: React.FC = () => {
   }
   const option = {
     title: {
-      text: title ? title : 'Radar Chart',
+      text: title ? title : '',
     },
     tooltip: {
       trigger: 'item'
