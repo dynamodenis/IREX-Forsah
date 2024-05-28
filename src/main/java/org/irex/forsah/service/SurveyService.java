@@ -614,13 +614,15 @@ public class SurveyService {
         }
         //endregion
 
-        //region - Questions
+        //#region - Questions
         List<Question> questionsDB = questionRepository.findBySurveyId(pSurvey.getId());
 
+        // We get the xpaths of the questions from the database and we convert it to a set of strings.
         Set<String> xpathSet = questionsDB.stream()
             .map(Question::getKoboXPath)
             .collect(Collectors.toSet());
 
+        // We get the questions from the survey structure that do not have an xpath in the database.
         List<KoboQuestionStructureDTO> dtosWithoutXpathInQuestions = pSurveyStructure.getQuestions().stream()
             .filter(dto -> !xpathSet.contains(dto.getXpath()))
             .toList();
@@ -650,6 +652,42 @@ public class SurveyService {
             }
         }
 
+        // We get the questions from the survey structure that have an xpath in the database.
+        List<KoboQuestionStructureDTO> dtosWithXpathInQuestions = pSurveyStructure.getQuestions().stream()
+            .filter(dto -> xpathSet.contains(dto.getXpath()))
+            .toList();
+
+        for (KoboQuestionStructureDTO questionDto : dtosWithXpathInQuestions) {
+            Question questionDB = questionsDB.stream()
+                .filter(q -> q.getKoboXPath().equals(questionDto.getXpath()))
+                .findFirst()
+                .orElse(null);
+            
+            if (questionDB != null) {
+                questionDB.setSurvey(pSurvey);
+                questionDB.setQuestion(questionDto.getLabel());
+                questionDB.setKoboXPath(questionDto.getXpath());
+                questionDB.setKoboName(questionDto.getName());
+
+                if (pAttachmentsStructure != null && !pAttachmentsStructure.isEmpty()) {
+                    for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
+                        if (questionDB.getKoboXPath().equals(attachment.getXpath())) {
+                            questionDB.setQuestion(attachment.getLabel());
+                            pAttachmentsStructure.remove(attachment);
+                            break;
+                        }
+                    }
+                }
+
+                try {
+                    questionRepository.save(questionDB);
+                } catch (Exception e) {
+                    // TODO: handle exception
+                    log.error("Error occurred: " + e.getMessage());
+                }
+            }    
+        }
+
         if (pAttachmentsStructure != null && !pAttachmentsStructure.isEmpty()) {
             for (KoboQuestionStructureDTO attachment : pAttachmentsStructure) {
                 Question newQuestion = questionRepository.findByKoboXPathAndSurveyId(attachment.getXpath(), pSurvey.getId())
@@ -667,7 +705,7 @@ public class SurveyService {
                 }
             }
         }
-        //endregion
+        //#endregion
 
         //region - Questions' options
         // This is a list of questions that have options and it is separated from the list of questions because an old question can have new options.
