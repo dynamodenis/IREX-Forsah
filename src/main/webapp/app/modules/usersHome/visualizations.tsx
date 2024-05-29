@@ -10,6 +10,7 @@ const Visualization = () => {
          <Radar/>
       </div>
       <div>
+        <Barchart/>
       </div>
     </div>
   );

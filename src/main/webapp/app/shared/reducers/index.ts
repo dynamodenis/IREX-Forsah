@@ -12,6 +12,7 @@ import applicationProfile from './application-profile';
 import authentication from './authentication';
 import locale from './locale';
 import radarChartsSlice from 'app/modules/charts/radar-chart-reducer';
+import barChartSlice from "app/modules/charts/bar-chart-reducer";
 import filterSlice from "app/shared/filter/filter-component-reducer";
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
 
@@ -27,6 +28,7 @@ const rootReducer: ReducersMapObject = {
   settings,
   loadingBar,
   radarChartsSlice,
+  barChartSlice,
   filterSlice,
   /* jhipster-needle-add-reducer-combine - JHipster will add reducer here */
   ...entitiesReducers,
