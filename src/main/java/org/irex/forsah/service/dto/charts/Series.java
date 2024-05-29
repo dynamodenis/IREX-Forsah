@@ -10,6 +10,15 @@ public class Series implements Serializable {
     private String type;
     private Set<SeriesData> data = new HashSet<>();
 
+    public Series() {
+    }
+
+    public Series(String name, String type, Set<SeriesData> data) {
+        this.name = name;
+        this.type = type;
+        this.data = data;
+    }
+
     public String getName() {
         return name;
     }

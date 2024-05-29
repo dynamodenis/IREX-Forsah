@@ -6,14 +6,14 @@ import './filter.css';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 
 interface FilterComponentProps {
-  onFilterChange: (filter: { selectedInstitutions: Number[]; selectedYears: number[] }) => void;
+  filterState: { selectedInstitutions: Number[]; selectedYears: number[]; institutions: any[]; years: any[]};
+  handleFilterChange: (filter: { selectedInstitutions: Number[]; selectedYears: number[] }) => void;
 }
-
-const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => {
+const FilterComponent: React.FC<FilterComponentProps> = ({ filterState, handleFilterChange }) => {
   const dispatch = useAppDispatch();
   const loginName = useAppSelector((state) => state.authentication.account.login);
-  const filterState = useAppSelector((state) => state.filterSlice);
   const { institutions = [], years = [] } = filterState || {};
+
 
   const [selectedInstitutions, setSelectedInstitutions] = useState<number[]>([]);
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
@@ -35,7 +35,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({ onFilterChange }) => 
   const handleApply = () => {
     setSelectedInstitutions(pendingInstitutions);
     setSelectedYears(pendingYears);
-    onFilterChange({ selectedInstitutions: pendingInstitutions, selectedYears: pendingYears });
+    handleFilterChange({ selectedInstitutions: pendingInstitutions, selectedYears: pendingYears });
   };
 
   return (

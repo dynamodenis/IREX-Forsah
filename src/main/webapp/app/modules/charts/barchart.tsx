@@ -3,17 +3,45 @@ import ReactECharts from 'echarts-for-react';
 import {getBarData} from "app/modules/charts/bar-chart-reducer";
 import {useAppDispatch, useAppSelector} from "app/config/store";
 import Filter from "app/shared/filter/filter-component";
+import {getRadarData} from "app/modules/charts/radar-chart-reducer";
 
 const barchart = () => {
   const [option, setOption] = useState(null);
   const echartsRef = useRef(null);
   const dispatch = useAppDispatch();
 
-  const series = useAppSelector((state) => state.barChartSlice.series)
-  debugger;
-  console.log('series:', series);
+  const barChart = useAppSelector((state) => state.barChartSlice.barChartData)
   const institutions = useAppSelector((state) => state.filterSlice.institutions);
   const years = useAppSelector((state) => state.filterSlice.years);
+
+  const extractDataValues = (series: any[]): any[] => {
+    let groupedData: any = {};
+
+    series.forEach(item => {
+      if (Array.isArray(item.data)) {
+        item.data.forEach((dataPoint: any) => {
+          if (Array.isArray(dataPoint.value)) {
+            dataPoint.value.forEach(value => {
+              if (value !== null && value !== undefined && !isNaN(value)) {
+                if (!groupedData[item.name]) {
+                  groupedData[item.name] = [];
+                }
+                groupedData[item.name].push(Number(value));
+              }
+            });
+          }
+        });
+      }
+    });
+
+    return Object.keys(groupedData).map(key => {
+      return {
+        name: key,
+        type: 'bar',
+        data: groupedData[key]
+      };
+    });
+  };
 
   const [barFilterState, setBarFilterState] = useState({
     selectedInstitutions: [],
@@ -23,12 +51,16 @@ const barchart = () => {
   });
 
   useEffect(() => {
-  setBarFilterState(prevState => ({
-    ...prevState,
-    institutions,
-    years
-  }));
-}, [institutions, years]);
+    dispatch(getRadarData({selectedInstitutions: [], selectedYears: []}));
+  }, [dispatch]);
+
+  useEffect(() => {
+    setBarFilterState(prevState => ({
+      ...prevState,
+      institutions,
+      years
+    }));
+  }, [institutions, years]);
 
   const handleBarFilterChange = (filter: {
     selectedInstitutions: number[]; selectedYears: number[]
@@ -45,85 +77,98 @@ const barchart = () => {
     }
   }
 
-
   useEffect(() => {
-    const initialOption = {
-      title: {
-        text: 'Bar Chart'
-      },
-      tooltip: {},
-      xAxis: {
-        data: ['2012', '2013', '2014', '2015', '2016']
-      },
-      yAxis: {},
-      series: [
-        {
-          name: 'Forest',
-          type: 'bar',
-          data: [120, 132, 101, 134, 190]
+    if (barChart) {
+      const seriesDataValues = extractDataValues(barChart.series);
+      const initialOption = {
+        title: {
+          text: ''
         },
-        {
-          name: 'Steppe',
-          type: 'bar',
-          data: [220, 182, 191, 234, 290]
+        tooltip: {
+          type: 'value'
         },
-        {
-          name: 'Desert',
-          type: 'bar',
-          data: [150, 232, 201, 154, 190]
+        xAxis: {
+          data: barChart.xAxis.data ? barChart.xAxis.data : [],
+          axisLabel: {
+            interval: 0
+          },
+          axisTick: {show: false},
         },
-        {
-          name: 'Wetland',
-          type: 'bar',
-          data: [98, 77, 101, 99, 40]
-        }
-      ]
-    };
-
-    setOption(initialOption);
-  }, []);
-
-  useEffect(() => {
-    console.log('Updated option:', option);
-  }, [option]);
-
-  useEffect(() => {
-    if (echartsRef.current) {
-      const instance = echartsRef.current.getEchartsInstance();
-      instance.on('click', function (params) {
-        console.log('Clicked series:', params.seriesName); // Debug line
-
-        if (params.seriesName === 'Forest') {
-          setOption(prevOption => ({
-            ...prevOption,
-            title: {text: 'Forest'},
-            xAxis: {data: [...['2012', '2013', '2014', '2015', '2016']]},
-            series: [
-              {
-                name: 'Forest Detail',
-                type: 'bar',
-                data: [...[120, 132, 101, 134, 190]]
-              }
-            ]
-          }));
-        }
-
-        console.log('Option after click:', option); // Debug line
-      });
+        yAxis: {},
+        legend: {
+          data: seriesDataValues.map(series => series.name)
+        },
+        toolbox: {
+          show: true,
+          orient: 'vertical',
+          left: 'right',
+          top: 'center',
+          feature: {
+            mark: { show: true },
+            dataView: { show: true, readOnly: false },
+            saveAsImage: { show: true }
+          }
+        },
+        series: seriesDataValues
+      };
+      console.log('Initial Option:', initialOption); // Debug line
+      setOption(initialOption);
     }
-  }, [echartsRef.current, option]);
+  }, [barChart]);
+
+  const colors = ['#ff7f50', '#87cefa', '#da70d6', '#32cd32', '#6495ed', '#ff69b4', '#ba55d3', '#cd5c5c', '#ffa500', '#40e0d0'];
+  useEffect(() => {
+  if (echartsRef.current) {
+    const instance = echartsRef.current.getEchartsInstance();
+    instance.on('click', function (params) {
+      console.log('Clicked series:', params.seriesName); // Debug line
+      const drillDownData = barChart.drillDowns
+
+      const drillDown = drillDownData.find(drill => drill.series[0].name === params.seriesName);
+      if (drillDown) {
+        setOption(prevOption => ({
+          ...prevOption,
+          title: {text: drillDown.series[0].name},
+          xAxis: {
+            data: drillDown.xAxis.data,
+            axisLabel: {
+              interval: 0,
+              rotate: 45, // Optional: Use this if labels are long and overlapping
+              formatter: function (value: string) {
+                return value.length > 10 ? value.slice(0, 10) + '...' : value;
+              }
+            }
+          },
+          series: [
+            {
+              name: drillDown.series[0].name,
+              type: 'bar',
+              data: drillDown.series[0].data[0].value,
+              itemStyle: {
+                color: (params: any) => colors[params.dataIndex % colors.length]
+              }
+            }
+          ]
+        }));
+      }
+    });
+  }
+}, [echartsRef.current, option]);
+
 
   return option ? (
     <div>
       <div style={{marginBottom: '20px'}}>
-        <Filter filterState={barFilterState} handleFilterChange={handleBarFilterChange} />
+        <Filter filterState={barFilterState} handleFilterChange={handleBarFilterChange}/>
+        <br/>
       </div>
       <div>
         <ReactECharts
           ref={echartsRef}
           option={option}
           notMerge={true}
-          style={{height: '500px', width: '800px'}}
+          style={{height: '700px', width: '80%'}}
+          key={Math.random()}
         />
       </div>
     </div>

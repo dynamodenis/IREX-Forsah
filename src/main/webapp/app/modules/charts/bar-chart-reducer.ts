@@ -7,7 +7,12 @@ import {IFilter} from 'app/shared/model/forsah-filter.model';
 const initialState: IBarChartsModel = {
   loading: false,
   errorMessage: null,
-  barChartData: [],
+  barChartData: {
+    xAxis: {
+      data: []
+    },
+    series: []
+  },
 }
 const barUrl = 'api/charts/barchart';
 

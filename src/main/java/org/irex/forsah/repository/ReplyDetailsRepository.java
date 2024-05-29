@@ -34,14 +34,28 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
     List<Object[]> findAllScores(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
 
     @Query (value = """
-        SELECT SUM(cast(rp.reply_txt as INTEGER)), rp.question_x_path, i.name
+        SELECT substring(rp.question_x_path from 1 for position('fup_section' in rp.question_x_path) + length('fup_section_1') - 1) as root_path,
+               SUM(cast(rp.reply_txt as integer)) AS total_score ,
+               i.name
         FROM reply_details AS rp
         INNER JOIN replies AS r ON rp.reply_id = r.id
         INNER JOIN institutions AS i ON r.institution_id = i.id
         INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
         WHERE rp.question_x_path ~ '.*\\/total_score'
-        GROUP BY i.name, rp.question_x_path
-        ORDER BY i.name, rp.question_x_path;
+        GROUP BY i.name, root_path
+        ORDER BY i.name, root_path;
         """, nativeQuery = true)
     List<Object[]> findBarChartScores();
+
+    @Query(value = """
+        SELECT distinct rp.reply_txt, rp.question_x_path, i.name
+        FROM reply_details AS rp
+        INNER JOIN replies AS r ON rp.reply_id = r.id
+        INNER JOIN institutions AS i ON r.institution_id = i.id
+        INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
+        WHERE rp.question_x_path ~ '.*\\/total_score' AND i.name = :institutionName
+        ORDER BY i.name, rp.question_x_path;
+        """, nativeQuery = true)
+    List<Object[]> findReplyInstitutionName(@Param("institutionName") String institutionName);
+
 }

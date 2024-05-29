@@ -1,7 +1,6 @@
 package org.irex.forsah.service.dto.charts;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 public class xAxis {
     private  String type;
@@ -24,13 +23,17 @@ public class xAxis {
         this.type = type;
     }
 
-    public void setData(Set<String> data) {
-        this.data = data;
-    }
-
     public Set<String> getData() {
         return data;
     }
 
+    public void setData(Set<String> data) {
+        this.data = data;
+    }
 
+    public void sortData() {
+        List<String> sortedData = new ArrayList<>(data);
+        sortedData.sort(Comparator.comparing(s -> Integer.parseInt(s.split(":")[0].split(" ")[1])));
+        data = new LinkedHashSet<>(sortedData);
+    }
 }

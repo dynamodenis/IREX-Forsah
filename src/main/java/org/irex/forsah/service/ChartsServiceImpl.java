@@ -6,6 +6,7 @@ import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.service.dto.ForsahFilter;
 import org.irex.forsah.service.dto.charts.BarChartDTO;
+import org.irex.forsah.service.dto.charts.BarChartDrillDown;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
 import org.irex.forsah.service.dto.charts.SeriesData;
 import org.irex.forsah.service.dto.charts.RadarIndicator;
@@ -26,6 +27,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class ChartsServiceImpl implements ChartsService {
+    public static final String CATEGORY = "category";
+    public static final String BAR = "bar";
+    public static final String RADAR = "radar";
     private final ReplyDetailsRepository replyDetailsRepository;
     private final QuestionRepository questionsRepository;
 
@@ -42,28 +46,7 @@ public class ChartsServiceImpl implements ChartsService {
         List<Object[]> result = replyDetailsRepository.findAllScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
         Set<QueryResult> queryResults = new LinkedHashSet<>();
         assert result != null;
-        for (Object[] row : result) {
-            String section = "";
-            String str = row[1].toString();
-            int firstSlash = str.indexOf("/");
-            int secondSlash = str.indexOf("/", firstSlash + 1);
-            String rootPath = str.substring(0, secondSlash);
-            Optional<Question> matchingQuestion = questions.stream()
-                .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath)).findFirst();
-
-            if (matchingQuestion.isPresent()) {
-                section = matchingQuestion.orElseThrow().getQuestion();
-            }
-
-            //TODO: Refactor this code to use a POJO class instead of using the same file
-            /* *
-                QueryResul class i defined in this same file I could dbe moved to a separate POJO file
-                Create a list of QueryResult objects
-            * */
-
-            QueryResult queryResult = new QueryResult(row[0].toString(), row[1].toString(), row[2].toString(), section);
-            queryResults.add(queryResult);
-        }
+        extracted(result, questions, queryResults);
 
         Map<String, Set<SeriesData>> institutionDataMap = new LinkedHashMap<>();
         Set<RadarIndicator> indicators = new LinkedHashSet<>();
@@ -104,7 +87,7 @@ public class ChartsServiceImpl implements ChartsService {
             Set<SeriesData> rData = entry.getValue();
             Series rSeries = new Series();
             rSeries.setName(institution);
-            rSeries.setType("radar");
+            rSeries.setType(RADAR);
             rSeries.setData(rData);
             seriesList.add(rSeries);
         }
@@ -116,16 +99,13 @@ public class ChartsServiceImpl implements ChartsService {
 
     }
 
-    @Override
-    public BarChartDTO getBarChart(ForsahFilter filter) {
-        List<Question> questions = questionsRepository.findAll();
-        List<Object[]> result = replyDetailsRepository.findBarChartScores();
-        Set<QueryResult> queryResults = new LinkedHashSet<>();
+    private static void extracted(List<Object[]> result, List<Question> questions, Set<QueryResult> queryResults) {
         for (Object[] row : result) {
             String section = "";
             String str = row[1].toString();
             int firstSlash = str.indexOf("/");
-            String rootPath = str.substring(0, firstSlash);
+            int secondSlash = str.indexOf("/", firstSlash + 1);
+            String rootPath = str.substring(0, secondSlash);
             Optional<Question> matchingQuestion = questions.stream()
                 .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath)).findFirst();
 
@@ -133,36 +113,84 @@ public class ChartsServiceImpl implements ChartsService {
                 section = matchingQuestion.orElseThrow().getQuestion();
             }
 
+            //TODO: Refactor this code to use a POJO class instead of using the same file
+            /* *
+                QueryResul class i defined in this same file I could dbe moved to a separate POJO file
+                Create a list of QueryResult objects
+            * */
+
             QueryResult queryResult = new QueryResult(row[0].toString(), row[1].toString(), row[2].toString(), section);
+            queryResults.add(queryResult);
+        }
+    }
+
+    @Override
+    public BarChartDTO getBarChart(ForsahFilter filter) {
+        List<Question> questions = questionsRepository.findAll();
+        List<Object[]> result = replyDetailsRepository.findBarChartScores();
+        Set<QueryResult> queryResults = new LinkedHashSet<>();
+        for (Object[] row : result) {
+            String section = "";
+            String rootPath = row[0].toString();
+            Optional<Question> matchingQuestion = questions.stream()
+                .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath)).findFirst();
+
+            if (matchingQuestion.isPresent()) {
+                section = matchingQuestion.orElseThrow().getQuestion();
+            }
+
+            QueryResult queryResult = new QueryResult(row[1].toString(), row[0].toString(), row[2].toString(), section);
             queryResults.add(queryResult);
         }
 
         Map<String, List<QueryResult>> groupedBySection = queryResults.stream()
-            .collect(Collectors.groupingBy(QueryResult::getMatchingQuestion))
+            .collect(Collectors.groupingBy(QueryResult::getInstitution))
             .entrySet().stream()
             .sorted(Map.Entry.comparingByKey(Comparator.comparing(key -> key.split(":")[0])))
             .collect(Collectors.toMap(
                 Map.Entry::getKey,
                 Map.Entry::getValue,
-                (oldValue, newValue) -> oldValue, // merge function, in case of key collision
-                LinkedHashMap::new // supply a LinkedHashMap to maintain insertion order
+                (oldValue, newValue) -> oldValue,
+                LinkedHashMap::new
             ));
 
         BarChartDTO barChartDTO = new BarChartDTO();
         xAxis xAxis = new xAxis();
+        xAxis.setType(CATEGORY);
         for (Map.Entry<String, List<QueryResult>> entry : groupedBySection.entrySet()) {
             Series series = new Series();
             series.setName(entry.getKey());
+            series.setType(BAR);
             List<QueryResult> values = entry.getValue();
             SeriesData seriesData = new SeriesData();
             seriesData.setName(entry.getKey());
-            xAxis.getData().add(entry.getKey());
             for (QueryResult queryResult : values) {
                 seriesData.getValue().add(Integer.valueOf(queryResult.getReplyTxt()));
+                xAxis.getData().add(queryResult.getMatchingQuestion());
             }
             series.getData().add(seriesData);
             barChartDTO.getSeries().add(series);
+            Set<QueryResult> drillResults = new LinkedHashSet<>();
+            List<Object[]> drill = replyDetailsRepository.findReplyInstitutionName(entry.getKey());
+            extracted(drill, questions, drillResults);
+            BarChartDrillDown drillDown = new BarChartDrillDown();
+            List<String> matchingQuestions = drillResults.stream()
+                .map(QueryResult::getMatchingQuestion)
+                .toList();
+            drillDown.setxAxis(new xAxis(CATEGORY, new LinkedHashSet<>(matchingQuestions)));
+
+            List<Integer> replyTxtsAsIntegers = drillResults.stream()
+                .map(QueryResult::getReplyTxt)
+                .map(Integer::valueOf)
+                .toList();
+
+            SeriesData drillSeriesData = new SeriesData();
+            drillSeriesData.getValue().addAll(replyTxtsAsIntegers);
+            drillSeriesData.setName(entry.getKey());
+            drillDown.setSeries(List.of(new Series(entry.getKey(), BAR, Set.of(drillSeriesData))));
+            barChartDTO.getDrillDowns().add(drillDown);
         }
+        xAxis.sortData();
         barChartDTO.setxAxis(xAxis);
         return barChartDTO;
     }
