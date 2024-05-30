@@ -26,10 +26,6 @@ const RadarChart: React.FC = () => {
   });
 
   useEffect(() => {
-    dispatch(getRadarData({selectedInstitutions: [], selectedYears: []}));
-  }, [dispatch]);
-
-  useEffect(() => {
     const selectedInstitutions = filterState.selectedInstitutions;
     const selectedYears = filterState.selectedYears;
     dispatch(getRadarData({selectedInstitutions, selectedYears}));
@@ -73,7 +69,7 @@ const RadarChart: React.FC = () => {
     },
     toolbox: {
       show: true,
-      orient: 'vertical',
+      orient: 'horizontal',
       left: 'right',
       top: 'center',
       feature: {
@@ -86,20 +82,21 @@ const RadarChart: React.FC = () => {
     },
     series: series ? series : []
   };
-  return (
-    <div>
-      <div style={{marginBottom: '20px'}}>
-        <Filter handleFilterChange={handleRadarFilterChange} filterState={radarFilterState}/>
-      </div>
-      <div style={{display: 'flex', height: '100%'}}>
-        {loading ? (
-          <Spinner style={{width: '3rem', height: '3rem'}}/>
-        ) : (
-          <ReactEcharts option={option} style={{height: '500px', width: '800px'}}/>
-        )}
-      </div>
+ return (
+  <div>
+    <div style={{marginBottom: '20px'}}>
+      <Filter handleFilterChange={handleRadarFilterChange} filterState={radarFilterState}/>
     </div>
-  );
+    <br/>
+    <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '80%'}}>
+      {loading ? (
+        <Spinner style={{width: '3rem', height: '3rem'}}/>
+      ) : (
+        <ReactEcharts option={option} style={{height: '500px', width: '80%'}}/>
+      )}
+    </div>
+  </div>
+);
 }
 
 export default RadarChart;
