@@ -27,7 +27,9 @@
         "indicator": "Indicator",
         "replyAttachment": "Reply Attachment",
         "questionOption": "Question Option",
-        "surveyToDo": "Survey To Do"
+        "surveyToDo": "Survey To Do",
+        "charts": "Charts",
+        "tables": "Tables"
       },
       "account": {
         "main": "Account",
