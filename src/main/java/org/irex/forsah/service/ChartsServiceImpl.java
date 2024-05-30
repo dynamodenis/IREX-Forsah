@@ -7,6 +7,7 @@ import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.service.dto.ForsahFilter;
 import org.irex.forsah.service.dto.charts.BarChartDTO;
 import org.irex.forsah.service.dto.charts.BarChartDrillDown;
+import org.irex.forsah.service.dto.charts.ChartsQuery;
 import org.irex.forsah.service.dto.charts.RadarChartDTO;
 import org.irex.forsah.service.dto.charts.SeriesData;
 import org.irex.forsah.service.dto.charts.RadarIndicator;
@@ -30,6 +31,8 @@ public class ChartsServiceImpl implements ChartsService {
     public static final String CATEGORY = "category";
     public static final String BAR = "bar";
     public static final String RADAR = "radar";
+    public static final Integer MAX = 20;
+
     private final ReplyDetailsRepository replyDetailsRepository;
     private final QuestionRepository questionsRepository;
 
@@ -44,22 +47,22 @@ public class ChartsServiceImpl implements ChartsService {
         RadarChartDTO radar = new RadarChartDTO();
         List<Question> questions = questionsRepository.findAll();
         List<Object[]> result = replyDetailsRepository.findAllScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
-        Set<QueryResult> queryResults = new LinkedHashSet<>();
+        Set<ChartsQuery> ChartsQuerys = new LinkedHashSet<>();
         assert result != null;
-        extracted(result, questions, queryResults);
+        extracted(result, questions, ChartsQuerys);
 
         Map<String, Set<SeriesData>> institutionDataMap = new LinkedHashMap<>();
         Set<RadarIndicator> indicators = new LinkedHashSet<>();
         ChartLegend legend = new ChartLegend();
         Set<Series> seriesList = new LinkedHashSet<>();
 
-        for (QueryResult entry : queryResults) {
+        for (ChartsQuery entry : ChartsQuerys) {
             String matchingQuestion = entry.getMatchingQuestion();
             String institution = entry.getInstitution();
             Integer value = Integer.valueOf(entry.getReplyTxt());
             RadarIndicator indicator = new RadarIndicator();
             indicator.setName(matchingQuestion.trim());
-            int MAX_SCORE = 20;
+            int MAX_SCORE = MAX;
             indicator.setMax(MAX_SCORE);
             indicators.add(indicator);
             if (institutionDataMap.containsKey(institution)) {
@@ -99,7 +102,8 @@ public class ChartsServiceImpl implements ChartsService {
 
     }
 
-    private static void extracted(List<Object[]> result, List<Question> questions, Set<QueryResult> queryResults) {
+
+    private static void extracted(List<Object[]> result, List<Question> questions, Set<ChartsQuery> ChartsQuerys) {
         for (Object[] row : result) {
             String section = "";
             String str = row[1].toString();
@@ -112,23 +116,17 @@ public class ChartsServiceImpl implements ChartsService {
             if (matchingQuestion.isPresent()) {
                 section = matchingQuestion.orElseThrow().getQuestion();
             }
-
-            //TODO: Refactor this code to use a POJO class instead of using the same file
-            /* *
-                QueryResul class i defined in this same file I could dbe moved to a separate POJO file
-                Create a list of QueryResult objects
-            * */
-
-            QueryResult queryResult = new QueryResult(row[0].toString(), row[1].toString(), row[2].toString(), section);
-            queryResults.add(queryResult);
+            ChartsQuery ChartsQuery = new ChartsQuery(row[0].toString(), row[1].toString(), row[2].toString(), section);
+            ChartsQuerys.add(ChartsQuery);
         }
     }
 
     @Override
     public BarChartDTO getBarChart(ForsahFilter filter) {
         List<Question> questions = questionsRepository.findAll();
-        List<Object[]> result = replyDetailsRepository.findBarChartScores();
-        Set<QueryResult> queryResults = new LinkedHashSet<>();
+        List<Object[]> result = replyDetailsRepository
+            .findBarChartScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
+        Set<ChartsQuery> chartsQueries = new LinkedHashSet<>();
         for (Object[] row : result) {
             String section = "";
             String rootPath = row[0].toString();
@@ -139,12 +137,12 @@ public class ChartsServiceImpl implements ChartsService {
                 section = matchingQuestion.orElseThrow().getQuestion();
             }
 
-            QueryResult queryResult = new QueryResult(row[1].toString(), row[0].toString(), row[2].toString(), section);
-            queryResults.add(queryResult);
+            ChartsQuery ChartsQuery = new ChartsQuery(row[1].toString(), row[0].toString(), row[2].toString(), section);
+            chartsQueries.add(ChartsQuery);
         }
 
-        Map<String, List<QueryResult>> groupedBySection = queryResults.stream()
-            .collect(Collectors.groupingBy(QueryResult::getInstitution))
+        Map<String, List<ChartsQuery>> groupedBySection = chartsQueries.stream()
+            .collect(Collectors.groupingBy(ChartsQuery::getInstitution))
             .entrySet().stream()
             .sorted(Map.Entry.comparingByKey(Comparator.comparing(key -> key.split(":")[0])))
             .collect(Collectors.toMap(
@@ -157,30 +155,30 @@ public class ChartsServiceImpl implements ChartsService {
         BarChartDTO barChartDTO = new BarChartDTO();
         xAxis xAxis = new xAxis();
         xAxis.setType(CATEGORY);
-        for (Map.Entry<String, List<QueryResult>> entry : groupedBySection.entrySet()) {
+        for (Map.Entry<String, List<ChartsQuery>> entry : groupedBySection.entrySet()) {
             Series series = new Series();
             series.setName(entry.getKey());
             series.setType(BAR);
-            List<QueryResult> values = entry.getValue();
+            List<ChartsQuery> values = entry.getValue();
             SeriesData seriesData = new SeriesData();
             seriesData.setName(entry.getKey());
-            for (QueryResult queryResult : values) {
-                seriesData.getValue().add(Integer.valueOf(queryResult.getReplyTxt()));
-                xAxis.getData().add(queryResult.getMatchingQuestion());
+            for (ChartsQuery ChartsQuery : values) {
+                seriesData.getValue().add(Integer.valueOf(ChartsQuery.getReplyTxt()));
+                xAxis.getData().add(ChartsQuery.getMatchingQuestion());
             }
             series.getData().add(seriesData);
             barChartDTO.getSeries().add(series);
-            Set<QueryResult> drillResults = new LinkedHashSet<>();
+            Set<ChartsQuery> drillResults = new LinkedHashSet<>();
             List<Object[]> drill = replyDetailsRepository.findReplyInstitutionName(entry.getKey());
             extracted(drill, questions, drillResults);
             BarChartDrillDown drillDown = new BarChartDrillDown();
             List<String> matchingQuestions = drillResults.stream()
-                .map(QueryResult::getMatchingQuestion)
+                .map(ChartsQuery::getMatchingQuestion)
                 .toList();
             drillDown.setxAxis(new xAxis(CATEGORY, new LinkedHashSet<>(matchingQuestions)));
 
             List<Integer> replyTxtsAsIntegers = drillResults.stream()
-                .map(QueryResult::getReplyTxt)
+                .map(ChartsQuery::getReplyTxt)
                 .map(Integer::valueOf)
                 .toList();
 
@@ -195,51 +193,5 @@ public class ChartsServiceImpl implements ChartsService {
         return barChartDTO;
     }
 
-}
-
-class QueryResult {
-    private String replyTxt;
-    private String path;
-    private String institution;
-    private String matchingQuestion;
-
-    public QueryResult(String replyTxt, String path, String institution, String matchingQuestion) {
-        this.replyTxt = replyTxt;
-        this.path = path;
-        this.institution = institution;
-        this.matchingQuestion = matchingQuestion;
-    }
-
-    public String getReplyTxt() {
-        return replyTxt;
-    }
-
-    public void setReplyTxt(String replyTxt) {
-        this.replyTxt = replyTxt;
-    }
-
-    public String getPath() {
-        return path;
-    }
-
-    public void setPath(String path) {
-        this.path = path;
-    }
-
-    public String getInstitution() {
-        return institution;
-    }
-
-    public void setInstitution(String institution) {
-        this.institution = institution;
-    }
-
-    public String getMatchingQuestion() {
-        return matchingQuestion;
-    }
-
-    public void setMatchingQuestion(String matchingQuestion) {
-        this.matchingQuestion = matchingQuestion;
-    }
 }
 
