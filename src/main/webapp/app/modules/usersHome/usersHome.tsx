@@ -8,7 +8,6 @@ import {Container, Row, Col, Alert, Nav, NavItem, Collapse} from 'reactstrap';
 import {AUTHORITIES} from "app/config/constants";
 
 /* Pages imports */
-import Visualizations from "app/modules/usersHome/visualizations";
 import Validation from "app/modules/usersHome/validation";
 import DataCollection from "app/modules/usersHome/data-collection";
 import Welcome from "app/modules/usersHome/welcome";
@@ -17,6 +16,8 @@ import InstitutionRoutes from "app/entities/institution/index";
 import SurveysRoutes from "app/entities/survey/index";
 import Password from "app/modules/account/password/password";
 import Settings from "app/modules/account/settings/settings";
+import Charts from 'app/modules/visualizations/charts';
+import Tables from 'app/modules/visualizations/tables';
 
 export const UsersHome = () => {
   const [currentRoute, setCurrentRoute] = useState('/');
@@ -27,13 +28,9 @@ export const UsersHome = () => {
   const loginError = useAppSelector(state => state.authentication.loginError);
   const account = useAppSelector(state => state.authentication.account);
 
-  const [isOpenInstitutions, setIsOpenInstitutions] = useState(false);
-  const [isOpenSettings, setIsOpenSettings] = useState(false);
-  const [isOpenForms, setIsOpenForms] = useState(false);
+  const [isOpenVisualization, setIsOpenVisualization] = useState(false);
 
-  const toggleInstitutions = () => setIsOpenInstitutions(!isOpenInstitutions);
-  const toggleSettings = () => setIsOpenSettings(!isOpenSettings);
-  const toggleForms = () => setIsOpenForms(!isOpenForms);
+  const toggleVisualization = () => setIsOpenVisualization(!isOpenVisualization);
 
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState('1');
@@ -84,11 +81,24 @@ export const UsersHome = () => {
 
             {(!isUser && !isValidator) &&
             <NavItem>
-              <NavLink to="visualizations">
-                <span className="icon dv-icon"/>
+              <NavLink to="#" onClick={toggleVisualization}>
                 <img src="/content/images/icons/data-viz-icon.svg" alt="data visualization icon"/>
                 <Translate contentKey="global.menu.datavisualization"/>
               </NavLink>
+              <Collapse isOpen={isOpenVisualization}>
+                <Nav vertical>
+                  <NavItem>
+                    <NavLink to="visualizations/charts">
+                      <Translate contentKey="global.menu.entities.charts"/>
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink to="visualizations/tables">
+                      <Translate contentKey="global.menu.entities.tables"/>
+                    </NavLink>
+                  </NavItem>
+                </Nav>
+              </Collapse>
             </NavItem>
             }
 
@@ -153,9 +163,16 @@ export const UsersHome = () => {
                 <Route path="/" element={<Welcome/>}/>
                 <Route path="/welcome" element={<Welcome/>}/>
 
-                <Route path="/visualizations" element={
+                <Route path="/visualizations/charts" element={
                     <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN, AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
-                      <Visualizations />
+                      <Charts />
+                    </PrivateRoute>
+                  }
+                />
+
+                <Route path="/visualizations/tables" element={
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN, AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
+                      <Tables />
                     </PrivateRoute>
                   }
                 />

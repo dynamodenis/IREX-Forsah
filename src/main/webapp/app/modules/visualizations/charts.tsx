@@ -2,7 +2,7 @@ import React from "react";
 import Barchart from "app/modules/charts/barchart";
 import Radar from "app/modules/charts/radarchart";
 
-const Visualization = () => {
+const Charts = () => {
 
   return (
     <div>
@@ -16,4 +16,4 @@ const Visualization = () => {
   );
 };
 
-export default Visualization;
+export default Charts;
