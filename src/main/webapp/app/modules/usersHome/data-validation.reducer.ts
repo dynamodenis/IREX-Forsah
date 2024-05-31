@@ -1,7 +1,7 @@
 import axios from 'axios';
 import {serializeAxiosError, EntityState} from "app/shared/reducers/reducer.utils";
 import {IDataValidation, defaultValue} from "app/shared/model/dataValidation.model";
-import {createAsyncThunk, createSlice, isFulfilled, isPending, isRejected} from '@reduxjs/toolkit';
+import {createAsyncThunk, createSlice, createAction} from '@reduxjs/toolkit';
 import { IResponseObject } from 'app/shared/model/response-object.model';
 
 
@@ -70,6 +70,9 @@ export const rejectReply = createAsyncThunk<IResponseObject, {todoId: number, re
   {serializeError: serializeAxiosError},
 );
 
+export const setTempViewLink = createAction<string>('dataValidation/setTempViewLink');
+
+
 export const dataValidationSlice = createSlice({
   extraReducers(builder) {
     builder
@@ -104,12 +107,15 @@ export const dataValidationSlice = createSlice({
         state.linkSuccess = false;
         state.errorMessage = action.error.message;
       })
+      .addCase(setTempViewLink, (state, action) => {
+        state.tempViewLink = action.payload;
+      })
 
       // approveReply
       .addCase(approveReply.fulfilled, (state, action) => {
-        const response = action.payload;      
+        const response = action.payload;
         state.updating = false;
-      
+
         if (response.isError) {
           state.updateSuccess = false;
           state.errorMessage = response.message;
@@ -128,12 +134,12 @@ export const dataValidationSlice = createSlice({
         state.updateSuccess = false;
         state.errorMessage = action.error.message;
       })
-      
+
       // rejectReply
       .addCase(rejectReply.fulfilled, (state, action) => {
-        const response = action.payload;      
+        const response = action.payload;
         state.updating = false;
-      
+
         if (response.isError) {
           state.updateSuccess = false;
           state.errorMessage = response.message;
