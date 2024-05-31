@@ -1,13 +1,12 @@
 import React from "react";
-import Barchart from "app/modules/charts/barchart";
-import Radar from "app/modules/charts/radarchart";
+import ScoringMatrix from "./tables/scoring-matix";
 
-const Tables = () => {
-
+export const Tables = () => {
+  
   return (
     <div>
       <div>
-        <h3>Under construction...</h3>
+         <ScoringMatrix />
       </div>
     </div>
   );
