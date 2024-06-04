@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.irex.forsah.constants.SurveyToDoStatusConstants;
+import org.irex.forsah.constants.SurveyTypeConstants;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Reply;
 import org.irex.forsah.domain.Survey;
@@ -120,45 +121,50 @@ public class SurveyToDoService {
 
             List<ReviewDetailObjectDTO> details = new ArrayList();
             for (SurveyToDo surveyToDo : surveyToDos) {
+                Survey survey = surveyToDo.getSurvey();
 
-                //#region Review Detail (SurveyToDo Information)
-                ReviewDetailObjectDTO reviewDetailObjectDTO = new ReviewDetailObjectDTO();
-                reviewDetailObjectDTO.setTodoId(surveyToDo.getId());
-                reviewDetailObjectDTO.setTodoStatus(surveyToDo.getStatus());
-                reviewDetailObjectDTO.setTodoSurveyId(surveyToDo.getSurvey().getId());
-                reviewDetailObjectDTO.setTodoReplyId(surveyToDo.getReply().getId());
-                reviewDetailObjectDTO.setTodoComment(surveyToDo.getComment());
-                //#endregion
+                if (survey != null && survey.getType() != null &&
+                    survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
 
-                //#region Review Detail (Survey Information)
-                reviewDetailObjectDTO.setSurveyName(surveyToDo.getYear() + " | " + surveyToDo.getSurvey().getName());
-                reviewDetailObjectDTO.setSurveyKoboId(surveyToDo.getSurvey().getIdCode());
-                //#endregion
+                    //#region Review Detail (SurveyToDo Information)
+                    ReviewDetailObjectDTO reviewDetailObjectDTO = new ReviewDetailObjectDTO();
+                    reviewDetailObjectDTO.setTodoId(surveyToDo.getId());
+                    reviewDetailObjectDTO.setTodoStatus(surveyToDo.getStatus());
+                    reviewDetailObjectDTO.setTodoSurveyId(survey.getId());
+                    reviewDetailObjectDTO.setTodoReplyId(surveyToDo.getReply().getId());
+                    reviewDetailObjectDTO.setTodoComment(surveyToDo.getComment());
+                    //#endregion
 
-                //#region Review Detail (Reply Information)
-                reviewDetailObjectDTO.setReplyKoboId(surveyToDo.getReply().getKoboIdResponse());
+                    //#region Review Detail (Survey Information)
+                    reviewDetailObjectDTO.setSurveyName(surveyToDo.getYear() + " | " + survey.getName());
+                    reviewDetailObjectDTO.setSurveyKoboId(survey.getIdCode());
+                    //#endregion
 
-                String submitter = surveyToDo.getReply().getSubmitterUser() != null ?
-                    surveyToDo.getReply().getSubmitterUser().getFirstName() + " " + surveyToDo.getReply().getSubmitterUser().getLastName() : "";
-                reviewDetailObjectDTO.setReplySubmmitter(submitter);
+                    //#region Review Detail (Reply Information)
+                    reviewDetailObjectDTO.setReplyKoboId(surveyToDo.getReply().getKoboIdResponse());
 
-                String formattedDate = surveyToDo.getReply().getDate().format(formatter);
-                reviewDetailObjectDTO.setReplyDate(formattedDate);
-                reviewDetailObjectDTO.setReplyReviewComment(surveyToDo.getReply().getReviewComment());
+                    String submitter = surveyToDo.getReply().getSubmitterUser() != null ?
+                        surveyToDo.getReply().getSubmitterUser().getFirstName() + " " + surveyToDo.getReply().getSubmitterUser().getLastName() : "";
+                    reviewDetailObjectDTO.setReplySubmmitter(submitter);
 
-                //Step 3: Get all attachments linked to the Reply belongs to SurveyToDo
-                //#region Review Detail (Attachments Information)
-                List<ReviewDetailAttachmentGroupDTO> attachments = new ArrayList();
-                List<ReplyAttachmentProjection> attachmentsDB = replyAttachmentRepository.findAttachmentsByReply(surveyToDo.getReply().getId());
-                if (attachmentsDB != null) {
-                    attachments = groupAttachmentsByQuestionLabel(attachmentsDB);
+                    String formattedDate = surveyToDo.getReply().getDate().format(formatter);
+                    reviewDetailObjectDTO.setReplyDate(formattedDate);
+                    reviewDetailObjectDTO.setReplyReviewComment(surveyToDo.getReply().getReviewComment());
+
+                    //Step 3: Get all attachments linked to the Reply belongs to SurveyToDo
+                    //#region Review Detail (Attachments Information)
+                    List<ReviewDetailAttachmentGroupDTO> attachments = new ArrayList();
+                    List<ReplyAttachmentProjection> attachmentsDB = replyAttachmentRepository.findAttachmentsByReply(surveyToDo.getReply().getId());
+                    if (attachmentsDB != null) {
+                        attachments = groupAttachmentsByQuestionLabel(attachmentsDB);
+                    }
+
+                    reviewDetailObjectDTO.setAttachments(attachments);
+                    //#endregion
+
+                    details.add(reviewDetailObjectDTO);
+                    //#endregion
                 }
-
-                reviewDetailObjectDTO.setAttachments(attachments);
-                //#endregion
-
-                details.add(reviewDetailObjectDTO);
-                //#endregion
             }
             reviewHeaderObjectDTO.setDetails(details);
 

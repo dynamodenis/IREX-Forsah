@@ -170,7 +170,10 @@ export const Validation = () => {
               <div className="card institution-card">
                 <div className={`card-header ${collapseIsOpen[index] ? 'card-selected' : ''}`}
                   onClick={() => toggleCollapse(index)}>
-                  <h2 className="pt-2 h2-with-circle bold">{item.institutionName}</h2>
+                  <h2 className="pt-2 h2-with-circle bold">
+                    {item.institutionName}
+                    <Badge color="secondary" pill className="badge-custom">{item.details.length}</Badge>
+                  </h2>
                 </div>
               </div>
 
