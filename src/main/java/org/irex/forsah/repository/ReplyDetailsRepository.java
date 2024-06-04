@@ -43,11 +43,11 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         INNER JOIN replies AS r ON rp.reply_id = r.id
         INNER JOIN institutions AS i ON r.institution_id = i.id
         INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
-        WHERE rp.question_x_path ~ '.*\\/total_score'
+        WHERE rp.question_x_path ~ '.*\\/total_score'  AND i.id IN :institutions AND sto.year IN :years
         GROUP BY i.name, root_path
         ORDER BY i.name, root_path;
-        """, nativeQuery = true)
-    List<Object[]> findBarChartScores();
+       \s""", nativeQuery = true)
+    List<Object[]> findBarChartScores(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
 
     @Query(value = """
         SELECT distinct rp.reply_txt, rp.question_x_path, i.name

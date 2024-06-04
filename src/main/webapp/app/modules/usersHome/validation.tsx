@@ -2,7 +2,7 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 import React, { useEffect, useState } from 'react';
 import {Translate, translate} from 'react-jhipster';
 import { Row, Collapse, Table, Button, Badge, Tooltip, Modal, ModalHeader, ModalBody, Input, ModalFooter, Label, Alert} from 'reactstrap';
-import { getRepliesToReview, getTempViewLink, approveReply, rejectReply } from 'app/modules/usersHome/data-validation.reducer';
+import { getRepliesToReview, getTempViewLink, approveReply, rejectReply, setTempViewLink} from 'app/modules/usersHome/data-validation.reducer';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 import { SURVEYTODO_STATUS_DISPLAY_VALIDATION } from 'app/config/constants';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -44,7 +44,7 @@ export const Validation = () => {
     REJECT: 'reject',
     APPROVE: 'approve'
   };
- 
+
   useEffect(() => {
     if (account && account.login) {
       handleSyncList();
@@ -86,6 +86,7 @@ export const Validation = () => {
   useEffect(() => {
     if (loadingLink == false && linkSuccess && tempViewLink) {
       window.open(tempViewLink, '_blank');
+      dispatch(setTempViewLink(''));
     }
   }, [tempViewLink]);
 
@@ -132,7 +133,7 @@ export const Validation = () => {
       toast.error(errorMessage);
     } else if (updateDispached && updating == false && updateSuccess == true) {
       setUpdateDispached(false);
-      setModalIsOpen(false); 
+      setModalIsOpen(false);
       toast.success(message);
       handleSyncList();
     }
@@ -140,7 +141,7 @@ export const Validation = () => {
 
   }, [updating, updateSuccess]);
 
-  const openCommentModal = (surveyName, replyDate, replySubmmitter, reviewComment) => {    
+  const openCommentModal = (surveyName, replyDate, replySubmmitter, reviewComment) => {
     const subtitle = translate('irexForsahApp.dataValidation.modal.subtitle', {surveyName: surveyName, replySubmmitter: replySubmmitter, replyDate: replyDate});
     setModalDataSelected(subtitle.props.dangerouslySetInnerHTML.__html);
     setModalReviewComentText(reviewComment);
@@ -163,11 +164,11 @@ export const Validation = () => {
       <div className="spacer20"/>
 
       { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataValidation.messages.loadingTempLink') } /> }
-      
+
       { itemsToReview.map((item, index) => (
             <React.Fragment key={index}>
               <div className="card institution-card">
-                <div className={`card-header ${collapseIsOpen[index] ? 'card-selected' : ''}`} 
+                <div className={`card-header ${collapseIsOpen[index] ? 'card-selected' : ''}`}
                   onClick={() => toggleCollapse(index)}>
                   <h2 className="pt-2 h2-with-circle bold">{item.institutionName}</h2>
                 </div>
@@ -222,14 +223,14 @@ export const Validation = () => {
                           <td>{detail.replyDate}</td>
                           <td className="justify-content-center">
                             {
-                              detail.replyReviewComment && detail.replyReviewComment != '' ? (                                
+                              detail.replyReviewComment && detail.replyReviewComment != '' ? (
                                 <>
                                   <FontAwesomeIcon icon={faComment} style={{color: '#a9c8c8', cursor: 'pointer'}}
                                     onClick={() => openCommentModal(detail.surveyName, detail.replyDate, detail.replySubmmitter, detail.replyReviewComment)}/>
                                 </>
                               ) : (
                                 <p className="small-text">No comment</p> )
-                            }                            
+                            }
                           </td>
                           <td>
                             <Badge color='info'>
@@ -241,7 +242,7 @@ export const Validation = () => {
                               onClick={() => openModal(REVIEW_ACTIONS.APPROVE, detail.todoId, detail.surveyName, detail.replyDate, detail.replySubmmitter)}/>
 
                             <Tooltip autohide={true} flip={true} target={'approveButton-' + detail.todoReplyId}
-                              isOpen={tooltipIsOpen.find(t => t.id == 'app-' + detail.todoReplyId && t.status) } 
+                              isOpen={tooltipIsOpen.find(t => t.id == 'app-' + detail.todoReplyId && t.status) }
                               toggle={() => toggleTooltip('app-' + detail.todoReplyId)} >
                               Approve this submission
                             </Tooltip>
@@ -251,7 +252,7 @@ export const Validation = () => {
                               onClick={() => openModal(REVIEW_ACTIONS.REJECT, detail.todoId, detail.surveyName, detail.replyDate, detail.replySubmmitter)}/>
 
                             <Tooltip autohide={true} flip={true} target={'rejectButton-' + detail.todoReplyId}
-                              isOpen={tooltipIsOpen.find(t => t.id == 'rej-' + detail.todoReplyId && t.status) } 
+                              isOpen={tooltipIsOpen.find(t => t.id == 'rej-' + detail.todoReplyId && t.status) }
                               toggle={() => toggleTooltip('rej-' + detail.todoReplyId)} >
                               Reject this submission
                             </Tooltip>
@@ -268,7 +269,7 @@ export const Validation = () => {
       }
 
       <Modal isOpen={modalIsOpen} backdrop={true} size={`${reviewAction == REVIEW_ACTIONS.REJECT ? 'lg' : ''}`}>
-        <ModalHeader> 
+        <ModalHeader>
           {reviewAction == REVIEW_ACTIONS.APPROVE && (
             <>
               <span className="status approved" />
@@ -317,7 +318,7 @@ export const Validation = () => {
 
 
       <Modal isOpen={modalCommentIsOpen} backdrop={true} size='lg'>
-        <ModalHeader> 
+        <ModalHeader>
           <FontAwesomeIcon icon={faComment} /> {' '} Review comments
         </ModalHeader>
         <ModalBody>
