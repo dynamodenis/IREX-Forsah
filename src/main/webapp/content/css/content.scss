@@ -15,6 +15,11 @@ h1 {
   margin: $base-unit * 2 0;
 }
 
+.div-bordered {
+  border-bottom: 2px solid $bg-grey;
+  padding-bottom: $base-unit;
+}
+
 // Buttons
 .btn-primary {
   background-color: $light-green;

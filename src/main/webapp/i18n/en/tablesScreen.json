@@ -1,0 +1,45 @@
+{
+  "irexForsahApp": {
+    "tables": {
+      "columns": {
+        "section": "Section",
+        "subsection": "Sub-section",
+        "criteria": "Criteria",
+        "objective": "Objective"
+      },
+      "buttons": {
+        "exportAllRows": "Export All Rows",
+        "exportSelectedRows": "Export Selected Rows",
+        "exportPageRows": "Export Page Rows"
+      },
+      "scoringMatrix": {
+        "title": "Scoring Matrix",
+        "detailTable": {
+          "columns": {
+            "institution": "Insitution",
+            "score": "Score",
+            "capacityBuilding": "Capacity Building",
+            "facilitatorComments": "Facilitator Comments"
+          },
+          "noResponses": "No responses found for this row."
+        }
+      },
+      "bandingCriteria": {
+        "title": "Banding Criteria",
+        "detailTable": {
+          "columns": {
+            "band": "Band"
+          }
+        }
+      },
+      "reviewTemplate": {
+        "title": "Review Template",
+        "detailTable": {
+          "columns": {
+            "section": "Section"
+          }
+        }
+      }
+    }
+  }
+}

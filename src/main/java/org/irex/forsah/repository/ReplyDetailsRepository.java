@@ -1,6 +1,8 @@
 package org.irex.forsah.repository;
 
 import org.irex.forsah.domain.ReplyDetails;
+import org.irex.forsah.repository.projections.ScoringMatrixRepliesInstiProjection;
+import org.irex.forsah.repository.projections.ScoringMatrixRowProjection;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -57,5 +59,120 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         ORDER BY i.name, rp.question_x_path;
         """, nativeQuery = true)
     List<Object[]> findReplyInstitutionName(@Param("institutionName") String institutionName);
+
+
+
+    //#region Query
+    @Query(value = """
+        WITH sections AS (
+            SELECT question AS section, kobo_x_path, survey_id
+            FROM questions
+            INNER JOIN surveys srv ON questions.survey_id = srv.id
+            WHERE kobo_x_path NOT LIKE '%%/%%' -- Select only the questions that do not have '/' in the path, i.e. the roots
+                AND (question ~ '^[0-9]+.*$' OR question ~ '^Section [0-9]+.*$')
+                AND srv.type = 'data_analysis' -- Select only questions from 'Data Analysis and Scoring' surveys
+            ),
+            subsections AS (
+            SELECT s.section, q.question AS subsection, q.kobo_x_path, q.survey_id
+            FROM questions q
+            INNER JOIN surveys srv ON q.survey_id = srv.id
+            INNER JOIN sections s ON q.kobo_x_path LIKE s.kobo_x_path || '/%%'
+            WHERE q.kobo_x_path ~ '^[^/]+/[^/]+$' -- Second level (subsection)
+                AND q.question ~ '^[0-9]+.*$'
+                AND srv.type = 'data_analysis'
+            ),
+            criteria AS (
+            SELECT ss.section, ss.subsection, q.question AS criteria, q.kobo_x_path, q.survey_id
+            FROM questions q
+            INNER JOIN surveys srv ON q.survey_id = srv.id
+            INNER JOIN subsections ss ON q.kobo_x_path LIKE ss.kobo_x_path || '/%%'
+            WHERE q.kobo_x_path ~ '^[^/]+/[^/]+/[^/]+$' -- Third level (criteria)
+                AND (q.question ~ '^[0-9]+.*$' OR q.question ILIKE '%Objective%')
+                AND srv.type = 'data_analysis'
+            ),
+            objectives AS (
+            SELECT parent_path, MAX(description) AS objective
+            FROM (
+                SELECT kobo_x_path, description, regexp_replace(kobo_x_path, '/[^/]+$', '') AS parent_path
+                -- to get the parent path of the objective, we remove the last part of the path
+                FROM questions
+                WHERE question = 'Objective'
+            ) subquery
+            GROUP BY parent_path
+            )
+
+            SELECT DISTINCT c.kobo_x_path as koboXPath, c.section as section, c.subsection as subSection, c.criteria as criteria, c.survey_id as surveyId, o.objective as objective
+            FROM criteria c
+            LEFT JOIN objectives o ON o.parent_path = c.kobo_x_path
+            ORDER BY c.kobo_x_path, c.criteria;""", nativeQuery = true)
+            // #endregion
+    List<ScoringMatrixRowProjection> findScoringMatrixRows();
+
+
+    @Query(value = """
+        WITH xPathSources AS (
+            SELECT unnest(ARRAY[
+                'fup_section_1/fup_section_1_1/fup_section_1_1_1',
+                'fup_section_1/fup_section_1_1/fup_section_1_1_2',
+                'fup_section_1/fup_section_1_1/fup_section_1_1_3',
+                'fup_section_1/fup_section_1_2/fup_section_1_2_2'
+            ]) AS xPathSource
+        )
+        SELECT
+            r.survey_id AS surveyId,
+            r.institution_id AS institutionId,
+            i.name AS institutionName,
+            xp.xPathSource AS XPathSource,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_score_[0-9_]+' AND rd.question_x_path NOT LIKE '%fup_score_category%' THEN rd.reply_txt END) AS score,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_capacity_building_requirements%' THEN rd.reply_txt END) AS capacityBuilding,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_facilitator_comments%' THEN rd.reply_txt END) AS facilitatorComments
+        FROM
+            replies AS r
+            INNER JOIN survey_to_dos AS std ON r.id = std.reply_id
+            INNER JOIN reply_details AS rd ON r.id = rd.reply_id
+            INNER JOIN public.institutions i on i.id = r.institution_id
+            CROSS JOIN xPathSources xp
+        WHERE
+            std.status <> '' -- std.status = 'approved'
+            AND std.year IN :years
+            AND r.institution_id IN :institutions
+            AND r.survey_id = 1003
+            AND rd.question_x_path SIMILAR TO xp.xPathSource || '%'
+        GROUP BY r.survey_id, r.institution_id,i.name, xp.xPathSource
+        ORDER BY r.institution_id, xp.xPathSource;""", nativeQuery = true)
+    List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutionsHardcoded(
+        @Param("institutions") List<Integer> institutions, 
+        @Param("years") List<Integer> years);
+
+    @Query(value = """
+        SELECT
+            r.survey_id AS surveyId,
+            r.institution_id AS institutionId,
+            i.name AS institutionName,
+            xp.xPathSource AS XPathSource,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_score_[0-9_]+' AND rd.question_x_path NOT LIKE '%fup_score_category%' THEN rd.reply_txt END) AS score,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_capacity_building_requirements%' THEN rd.reply_txt END) AS capacityBuilding,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_facilitator_comments%' THEN rd.reply_txt END) AS facilitatorComments
+        FROM
+            replies AS r
+            INNER JOIN survey_to_dos AS std ON r.id = std.reply_id
+            INNER JOIN reply_details AS rd ON r.id = rd.reply_id
+            INNER JOIN public.institutions i on i.id = r.institution_id
+            CROSS JOIN unnest(cast(:xPathSources as text[])) AS xp(xPathSource)
+        WHERE
+            std.status <> '' -- std.status = 'approved'
+            AND std.year IN :years
+            AND r.institution_id IN :institutions
+            AND r.survey_id IN :surveys
+            AND rd.question_x_path SIMILAR TO xp.xPathSource || '%'
+        GROUP BY r.survey_id, r.institution_id, i.name, xp.xPathSource
+        ORDER BY r.institution_id, xp.xPathSource;
+        """, nativeQuery = true)
+    List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutions(
+        @Param("institutions") List<Integer> institutions, 
+        @Param("years") List<Integer> years,
+        @Param("xPathSources") List<String> xPathSources,
+        @Param("surveys") List<Integer> surveys);
+
 
 }
