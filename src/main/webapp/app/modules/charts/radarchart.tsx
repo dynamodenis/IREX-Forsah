@@ -21,6 +21,10 @@ const RadarChart: React.FC = () => {
   const selectedYears = useAppSelector((state) => state.filterSlice.selectedYears);
 
 
+  useEffect(() => {
+    handleRadarFilterChange(radarFilterState);
+  }, [selectedInstitutions, selectedYears]);
+
   const [radarFilterState, setRadarFilterState] = useState({
     selectedInstitutions: selectedInstitutions,
     selectedYears: selectedYears,
@@ -65,7 +69,7 @@ const RadarChart: React.FC = () => {
     },
     legend: {
       data: legend && legend.data ? legend.data : [],
-      inactiveColor: '#777'
+      inactiveColor: '#777',
     },
     toolbox: {
       show: true,
@@ -95,7 +99,7 @@ const RadarChart: React.FC = () => {
         <Filter handleFilterChange={handleRadarFilterChange} filterState={radarFilterState}/>
       </div>
 
-      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '80%'}}>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '600px', width: '100%'}}>
         {loading ? (
           <Spinner style={{width: '3rem', height: '3rem'}}/>
         ) : (

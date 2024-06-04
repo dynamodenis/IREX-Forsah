@@ -19,6 +19,9 @@ const barchart = () => {
   const selectedInstitutions = useAppSelector((state) => state.filterSlice.selectedInstitutions);
   const selectedYears = useAppSelector((state) => state.filterSlice.selectedYears);
 
+  useEffect(() => {
+    handleBarFilterChange(barFilterState);
+  }, [selectedInstitutions, selectedYears]);
 
   useEffect(() => {
     setBarFilterState(prevState => ({
@@ -94,6 +97,13 @@ const barchart = () => {
 
   useEffect(() => {
     if (barChart) {
+      let xData = []
+      if (barChart.xAxis.data.length > 0 && Array.isArray(barChart.xAxis.data)) {
+        xData = barChart.xAxis.data.map(data => {
+          let splitData = data.split(":");
+          return splitData.length > 1 ? splitData[1].trim() : data;
+        });
+      }
       const seriesDataValues = extractDataValues(barChart.series);
       const initialOption = {
         title: {
@@ -103,11 +113,14 @@ const barchart = () => {
           type: 'value'
         },
         xAxis: {
-          data: barChart.xAxis.data ? barChart.xAxis.data : [],
+          data: xData,
           axisLabel: {
-            interval: 0
+            interval: 0,
+            formatter: function (value: string) {
+              return value + ' ';
+            }
           },
-          axisTick: {show: false},
+          axisTick: {show: true},
         },
         yAxis: {},
         legend: {
@@ -128,6 +141,9 @@ const barchart = () => {
             ...series,
             itemStyle: {
               color: institutionColors[series.name]
+            },
+            emphasis: {
+              focus: 'series'
             }
           }
         ))
@@ -137,41 +153,41 @@ const barchart = () => {
     }
   }, [barChart]);
 
-useEffect(() => {
-  if (echartsRef.current) {
-    const instance = echartsRef.current.getEchartsInstance();
-    instance.on('click', function (params) {
-      const drillDownData = barChart.drillDowns
-      const drillDown = drillDownData.find(drill => drill.series[0].name === params.seriesName);
-      if (drillDown) {
-        setOption(prevOption => ({
-          ...prevOption,
-          title: '',
-          xAxis: {
-            data: drillDown.xAxis.data,
-            axisLabel: {
-              interval: 0,
-              rotate: 45,
-              formatter: function (value: string) {
-                return value.length > 10 ? value.slice(0, 10) + '...' : value;
+  useEffect(() => {
+    if (echartsRef.current) {
+      const instance = echartsRef.current.getEchartsInstance();
+      instance.on('click', function (params) {
+        const drillDownData = barChart.drillDowns
+        const drillDown = drillDownData.find(drill => drill.series[0].name === params.seriesName);
+        if (drillDown) {
+          setOption(prevOption => ({
+            ...prevOption,
+            title: '',
+            xAxis: {
+              data: drillDown.xAxis.data,
+              axisLabel: {
+                interval: 0,
+                rotate: 45,
+                formatter: function (value: string) {
+                  return value.length > 10 ? value.slice(0, 10) + '...' : value;
+                }
               }
-            }
-          },
-          series: [
-            {
-              name: drillDown.series[0].name,
-              type: 'bar',
-              data: drillDown.series[0].data[0].value,
-              itemStyle: {
-                color: params.color // Use the color of the clicked bar
+            },
+            series: [
+              {
+                name: drillDown.series[0].name,
+                type: 'bar',
+                data: drillDown.series[0].data[0].value,
+                itemStyle: {
+                  color: params.color
+                }
               }
-            }
-          ]
-        }));
-      }
-    });
-  }
-}, [echartsRef.current, option]);
+            ]
+          }));
+        }
+      });
+    }
+  }, [echartsRef.current, option]);
 
   return option ? (
     <div>
@@ -182,7 +198,7 @@ useEffect(() => {
         />
         <br/>
       </div>
-      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '90%'}}>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '100%'}}>
         {loading ? (
           <Spinner style={{width: '3rem', height: '3rem'}}/>
         ) : (
