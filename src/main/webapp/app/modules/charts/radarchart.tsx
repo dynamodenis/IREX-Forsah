@@ -4,7 +4,7 @@ import Filter from "app/shared/filter/filter-component";
 import {getRadarData} from "./radar-chart-reducer";
 import {Spinner} from 'reactstrap';
 import {useAppDispatch, useAppSelector} from "app/config/store";
-
+import colors from "app/shared/util/colors-utils";
 
 const RadarChart: React.FC = () => {
   const filterState = useAppSelector((state) => state.filterSlice);
@@ -17,28 +17,26 @@ const RadarChart: React.FC = () => {
 
   const institutions = useAppSelector((state) => state.filterSlice.institutions);
   const years = useAppSelector((state) => state.filterSlice.years);
+  const selectedInstitutions = useAppSelector((state) => state.filterSlice.selectedInstitutions);
+  const selectedYears = useAppSelector((state) => state.filterSlice.selectedYears);
+
 
   const [radarFilterState, setRadarFilterState] = useState({
-    selectedInstitutions: [],
-    selectedYears: [],
+    selectedInstitutions: selectedInstitutions,
+    selectedYears: selectedYears,
     institutions,
     years
   });
 
   useEffect(() => {
-    const selectedInstitutions = filterState.selectedInstitutions;
-    const selectedYears = filterState.selectedYears;
-    dispatch(getRadarData({selectedInstitutions, selectedYears}));
-  }, [dispatch, filterState.selectedInstitutions, filterState.selectedYears]);
-
-
-  useEffect(() => {
     setRadarFilterState(prevState => ({
       ...prevState,
       institutions,
-      years
+      years,
+      selectedInstitutions,
+      selectedYears
     }));
-  }, [institutions, years]);
+  }, [institutions, years, selectedYears, selectedInstitutions]);
 
   const handleRadarFilterChange = (filter: {
     selectedInstitutions: number[]; selectedYears: number[]
@@ -48,7 +46,9 @@ const RadarChart: React.FC = () => {
       setRadarFilterState({
         ...filter,
         institutions: radarFilterState.institutions,
-        years: radarFilterState.years
+        years: radarFilterState.years,
+        selectedInstitutions: filter.selectedInstitutions,
+        selectedYears: filter.selectedYears
       });
     } else {
       console.log("Institutions and years cannot be empty ");
@@ -71,32 +71,39 @@ const RadarChart: React.FC = () => {
       show: true,
       orient: 'horizontal',
       left: 'right',
-      top: 'center',
+      top: 'top',
       feature: {
         mark: {show: true},
+        dataView: {show: true, readOnly: false},
         saveAsImage: {show: true}
       }
     },
     radar: {
       indicator: indicators,
     },
-    series: series ? series : []
+    series: series ? series.map((seriesItem: any, index: number) => ({
+      ...seriesItem,
+      itemStyle: {
+        color: colors[index % colors.length]
+      }
+    })) : []
   };
- return (
-  <div>
-    <div style={{marginBottom: '20px'}}>
-      <Filter handleFilterChange={handleRadarFilterChange} filterState={radarFilterState}/>
+
+  return (
+    <div>
+      <div style={{marginBottom: '20px'}}>
+        <Filter handleFilterChange={handleRadarFilterChange} filterState={radarFilterState}/>
+      </div>
+
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '80%'}}>
+        {loading ? (
+          <Spinner style={{width: '3rem', height: '3rem'}}/>
+        ) : (
+          <ReactEcharts option={option} style={{height: '500px', width: '80%'}}/>
+        )}
+      </div>
     </div>
-    <br/>
-    <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '80%'}}>
-      {loading ? (
-        <Spinner style={{width: '3rem', height: '3rem'}}/>
-      ) : (
-        <ReactEcharts option={option} style={{height: '500px', width: '80%'}}/>
-      )}
-    </div>
-  </div>
-);
+  );
 }
 
 export default RadarChart;

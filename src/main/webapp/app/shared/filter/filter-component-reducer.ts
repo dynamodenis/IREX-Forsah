@@ -30,6 +30,8 @@ export const filterSlice = createSlice({
         state.loading = false;
         state.institutions = action.payload.institutions;
         state.years = action.payload.years;
+        state.selectedInstitutions = action.payload.selectedInstitutions;
+        state.selectedYears = action.payload.selectedYears;
       })
       .addCase(getFilter.pending, state => {
         state.loading = true;

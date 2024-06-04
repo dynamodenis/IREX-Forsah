@@ -6,16 +6,21 @@ import './filter.css';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 
 interface FilterComponentProps {
-  filterState: { selectedInstitutions: Number[]; selectedYears: number[]; institutions: any[]; years: any[] };
-  handleFilterChange: (filter: { selectedInstitutions: Number[]; selectedYears: number[] }) => void;
+  filterState: { selectedInstitutions: number[]; selectedYears: number[]; institutions: any[]; years: any[] };
+  handleFilterChange: (filter: { selectedInstitutions: number[]; selectedYears: number[] }) => void;
 }
 
-const FilterComponent: React.FC<FilterComponentProps> = ({filterState, handleFilterChange}) => {
+interface OptionType {
+  value: any;
+  label: any;
+}
+
+const FilterComponent: React.FC<FilterComponentProps> = ({filterState, handleFilterChange,}) => {
+
+
   const dispatch = useAppDispatch();
   const loginName = useAppSelector((state) => state.authentication.account.login);
   const {institutions = [], years = []} = filterState || {};
-
-
   const [selectedInstitutions, setSelectedInstitutions] = useState<number[]>([]);
   const [selectedYears, setSelectedYears] = useState<number[]>([]);
   const [pendingInstitutions, setPendingInstitutions] = useState<(number | string)[]>([]);
@@ -25,15 +30,39 @@ const FilterComponent: React.FC<FilterComponentProps> = ({filterState, handleFil
     dispatch(getFilter(loginName));
   }, [dispatch]);
 
-  const handleInstitutionChange = (selectedOptions: any) => {
-    if (selectedOptions.some((option: any) => option.value.id === 'all')) {
+  useEffect(() => {
+    if (selectedInstitutions.length > 0) {
+      const selectedInstitutionObjects = selectedInstitutions.map(id => institutions.find(institution => institution.id === id));
+      handleInstitutionChange(selectedInstitutionObjects.map(institution => ({
+        value: institution,
+        label: institution.name
+      })));
+    }
+  }, [selectedInstitutions]);
+
+  useEffect(() => {
+    if (selectedYears.length > 0) {
+      handleYearChange(selectedYears.map(year => ({value: year, label: year})));
+    }
+  }, [selectedYears]);
+
+
+  useEffect(() => {
+    setSelectedInstitutions(filterState.selectedInstitutions);
+    setSelectedYears(filterState.selectedYears);
+  }, [filterState.selectedInstitutions, filterState.selectedYears]);
+
+  const handleInstitutionChange = (selectedOptions: OptionType[]) => {
+    if (selectedOptions.some((option) => option.value.id === 'all')) {
       if (selectedOptions.length === institutions.length + 1) {
         setPendingInstitutions([]);
       } else {
         setPendingInstitutions(institutions.map(institution => institution.id));
       }
     } else {
-      setPendingInstitutions(selectedOptions.map((option: any) => option.value.id));
+      const newInstitutions = selectedOptions.map((option) => option.value.id);
+      const uniqueInstitutions = [...new Set(newInstitutions)];
+      setPendingInstitutions(uniqueInstitutions);
     }
   };
 
@@ -58,6 +87,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({filterState, handleFil
     });
   };
 
+  // @ts-ignore
   return (
     <div>
       <div className="filter-container">
@@ -83,14 +113,6 @@ const FilterComponent: React.FC<FilterComponentProps> = ({filterState, handleFil
             className="basic-multi-select"
             classNamePrefix="select"
             onChange={handleInstitutionChange}
-            theme={theme => ({
-              ...theme,
-              colors: {
-                ...theme.colors,
-                primary25: 'chocolate',
-                primary: 'brown',
-              },
-            })}
           />
         </div>
 
