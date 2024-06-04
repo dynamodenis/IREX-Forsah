@@ -137,38 +137,42 @@ const barchart = () => {
     }
   }, [barChart]);
 
-  useEffect(() => {
-    if (echartsRef.current) {
-      const instance = echartsRef.current.getEchartsInstance();
-      instance.on('click', function (params) {
-        const drillDownData = barChart.drillDowns
-        const drillDown = drillDownData.find(drill => drill.series[0].name === params.seriesName);
-        if (drillDown) {
-          setOption(prevOption => ({
-            ...prevOption,
-            title: '',
-            xAxis: {
-              data: drillDown.xAxis.data,
-              axisLabel: {
-                interval: 0,
-                rotate: 45,
-                formatter: function (value: string) {
-                  return value.length > 10 ? value.slice(0, 10) + '...' : value;
-                }
+useEffect(() => {
+  if (echartsRef.current) {
+    const instance = echartsRef.current.getEchartsInstance();
+    instance.on('click', function (params) {
+      const drillDownData = barChart.drillDowns
+      const drillDown = drillDownData.find(drill => drill.series[0].name === params.seriesName);
+      if (drillDown) {
+        setOption(prevOption => ({
+          ...prevOption,
+          title: '',
+          xAxis: {
+            data: drillDown.xAxis.data,
+            axisLabel: {
+              interval: 0,
+              rotate: 45,
+              formatter: function (value: string) {
+                return value.length > 10 ? value.slice(0, 10) + '...' : value;
               }
-            },
-            series: [
-              {
-                name: drillDown.series[0].name,
-                type: 'bar',
-                data: drillDown.series[0].data[0].value,
+            }
+          },
+          series: [
+            {
+              name: drillDown.series[0].name,
+              type: 'bar',
+              data: drillDown.series[0].data[0].value,
+              itemStyle: {
+                color: params.color // Use the color of the clicked bar
               }
-            ]
-          }));
-        }
-      });
-    }
-  }, [echartsRef.current, option]);
+            }
+          ]
+        }));
+      }
+    });
+  }
+}, [echartsRef.current, option]);
+
   return option ? (
     <div>
       <div style={{marginBottom: '20px'}}>

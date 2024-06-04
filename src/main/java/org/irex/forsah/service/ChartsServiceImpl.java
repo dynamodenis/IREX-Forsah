@@ -137,15 +137,19 @@ public class ChartsServiceImpl implements ChartsService {
         Set<ChartsQuery> chartsQueries = new LinkedHashSet<>();
         for (Object[] row : result) {
             String section = "";
+            String sortingKey = "";
             String rootPath = row[0].toString();
             Optional<Question> matchingQuestion = questions.stream()
                 .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath)).findFirst();
 
             if (matchingQuestion.isPresent()) {
-                section = matchingQuestion.orElseThrow().getQuestion();
+                String q = matchingQuestion.orElseThrow().getQuestion();
+                int first = q.indexOf(":");
+                sortingKey = q.substring(0, first);
+                section = q.substring(first + 1) ;
             }
 
-            ChartsQuery ChartsQuery = new ChartsQuery(row[1].toString(), row[0].toString(), row[2].toString(), section);
+            ChartsQuery ChartsQuery = new ChartsQuery(row[1].toString(), row[0].toString(), row[2].toString(), section, sortingKey);
             chartsQueries.add(ChartsQuery);
         }
 
@@ -196,7 +200,6 @@ public class ChartsServiceImpl implements ChartsService {
             drillDown.setSeries(List.of(new Series(entry.getKey(), BAR, Set.of(drillSeriesData))));
             barChartDTO.getDrillDowns().add(drillDown);
         }
-        xAxis.sortData();
         barChartDTO.setxAxis(xAxis);
         return barChartDTO;
     }
