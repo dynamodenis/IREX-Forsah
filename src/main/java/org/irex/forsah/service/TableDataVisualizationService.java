@@ -26,12 +26,20 @@ public class TableDataVisualizationService {
 
     //public ReplyService() {}
 
-    public ScoringMatrixDTO findScoringMatrix() {
-        List<Integer> institutions = new ArrayList<Integer>();
-        List<Integer> years = new ArrayList<Integer>();
+    public ScoringMatrixDTO findScoringMatrix(List<Integer> pInstitutions, List<Integer> pYears) {
         ScoringMatrixDTO scoringMatrix = new ScoringMatrixDTO();
-        List<ScoringMatrixRowProjection> result = replyDetailsRepository.findScoringMatrixRows(institutions, years );
-        List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(institutions, years);
+        List<ScoringMatrixRowProjection> result = replyDetailsRepository.findScoringMatrixRows();
+        List<String> xPaths = new ArrayList<String>() {{
+            add("fup_section_1/fup_section_1_1/fup_section_1_1_1");
+            add("fup_section_1/fup_section_1_1/fup_section_1_1_2");
+            add("fup_section_1/fup_section_1_1/fup_section_1_1_3");
+            add("fup_section_1/fup_section_1_2/fup_section_1_2_2");
+        }};
+        List<Integer> surveyIds = new ArrayList<Integer>() {{
+            add(1003);
+        }};
+        List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutionsHardcoded(pInstitutions, pYears);
+        // List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(pInstitutions, pYears, xPaths, surveyIds);
 
         List<ScoringMatrixRowDTO> scoringMatrixRows = new ArrayList<ScoringMatrixRowDTO>();
         for (ScoringMatrixRowProjection scoringMatrixProjection : result) {

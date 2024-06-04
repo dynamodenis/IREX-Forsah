@@ -106,7 +106,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             LEFT JOIN objectives o ON o.parent_path = c.kobo_x_path
             ORDER BY c.kobo_x_path, c.criteria;""", nativeQuery = true)
             // #endregion
-    List<ScoringMatrixRowProjection> findScoringMatrixRows(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
+    List<ScoringMatrixRowProjection> findScoringMatrixRows();
 
 
     @Query(value = """
@@ -134,12 +134,45 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             CROSS JOIN xPathSources xp
         WHERE
             std.status <> '' -- std.status = 'approved'
-            AND std.year IN (2024, 2025, 2026, 2027)
-            AND r.institution_id IN (SELECT id FROM institutions)
+            AND std.year IN :years
+            AND r.institution_id IN :institutions
             AND r.survey_id = 1003
             AND rd.question_x_path SIMILAR TO xp.xPathSource || '%'
         GROUP BY r.survey_id, r.institution_id,i.name, xp.xPathSource
         ORDER BY r.institution_id, xp.xPathSource;""", nativeQuery = true)
-    List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutions(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
+    List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutionsHardcoded(
+        @Param("institutions") List<Integer> institutions, 
+        @Param("years") List<Integer> years);
+
+    @Query(value = """
+        SELECT
+            r.survey_id AS surveyId,
+            r.institution_id AS institutionId,
+            i.name AS institutionName,
+            xp.xPathSource AS XPathSource,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_score_[0-9_]+' AND rd.question_x_path NOT LIKE '%fup_score_category%' THEN rd.reply_txt END) AS score,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_capacity_building_requirements%' THEN rd.reply_txt END) AS capacityBuilding,
+            MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_facilitator_comments%' THEN rd.reply_txt END) AS facilitatorComments
+        FROM
+            replies AS r
+            INNER JOIN survey_to_dos AS std ON r.id = std.reply_id
+            INNER JOIN reply_details AS rd ON r.id = rd.reply_id
+            INNER JOIN public.institutions i on i.id = r.institution_id
+            CROSS JOIN unnest(cast(:xPathSources as text[])) AS xp(xPathSource)
+        WHERE
+            std.status <> '' -- std.status = 'approved'
+            AND std.year IN :years
+            AND r.institution_id IN :institutions
+            AND r.survey_id IN :surveys
+            AND rd.question_x_path SIMILAR TO xp.xPathSource || '%'
+        GROUP BY r.survey_id, r.institution_id, i.name, xp.xPathSource
+        ORDER BY r.institution_id, xp.xPathSource;
+        """, nativeQuery = true)
+    List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutions(
+        @Param("institutions") List<Integer> institutions, 
+        @Param("years") List<Integer> years,
+        @Param("xPathSources") List<String> xPathSources,
+        @Param("surveys") List<Integer> surveys);
+
 
 }

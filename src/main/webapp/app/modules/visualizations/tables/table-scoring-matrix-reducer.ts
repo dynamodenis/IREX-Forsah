@@ -19,8 +19,8 @@ const apiUrl = 'api/data-visualization/table';
 
 export const getScoringMatrix = createAsyncThunk(
   'charts/fetch_scoring_matrix',
-  async () => {
-    return axios.post<ITableScoringMatrix>(`${apiUrl}/scoring-matrix`);
+  async (filter: IFilter) => {
+    return axios.post<ITableScoringMatrix>(`${apiUrl}/scoring-matrix`, filter);
   }
 );
 

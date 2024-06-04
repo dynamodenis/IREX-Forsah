@@ -21,9 +21,8 @@ public class TableDataVisualizationResource {
     }
 
     @PostMapping("/scoring-matrix")
-    // public List<ScoringMatrixDTO> scoringMatix(@RequestBody ForsahFilter filter) {
-    public ScoringMatrixDTO scoringMatix() {
-        return tableDataVisualizationService.findScoringMatrix();
+    public ScoringMatrixDTO scoringMatix(@RequestBody ForsahFilter filter) {
+        return tableDataVisualizationService.findScoringMatrix(filter.getSelectedInstitutions(), filter.getSelectedYears());
     }
 
     

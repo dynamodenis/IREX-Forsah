@@ -13,16 +13,26 @@ import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
 import { ITableScoringMatrix } from "app/shared/model/tables_visualization/table-scoring-matrix.model";
-import { set } from "lodash";
+import Filter from "app/shared/filter/filter-component";
+
 
 export const ScoringMatrix = () => {
   const dispatch = useAppDispatch();
   const loading = useAppSelector((state) => state.tableScoringMatrixReducer.loading);
   const scoringMatrixData = useAppSelector((state) => state.tableScoringMatrixReducer.entity);
 
-  const [scoringMatrix, setScoringMatrix] = useState([]);
- 
+  const filterState = useAppSelector((state) => state.filterSlice);
+  const institutions = useAppSelector((state) => state.filterSlice.institutions);
+  const years = useAppSelector((state) => state.filterSlice.years);
 
+  const [tableSMFilterState, setTableSMFilterState] = useState({
+    selectedInstitutions: [],
+    selectedYears: [],
+    institutions,
+    years
+  });
+
+  const [scoringMatrix, setScoringMatrix] = useState([]);
   const [columns, setColumns] = useState([]);
   
   const initialColumns = useMemo(
@@ -49,8 +59,20 @@ export const ScoringMatrix = () => {
 
 
   useEffect(() => {
-    dispatch(getScoringMatrix());
-  }, []);
+    const selectedInstitutions = filterState.selectedInstitutions;
+    const selectedYears = filterState.selectedYears;
+    if (selectedInstitutions.length > 0 && selectedYears.length > 0) {
+      dispatch(getScoringMatrix({selectedInstitutions, selectedYears}));
+    }
+  }, [dispatch, filterState.selectedInstitutions, filterState.selectedYears]);
+
+  useEffect(() => {
+    setTableSMFilterState(prevState => ({
+      ...prevState,
+      institutions,
+      years
+    }));
+  }, [institutions, years]);
 
   useEffect(() => {
     if (!loading && scoringMatrixData.rows) {
@@ -65,7 +87,8 @@ export const ScoringMatrix = () => {
     for (let i = 0; i < scoringMatrix.institutions.length; i++) {
       institutionColumns.push({
         header: scoringMatrix.institutions[i].name.substring(0, 12) + `${scoringMatrix.institutions[i].name.length > 12 ? '...' : ''}`,
-        accessorKey: `insti-${scoringMatrix.institutions[i].id}`
+        accessorKey: `insti-${scoringMatrix.institutions[i].id}`,
+        id: scoringMatrix.institutions[i].id
       });
     }
 
@@ -83,7 +106,7 @@ export const ScoringMatrix = () => {
       for (let j = 0; j < institutionColumns.length; j++) {
         adaptedRow[institutionColumns[j].header] = '';
         for (let k = 0; k < row.responses.length; k++) {
-          if (`insti-${row.responses[k].institutionId}` === institutionColumns[j].accessorKey) {
+          if (row.responses[k].institutionId === institutionColumns[j].id) {
             adaptedRow[institutionColumns[j].accessorKey] = row.responses[k].score;
           }
         }
@@ -104,7 +127,7 @@ export const ScoringMatrix = () => {
     enableGrouping: true,
     enableStickyHeader: true,
     initialState: {
-      grouping: ['section', 'subSection'], //an array of columns to group by by default (can be multiple)
+      //grouping: ['section', 'subSection'], //an array of columns to group by by default (can be multiple)
       pagination: { pageIndex: 0, pageSize: 20 },
     },
     muiTableContainerProps: { sx: { maxHeight: '600px' } },
@@ -202,10 +225,28 @@ export const ScoringMatrix = () => {
     doc.save(`ScoringMatrix-${formattedDate}.pdf`);
   };
 
+  const handleFilterChange = (filter: {
+    selectedInstitutions: number[]; selectedYears: number[]
+  }) => {
+    if (filter.selectedInstitutions.length > 0 && filter.selectedYears.length > 0) {
+      dispatch(getScoringMatrix(filter));
+      setTableSMFilterState({
+        ...filter,
+        institutions: tableSMFilterState.institutions,
+        years: tableSMFilterState.years
+      });
+    } else {
+      console.log("Institutions and years cannot be empty ");
+    }
+  }
+
   
   return (
 
     <div className="validation-wrapper">
+      <div style={{marginBottom: '20px'}}>
+        <Filter handleFilterChange={handleFilterChange} filterState={tableSMFilterState}/>
+      </div>
       <div className="spacer20"/>
 
       <div style={{height: '100%'}}>
