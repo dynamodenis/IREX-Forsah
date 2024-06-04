@@ -7,7 +7,6 @@ import {NavLink, useNavigate, useLocation, Routes, Route} from 'react-router-dom
 import {Container, Row, Col, Alert, Nav, NavItem, Collapse} from 'reactstrap';
 import {AUTHORITIES} from "app/config/constants";
 
-/* Pages imports */
 import Validation from "app/modules/usersHome/validation";
 import DataCollection from "app/modules/usersHome/data-collection";
 import Welcome from "app/modules/usersHome/welcome";
@@ -33,7 +32,7 @@ export const UsersHome = () => {
   const toggleVisualization = () => setIsOpenVisualization(!isOpenVisualization);
 
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('1');
+  const [activeTab, setActiveTab] = useState('welcome');
 
   const toggle = tab => {
     if (activeTab !== tab) setActiveTab(tab);
@@ -54,6 +53,10 @@ export const UsersHome = () => {
     navigate('/logout');
   }
 
+  const handleTabClick = (tab) => {
+    setActiveTab(tab);
+  }
+
   return (
     <div className="container-fluid user-home">
       <Container fluid={true}>
@@ -61,8 +64,8 @@ export const UsersHome = () => {
           {/* Sidebar */}
           <Col md="2" className="sidebar">
             <div className="menu-label"><Translate contentKey="global.menu.platformmenu"/></div>
-            <NavItem className="active">
-              <NavLink to="welcome">
+            <NavItem className={activeTab === 'welcome' ? 'active' : ''}>
+              <NavLink to="welcome" onClick={() => handleTabClick('welcome')}>
                 <span className="icon home-icon"/>
                 <img src="/content/images/icons/home-icon.svg" alt="home icon"/>
                 <Translate contentKey="global.menu.home"/>
@@ -70,8 +73,8 @@ export const UsersHome = () => {
             </NavItem>
 
             {(!isUser && !isValidator && !isTVETAdmin) &&
-            <NavItem>
-              <NavLink to="data-collection">
+              <NavItem className={activeTab === 'data-collection' ? 'active' : ''}>
+              <NavLink to="data-collection" onClick={() => handleTabClick('data-collection')}>
                 <span className="icon dc-icon"/>
                 <img src="/content/images/icons/data-collection-icon.svg" alt="data collection icon"/>
                 <Translate contentKey="global.menu.datacollection"/>
@@ -81,19 +84,19 @@ export const UsersHome = () => {
 
             {(!isUser && !isValidator) &&
             <NavItem>
-              <NavLink to="#" onClick={toggleVisualization}>
+              <NavLink to="#" onClick={toggleVisualization} >
                 <img src="/content/images/icons/data-viz-icon.svg" alt="data visualization icon"/>
                 <Translate contentKey="global.menu.datavisualization"/>
               </NavLink>
               <Collapse isOpen={isOpenVisualization}>
                 <Nav vertical>
-                  <NavItem>
-                    <NavLink to="visualizations/charts">
+                  <NavItem className={activeTab === 'visualizations/charts' ? 'active' : ''}>
+                    <NavLink to="visualizations/charts" onClick={() => handleTabClick('visualizations/charts')}>
                       <Translate contentKey="global.menu.entities.charts"/>
                     </NavLink>
                   </NavItem>
-                  <NavItem>
-                    <NavLink to="visualizations/tables">
+                  <NavItem className={activeTab === 'visualizations/tables' ? 'active' : ''}>
+                    <NavLink to="visualizations/tables" onClick={() => handleTabClick('visualizations/tables')}>
                       <Translate contentKey="global.menu.entities.tables"/>
                     </NavLink>
                   </NavItem>
@@ -102,10 +105,9 @@ export const UsersHome = () => {
             </NavItem>
             }
 
-
             {(isSuperAdmin || isValidator ) &&
-            <NavItem>
-              <NavLink to="validation">
+              <NavItem className={activeTab === 'validation' ? 'active' : ''}>
+                <NavLink to="validation" onClick={() => handleTabClick('validation')}>
                 <span className="icon dv-icon"/>
                 <img src="/content/images/icons/data-validation-icon.svg" alt="data validation icon"/>
                 <Translate contentKey="global.menu.datavalidation"/>
@@ -114,8 +116,8 @@ export const UsersHome = () => {
             }
 
             {(isAdmin || isTVETAdmin) &&
-              <NavItem>
-                <NavLink to="user-management">
+              <NavItem className={activeTab === 'user-management' ? 'active' : ''}>
+                <NavLink to="user-management" onClick={() => handleTabClick('user-management')}>
                   <span className="icon dc-icon"/>
                   <img src="/content/images/icons/user-management-icon.svg" alt="user icon"/>
                   <Translate contentKey="global.menu.usermanagement"/>
@@ -124,8 +126,8 @@ export const UsersHome = () => {
             }
 
             {(isAdmin || isTVETAdmin) &&
-              <NavItem>
-                <NavLink to="institution">
+              <NavItem className={activeTab === 'institution' ? 'active' : ''}>
+                <NavLink to="institution" onClick={() => handleTabClick('institution')}>
                   <span className="icon dc-icon"/>
                   <img src="/content/images/icons/institution-icon.svg" alt="institution icon"/>
                   <Translate contentKey="global.menu.institutionmanagement"/>
@@ -134,8 +136,8 @@ export const UsersHome = () => {
             }
 
             {(isAdmin || isTVETAdmin) &&
-              <NavItem>
-                <NavLink to="survey">
+              <NavItem className={activeTab === 'survey' ? 'active' : ''}>
+                <NavLink to="survey" onClick={() => handleTabClick('survey')}>
                   <span className="icon dc-icon"/>
                   <img src="/content/images/icons/form-management-icon.svg" alt="form management icon"/>
                   <Translate contentKey="global.menu.formmanagement"/>
@@ -143,8 +145,8 @@ export const UsersHome = () => {
               </NavItem>
             }
 
-            <NavItem>
-              <NavLink to="account">
+            <NavItem className={activeTab === 'account' ? 'active' : ''}>
+              <NavLink to="account" onClick={() => handleTabClick('account')}>
                 <img src="/content/images/icons/settings-icon.svg" alt="settings icon"/>
                 <Translate contentKey="global.menu.account.settings"/>
               </NavLink>
@@ -164,14 +166,16 @@ export const UsersHome = () => {
                 <Route path="/welcome" element={<Welcome/>}/>
 
                 <Route path="/visualizations/charts" element={
-                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN, AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN,
+                      AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
                       <Charts />
                     </PrivateRoute>
                   }
                 />
 
                 <Route path="/visualizations/tables" element={
-                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN, AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN,
+                      AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
                       <Tables />
                     </PrivateRoute>
                   }
@@ -185,7 +189,8 @@ export const UsersHome = () => {
                 />
 
                 <Route path="/data-collection" element={
-                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN, AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN,
+                      AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
                       <DataCollection />
                     </PrivateRoute>
                   }

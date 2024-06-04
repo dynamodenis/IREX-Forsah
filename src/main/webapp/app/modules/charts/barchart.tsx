@@ -4,6 +4,7 @@ import {getBarData} from "app/modules/charts/bar-chart-reducer";
 import {useAppDispatch, useAppSelector} from "app/config/store";
 import Filter from "app/shared/filter/filter-component";
 import {getRadarData} from "app/modules/charts/radar-chart-reducer";
+import colors from 'app/shared/util/colors-utils';
 import {Spinner} from 'reactstrap';
 
 const barchart = () => {
@@ -15,6 +16,20 @@ const barchart = () => {
   const institutions = useAppSelector((state) => state.filterSlice.institutions);
   const years = useAppSelector((state) => state.filterSlice.years);
   const loading = useAppSelector((state) => state.barChartSlice.loading);
+  const selectedInstitutions = useAppSelector((state) => state.filterSlice.selectedInstitutions);
+  const selectedYears = useAppSelector((state) => state.filterSlice.selectedYears);
+
+  useEffect(() => {
+    handleBarFilterChange(barFilterState);
+  }, [selectedInstitutions, selectedYears]);
+
+  useEffect(() => {
+    setBarFilterState(prevState => ({
+      ...prevState,
+      selectedInstitutions,
+      selectedYears
+    }));
+  }, [selectedInstitutions, selectedYears]);
 
   const extractDataValues = (series: any[]): any[] => {
     let groupedData: any = {};
@@ -45,16 +60,17 @@ const barchart = () => {
     });
   };
 
+  const institutionColors = institutions.reduce((acc, institution, index) => {
+    acc[institution.name] = colors[index % colors.length];
+    return acc;
+  }, {});
+
   const [barFilterState, setBarFilterState] = useState({
     selectedInstitutions: [],
     selectedYears: [],
     institutions,
     years
   });
-
-  useEffect(() => {
-    dispatch(getRadarData({selectedInstitutions: [], selectedYears: []}));
-  }, [dispatch]);
 
   useEffect(() => {
     setBarFilterState(prevState => ({
@@ -81,6 +97,13 @@ const barchart = () => {
 
   useEffect(() => {
     if (barChart) {
+      let xData = []
+      if (barChart.xAxis.data.length > 0 && Array.isArray(barChart.xAxis.data)) {
+        xData = barChart.xAxis.data.map(data => {
+          let splitData = data.split(":");
+          return splitData.length > 1 ? splitData[1].trim() : data;
+        });
+      }
       const seriesDataValues = extractDataValues(barChart.series);
       const initialOption = {
         title: {
@@ -90,11 +113,14 @@ const barchart = () => {
           type: 'value'
         },
         xAxis: {
-          data: barChart.xAxis.data ? barChart.xAxis.data : [],
+          data: xData,
           axisLabel: {
-            interval: 0
+            interval: 0,
+            formatter: function (value: string) {
+              return value + ' ';
+            }
           },
-          axisTick: {show: false},
+          axisTick: {show: true},
         },
         yAxis: {},
         legend: {
@@ -111,31 +137,37 @@ const barchart = () => {
             saveAsImage: {show: true}
           }
         },
-        series: seriesDataValues
+        series: seriesDataValues.map(series => ({
+            ...series,
+            itemStyle: {
+              color: institutionColors[series.name]
+            },
+            emphasis: {
+              focus: 'series'
+            }
+          }
+        ))
       };
       console.log('Initial Option:', initialOption); // Debug line
       setOption(initialOption);
     }
   }, [barChart]);
 
-  const colors = ['#ff7f50', '#87cefa', '#da70d6', '#32cd32', '#6495ed', '#ff69b4', '#ba55d3', '#cd5c5c', '#ffa500', '#40e0d0'];
   useEffect(() => {
     if (echartsRef.current) {
       const instance = echartsRef.current.getEchartsInstance();
       instance.on('click', function (params) {
-        console.log('Clicked series:', params.seriesName); // Debug line
         const drillDownData = barChart.drillDowns
-
         const drillDown = drillDownData.find(drill => drill.series[0].name === params.seriesName);
         if (drillDown) {
           setOption(prevOption => ({
             ...prevOption,
-            title: {text: drillDown.series[0].name},
+            title: '',
             xAxis: {
               data: drillDown.xAxis.data,
               axisLabel: {
                 interval: 0,
-                rotate: 45, // Optional: Use this if labels are long and overlapping
+                rotate: 45,
                 formatter: function (value: string) {
                   return value.length > 10 ? value.slice(0, 10) + '...' : value;
                 }
@@ -147,7 +179,7 @@ const barchart = () => {
                 type: 'bar',
                 data: drillDown.series[0].data[0].value,
                 itemStyle: {
-                  color: (params: any) => colors[params.dataIndex % colors.length]
+                  color: params.color
                 }
               }
             ]
@@ -156,13 +188,17 @@ const barchart = () => {
       });
     }
   }, [echartsRef.current, option]);
+
   return option ? (
     <div>
       <div style={{marginBottom: '20px'}}>
-        <Filter filterState={barFilterState} handleFilterChange={handleBarFilterChange}/>
+        <Filter
+          filterState={barFilterState}
+          handleFilterChange={handleBarFilterChange}
+        />
         <br/>
       </div>
-      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '80%'}}>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '100%'}}>
         {loading ? (
           <Spinner style={{width: '3rem', height: '3rem'}}/>
         ) : (

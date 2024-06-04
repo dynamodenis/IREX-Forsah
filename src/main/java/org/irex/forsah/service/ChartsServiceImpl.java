@@ -46,7 +46,13 @@ public class ChartsServiceImpl implements ChartsService {
     public RadarChartDTO getRadarChart(ForsahFilter filter) {
         RadarChartDTO radar = new RadarChartDTO();
         List<Question> questions = questionsRepository.findAll();
+
+        if (filter.getSelectedInstitutions().isEmpty() || filter.getSelectedYears().isEmpty()) {
+            throw new IllegalArgumentException("Institutions and years cannot be null or empty");
+        }
+
         List<Object[]> result = replyDetailsRepository.findAllScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
+
         Set<ChartsQuery> ChartsQuerys = new LinkedHashSet<>();
         assert result != null;
         extracted(result, questions, ChartsQuerys);
@@ -79,12 +85,9 @@ public class ChartsServiceImpl implements ChartsService {
                 newSeriesDataSet.add(rData);
                 institutionDataMap.put(institution, newSeriesDataSet);
             }
-
-            /* Add the institution name to chart the legend*/
             legend.getData().add(institution);
         }
 
-        /* Create a RadarSeries for each institution and add it to the seriesList */
         for (Map.Entry<String, Set<SeriesData>> entry : institutionDataMap.entrySet()) {
             String institution = entry.getKey();
             Set<SeriesData> rData = entry.getValue();
@@ -124,8 +127,13 @@ public class ChartsServiceImpl implements ChartsService {
     @Override
     public BarChartDTO getBarChart(ForsahFilter filter) {
         List<Question> questions = questionsRepository.findAll();
-        List<Object[]> result = replyDetailsRepository
-            .findBarChartScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
+
+        if (filter.getSelectedInstitutions().isEmpty() || filter.getSelectedYears().isEmpty()) {
+            throw new IllegalArgumentException("Institutions and years cannot be null or empty");
+        }
+        List<Object[]> result = replyDetailsRepository.findBarChartScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
+
+
         Set<ChartsQuery> chartsQueries = new LinkedHashSet<>();
         for (Object[] row : result) {
             String section = "";
