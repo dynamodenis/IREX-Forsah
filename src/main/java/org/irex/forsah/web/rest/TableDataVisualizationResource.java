@@ -1,10 +1,8 @@
 package org.irex.forsah.web.rest;
 
-import java.util.List;
-
 import org.irex.forsah.service.TableDataVisualizationService;
 import org.irex.forsah.service.dto.ForsahFilter;
-import org.irex.forsah.service.dto.ScoringMatrixDTO;
+import org.irex.forsah.service.dto.tables_visualizations.ScoringMatrixDTO;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -24,7 +22,7 @@ public class TableDataVisualizationResource {
 
     @PostMapping("/scoring-matrix")
     // public List<ScoringMatrixDTO> scoringMatix(@RequestBody ForsahFilter filter) {
-    public List<ScoringMatrixDTO> scoringMatix() {
+    public ScoringMatrixDTO scoringMatix() {
         return tableDataVisualizationService.findScoringMatrix();
     }
 

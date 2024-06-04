@@ -1,6 +1,6 @@
 package org.irex.forsah.repository.projections;
 
-public interface ScoringMatrixProjection {
+public interface ScoringMatrixRowProjection {
     String getKoboXPath();
     void setKoboXPath(String koboXPath);
 

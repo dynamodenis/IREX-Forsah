@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { MRT_Row, MaterialReactTable, useMaterialReactTable, type MRT_ColumnDef } from 'material-react-table'
-import { ITableScoringMatrix } from "app/shared/model/table-scoring-matrix.model";
+import { ITableScoringMatrixRow } from "app/shared/model/tables_visualization/table-scoring-matrix-row.model";
 import {getScoringMatrix} from "./table-scoring-matrix-reducer";
 import {Translate, translate} from 'react-jhipster';
 import {useAppDispatch, useAppSelector} from "app/config/store";
@@ -8,46 +8,101 @@ import LoadingSpinner from "app/shared/components/LoadingSpinner";
 import { jsPDF } from 'jspdf'; //or use your library of choice here
 import autoTable from 'jspdf-autotable';
 import { Box, Typography } from "@mui/material";
-import { Button, Table } from "reactstrap";
+import { Alert, Button, Table } from "reactstrap";
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
+import { ITableScoringMatrix } from "app/shared/model/tables_visualization/table-scoring-matrix.model";
+import { set } from "lodash";
 
 export const ScoringMatrix = () => {
   const dispatch = useAppDispatch();
   const loading = useAppSelector((state) => state.tableScoringMatrixReducer.loading);
-  const scoringMatrix = useAppSelector((state) => state.tableScoringMatrixReducer.entities);
+  const scoringMatrixData = useAppSelector((state) => state.tableScoringMatrixReducer.entity);
 
-  const scoringMatrixColumns = useMemo<MRT_ColumnDef<ITableScoringMatrix>[]>(    
+  const [scoringMatrix, setScoringMatrix] = useState([]);
+ 
+
+  const [columns, setColumns] = useState([]);
+  
+  const initialColumns = useMemo(
     () => [
       {
-        header: `${translate('irexForsahApp.tables.columns.section') }`,
+        header: `${translate('irexForsahApp.tables.columns.section')}`,
         accessorKey: 'section',
       },
       {
-        header: `${translate('irexForsahApp.tables.columns.subsection') }`,
+        header: `${translate('irexForsahApp.tables.columns.subsection')}`,
         accessorKey: 'subSection',
       },
       {
-        header: `${translate('irexForsahApp.tables.columns.criteria') }`,
-        accessorKey: 'criteria', 
+        header: `${translate('irexForsahApp.tables.columns.criteria')}`,
+        accessorKey: 'criteria',
       },
       {
-        header: `${translate('irexForsahApp.tables.columns.objective') }`,
+        header: `${translate('irexForsahApp.tables.columns.objective')}`,
         accessorKey: 'objective',
       }
-    ],
-    [],    
+    ],[]
   );
+
 
 
   useEffect(() => {
     dispatch(getScoringMatrix());
   }, []);
 
+  useEffect(() => {
+    if (!loading && scoringMatrixData.rows) {
+      const adaptedValues = getScoringMatrixAdapted(scoringMatrixData);
+      setColumns([...initialColumns, ...adaptedValues.institutionColumns]);
+      setScoringMatrix(adaptedValues.adaptedRows);
+    }
+  }, [loading, scoringMatrixData, initialColumns]);
+
+  const getScoringMatrixAdapted = (scoringMatrix: ITableScoringMatrix) => {
+    let institutionColumns = [];
+    for (let i = 0; i < scoringMatrix.institutions.length; i++) {
+      institutionColumns.push({
+        header: scoringMatrix.institutions[i].name.substring(0, 12) + `${scoringMatrix.institutions[i].name.length > 12 ? '...' : ''}`,
+        accessorKey: `insti-${scoringMatrix.institutions[i].id}`
+      });
+    }
+
+    let adaptedRows = [];
+    for (let i = 0; i < scoringMatrix.rows.length; i++) {
+      let row = scoringMatrix.rows[i];
+      let adaptedRow = {
+        section: row.section,
+        subSection: row.subSection,
+        criteria: row.criteria,
+        objective: row.objective,
+        responses: row.responses
+      };
+
+      for (let j = 0; j < institutionColumns.length; j++) {
+        adaptedRow[institutionColumns[j].header] = '';
+        for (let k = 0; k < row.responses.length; k++) {
+          if (`insti-${row.responses[k].institutionId}` === institutionColumns[j].accessorKey) {
+            adaptedRow[institutionColumns[j].accessorKey] = row.responses[k].score;
+          }
+        }
+      }
+
+      adaptedRows.push(adaptedRow);
+    }
+
+    return {institutionColumns, adaptedRows};
+  };
+
+
+
   const table = useMaterialReactTable({
-    columns: scoringMatrixColumns,
-    data: scoringMatrix,
+    columns: columns.length > initialColumns.length ? columns : initialColumns,
+    data: scoringMatrix ? scoringMatrix : [],
     enableRowSelection: true,
     enableGrouping: true,
+    enableStickyHeader: true,
     initialState: {
       grouping: ['section', 'subSection'], //an array of columns to group by by default (can be multiple)
       pagination: { pageIndex: 0, pageSize: 20 },
@@ -85,34 +140,47 @@ export const ScoringMatrix = () => {
     ),
     renderDetailPanel: ({ row }) => (
       <Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'space-around', 
-        maxWidth: '1000px', position: 'sticky', width: '100%', }} >
+        position: 'sticky', width: '100%', maxWidth: '1400px' }} >
+          
+        {
+          row.original.responses?.length > 0 ? (
+            <Table striped bordered>
+              <thead>
+                <tr>
+                  <th><Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.columns.institution">Institution</Translate></th>
+                  <th><Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.columns.score">Score</Translate></th>
+                  <th><Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.columns.capacityBuilding">Capacity Building</Translate></th>
+                  <th><Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.columns.facilitatorComments">Facilitator Comments</Translate></th>
+                </tr>
+              </thead>
+              <tbody>
+                {
+                  row.original.responses?.map((response, index) => (
+                    <tr key={index}>
+                      <td>{response.institutionName}</td>
+                      <td>{response.score}</td>
+                      <td>{response.capacityBuilding}</td>
+                      <td>{response.facilitatorComments}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </Table>
+          ) : (
+            <Alert color="info" style={{width: '100%'}}>
+              <Typography variant="body1" color="textSecondary">
+                <FontAwesomeIcon icon={faInfoCircle} />{' '}
+                <Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.noResponses">No responses found for this row.</Translate>
+              </Typography>
+            </Alert>
+          )
+        }
         
-        
-        <Table  striped>
-          <thead>
-            <tr>
-              <th>ETVTC</th>
-              <th>HHTC</th>
-              <th>NECC</th>
-              <th>PPU</th>
-              <th>SVTC</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>2</td>
-              <td>3</td>
-              <td>2</td>
-              <td>3</td>
-              <td>3</td>
-            </tr>
-          </tbody>
-        </Table>
       </Box>
     )
   });
 
-  const handleExportRows = (rows: MRT_Row<ITableScoringMatrix>[]) => {
+  const handleExportRows = (rows: MRT_Row<ITableScoringMatrixRow>[]) => {
     const doc = new jsPDF();
     
     const tableData = rows.map((row) => [
@@ -122,7 +190,7 @@ export const ScoringMatrix = () => {
       row.original.objective
     ]);
 
-    const tableHeaders = scoringMatrixColumns.map((c) => c.header);
+    const tableHeaders = columns.map((c) => c.header);
 
     autoTable(doc, {
       head: [tableHeaders],
@@ -136,14 +204,12 @@ export const ScoringMatrix = () => {
 
   
   return (
-    <div>
+
+    <div className="validation-wrapper">
+      <div className="spacer20"/>
+
       <div style={{height: '100%'}}>
-        {loading ? (
-          <LoadingSpinner />
-        ) : (
-          <MaterialReactTable table={table} />
-        )         
-        }
+        { loading ? ( <LoadingSpinner /> ) : ( <MaterialReactTable table={table} /> ) }
       </div>
     </div>
   );

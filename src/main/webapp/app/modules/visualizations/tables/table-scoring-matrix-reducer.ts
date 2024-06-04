@@ -1,8 +1,9 @@
 import axios from 'axios';
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
 import {IFilter} from 'app/shared/model/forsah-filter.model';
-import { ITableScoringMatrix } from 'app/shared/model/table-scoring-matrix.model';
+import { ITableScoringMatrixRow } from 'app/shared/model/tables_visualization/table-scoring-matrix-row.model';
 import { EntityState } from 'app/shared/reducers/reducer.utils';
+import { ITableScoringMatrix } from 'app/shared/model/tables_visualization/table-scoring-matrix.model';
 
 
 const initialState: EntityState<ITableScoringMatrix> = {
@@ -19,7 +20,7 @@ const apiUrl = 'api/data-visualization/table';
 export const getScoringMatrix = createAsyncThunk(
   'charts/fetch_scoring_matrix',
   async () => {
-    return axios.post<ITableScoringMatrix[]>(`${apiUrl}/scoring-matrix`);
+    return axios.post<ITableScoringMatrix>(`${apiUrl}/scoring-matrix`);
   }
 );
 
@@ -28,7 +29,7 @@ export const tableScoringMatrixSlice = createSlice({
     builder
       .addCase(getScoringMatrix.fulfilled, (state, action) => {
         state.loading = false;
-        state.entities = action.payload.data;
+        state.entity = action.payload.data;
       })
       .addCase(getScoringMatrix.pending, state => {
         state.loading = true;

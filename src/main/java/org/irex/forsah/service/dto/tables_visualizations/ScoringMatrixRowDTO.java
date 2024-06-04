@@ -1,10 +1,12 @@
-package org.irex.forsah.service.dto;
+package org.irex.forsah.service.dto.tables_visualizations;
 
-import org.irex.forsah.repository.projections.ScoringMatrixProjection;
+import org.irex.forsah.repository.projections.ScoringMatrixRowProjection;
 
 import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
 
-public class ScoringMatrixDTO implements Serializable, ScoringMatrixProjection {
+public class ScoringMatrixRowDTO implements Serializable, ScoringMatrixRowProjection {
 
     private String koboXPath;
     private String section;
@@ -12,26 +14,30 @@ public class ScoringMatrixDTO implements Serializable, ScoringMatrixProjection {
     private String criteria;
     private Long surveyId;
     private String objective;
+    private List<ResponseByInstitutionDTO> responses;
 
     // Constructors
-    public ScoringMatrixDTO() {
+    public ScoringMatrixRowDTO() {
+        responses = new ArrayList<ResponseByInstitutionDTO>();
     }
 
-    public ScoringMatrixDTO(String section, String subSection, String criteria, String objective) {
+    public ScoringMatrixRowDTO(String section, String subSection, String criteria, String objective) {
         this.section = section;
         this.subSection = subSection;
         this.criteria = criteria;
         this.objective = objective;
+        responses = new ArrayList<ResponseByInstitutionDTO>();
     }
 
-    public ScoringMatrixDTO(String koboXPath, String section, String subSection, String criteria, Long surveyId, String objective) {
+    public ScoringMatrixRowDTO(String koboXPath, String section, String subSection, String criteria, Long surveyId, String objective) {
         this.koboXPath = koboXPath;
         this.section = section;
         this.subSection = subSection;
         this.criteria = criteria;
         this.surveyId = surveyId;
         this.objective = objective;
-    }
+        responses = new ArrayList<ResponseByInstitutionDTO>();
+    }    
 
     @Override
     public String getKoboXPath() {
@@ -91,6 +97,19 @@ public class ScoringMatrixDTO implements Serializable, ScoringMatrixProjection {
     @Override
     public void setObjective(String objective) {
         this.objective = objective;
+    }
+
+    public List<ResponseByInstitutionDTO> getResponses() {
+        return responses;
+    }
+
+    public void setResponses(List<ResponseByInstitutionDTO> responses) {
+        this.responses = responses;
+    }
+
+    public void addResponse(ResponseByInstitutionDTO response) {
+        if (responses == null) responses = new ArrayList<ResponseByInstitutionDTO>();
+        responses.add(response);
     }
 
 
