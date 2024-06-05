@@ -8,6 +8,7 @@ import {useAppDispatch, useAppSelector} from "app/config/store";
 interface FilterComponentProps {
   filterState: { selectedInstitutions: number[]; selectedYears: number[]; institutions: any[]; years: any[] };
   handleFilterChange: (filter: { selectedInstitutions: number[]; selectedYears: number[] }) => void;
+  maxInstitutions?: number;
 }
 
 interface OptionType {
@@ -15,8 +16,10 @@ interface OptionType {
   label: any;
 }
 
-const FilterComponent: React.FC<FilterComponentProps> = ({filterState, handleFilterChange,}) => {
-
+const FilterComponent: React.FC<FilterComponentProps> = ({
+                                                           filterState
+                                                           , handleFilterChange, maxInstitutions
+                                                         }) => {
 
   const dispatch = useAppDispatch();
   const loginName = useAppSelector((state) => state.authentication.account.login);
@@ -62,7 +65,9 @@ const FilterComponent: React.FC<FilterComponentProps> = ({filterState, handleFil
     } else {
       const newInstitutions = selectedOptions.map((option) => option.value.id);
       const uniqueInstitutions = [...new Set(newInstitutions)];
-      setPendingInstitutions(uniqueInstitutions);
+      if (!maxInstitutions || uniqueInstitutions.length <= maxInstitutions) {
+        setPendingInstitutions(uniqueInstitutions);
+      }
     }
   };
 
@@ -94,25 +99,34 @@ const FilterComponent: React.FC<FilterComponentProps> = ({filterState, handleFil
         <div className="filter-select">
           <div className="filter-header">Institutions</div>
           <Select
+            key={pendingInstitutions.join(',')}
             isMulti
             name="institutions"
-            options={[{
-              value: {id: 'all'},
-              label: 'Select All'
-            }, ...institutions.map(institution => ({value: institution, label: institution.name}))]}
+            options={[
+              {
+                value: {id: 'all'},
+                label: 'Select All'
+              },
+              ...institutions.map(institution => ({value: institution, label: institution.name}))
+            ]}
             value={pendingInstitutions.includes('all') ? [{
               value: {id: 'all'},
               label: 'Select All'
-            }, ...institutions.map(institution => ({
-              value: institution,
-              label: institution.name
-            }))] : pendingInstitutions.map(id => ({
+            },
+              ...institutions.map(institution => ({
+                value: institution,
+                label: institution.name
+              }))] : pendingInstitutions.map(id => ({
               value: {id},
-              label: institutions.find(institution => institution.id === id).name
+              label: institutions.find(institution => institution.id === id).acronym ?
+                institutions.find(institution => institution.id === id).acronym : institutions.find(institution => institution.id === id).name
             }))}
             className="basic-multi-select"
             classNamePrefix="select"
             onChange={handleInstitutionChange}
+            isOptionDisabled={(option) =>
+              pendingInstitutions.includes(option.value.id)
+            }
           />
         </div>
 

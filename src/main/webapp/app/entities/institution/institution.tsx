@@ -107,34 +107,39 @@ export const Institution = () => {
         {institutionList && institutionList.length > 0 ? (
           <Table responsive>
             <thead>
-              <tr>
-                {/* <th className="hand" onClick={sort('id')}>
+            <tr>
+              {/* <th className="hand" onClick={sort('id')}>
                   <Translate contentKey="irexForsahApp.institution.id">ID</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('id')} />
                 </th> */}
-                <th className="hand" onClick={sort('name')}>
-                  <Translate contentKey="irexForsahApp.institution.name">Name</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
-                </th>
-                <th className="hand">
-                  <Translate contentKey="irexForsahApp.institution.region">Region</Translate>{' '}
-                </th>
-                <th className="hand" onClick={sort('comment')}>
-                  <Translate contentKey="irexForsahApp.institution.comment">Comment</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('comment')} />
-                </th>
-                <th />
-              </tr>
+              <th className="hand" onClick={sort('name')}>
+                <Translate contentKey="irexForsahApp.institution.name">Name</Translate>{' '}
+                <FontAwesomeIcon icon={getSortIconByFieldName('name')}/>
+              </th>
+              <th className="hand" onClick={sort('acronym')}>
+                <Translate contentKey="irexForsahApp.institution.acronym">Name</Translate>{' '}
+                <FontAwesomeIcon icon={getSortIconByFieldName('acronym')}/>
+              </th>
+              <th className="hand">
+                <Translate contentKey="irexForsahApp.institution.region">Region</Translate>{' '}
+              </th>
+              <th className="hand" onClick={sort('comment')}>
+                <Translate contentKey="irexForsahApp.institution.comment">Comment</Translate>{' '}
+                <FontAwesomeIcon icon={getSortIconByFieldName('comment')}/>
+              </th>
+              <th/>
+            </tr>
             </thead>
             <tbody>
-              {institutionList.map((institution, i) => (
-                <tr key={`entity-${i}`} data-cy="entityTable">
-                  {/* <td>
+            {institutionList.map((institution, i) => (
+              <tr key={`entity-${i}`} data-cy="entityTable">
+                {/* <td>
                     <Button tag={Link} to={`/institution/${institution.id}`} color="link" size="sm">
                       {institution.id}
                     </Button>
                   </td> */}
                   <td>{institution.name}</td>
+                  <td>{institution.acronym}</td>
                   <td>{institution.region?.name} {institution.governorate ? ' | ' + institution.governorate.name : ''}</td>
                   <td>{institution.comment}</td>
                   <td className="text-end">

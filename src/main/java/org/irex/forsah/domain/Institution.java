@@ -30,8 +30,8 @@ public class Institution implements Serializable {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name = "acronism")
-    private String acronism;
+    @Column(name = "acronym")
+    private String acronym;
 
     @Column(name = "comment")
     private String comment;
@@ -153,12 +153,12 @@ public class Institution implements Serializable {
         this.name = name;
     }
 
-    public String getAcronism() {
-        return acronism;
+    public String getAcronym() {
+        return acronym;
     }
 
-    public void setAcronism(String acronism) {
-        this.acronism = acronism;
+    public void setAcronym(String acronism) {
+        this.acronym = acronism;
     }
 
     public String getComment() {

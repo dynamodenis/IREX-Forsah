@@ -41,6 +41,13 @@ export const InstitutionDetail = ({isIrexAdmin = false}) => {
           <dd>{institutionEntity.name}</dd>
 
           <dt>
+            <span id="acronym">
+              <Translate contentKey="irexForsahApp.institution.acronym">Name</Translate>
+            </span>
+          </dt>
+          <dd>{institutionEntity.acronym}</dd>
+
+          <dt>
             <span id="address">
               <Translate contentKey="irexForsahApp.institution.address">Address</Translate>
             </span>
@@ -116,11 +123,11 @@ export const InstitutionDetail = ({isIrexAdmin = false}) => {
           <dd>
             {institutionEntity.availableFacilities
               ? institutionEntity.availableFacilities.map((val, i) => (
-                  <span key={val.id}>
+                <span key={val.id}>
                     {val.name}
-                    {institutionEntity.availableFacilities && i === institutionEntity.availableFacilities.length - 1 ? '' : ', '}
+                  {institutionEntity.availableFacilities && i === institutionEntity.availableFacilities.length - 1 ? '' : ', '}
                   </span>
-                ))
+              ))
               : null}
           </dd>
 
@@ -146,30 +153,33 @@ export const InstitutionDetail = ({isIrexAdmin = false}) => {
           <dd>{institutionEntity.numberPrograms}</dd>
 
           <dt>
-            <Translate contentKey="irexForsahApp.institution.trainingPrograms">trainingProgramEconomicSectors</Translate>
+            <Translate
+              contentKey="irexForsahApp.institution.trainingPrograms">trainingProgramEconomicSectors</Translate>
           </dt>
           <dd>
             {institutionEntity.trainingProgramEconomicSectors
               ? institutionEntity.trainingProgramEconomicSectors.map((val, i) => (
-                  <span key={val.id}>
+                <span key={val.id}>
                     {val.name}
-                    {institutionEntity.trainingProgramEconomicSectors && i === institutionEntity.trainingProgramEconomicSectors.length - 1 ? '' : ', '}
+                  {institutionEntity.trainingProgramEconomicSectors && i === institutionEntity.trainingProgramEconomicSectors.length - 1 ? '' : ', '}
                   </span>
-                ))
+              ))
               : null}
           </dd>
 
 
           <dt>
             <span id="numberFullTimeStudents">
-              <Translate contentKey="irexForsahApp.institution.numberFullTimeStudents">numberFullTimeStudents</Translate>
+              <Translate
+                contentKey="irexForsahApp.institution.numberFullTimeStudents">numberFullTimeStudents</Translate>
             </span>
           </dt>
           <dd>{institutionEntity.numberFullTimeStudents}</dd>
 
           <dt>
             <span id="numberPartTimeStudents">
-              <Translate contentKey="irexForsahApp.institution.numberPartTimeStudents">numberPartTimeStudents</Translate>
+              <Translate
+                contentKey="irexForsahApp.institution.numberPartTimeStudents">numberPartTimeStudents</Translate>
             </span>
           </dt>
           <dd>{institutionEntity.numberPartTimeStudents}</dd>
@@ -197,11 +207,11 @@ export const InstitutionDetail = ({isIrexAdmin = false}) => {
               <dd>
                 {institutionEntity.users
                   ? institutionEntity.users.map((val, i) => (
-                      <span key={val.id}>
+                    <span key={val.id}>
                         <a>{val.firstName} {val.lastName}</a>
-                        {institutionEntity.users && i === institutionEntity.users.length - 1 ? '' : ', '}
+                      {institutionEntity.users && i === institutionEntity.users.length - 1 ? '' : ', '}
                       </span>
-                    ))
+                  ))
                   : null}
               </dd>
             </>
@@ -212,7 +222,7 @@ export const InstitutionDetail = ({isIrexAdmin = false}) => {
           </dt>
         </dl>
         <Button tag={Link} to="/usersHome/institution" replace color="info" data-cy="entityDetailsBackButton">
-          <FontAwesomeIcon icon="arrow-left" />{' '}
+          <FontAwesomeIcon icon="arrow-left"/>{' '}
           <span className="d-none d-md-inline">
             <Translate contentKey="entity.action.back">Back</Translate>
           </span>

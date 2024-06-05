@@ -98,15 +98,6 @@ public class InstitutionResource {
         if (institution.getGovernorate().getId() == null) {
             institution.setGovernorate(null);
         }
-      /*  if (institution.getAccreditationBody() != null && institution.getAccreditationBody().getId() == null) {
-            accreditationBodyRepository.save(institution.getAccreditationBody());
-        }
-        if (institution.getProgramLevel() != null && institution.getProgramLevel().getId() == null) {
-            programLevelRepository.save(institution.getProgramLevel());
-        }
-        if (institution.getRegion() != null && institution.getRegion().getId() == null) {
-            regionRepository.save(institution.getRegion());
-        }*/
         Institution result = institutionRepository.save(institution);
         return ResponseEntity
             .ok()

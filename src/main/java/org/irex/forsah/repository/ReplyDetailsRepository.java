@@ -25,28 +25,28 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
 
 
     @Query(value =
-    """
-        select distinct rp.reply_txt, rp.question_x_path, i.name
-        from reply_details as rp
-            inner join replies as r on rp.reply_id = r.id
-            inner join institutions as i on r.institution_id = i.id
-            inner join survey_to_dos as sto on r.id = sto.reply_id
-            WHERE rp.question_x_path ~ '.*\\/total_score' AND i.id IN :institutions AND sto.year IN :years
-            ORDER BY i.name, rp.question_x_path;""", nativeQuery = true)
-    List<Object[]> findAllScores(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
-
-    @Query (value = """
-        SELECT substring(rp.question_x_path from 1 for position('fup_section' in rp.question_x_path) + length('fup_section_1') - 1) as root_path,
-               SUM(cast(rp.reply_txt as integer)) AS total_score ,
-               i.name
+        """
+        SELECT DISTINCT rp.reply_txt, rp.question_x_path, COALESCE(i.acronym, i.name) AS institution, i.name, i.acronym
         FROM reply_details AS rp
         INNER JOIN replies AS r ON rp.reply_id = r.id
         INNER JOIN institutions AS i ON r.institution_id = i.id
         INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
-        WHERE rp.question_x_path ~ '.*\\/total_score'  AND i.id IN :institutions AND sto.year IN :years
-        GROUP BY i.name, root_path
-        ORDER BY i.name, root_path;
-       \s""", nativeQuery = true)
+        WHERE rp.question_x_path ~ '.*\\/total_score' AND i.id IN :institutions AND sto.year IN :years
+        ORDER BY i.name, i.acronym, rp.question_x_path;""", nativeQuery = true)
+    List<Object[]> findAllScores(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
+
+    @Query(value = """
+         SELECT substring(rp.question_x_path from 1 for position('fup_section' in rp.question_x_path) + length('fup_section_1') - 1) as root_path,
+                SUM(cast(rp.reply_txt as integer)) AS total_score ,
+                COALESCE(i.acronym, i.name) AS institution, i.acronym
+         FROM reply_details AS rp
+         INNER JOIN replies AS r ON rp.reply_id = r.id
+         INNER JOIN institutions AS i ON r.institution_id = i.id
+         INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
+         WHERE rp.question_x_path ~ '.*\\/total_score'  AND i.id IN :institutions AND sto.year IN :years
+         GROUP BY i.name, i.acronym, root_path
+         ORDER BY i.name, root_path;
+        \s""", nativeQuery = true)
     List<Object[]> findBarChartScores(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
 
     @Query(value = """
@@ -59,7 +59,6 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         ORDER BY i.name, rp.question_x_path;
         """, nativeQuery = true)
     List<Object[]> findReplyInstitutionName(@Param("institutionName") String institutionName);
-
 
 
     //#region Query
@@ -105,7 +104,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             FROM criteria c
             LEFT JOIN objectives o ON o.parent_path = c.kobo_x_path
             ORDER BY c.kobo_x_path, c.criteria;""", nativeQuery = true)
-            // #endregion
+    // #endregion
     List<ScoringMatrixRowProjection> findScoringMatrixRows();
 
 
@@ -141,7 +140,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         GROUP BY r.survey_id, r.institution_id,i.name, xp.xPathSource
         ORDER BY r.institution_id, xp.xPathSource;""", nativeQuery = true)
     List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutionsHardcoded(
-        @Param("institutions") List<Integer> institutions, 
+        @Param("institutions") List<Integer> institutions,
         @Param("years") List<Integer> years);
 
     @Query(value = """
@@ -169,7 +168,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         ORDER BY r.institution_id, xp.xPathSource;
         """, nativeQuery = true)
     List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutions(
-        @Param("institutions") List<Integer> institutions, 
+        @Param("institutions") List<Integer> institutions,
         @Param("years") List<Integer> years,
         @Param("xPathSources") List<String> xPathSources,
         @Param("surveys") List<Integer> surveys);
