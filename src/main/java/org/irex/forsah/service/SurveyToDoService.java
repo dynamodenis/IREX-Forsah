@@ -119,59 +119,105 @@ public class SurveyToDoService {
             List<SurveyToDo> surveyToDos = surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), SurveyToDoStatusConstants.ANSWERED);
             surveyToDos.addAll(surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), SurveyToDoStatusConstants.RE_ANSWERED));
 
-            List<ReviewDetailObjectDTO> details = new ArrayList();
+            List<SurveyToDo> dataCollectionSurveys = new ArrayList<SurveyToDo>();
+            List<ReviewDetailObjectDTO> details = new ArrayList<ReviewDetailObjectDTO>();
             for (SurveyToDo surveyToDo : surveyToDos) {
                 Survey survey = surveyToDo.getSurvey();
 
-                if (survey != null && survey.getType() != null &&
-                    survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+                if (survey != null) {
 
-                    //#region Review Detail (SurveyToDo Information)
-                    ReviewDetailObjectDTO reviewDetailObjectDTO = new ReviewDetailObjectDTO();
-                    reviewDetailObjectDTO.setTodoId(surveyToDo.getId());
-                    reviewDetailObjectDTO.setTodoStatus(surveyToDo.getStatus());
-                    reviewDetailObjectDTO.setTodoSurveyId(survey.getId());
-                    reviewDetailObjectDTO.setTodoReplyId(surveyToDo.getReply().getId());
-                    reviewDetailObjectDTO.setTodoComment(surveyToDo.getComment());
-                    //#endregion
+                    if (survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
 
-                    //#region Review Detail (Survey Information)
-                    reviewDetailObjectDTO.setSurveyName(surveyToDo.getYear() + " | " + survey.getName());
-                    reviewDetailObjectDTO.setSurveyKoboId(survey.getIdCode());
-                    //#endregion
+                        //#region Review Detail (SurveyToDo Information)
+                        ReviewDetailObjectDTO reviewDetailObjectDTO = new ReviewDetailObjectDTO();
+                        reviewDetailObjectDTO.setTodoId(surveyToDo.getId());
+                        reviewDetailObjectDTO.setLocatorId(surveyToDo.getLocatorId());
+                        reviewDetailObjectDTO.setYear(surveyToDo.getYear());
+                        reviewDetailObjectDTO.setTodoStatus(surveyToDo.getStatus());
+                        reviewDetailObjectDTO.setTodoSurveyId(survey.getId());
+                        reviewDetailObjectDTO.setTodoReplyId(surveyToDo.getReply().getId());
+                        reviewDetailObjectDTO.setTodoComment(surveyToDo.getComment());
+                        //#endregion
 
-                    //#region Review Detail (Reply Information)
-                    reviewDetailObjectDTO.setReplyKoboId(surveyToDo.getReply().getKoboIdResponse());
+                        //#region Review Detail (Survey Information)
+                        reviewDetailObjectDTO.setSurveyName(surveyToDo.getYear() + " | " + survey.getName());
+                        reviewDetailObjectDTO.setSurveyKoboId(survey.getIdCode());
+                        reviewDetailObjectDTO.setSurveyType(survey.getType());
+                        //#endregion
 
-                    String submitter = surveyToDo.getReply().getSubmitterUser() != null ?
-                        surveyToDo.getReply().getSubmitterUser().getFirstName() + " " + surveyToDo.getReply().getSubmitterUser().getLastName() : "";
-                    reviewDetailObjectDTO.setReplySubmmitter(submitter);
+                        //#region Review Detail (Reply Information)
+                        reviewDetailObjectDTO.setReplyKoboId(surveyToDo.getReply().getKoboIdResponse());
 
-                    String formattedDate = surveyToDo.getReply().getDate().format(formatter);
-                    reviewDetailObjectDTO.setReplyDate(formattedDate);
-                    reviewDetailObjectDTO.setReplyReviewComment(surveyToDo.getReply().getReviewComment());
+                        String submitter = surveyToDo.getReply().getSubmitterUser() != null ?
+                            surveyToDo.getReply().getSubmitterUser().getFirstName() + " " + surveyToDo.getReply().getSubmitterUser().getLastName() : "";
+                        reviewDetailObjectDTO.setReplySubmmitter(submitter);
 
-                    //Step 3: Get all attachments linked to the Reply belongs to SurveyToDo
-                    //#region Review Detail (Attachments Information)
-                    List<ReviewDetailAttachmentGroupDTO> attachments = new ArrayList();
-                    List<ReplyAttachmentProjection> attachmentsDB = replyAttachmentRepository.findAttachmentsByReply(surveyToDo.getReply().getId());
-                    if (attachmentsDB != null) {
-                        attachments = groupAttachmentsByQuestionLabel(attachmentsDB);
+                        String formattedDate = surveyToDo.getReply().getDate().format(formatter);
+                        reviewDetailObjectDTO.setReplyDate(formattedDate);
+                        reviewDetailObjectDTO.setReplyReviewComment(surveyToDo.getReply().getReviewComment());
+
+                        //Step 3: Get all attachments linked to the Reply belongs to SurveyToDo
+                        //#region Review Detail (Attachments Information)
+                        List<ReviewDetailAttachmentGroupDTO> attachments = new ArrayList();
+                        List<ReplyAttachmentProjection> attachmentsDB = replyAttachmentRepository.findAttachmentsByReply(surveyToDo.getReply().getId());
+                        if (attachmentsDB != null) {
+                            attachments = groupAttachmentsByQuestionLabel(attachmentsDB);
+                        }
+
+                        reviewDetailObjectDTO.setAttachments(attachments);
+                        //#endregion
+
+                        //#endregion
+
+                        // Step 4: Get the DataCollection survey linked to the DataAnalysis survey
+                        SurveyToDo surveyDC = searchDataCollectionSurveyLinked(dataCollectionSurveys, surveyToDo.getLocatorId(), surveyToDo.getYear());
+                        if (surveyDC != null) {
+                            reviewDetailObjectDTO.setDataCollection_SurveyKoboId(surveyDC.getSurvey().getIdCode());
+                            reviewDetailObjectDTO.setDataCollection_ReplyKoboId(surveyDC.getReply().getKoboIdResponse());
+                            reviewDetailObjectDTO.setDataCollection_SurveyName(surveyDC.getYear() + " | " + surveyDC.getSurvey().getName());
+
+                            dataCollectionSurveys.remove(surveyDC);
+                        }
+                        
+                        details.add(reviewDetailObjectDTO);
+
+                    } else if (survey.getType().equals(SurveyTypeConstants.DATA_COLLECTION)) {
+                        dataCollectionSurveys.add(surveyToDo);
                     }
-
-                    reviewDetailObjectDTO.setAttachments(attachments);
-                    //#endregion
-
-                    details.add(reviewDetailObjectDTO);
-                    //#endregion
                 }
             }
+
+            
+            for (ReviewDetailObjectDTO detail : details) {
+                if (dataCollectionSurveys.size() > 0) {
+                    if (detail.getDataCollection_SurveyKoboId() == null || detail.getDataCollection_SurveyKoboId().isEmpty()) {
+                        SurveyToDo surveyDC = searchDataCollectionSurveyLinked(dataCollectionSurveys, detail.getLocatorId(), detail.getYear());
+                        if (surveyDC != null) {
+                            detail.setDataCollection_SurveyKoboId(surveyDC.getSurvey().getIdCode());
+                            detail.setDataCollection_ReplyKoboId(surveyDC.getReply().getKoboIdResponse());
+                            detail.setDataCollection_SurveyName(surveyDC.getYear() + " | " + surveyDC.getSurvey().getName());
+
+                            dataCollectionSurveys.remove(surveyDC);
+                        }
+                    }                    
+                } else break;
+            }
+
             reviewHeaderObjectDTO.setDetails(details);
 
             resultList.add(reviewHeaderObjectDTO);
         }
 
         return resultList;
+    }
+
+    private SurveyToDo searchDataCollectionSurveyLinked(List<SurveyToDo> pDataCollectionSurveys, Integer pLocatorId, Integer pYear) {
+        for (SurveyToDo surveyToDoDC : pDataCollectionSurveys) {
+            if (surveyToDoDC.getLocatorId().equals(pLocatorId) && surveyToDoDC.getYear().equals(pYear)) {
+                return surveyToDoDC;
+            }
+        }
+        return null;
     }
 
     private List<ReviewDetailAttachmentGroupDTO> groupAttachmentsByQuestionLabel(List<ReplyAttachmentProjection> projections) {
