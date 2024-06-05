@@ -16,7 +16,6 @@ import { getEntities as getAccreditationBodies} from 'app/entities/other-reducer
 import { getEntities as getProgramLevels } from 'app/entities/other-reducers/programsLevel-reducer';
 import { getEntities as getTrainingPrograms } from 'app/entities/other-reducers/trainingProgram-reducer';
 
-import {validateField, ValidationConfig} from 'app/shared/util/field-validator';
 import { toast } from 'react-toastify';
 import DualListbox from 'app/shared/components/DualListbox';
 import { ListboxItem, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
@@ -28,7 +27,8 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const navigate = useNavigate();
 
   //#region Institution props states
-  const [name, setName] = useState(''); 
+  const [name, setName] = useState('');
+  const [acronym, setAcronym] = useState('');
   const [address, setAddress] = useState('');
   const [otherLocations, setOtherLocations] = useState('');
   const [focalPointName, setFocalPointName] = useState('');
@@ -94,6 +94,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   useEffect(() => {
     if (institutionEntity && loading === false) {
       setName(institutionEntity.name);
+      setAcronym(institutionEntity.acronym);
       setAddress(institutionEntity.address);
       setOtherLocations(institutionEntity.otherLocations);
       setFocalPointName(institutionEntity.focalPointName);
@@ -191,6 +192,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
       ...institutionEntity,
       ...values,
       name,
+      acronym,
       address,
       otherLocations,
       focalPointName,
@@ -328,7 +330,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                   validate={{ required: true }}
                 />
               ) : null}
-              
+
               <FieldFormWithValidation
                 label={translate('irexForsahApp.institution.name')}
                 id="institution-name"
@@ -337,6 +339,20 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 type="text"
                 value={name}
                 onChange={setName}
+                onError={handleFieldErrorChange}
+                validate={{
+                  required: { value: true, message: translate('entity.validation.required') },
+                }}
+              />
+
+              <FieldFormWithValidation
+                label={translate('irexForsahApp.institution.acronym')}
+                id="institution-acronym"
+                name="acronym"
+                data-cy="acronym"
+                type="text"
+                value={acronym}
+                onChange={setAcronym}
                 onError={handleFieldErrorChange}
                 validate={{
                   required: { value: true, message: translate('entity.validation.required') },
@@ -521,7 +537,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 }}
               />
 
-              
+
               <div className="row mb-3 mt-5">
                 <p>
                   <label className="col-3 col-form-label" htmlFor="availableFacilities">
@@ -682,13 +698,13 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
               </div>
 
               <div className="mb-3">
-                <label htmlFor="institution-comment" id="commentLabel" className="form-label">                  
+                <label htmlFor="institution-comment" id="commentLabel" className="form-label">
                   <Translate contentKey="irexForsahApp.institution.comment">Any other relevant background information</Translate>
                 </label>
-                <textarea 
-                  name="comment" 
-                  id="institution-comment" 
-                  className="form-control" 
+                <textarea
+                  name="comment"
+                  id="institution-comment"
+                  className="form-control"
                   value={comment}
                   onChange={(e) => setComment(e.target.value)} />
               </div>

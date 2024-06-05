@@ -19,6 +19,7 @@
       },
       "id": "ID",
       "name": "Name",
+      "acronym": "Acronym",
       "logo": "Logo",
       "locationTitle": "Primary Location",
       "address": "Address",

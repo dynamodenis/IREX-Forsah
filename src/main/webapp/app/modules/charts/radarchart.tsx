@@ -7,7 +7,6 @@ import {useAppDispatch, useAppSelector} from "app/config/store";
 import colors from "app/shared/util/colors-utils";
 
 const RadarChart: React.FC = () => {
-  const filterState = useAppSelector((state) => state.filterSlice);
   const dispatch = useAppDispatch();
   const title = useAppSelector((state) => state.radarChartsSlice.radarData.title);
   const legend = useAppSelector((state) => state.radarChartsSlice.radarData.legend);
@@ -100,7 +99,7 @@ const RadarChart: React.FC = () => {
   return (
     <div>
       <div>
-        <Filter handleFilterChange={handleRadarFilterChange} filterState={radarFilterState}/>
+        <Filter handleFilterChange={handleRadarFilterChange} filterState={radarFilterState} maxInstitutions={6}/>
       </div>
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '600px', width: '100%'}}>
         {loading ? (
