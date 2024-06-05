@@ -1,5 +1,3 @@
-import { ITableScoringMatrixRepliesByInstitution } from "./table-scoring-matrix-reply-by-institution.model";
-
 export interface ITableScoringMatrixRow {
   koboXPath?: string | null;
   section?: string | null;
@@ -7,7 +5,9 @@ export interface ITableScoringMatrixRow {
   criteria?: string | null;
   surveyId?: number | null;
   objective?: string | null;
-  responses?: ITableScoringMatrixRepliesByInstitution[] | null;
+  score?: number | null;
+  capacityBuilding?: string | null;
+  facilitatorComments?: string | null;
 }
 
 export const defaultValue: Readonly<ITableScoringMatrixRow> = {};

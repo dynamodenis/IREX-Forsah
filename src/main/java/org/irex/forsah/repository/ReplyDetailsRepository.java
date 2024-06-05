@@ -135,13 +135,13 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         WHERE
             std.status <> '' -- std.status = 'approved'
             AND std.year IN :years
-            AND r.institution_id IN :institutions
+            AND r.institution_id = :institutionId
             AND r.survey_id = 1003
             AND rd.question_x_path SIMILAR TO xp.xPathSource || '%'
         GROUP BY r.survey_id, r.institution_id,i.name, xp.xPathSource
         ORDER BY r.institution_id, xp.xPathSource;""", nativeQuery = true)
     List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutionsHardcoded(
-        @Param("institutions") List<Integer> institutions, 
+        @Param("institutionId") Integer institutionId, 
         @Param("years") List<Integer> years);
 
     @Query(value = """
@@ -162,14 +162,14 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         WHERE
             std.status <> '' -- std.status = 'approved'
             AND std.year IN :years
-            AND r.institution_id IN :institutions
+            AND r.institution_id = :institutionId
             AND r.survey_id IN :surveys
             AND rd.question_x_path SIMILAR TO xp.xPathSource || '%'
         GROUP BY r.survey_id, r.institution_id, i.name, xp.xPathSource
         ORDER BY r.institution_id, xp.xPathSource;
         """, nativeQuery = true)
     List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutions(
-        @Param("institutions") List<Integer> institutions, 
+        @Param("institutionId") Integer institutionId,  
         @Param("years") List<Integer> years,
         @Param("xPathSources") List<String> xPathSources,
         @Param("surveys") List<Integer> surveys);

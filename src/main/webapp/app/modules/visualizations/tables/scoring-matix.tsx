@@ -7,13 +7,13 @@ import {useAppDispatch, useAppSelector} from "app/config/store";
 import LoadingSpinner from "app/shared/components/LoadingSpinner";
 import { jsPDF } from 'jspdf'; //or use your library of choice here
 import autoTable from 'jspdf-autotable';
-import { Box, Typography } from "@mui/material";
-import { Alert, Button, Table } from "reactstrap";
+import { Box } from "@mui/material";
+import { Button } from "reactstrap";
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faInfoCircle } from "@fortawesome/free-solid-svg-icons";
-import { ITableScoringMatrix } from "app/shared/model/tables_visualization/table-scoring-matrix.model";
 import Filter from "app/shared/filter/filter-component";
+import { faDownload } from "@fortawesome/free-solid-svg-icons";
+
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 
 export const ScoringMatrix = () => {
@@ -33,9 +33,8 @@ export const ScoringMatrix = () => {
   });
 
   const [scoringMatrix, setScoringMatrix] = useState([]);
-  const [columns, setColumns] = useState([]);
   
-  const initialColumns = useMemo(
+  const columns = useMemo(
     () => [
       {
         header: `${translate('irexForsahApp.tables.columns.section')}`,
@@ -52,11 +51,21 @@ export const ScoringMatrix = () => {
       {
         header: `${translate('irexForsahApp.tables.columns.objective')}`,
         accessorKey: 'objective',
+      },
+      {
+        header: `${translate('irexForsahApp.tables.scoringMatrix.columns.score')}`,
+        accessorKey: 'score',
+      },
+      {
+        header: `${translate('irexForsahApp.tables.scoringMatrix.columns.capacityBuilding')}`,
+        accessorKey: 'capacityBuilding',
+      },
+      {
+        header: `${translate('irexForsahApp.tables.scoringMatrix.columns.facilitatorComments')}`,
+        accessorKey: 'facilitatorComments',
       }
     ],[]
   );
-
-
 
   useEffect(() => {
     const selectedInstitutions = filterState.selectedInstitutions;
@@ -75,55 +84,23 @@ export const ScoringMatrix = () => {
   }, [institutions, years]);
 
   useEffect(() => {
-    if (!loading && scoringMatrixData.rows) {
-      const adaptedValues = getScoringMatrixAdapted(scoringMatrixData);
-      setColumns([...initialColumns, ...adaptedValues.institutionColumns]);
-      setScoringMatrix(adaptedValues.adaptedRows);
-    }
-  }, [loading, scoringMatrixData, initialColumns]);
+    if (!loading && scoringMatrixData.rows) {     
 
-  const getScoringMatrixAdapted = (scoringMatrix: ITableScoringMatrix) => {
-    let institutionColumns = [];
-    for (let i = 0; i < scoringMatrix.institutions.length; i++) {
-      institutionColumns.push({
-        header: scoringMatrix.institutions[i].name.substring(0, 12) + `${scoringMatrix.institutions[i].name.length > 12 ? '...' : ''}`,
-        accessorKey: `insti-${scoringMatrix.institutions[i].id}`,
-        id: scoringMatrix.institutions[i].id
-      });
-    }
-
-    let adaptedRows = [];
-    for (let i = 0; i < scoringMatrix.rows.length; i++) {
-      let row = scoringMatrix.rows[i];
-      let adaptedRow = {
-        section: row.section,
-        subSection: row.subSection,
-        criteria: row.criteria,
-        objective: row.objective,
-        responses: row.responses
-      };
-
-      for (let j = 0; j < institutionColumns.length; j++) {
-        adaptedRow[institutionColumns[j].header] = '';
-        for (let k = 0; k < row.responses.length; k++) {
-          if (row.responses[k].institutionId === institutionColumns[j].id) {
-            adaptedRow[institutionColumns[j].accessorKey] = row.responses[k].score;
+      let rowsAux = scoringMatrixData.rows.map((row, index) => {
+        return {
+            ...row,
+            section: row.section.split(':')[1].trim()
           }
-        }
-      }
-
-      adaptedRows.push(adaptedRow);
+      });
+      setScoringMatrix(rowsAux);
     }
-
-    return {institutionColumns, adaptedRows};
-  };
-
+  }, [loading, scoringMatrixData, columns]);
 
 
   const table = useMaterialReactTable({
-    columns: columns.length > initialColumns.length ? columns : initialColumns,
+    columns: columns,
     data: scoringMatrix ? scoringMatrix : [],
-    enableRowSelection: true,
+    enableRowSelection: false,
     enableGrouping: true,
     enableStickyHeader: true,
     initialState: {
@@ -136,69 +113,28 @@ export const ScoringMatrix = () => {
         <Button
           disabled={table.getPrePaginationRowModel().rows.length === 0}
           //export all rows, including from the next page, (still respects filtering and sorting)
-          onClick={() =>
-            handleExportRows(table.getPrePaginationRowModel().rows)
-          }
-          startIcon={<FileDownloadIcon />}
+          onClick={() => handleExportRows(table.getPrePaginationRowModel().rows) }
         >
+          <FontAwesomeIcon icon={faDownload} />{' '}
           <Translate contentKey="irexForsahApp.tables.buttons.exportAllRows" />
         </Button>
+
         <Button
           disabled={table.getRowModel().rows.length === 0}
           //export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
           onClick={() => handleExportRows(table.getRowModel().rows)}
-          startIcon={<FileDownloadIcon />}
         >
+          <FontAwesomeIcon icon={faDownload} />{' '}
           <Translate contentKey="irexForsahApp.tables.buttons.exportPageRows" />
         </Button>
-        <Button
+        {/* <Button
           disabled={ !table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected() }
           //only export selected rows
           onClick={() => handleExportRows(table.getSelectedRowModel().rows)}
           startIcon={<FileDownloadIcon />}
         >
           <Translate contentKey="irexForsahApp.tables.buttons.exportSelectedRows" />
-        </Button>
-      </Box>
-    ),
-    renderDetailPanel: ({ row }) => (
-      <Box sx={{ alignItems: 'center', display: 'flex', justifyContent: 'space-around', 
-        position: 'sticky', width: '100%', maxWidth: '1400px' }} >
-          
-        {
-          row.original.responses?.length > 0 ? (
-            <Table striped bordered>
-              <thead>
-                <tr>
-                  <th><Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.columns.institution">Institution</Translate></th>
-                  <th><Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.columns.score">Score</Translate></th>
-                  <th><Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.columns.capacityBuilding">Capacity Building</Translate></th>
-                  <th><Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.columns.facilitatorComments">Facilitator Comments</Translate></th>
-                </tr>
-              </thead>
-              <tbody>
-                {
-                  row.original.responses?.map((response, index) => (
-                    <tr key={index}>
-                      <td>{response.institutionName}</td>
-                      <td>{response.score}</td>
-                      <td>{response.capacityBuilding}</td>
-                      <td>{response.facilitatorComments}</td>
-                    </tr>
-                  ))
-                }
-              </tbody>
-            </Table>
-          ) : (
-            <Alert color="info" style={{width: '100%'}}>
-              <Typography variant="body1" color="textSecondary">
-                <FontAwesomeIcon icon={faInfoCircle} />{' '}
-                <Translate contentKey="irexForsahApp.tables.scoringMatrix.detailTable.noResponses">No responses found for this row.</Translate>
-              </Typography>
-            </Alert>
-          )
-        }
-        
+        </Button> */}
       </Box>
     )
   });
@@ -210,7 +146,10 @@ export const ScoringMatrix = () => {
       row.original.section,
       row.original.subSection,
       row.original.criteria,
-      row.original.objective
+      row.original.objective,
+      row.original.score,
+      row.original.capacityBuilding,
+      row.original.facilitatorComments
     ]);
 
     const tableHeaders = columns.map((c) => c.header);

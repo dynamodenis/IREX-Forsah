@@ -6,7 +6,6 @@ import java.util.List;
 import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.repository.projections.ScoringMatrixRepliesInstiProjection;
 import org.irex.forsah.repository.projections.ScoringMatrixRowProjection;
-import org.irex.forsah.service.dto.tables_visualizations.ResponseByInstitutionDTO;
 import org.irex.forsah.service.dto.tables_visualizations.ScoringMatrixDTO;
 import org.irex.forsah.service.dto.tables_visualizations.ScoringMatrixRowDTO;
 import org.springframework.stereotype.Service;
@@ -26,7 +25,7 @@ public class TableDataVisualizationService {
 
     //public ReplyService() {}
 
-    public ScoringMatrixDTO findScoringMatrix(List<Integer> pInstitutions, List<Integer> pYears) {
+    public ScoringMatrixDTO findScoringMatrix(Integer pInstitutionId, List<Integer> pYears) {
         ScoringMatrixDTO scoringMatrix = new ScoringMatrixDTO();
         List<ScoringMatrixRowProjection> result = replyDetailsRepository.findScoringMatrixRows();
         List<String> xPaths = new ArrayList<String>() {{
@@ -38,8 +37,8 @@ public class TableDataVisualizationService {
         List<Integer> surveyIds = new ArrayList<Integer>() {{
             add(1003);
         }};
-        List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutionsHardcoded(pInstitutions, pYears);
-        // List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(pInstitutions, pYears, xPaths, surveyIds);
+        List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutionsHardcoded(pInstitutionId, pYears);
+        // List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(pInstitutionId, pYears, xPaths, surveyIds);
 
         List<ScoringMatrixRowDTO> scoringMatrixRows = new ArrayList<ScoringMatrixRowDTO>();
         for (ScoringMatrixRowProjection scoringMatrixProjection : result) {
@@ -50,14 +49,9 @@ public class TableDataVisualizationService {
 
             for (ScoringMatrixRepliesInstiProjection reply : replies) {
                 if (reply.getXPathSource().equals(scoringMatrixProjection.getKoboXPath())) {
-                    ResponseByInstitutionDTO responseByInstitutionDTO = new ResponseByInstitutionDTO(reply.getInstitutionId(),
-                            reply.getInstitutionName(), 
-                            reply.getScore(), 
-                            reply.getCapacityBuilding(), 
-                            reply.getFacilitatorComments());
-                    scoringMatrixDTO.getResponses().add(responseByInstitutionDTO);
-
-                    scoringMatrix.addInstitution(reply.getInstitutionId(), reply.getInstitutionName());
+                    scoringMatrixDTO.setScore(reply.getScore());
+                    scoringMatrixDTO.setCapacityBuilding(reply.getCapacityBuilding());
+                    scoringMatrixDTO.setFacilitatorComments(reply.getFacilitatorComments());
                 }
             }
             scoringMatrixRows.add(scoringMatrixDTO);
