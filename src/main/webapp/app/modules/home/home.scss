@@ -16,8 +16,19 @@ Main page styles
 .jh-card.card{
   padding: 0;
 }
+
 .card{
   border: none;
+  position: relative;
+}
+
+.badge-custom {
+  padding: 0.2em 0.5em;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 0;
+  margin-right: 5%;
 }
 
 .home-content{

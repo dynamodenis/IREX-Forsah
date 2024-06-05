@@ -6,6 +6,8 @@ public class ReviewDetailObjectDTO {
     
     // SurveyToDo
     private Long todoId;
+    private Integer locatorId;
+    private Integer year;
     private String todoStatus;
     private Long todoSurveyId;
     private Long todoReplyId;
@@ -14,6 +16,7 @@ public class ReviewDetailObjectDTO {
     // Survey
     private String surveyName;
     private String surveyKoboId;
+    private String surveyType;
 
     // Reply
     private Long replyKoboId;
@@ -21,6 +24,11 @@ public class ReviewDetailObjectDTO {
     private String replyDate;
     private String replyTmpLink;
     private String replyReviewComment;
+
+    // DataCollection survey linked
+    private String dataCollection_SurveyKoboId;
+    private Long dataCollection_ReplyKoboId;
+    private String dataCollection_SurveyName;
 
 
     private List<ReviewDetailAttachmentGroupDTO> attachments;
@@ -34,6 +42,14 @@ public class ReviewDetailObjectDTO {
     public Long getTodoId() { return todoId; }
 
     public void setTodoId(Long pTodoId) { this.todoId = pTodoId; }
+
+    public Integer getLocatorId() { return locatorId; }
+
+    public void setLocatorId(Integer pLocatorId) { this.locatorId = pLocatorId; }
+
+    public Integer getYear() { return year; }
+
+    public void setYear(Integer pYear) { this.year = pYear; }
 
     public String getTodoStatus() { return todoStatus; }
 
@@ -59,6 +75,10 @@ public class ReviewDetailObjectDTO {
 
     public void setSurveyKoboId(String pSurveyKoboId) { this.surveyKoboId = pSurveyKoboId; }
 
+    public String getSurveyType() { return surveyType; }
+
+    public void setSurveyType(String pSurveyType) { this.surveyType = pSurveyType; }
+
     public Long getReplyKoboId() { return replyKoboId; }
 
     public void setReplyKoboId(Long pReplyKoboId) { this.replyKoboId = pReplyKoboId; }
@@ -78,6 +98,18 @@ public class ReviewDetailObjectDTO {
     public String getReplyReviewComment() { return replyReviewComment; }
 
     public void setReplyReviewComment(String pReplyReviewComment) { this.replyReviewComment = pReplyReviewComment; }
+
+    public String getDataCollection_SurveyKoboId() { return dataCollection_SurveyKoboId; }
+
+    public void setDataCollection_SurveyKoboId(String pDataCollection_SurveyKoboId) { this.dataCollection_SurveyKoboId = pDataCollection_SurveyKoboId; }
+
+    public Long getDataCollection_ReplyKoboId() { return dataCollection_ReplyKoboId; }
+
+    public void setDataCollection_ReplyKoboId(Long pDataCollection_ReplyKoboId) { this.dataCollection_ReplyKoboId = pDataCollection_ReplyKoboId; }
+
+    public String getDataCollection_SurveyName() { return dataCollection_SurveyName; }
+
+    public void setDataCollection_SurveyName(String pDataCollection_SurveyName) { this.dataCollection_SurveyName = pDataCollection_SurveyName; }
 
     public List<ReviewDetailAttachmentGroupDTO> getAttachments() { return attachments; }
 

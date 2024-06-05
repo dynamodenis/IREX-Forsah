@@ -225,7 +225,7 @@ public class ReplyResource {
      */
     @GetMapping("/temp-view-link/{idResponseKobo}/{idCodeSurveyKobo}")
     public ResponseEntity<String> getTempViewLink(@PathVariable("idResponseKobo") Long idResponseKobo,
-                                                                @PathVariable("idCodeSurveyKobo") String idCodeSurveyKobo) {        
+                                                  @PathVariable("idCodeSurveyKobo") String idCodeSurveyKobo) {        
         KoboReplyTempLinkDTO result = getTempLink(idCodeSurveyKobo, idResponseKobo, ReplyTypeTempLinkConstants.READ_ONLY);
         if (result.getUrl() != null) {
             return ResponseEntity.ok(result.getUrl());
@@ -240,7 +240,6 @@ public class ReplyResource {
                 .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, "Error getting the temporary view link"))
                 .body(null);
         }
-        //return ResponseUtil.wrapOrNotFound(Optional.ofNullable(result.getUrl()));
     }
 
     /**

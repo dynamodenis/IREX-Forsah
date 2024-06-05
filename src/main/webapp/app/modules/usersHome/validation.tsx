@@ -4,7 +4,7 @@ import {Translate, translate} from 'react-jhipster';
 import { Row, Collapse, Table, Button, Badge, Tooltip, Modal, ModalHeader, ModalBody, Input, ModalFooter, Label, Alert} from 'reactstrap';
 import { getRepliesToReview, getTempViewLink, approveReply, rejectReply, setTempViewLink} from 'app/modules/usersHome/data-validation.reducer';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
-import { SURVEYTODO_STATUS_DISPLAY_VALIDATION } from 'app/config/constants';
+import { SURVEYTODO_STATUS_DISPLAY_VALIDATION, SURVEY_TYPE } from 'app/config/constants';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faBan, faWarning, faComment } from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
@@ -170,7 +170,10 @@ export const Validation = () => {
               <div className="card institution-card">
                 <div className={`card-header ${collapseIsOpen[index] ? 'card-selected' : ''}`}
                   onClick={() => toggleCollapse(index)}>
-                  <h2 className="pt-2 h2-with-circle bold">{item.institutionName}</h2>
+                  <h2 className="pt-2 h2-with-circle bold">
+                    {item.institutionName}
+                    <Badge color="secondary" pill className="badge-custom">{item.details.length}</Badge>
+                  </h2>
                 </div>
               </div>
 
@@ -206,6 +209,7 @@ export const Validation = () => {
                       <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.dateSubmitted"/> </th>
                       <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.comment"/> </th>
                       <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.status"/> </th>
+                      <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.dcForm"/></th>
                       <th className='bold'> <Translate contentKey="irexForsahApp.dataValidation.table.actions"/> </th>
                     </tr>
                   </thead>
@@ -236,6 +240,16 @@ export const Validation = () => {
                             <Badge color='info'>
                               {SURVEYTODO_STATUS_DISPLAY_VALIDATION[detail.todoStatus]}
                             </Badge>
+                          </td>
+                          <td>
+                            {
+                              detail.dataCollection_SurveyKoboId != null && detail.dataCollection_SurveyKoboId != '' &&
+                              detail.dataCollection_ReplyKoboId != null && detail.dataCollection_ReplyKoboId > 0 && (
+                                <Button color="link" onClick={() => getTempLinkView(detail.dataCollection_SurveyKoboId, detail.dataCollection_ReplyKoboId)}>
+                                  {detail.dataCollection_SurveyName}
+                                </Button>
+                              )
+                            }
                           </td>
                           <td>
                             <span className="status approved hand" id={'approveButton-' + detail.todoReplyId}

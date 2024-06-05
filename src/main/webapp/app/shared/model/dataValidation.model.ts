@@ -18,11 +18,16 @@ export interface IReviewDetail {
   
   surveyName?: string;
   surveyKoboId?: string;
+  surveyType?: string;
   
   replyKoboId?: number;
   replySubmmitter?: string;
   replyDate?: string;
   replyReviewComment?: string;
+
+  dataCollection_SurveyKoboId?: string;
+  dataCollection_SurveyName?: string;
+  dataCollection_ReplyKoboId?: number;
 
   attachments?: IReviewDetailAttachment[];
 }
