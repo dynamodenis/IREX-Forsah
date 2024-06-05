@@ -191,14 +191,14 @@ const barchart = () => {
 
   return option ? (
     <div>
-      <div style={{marginBottom: '20px'}}>
+      <div>
         <Filter
           filterState={barFilterState}
           handleFilterChange={handleBarFilterChange}
         />
         <br/>
       </div>
-      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '500px', width: '100%'}}>
+      <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '600px', width: '100%'}}>
         {loading ? (
           <Spinner style={{width: '3rem', height: '3rem'}}/>
         ) : (
