@@ -6,8 +6,10 @@ import java.util.List;
 import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.repository.projections.ScoringMatrixRepliesInstiProjection;
 import org.irex.forsah.repository.projections.ScoringMatrixRowProjection;
+import org.irex.forsah.repository.projections.TableReviewTemplateProjection;
 import org.irex.forsah.service.dto.tables_visualizations.ScoringMatrixDTO;
 import org.irex.forsah.service.dto.tables_visualizations.ScoringMatrixRowDTO;
+import org.irex.forsah.service.dto.tables_visualizations.TableReviewTemplateDTO;
 import org.springframework.stereotype.Service;
 
 /**
@@ -28,17 +30,14 @@ public class TableDataVisualizationService {
     public ScoringMatrixDTO findScoringMatrix(Integer pInstitutionId, List<Integer> pYears) {
         ScoringMatrixDTO scoringMatrix = new ScoringMatrixDTO();
         List<ScoringMatrixRowProjection> result = replyDetailsRepository.findScoringMatrixRows();
-        List<String> xPaths = new ArrayList<String>() {{
-            add("fup_section_1/fup_section_1_1/fup_section_1_1_1");
-            add("fup_section_1/fup_section_1_1/fup_section_1_1_2");
-            add("fup_section_1/fup_section_1_1/fup_section_1_1_3");
-            add("fup_section_1/fup_section_1_2/fup_section_1_2_2");
-        }};
-        List<Integer> surveyIds = new ArrayList<Integer>() {{
-            add(1003);
-        }};
-        List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutionsHardcoded(pInstitutionId, pYears);
-        // List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(pInstitutionId, pYears, xPaths, surveyIds);
+        List<String> xPaths = new ArrayList<String>();
+        List<Long> surveyIds = new ArrayList<Long>();
+
+        getSurveysAndXPaths(result, surveyIds, xPaths);
+
+        String xPathSources = "{" + String.join(",", xPaths) + "}";
+
+        List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(pInstitutionId, pYears, xPathSources, surveyIds);
 
         List<ScoringMatrixRowDTO> scoringMatrixRows = new ArrayList<ScoringMatrixRowDTO>();
         for (ScoringMatrixRowProjection scoringMatrixProjection : result) {
@@ -62,6 +61,35 @@ public class TableDataVisualizationService {
         return scoringMatrix;
     }
 
+    private void getSurveysAndXPaths(List<ScoringMatrixRowProjection> pScoringMatrixProjList, List<Long> surveyIds, List<String> xPaths) {
+        for (ScoringMatrixRowProjection scoringMatrixProjection : pScoringMatrixProjList) {
+            if (!surveyIds.contains(scoringMatrixProjection.getSurveyId())) {
+                surveyIds.add(scoringMatrixProjection.getSurveyId());
+            }
+            if (!xPaths.contains(scoringMatrixProjection.getKoboXPath())) {
+                xPaths.add(scoringMatrixProjection.getKoboXPath());
+            }
+        }
+    
+    }
+
+    public List<TableReviewTemplateDTO> findReviewTable() {
+        List<TableReviewTemplateDTO> result = new ArrayList<TableReviewTemplateDTO>();
+        List<TableReviewTemplateProjection> tableReviewTemplateProjections = replyDetailsRepository.findReviewTemplateTableRows();
+
+        for (TableReviewTemplateProjection tableReviewTemplateProjection : tableReviewTemplateProjections) {
+            TableReviewTemplateDTO tableReviewTemplateDTO = new TableReviewTemplateDTO(tableReviewTemplateProjection.getSection(),
+                    tableReviewTemplateProjection.getSubSection(), 
+                    tableReviewTemplateProjection.getCriteria(),
+                    tableReviewTemplateProjection.getRecommendedEvidence(),
+                    tableReviewTemplateProjection.getQuantifiableData(),
+                    tableReviewTemplateProjection.getRecommendedStakeholders(),
+                    tableReviewTemplateProjection.getRecommendedDocumentation());
+            result.add(tableReviewTemplateDTO);
+        }
+
+        return result;
+    }
     
 
 }

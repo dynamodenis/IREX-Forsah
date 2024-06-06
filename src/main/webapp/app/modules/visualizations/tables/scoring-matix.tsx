@@ -140,7 +140,7 @@ export const ScoringMatrix = () => {
   });
 
   const handleExportRows = (rows: MRT_Row<ITableScoringMatrixRow>[]) => {
-    const doc = new jsPDF();
+    const doc = new jsPDF('l');
     
     const tableData = rows.map((row) => [
       row.original.section,

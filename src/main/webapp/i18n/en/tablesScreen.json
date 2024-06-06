@@ -31,10 +31,11 @@
       },
       "reviewTemplate": {
         "title": "Review Template",
-        "detailTable": {
-          "columns": {
-            "section": "Section"
-          }
+        "columns": {
+          "recommendedEvidence": "Recommended evidence sources",
+          "quantifiableData": "Quantifiable data",
+          "recommendedStakeholders": "Recommended Stakeholders for consultation",
+          "recommendedDocumentation": "Recommended Documentation"
         }
       }
     }
