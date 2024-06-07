@@ -3,6 +3,7 @@ package org.irex.forsah.repository;
 import org.irex.forsah.domain.ReplyDetails;
 import org.irex.forsah.repository.projections.ScoringMatrixRepliesInstiProjection;
 import org.irex.forsah.repository.projections.ScoringMatrixRowProjection;
+import org.irex.forsah.repository.projections.TableBandingCriteriaProjection;
 import org.irex.forsah.repository.projections.TableReviewTemplateProjection;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
@@ -287,4 +288,111 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         ;""", nativeQuery = true)
     // #endregion
     List<TableReviewTemplateProjection> findReviewTemplateTableRows();
+
+
+    /*
+     * This query is used to get the data from DataCollection Forms
+     */
+    //#region Query
+    @Query(value = """
+        WITH sections AS (
+            SELECT question AS section, kobo_x_path, survey_id
+            FROM questions
+            INNER JOIN surveys srv ON questions.survey_id = srv.id
+            WHERE kobo_x_path NOT LIKE '%%/%%' -- Select only the questions that do not have '/' in the path, i.e. the roots
+                AND (question ~ '^[0-9]+.*$' OR question ~ '^Section [0-9]+.*$')
+                AND srv.type = 'data_analysis' -- Select only questions from 'Data Analysis and Scoring' surveys
+                AND srv.name NOT ILIKE '%test%' -- Exclude test surveys
+        ),
+        subsections AS (
+            SELECT s.section, q.question AS subsection, q.kobo_x_path, q.survey_id
+            FROM questions q
+            INNER JOIN surveys srv ON q.survey_id = srv.id
+            INNER JOIN sections s ON q.kobo_x_path LIKE s.kobo_x_path || '/%%'
+            WHERE q.kobo_x_path ~ '^[^/]+/[^/]+$' -- Second level (subsection)
+                AND q.question ~ '^[0-9]+.*$'
+                AND srv.type = 'data_analysis'
+                AND srv.name NOT ILIKE '%test%'
+        ),
+        criteria AS (
+            SELECT ss.section, ss.subsection, q.question AS criteriaQ, q.kobo_x_path, q.survey_id, q.id as question_id
+            FROM questions q
+            INNER JOIN surveys srv ON q.survey_id = srv.id
+            INNER JOIN subsections ss ON q.kobo_x_path LIKE ss.kobo_x_path || '/%%'
+            WHERE q.kobo_x_path ~ '^[^/]+/[^/]+/[^/]+$' -- Third level (criteria)
+                AND q.question ~ '^[0-9]+.*$'
+                AND srv.type = 'data_analysis'
+                AND srv.name NOT ILIKE '%test%'
+        ),
+        score_questions AS (
+            SELECT kobo_x_path, questions.id as score_question_id, regexp_replace(kobo_x_path, '/[^/]+$', '') AS parent_path
+            FROM questions
+            INNER JOIN surveys srv ON survey_id = srv.id
+            WHERE question = 'Score'
+                AND kobo_x_path ~ '^[^/]+/[^/]+/[^/]+/fup_score_[0-9_]+$'
+                AND srv.type = 'data_analysis'
+                AND srv.name NOT ILIKE '%test%'
+        ),
+        fledgling AS (
+            SELECT DISTINCT ON (qo.question_id, qo.value)
+                qo.question_id,
+                qo.value,
+                qo.name,
+                qo.id
+            FROM question_options qo
+            WHERE qo.value = '1'
+            ORDER BY qo.question_id, qo.value, qo.id DESC -- Take the option with the highest ID if there are duplicates
+        ),
+        emerging AS (
+            SELECT DISTINCT ON (qo.question_id, qo.value)
+                qo.question_id,
+                qo.value,
+                qo.name,
+                qo.id
+            FROM question_options qo
+            WHERE qo.value = '2'
+            ORDER BY qo.question_id, qo.value, qo.id DESC -- Take the option with the highest ID if there are duplicates
+        ),
+        consolidating AS (
+            SELECT DISTINCT ON (qo.question_id, qo.value)
+                qo.question_id,
+                qo.value,
+                qo.name,
+                qo.id
+            FROM question_options qo
+            WHERE qo.value = '3'
+            ORDER BY qo.question_id, qo.value, qo.id DESC -- Take the option with the highest ID if there are duplicates
+        ),
+        sustaining AS (
+            SELECT DISTINCT ON (qo.question_id, qo.value)
+                qo.question_id,
+                qo.value,
+                qo.name,
+                qo.id
+            FROM question_options qo
+            WHERE qo.value = '4'
+            ORDER BY qo.question_id, qo.value, qo.id DESC -- Take the option with the highest ID if there are duplicates
+        )
+
+        SELECT DISTINCT
+            c.kobo_x_path as koboXPath,
+            c.section as section,
+            c.subsection as subSection,
+            c.criteriaQ as criteria,
+            c.survey_id as surveyId,
+            fled.name as fledgling,
+            emer.name as emerging,
+            con.name as consolidating,
+            sus.name as sustaining
+        FROM criteria c
+        LEFT JOIN score_questions sq ON sq.parent_path = c.kobo_x_path
+        LEFT JOIN fledgling fled ON fled.question_id = sq.score_question_id
+        LEFT JOIN emerging emer ON emer.question_id = sq.score_question_id
+        LEFT JOIN consolidating con ON con.question_id = sq.score_question_id
+        LEFT JOIN sustaining sus ON sus.question_id = sq.score_question_id
+        ORDER BY c.kobo_x_path, c.criteriaQ;
+
+        ;""", nativeQuery = true)
+    // #endregion
+    List<TableBandingCriteriaProjection> findBandingCriteriaTableRows();
 }

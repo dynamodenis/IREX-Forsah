@@ -23,10 +23,11 @@
       },
       "bandingCriteria": {
         "title": "Banding Criteria",
-        "detailTable": {
-          "columns": {
-            "band": "Band"
-          }
+        "columns": {
+          "fledgling": "Fledgling",
+          "emerging": "Emerging",
+          "consolidating": "Consolidating",
+          "sustaining": "Sustaining"
         }
       },
       "reviewTemplate": {

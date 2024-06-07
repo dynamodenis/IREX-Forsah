@@ -6,9 +6,11 @@ import java.util.List;
 import org.irex.forsah.repository.ReplyDetailsRepository;
 import org.irex.forsah.repository.projections.ScoringMatrixRepliesInstiProjection;
 import org.irex.forsah.repository.projections.ScoringMatrixRowProjection;
+import org.irex.forsah.repository.projections.TableBandingCriteriaProjection;
 import org.irex.forsah.repository.projections.TableReviewTemplateProjection;
 import org.irex.forsah.service.dto.tables_visualizations.ScoringMatrixDTO;
 import org.irex.forsah.service.dto.tables_visualizations.ScoringMatrixRowDTO;
+import org.irex.forsah.service.dto.tables_visualizations.TableBandingCriteriaDTO;
 import org.irex.forsah.service.dto.tables_visualizations.TableReviewTemplateDTO;
 import org.springframework.stereotype.Service;
 
@@ -86,6 +88,24 @@ public class TableDataVisualizationService {
                     tableReviewTemplateProjection.getRecommendedStakeholders(),
                     tableReviewTemplateProjection.getRecommendedDocumentation());
             result.add(tableReviewTemplateDTO);
+        }
+
+        return result;
+    }
+
+    public List<TableBandingCriteriaDTO> findBandingCriteria() {
+        List<TableBandingCriteriaDTO> result = new ArrayList<TableBandingCriteriaDTO>();
+        List<TableBandingCriteriaProjection> tableBandingCriteriaProjections = replyDetailsRepository.findBandingCriteriaTableRows();
+
+        for (TableBandingCriteriaProjection tableBandingCriteriaProjection : tableBandingCriteriaProjections) {
+            TableBandingCriteriaDTO tableBandingCriteriaDTO = new TableBandingCriteriaDTO(tableBandingCriteriaProjection.getSection(),
+                    tableBandingCriteriaProjection.getSubSection(), 
+                    tableBandingCriteriaProjection.getCriteria(),
+                    tableBandingCriteriaProjection.getFledgling(),
+                    tableBandingCriteriaProjection.getEmerging(),
+                    tableBandingCriteriaProjection.getConsolidating(),
+                    tableBandingCriteriaProjection.getSustaining());
+            result.add(tableBandingCriteriaDTO);
         }
 
         return result;

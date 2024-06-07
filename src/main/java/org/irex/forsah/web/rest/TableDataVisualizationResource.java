@@ -5,6 +5,7 @@ import java.util.List;
 import org.irex.forsah.service.TableDataVisualizationService;
 import org.irex.forsah.service.dto.ForsahFilter;
 import org.irex.forsah.service.dto.tables_visualizations.ScoringMatrixDTO;
+import org.irex.forsah.service.dto.tables_visualizations.TableBandingCriteriaDTO;
 import org.irex.forsah.service.dto.tables_visualizations.TableReviewTemplateDTO;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -32,5 +33,10 @@ public class TableDataVisualizationResource {
     @GetMapping("/review-template")
     public List<TableReviewTemplateDTO> reviewTemplate() {
         return tableDataVisualizationService.findReviewTable();
+    }
+
+    @GetMapping("/banding-criteria")
+    public List<TableBandingCriteriaDTO> bandingCriteria() {
+        return tableDataVisualizationService.findBandingCriteria();
     }
 }

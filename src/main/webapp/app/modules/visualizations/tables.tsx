@@ -1,20 +1,11 @@
 import React from "react";
 import ScoringMatrix from "./tables/scoring-matix";
 import { Translate } from "react-jhipster";
-// import { Col, Row } from "reactstrap";
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import ReviewTemplate from "./tables/review-template";
-
-
-// const TABLES_TYPES = {
-//   SCORING_MATRIX: 'SCORING_MATRIX',
-//   BANDING_CRITERIA: 'BANDING_CRITERIA',
-//   REVIEW_TEMPLATE: 'REVIEW_TEMPLATE',
-// };
-
+import BandingCriteria from "./tables/banding-criteria";
 
 export const Tables = () => {
-  // const [tableSelected, setTableSelected] = React.useState(TABLES_TYPES.SCORING_MATRIX);
   
   return (
     <div className="validation-wrapper">
@@ -31,7 +22,7 @@ export const Tables = () => {
         </TabPanel>
 
         <TabPanel>
-          <div>Banding Criteria Table under construction...</div>
+          <BandingCriteria />
         </TabPanel>
 
         <TabPanel>

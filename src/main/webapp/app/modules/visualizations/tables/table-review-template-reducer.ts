@@ -1,6 +1,5 @@
 import axios from 'axios';
 import {createAsyncThunk, createSlice} from '@reduxjs/toolkit';
-import {IFilter} from 'app/shared/model/forsah-filter.model';
 import { EntityState } from 'app/shared/reducers/reducer.utils';
 import { ITableReviewTemplate } from 'app/shared/model/tables_visualization/table-review-template.model';
 
