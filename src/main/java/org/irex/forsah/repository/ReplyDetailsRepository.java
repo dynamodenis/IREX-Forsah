@@ -55,7 +55,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         INNER JOIN replies AS r ON rp.reply_id = r.id
         INNER JOIN institutions AS i ON r.institution_id = i.id
         INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
-        WHERE rp.question_x_path ~ '.*\\/total_score' AND i.name = :institutionName
+        WHERE rp.question_x_path ~ '.*\\/total_score' AND (i.name = :institutionName or i.acronym = :institutionName)
         ORDER BY i.name, rp.question_x_path;
         """, nativeQuery = true)
     List<Object[]> findReplyInstitutionName(@Param("institutionName") String institutionName);
