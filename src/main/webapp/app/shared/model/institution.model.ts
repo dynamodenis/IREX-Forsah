@@ -4,6 +4,7 @@ import { ISurvey } from 'app/shared/model/survey.model';
 export interface IInstitution {
   id?: number;
   name?: string;
+  acronym?: string;
   comment?: string | null;
   users?: IUser[] | null;
   surveys?: ISurvey[] | null;

@@ -6,6 +6,7 @@ export interface ISurvey {
   publicLink?: string | null;
   name?: string | null;
   type?: string | null;
+  activated?: boolean | null;
   institutions?: IInstitution[] | null;
 }
 

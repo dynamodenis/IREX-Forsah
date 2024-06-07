@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, Row, Col, UncontrolledTooltip } from 'reactstrap';
+import { Button, Row, Col, UncontrolledTooltip, FormGroup, Input, Label } from 'reactstrap';
 import { Translate, translate, ValidatedField, ValidatedForm } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -20,6 +20,8 @@ export const SurveyUpdate = () => {
   const navigate = useNavigate();
 
   const [entityInstitutions, setEntityInstitutions] = useState([]);
+  const [type, setType] = useState('');
+  const [activated, setActivated] = useState(false);
 
   const { id } = useParams<'id'>();
 
@@ -43,6 +45,8 @@ export const SurveyUpdate = () => {
 
   useEffect(() => {
     setEntityInstitutions(surveyEntity.institutions);
+    setType(surveyEntity.type);
+    setActivated(surveyEntity.activated);
   }, [surveyEntity]);
 
 
@@ -61,6 +65,8 @@ export const SurveyUpdate = () => {
     const entity = {
       ...surveyEntity,
       ...values,
+      type,
+      activated,
       institutions: extractIdsAsObj(entityInstitutions),
     };
 
@@ -127,16 +133,35 @@ export const SurveyUpdate = () => {
                 <Translate contentKey="irexForsahApp.survey.help.idCode" />
               </UncontrolledTooltip> */}
 
-              <ValidatedField label={translate('irexForsahApp.survey.type')}
-                id="survey-type" name="type" data-cy="type" type="select">
-                  {surveyTypes
-                  ? surveyTypes.map(type => (
-                      <option value={type} key={type}>
-                        {SURVEY_TYPE_DISPLAY[type]}
-                      </option>
-                    ))
-                  : null}
-              </ValidatedField>
+              
+
+              <Row>
+                <Col md="8">
+                  <ValidatedField label={translate('irexForsahApp.survey.type')}
+                    id="survey-type" name="type" data-cy="type" type="select"
+                    value={type} onChange={(event) => setType(event.target.value)}>
+                      {surveyTypes
+                      ? surveyTypes.map(typeItem => (
+                          <option value={typeItem} key={typeItem}>
+                            {SURVEY_TYPE_DISPLAY[typeItem]}
+                          </option>
+                        ))
+                      : null}
+                  </ValidatedField>
+                </Col>
+
+                <Col md="4">
+                  <FormGroup switch style={{marginTop: 30}}>
+                    <Input
+                      type="switch"
+                      checked={activated}
+                      onClick={() => { setActivated(!activated); }}
+                      style={{width: '4rem', height: '2rem'}}
+                    />
+                    <Label check style={{marginTop: 5, marginLeft: 10}}>{translate('irexForsahApp.survey.activated')}</Label>
+                  </FormGroup>
+                </Col>
+              </Row>
               
 
               {

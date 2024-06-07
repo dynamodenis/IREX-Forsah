@@ -73,7 +73,7 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createEntity(EntityManager em) {
-        Survey survey = new Survey().idCode(DEFAULT_ID_CODE).publicLink(DEFAULT_PUBLIC_LINK).name(DEFAULT_NAME);
+        Survey survey = new Survey().idCode(DEFAULT_ID_CODE).publicLink(DEFAULT_PUBLIC_LINK).name(DEFAULT_NAME).activated(true);
         return survey;
     }
 
@@ -84,7 +84,7 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createUpdatedEntity(EntityManager em) {
-        Survey survey = new Survey().idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME);
+        Survey survey = new Survey().idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME).activated(true);
         return survey;
     }
 

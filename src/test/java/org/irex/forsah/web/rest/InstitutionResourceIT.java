@@ -44,6 +44,9 @@ class InstitutionResourceIT {
     private static final String DEFAULT_NAME = "AAAAAAAAAA";
     private static final String UPDATED_NAME = "BBBBBBBBBB";
 
+    private static final String DEFAULT_ACRONYM = "AAAAAAAAAA";
+    private static final String UPDATED_ACRONYM = "BBBBBBBBBB";
+
     private static final String DEFAULT_COMMENT = "AAAAAAAAAA";
     private static final String UPDATED_COMMENT = "BBBBBBBBBB";
 
@@ -128,6 +131,7 @@ class InstitutionResourceIT {
         Institution institution = new Institution()
             .governorate(governorate)
             .name(DEFAULT_NAME)
+            .acronym(DEFAULT_ACRONYM)
             .comment(DEFAULT_COMMENT)
             .logo(DEFAULT_LOGO)
             .address(DEFAULT_ADDRESS)

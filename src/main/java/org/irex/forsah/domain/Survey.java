@@ -43,6 +43,9 @@ public class Survey implements Serializable {
 
     @Column(name = "type")
     private String type;
+    
+    @Column(name = "activated")
+    private boolean activated;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -119,6 +122,19 @@ public class Survey implements Serializable {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public boolean isActivated() {
+        return this.activated;
+    }
+
+    public Survey activated(boolean activated) {
+        this.setActivated(activated);
+        return this;
+    }
+
+    public void setActivated(boolean activated) {
+        this.activated = activated;
     }
 
     public Set<Institution> getInstitutions() {

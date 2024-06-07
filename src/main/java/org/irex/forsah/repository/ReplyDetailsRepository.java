@@ -75,7 +75,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE kobo_x_path NOT LIKE '%%/%%' -- Select only the questions that do not have '/' in the path, i.e. the roots
                 AND (question ~ '^[0-9]+.*$' OR question ~ '^Section [0-9]+.*$')
                 AND srv.type = 'data_analysis' -- Select only questions from 'Data Analysis and Scoring' surveys
-                AND srv.name NOT ILIKE '%test%'
+                AND srv.activated = true
             ),
             subsections AS (
             SELECT s.section, q.question AS subsection, q.kobo_x_path, q.survey_id
@@ -85,7 +85,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE q.kobo_x_path ~ '^[^/]+/[^/]+$' -- Second level (subsection)
                 AND q.question ~ '^[0-9]+.*$'
                 AND srv.type = 'data_analysis'
-                AND srv.name NOT ILIKE '%test%'
+                AND srv.activated = true
             ),
             criteria AS (
             SELECT ss.section, ss.subsection, q.question AS criteria, q.kobo_x_path, q.survey_id
@@ -95,7 +95,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE q.kobo_x_path ~ '^[^/]+/[^/]+/[^/]+$' -- Third level (criteria)
                 AND (q.question ~ '^[0-9]+.*$' OR q.question ILIKE '%Objective%')
                 AND srv.type = 'data_analysis'
-                AND srv.name NOT ILIKE '%test%'
+                AND srv.activated = true
             ),
             objectives AS (
             SELECT parent_path, MAX(description) AS objective
@@ -190,7 +190,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
 
 
     /*
-     * This query is used to get the data from DataCollection Forms
+     * This query is used to get the data from DataCollection Forms to Review Template Table
      */
     //#region Query
     @Query(value = """
@@ -201,7 +201,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE kobo_x_path NOT LIKE '%%/%%' -- Select only the questions that do not have '/' in the path, i.e. the roots
                 AND (question ~ '^[0-9]+.*$' OR question ~ '^Section [0-9]+.*$')
                 AND srv.type = 'data_collection' -- Select only questions from 'Data Analysis and Scoring' surveys
-                AND srv.name NOT ILIKE '%test%' -- Exclude test surveys
+                AND srv.activated = true
         ),
         subsections AS (
             SELECT s.section, q.question AS subsection, q.kobo_x_path, q.survey_id
@@ -211,7 +211,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE q.kobo_x_path ~ '^[^/]+/[^/]+$' -- Second level (subsection)
                 AND q.question ~ '^[0-9]+.*$'
                 AND srv.type = 'data_collection'
-                AND srv.name NOT ILIKE '%test%'
+                AND srv.activated = true
         ),
         criteria AS (
             SELECT ss.section, ss.subsection, q.question AS criteria, q.kobo_x_path, q.survey_id
@@ -221,7 +221,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE q.kobo_x_path ~ '^[^/]+/[^/]+/[^/]+$' -- Third level (criteria)
                 AND q.question ~ '^[0-9]+.*$'
                 AND srv.type = 'data_collection'
-                AND srv.name NOT ILIKE '%test%'
+                AND srv.activated = true
         ),
         recommended_evidence_sources AS (
             SELECT parent_path, MAX(description) AS recommended_evidence
@@ -290,7 +290,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
 
 
     /*
-     * This query is used to get the data from DataCollection Forms
+     * This query is used to get the data from DataCollection Forms to Banding Criteria Table
      */
     //#region Query
     @Query(value = """
@@ -301,7 +301,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE kobo_x_path NOT LIKE '%%/%%' -- Select only the questions that do not have '/' in the path, i.e. the roots
                 AND (question ~ '^[0-9]+.*$' OR question ~ '^Section [0-9]+.*$')
                 AND srv.type = 'data_analysis' -- Select only questions from 'Data Analysis and Scoring' surveys
-                AND srv.name NOT ILIKE '%test%' -- Exclude test surveys
+                AND srv.activated = true
         ),
         subsections AS (
             SELECT s.section, q.question AS subsection, q.kobo_x_path, q.survey_id
@@ -311,7 +311,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE q.kobo_x_path ~ '^[^/]+/[^/]+$' -- Second level (subsection)
                 AND q.question ~ '^[0-9]+.*$'
                 AND srv.type = 'data_analysis'
-                AND srv.name NOT ILIKE '%test%'
+                AND srv.activated = true
         ),
         criteria AS (
             SELECT ss.section, ss.subsection, q.question AS criteriaQ, q.kobo_x_path, q.survey_id, q.id as question_id
@@ -321,7 +321,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE q.kobo_x_path ~ '^[^/]+/[^/]+/[^/]+$' -- Third level (criteria)
                 AND q.question ~ '^[0-9]+.*$'
                 AND srv.type = 'data_analysis'
-                AND srv.name NOT ILIKE '%test%'
+                AND srv.activated = true
         ),
         score_questions AS (
             SELECT kobo_x_path, questions.id as score_question_id, regexp_replace(kobo_x_path, '/[^/]+$', '') AS parent_path
@@ -330,7 +330,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
             WHERE question = 'Score'
                 AND kobo_x_path ~ '^[^/]+/[^/]+/[^/]+/fup_score_[0-9_]+$'
                 AND srv.type = 'data_analysis'
-                AND srv.name NOT ILIKE '%test%'
+                AND srv.activated = true
         ),
         fledgling AS (
             SELECT DISTINCT ON (qo.question_id, qo.value)

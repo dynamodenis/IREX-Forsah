@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, UncontrolledTooltip, Row, Col } from 'reactstrap';
+import { Button, UncontrolledTooltip, Row, Col, Badge } from 'reactstrap';
 import { Translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
@@ -31,7 +31,17 @@ export const SurveyDetail = () => {
               <Translate contentKey="global.field.id">ID</Translate>
             </span>
           </dt>
-          <dd>{surveyEntity.id}</dd>
+          <dd>{surveyEntity.id}&nbsp;
+            {surveyEntity.activated ? (
+              <Badge color="success">
+                <Translate contentKey="userManagement.activated">Activated</Translate>
+              </Badge>
+            ) : (
+              <Badge color="danger">
+                <Translate contentKey="userManagement.deactivated">Deactivated</Translate>
+              </Badge>
+            )}
+          </dd>
           <dt>
             <span id="idCode">
               <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>
