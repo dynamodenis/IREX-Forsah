@@ -50,7 +50,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
       setSelectedYears(filterState.selectedYears);
       handleYearChange(filterState.selectedYears.map(year => ({value: year, label: year.toString()})));
     }
-  }, [selectedYears]);
+  }, [filterState.selectedYears]);
 
   useEffect(() => {
     if (filterState.selectedYears && filterState.selectedYears.length > maxInstitutions) {
