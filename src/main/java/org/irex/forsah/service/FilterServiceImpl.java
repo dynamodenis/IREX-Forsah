@@ -26,7 +26,7 @@ public class FilterServiceImpl implements FilterService {
     }
 
     @Override
-    public ForsahFilter getFilterByUser(final String userLogin) {
+    public ForsahFilter getFilterByUser(final String userLogin, final boolean useDefaults) {
         Optional<User> userOptional = userService.getUserWithAuthoritiesByLogin(userLogin);
 
         ForsahFilter filter = new ForsahFilter();
@@ -38,12 +38,12 @@ public class FilterServiceImpl implements FilterService {
             .limit(6)
             .boxed()
             .collect(Collectors.toList());
-
-
-        filter.setSelectedInstitutions(firstSixInstitutionIds);
-        filter.setYears(surveyToDoRepository.getAvailableYears());
         int currentYear = Year.now().getValue();
-        filter.setSelectedYears(List.of(currentYear));
+        if (useDefaults) {
+            filter.setSelectedInstitutions(firstSixInstitutionIds);
+            filter.setSelectedYears(List.of(currentYear));
+        }
+        filter.setYears(surveyToDoRepository.getAvailableYears());
         return filter;
     }
 }

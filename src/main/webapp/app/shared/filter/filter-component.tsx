@@ -1,7 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import Select from 'react-select';
 import {getFilter} from './filter-component-reducer';
-import {Button, Col, Row} from 'reactstrap';
 import './filter.css';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 
@@ -9,6 +8,7 @@ interface FilterComponentProps {
   filterState: { selectedInstitutions: number[]; selectedYears: number[]; institutions: any[]; years: any[] };
   handleFilterChange: (filter: { selectedInstitutions: number[]; selectedYears: number[] }) => void;
   maxInstitutions?: number;
+  useDefaults?: boolean;
 }
 
 interface OptionType {
@@ -18,23 +18,24 @@ interface OptionType {
 
 const FilterComponent: React.FC<FilterComponentProps> = ({
                                                            filterState
-                                                           , handleFilterChange, maxInstitutions
+                                                           , handleFilterChange, maxInstitutions , useDefaults
                                                          }) => {
 
   const dispatch = useAppDispatch();
   const loginName = useAppSelector((state) => state.authentication.account.login);
   const {institutions = [], years = []} = filterState || {};
-  const [selectedInstitutions, setSelectedInstitutions] = useState<number[]>([]);
-  const [selectedYears, setSelectedYears] = useState<number[]>([]);
   const [pendingInstitutions, setPendingInstitutions] = useState<(number | string)[]>([]);
   const [pendingYears, setPendingYears] = useState<(number | string)[]>([]);
+  const [selectedYears, setSelectedYears] = useState<number[]>([]);
+  const [selectedInstitutions, setSelectedInstitutions] = useState<number[]>([]);
 
   useEffect(() => {
-    dispatch(getFilter(loginName));
+    dispatch(getFilter({userLogin: loginName, useDefaults: useDefaults}));
   }, [dispatch]);
 
+
   useEffect(() => {
-    if (selectedInstitutions.length > 0) {
+    if (selectedInstitutions && selectedInstitutions.length > 0 && institutions && institutions.length > 0) {
       const selectedInstitutionObjects = selectedInstitutions.map(id => institutions.find(institution => institution.id === id));
       handleInstitutionChange(selectedInstitutionObjects.map(institution => ({
         value: institution,
@@ -43,17 +44,22 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
     }
   }, [selectedInstitutions]);
 
+
   useEffect(() => {
-    if (selectedYears.length > 0) {
-      handleYearChange(selectedYears.map(year => ({value: year, label: year})));
+    if (filterState.selectedYears && filterState.selectedYears.length > 0) {
+      setSelectedYears(filterState.selectedYears);
+      handleYearChange(filterState.selectedYears.map(year => ({value: year, label: year.toString()})));
     }
   }, [selectedYears]);
 
-
   useEffect(() => {
-    setSelectedInstitutions(filterState.selectedInstitutions);
-    setSelectedYears(filterState.selectedYears);
-  }, [filterState.selectedInstitutions, filterState.selectedYears]);
+    if (filterState.selectedYears && filterState.selectedYears.length > maxInstitutions) {
+      setSelectedInstitutions(filterState.selectedInstitutions.slice(0, maxInstitutions));
+    } else {
+      setSelectedInstitutions(filterState.selectedInstitutions);
+    }
+  }, [filterState.selectedInstitutions, maxInstitutions]);
+
 
   const handleInstitutionChange = (selectedOptions: OptionType[]) => {
     if (selectedOptions.some((option) => option.value.id === 'all')) {
@@ -92,7 +98,6 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
     });
   };
 
-  // @ts-ignore
   return (
     <div>
       <div className="filter-container">

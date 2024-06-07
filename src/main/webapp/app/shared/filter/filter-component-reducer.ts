@@ -17,8 +17,8 @@ const apiURL = 'api/filter/all-by-user';
 
 export const getFilter = createAsyncThunk(
   'data/fetch',
-  async (userLogin: string) => {
-    const response = await axios.post<IFilter>(`${apiURL}`, userLogin);
+  async (params: { userLogin: string, useDefaults: boolean }) => {
+    const response = await axios.post<IFilter>(`${apiURL}`, params);
     return response.data;
   }
 );

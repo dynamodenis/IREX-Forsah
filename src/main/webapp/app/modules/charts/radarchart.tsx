@@ -5,6 +5,7 @@ import {getRadarData} from "./radar-chart-reducer";
 import {Spinner} from 'reactstrap';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 import colors from "app/shared/util/colors-utils";
+import {getBarData} from "app/modules/charts/bar-chart-reducer";
 
 const RadarChart: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -13,51 +14,44 @@ const RadarChart: React.FC = () => {
   const indicators = useAppSelector((state) => state.radarChartsSlice.radarData.indicators);
   const series = useAppSelector((state) => state.radarChartsSlice.radarData.series);
   const loading = useAppSelector((state) => state.radarChartsSlice.loading);
-
   const institutions = useAppSelector((state) => state.filterSlice.institutions);
   const years = useAppSelector((state) => state.filterSlice.years);
   const selectedInstitutions = useAppSelector((state) => state.filterSlice.selectedInstitutions);
   const selectedYears = useAppSelector((state) => state.filterSlice.selectedYears);
 
-
-  useEffect(() => {
-    const newRadarFilterState = {
-      ...radarFilterState,
-      selectedInstitutions: selectedInstitutions,
-      selectedYears: selectedYears,
-    };
-    handleRadarFilterChange(newRadarFilterState);
-  }, [selectedInstitutions, selectedYears]);
-
   const [radarFilterState, setRadarFilterState] = useState({
-    selectedInstitutions: selectedInstitutions,
-    selectedYears: selectedYears,
+    selectedInstitutions,
+    selectedYears,
     institutions,
     years
   });
 
-  useEffect(() => {
-    setRadarFilterState(prevState => ({
-      ...prevState,
-      institutions,
-      years,
-      selectedInstitutions,
-      selectedYears
-    }));
-  }, [institutions, years, selectedYears, selectedInstitutions]);
+useEffect(() => {
+  setRadarFilterState(prevState => ({
+    ...prevState,
+    institutions: institutions,
+    years: years,
+    selectedInstitutions: selectedInstitutions,
+    selectedYears: selectedYears
+  }));
+}, [selectedInstitutions, selectedYears, institutions, years]);
 
-  const handleRadarFilterChange = (filter: {
+useEffect(() => {
+  if (radarFilterState.selectedInstitutions && radarFilterState.selectedInstitutions.length > 0 && radarFilterState.selectedYears.length > 0) {
+    handleRadarFilterChange({
+      selectedInstitutions: radarFilterState.selectedInstitutions,
+      selectedYears: radarFilterState.selectedYears
+    });
+  }
+}, [radarFilterState]);
+
+
+  const handleRadarFilterChange = (radarFilter: {
     selectedInstitutions: number[]; selectedYears: number[]
   }) => {
-    if (filter.selectedInstitutions.length > 0 && filter.selectedYears.length > 0) {
-      dispatch(getRadarData(filter));
-      setRadarFilterState({
-        ...filter,
-        institutions: radarFilterState.institutions,
-        years: radarFilterState.years,
-        selectedInstitutions: filter.selectedInstitutions,
-        selectedYears: filter.selectedYears
-      });
+    if (radarFilter.selectedInstitutions && radarFilter.selectedYears
+      && radarFilter.selectedInstitutions.length > 0 && radarFilter.selectedYears.length > 0) {
+      dispatch(getRadarData(radarFilter));
     } else {
       console.log("Institutions and years cannot be empty ");
     }
@@ -99,7 +93,11 @@ const RadarChart: React.FC = () => {
   return (
     <div>
       <div>
-        <Filter handleFilterChange={handleRadarFilterChange} filterState={radarFilterState} maxInstitutions={6}/>
+        <Filter handleFilterChange={handleRadarFilterChange}
+                filterState={radarFilterState}
+                maxInstitutions={6}
+                useDefaults={true}
+        />
       </div>
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '600px', width: '100%'}}>
         {loading ? (

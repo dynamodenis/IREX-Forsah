@@ -3,7 +3,6 @@ import ReactECharts from 'echarts-for-react';
 import {getBarData} from "app/modules/charts/bar-chart-reducer";
 import {useAppDispatch, useAppSelector} from "app/config/store";
 import Filter from "app/shared/filter/filter-component";
-import {getRadarData} from "app/modules/charts/radar-chart-reducer";
 import colors from 'app/shared/util/colors-utils';
 import {Spinner} from 'reactstrap';
 
@@ -19,17 +18,25 @@ const barchart = () => {
   const selectedInstitutions = useAppSelector((state) => state.filterSlice.selectedInstitutions);
   const selectedYears = useAppSelector((state) => state.filterSlice.selectedYears);
 
+  const [barFilterState, setBarFilterState] = useState({
+    selectedInstitutions,
+    selectedYears,
+    institutions,
+    years
+  });
+
   useEffect(() => {
     handleBarFilterChange(barFilterState);
-  }, [selectedInstitutions, selectedYears]);
+  }, [barFilterState]);
 
   useEffect(() => {
     setBarFilterState(prevState => ({
-      ...prevState,
-      selectedInstitutions,
-      selectedYears
+      ...barFilterState,
+      selectedYears: selectedYears,
+      selectedInstitutions: selectedInstitutions,
+      institutions: institutions,
     }));
-  }, [selectedInstitutions, selectedYears]);
+  }, [selectedInstitutions, selectedYears, institutions, years]);
 
   const extractDataValues = (series: any[]): any[] => {
     let groupedData: any = {};
@@ -65,93 +72,90 @@ const barchart = () => {
     return acc;
   }, {});
 
-  const [barFilterState, setBarFilterState] = useState({
-    selectedInstitutions: [],
-    selectedYears: [],
-    institutions,
-    years
-  });
 
-  useEffect(() => {
-    setBarFilterState(prevState => ({
-      ...prevState,
-      institutions,
-      years
-    }));
-  }, [institutions, years]);
 
   const handleBarFilterChange = (filter: {
     selectedInstitutions: number[]; selectedYears: number[]
   }) => {
-    if (filter.selectedInstitutions.length > 0 && filter.selectedYears.length > 0) {
+    if (filter.selectedInstitutions && filter.selectedYears
+      && filter.selectedInstitutions.length > 0 && filter.selectedYears.length > 0) {
       dispatch(getBarData(filter));
-      setBarFilterState({
-        ...filter,
-        institutions: barFilterState.institutions,
-        years: barFilterState.years
-      });
     } else {
       console.log("Institutions and years cannot be empty ");
     }
   }
 
   useEffect(() => {
-    if (barChart) {
-      let xData = []
-      if (barChart.xAxis.data.length > 0 && Array.isArray(barChart.xAxis.data)) {
-        xData = barChart.xAxis.data.map(data => {
-          let splitData = data.split(":");
-          return splitData.length > 1 ? splitData[1].trim() : data;
-        });
-      }
-      const seriesDataValues = extractDataValues(barChart.series);
-      const initialOption = {
-        title: {
-          text: ''
-        },
-        tooltip: {
-          type: 'value'
-        },
-        xAxis: {
-          data: xData,
-          axisLabel: {
-            interval: 0,
-            formatter: function (value: string) {
-              return value + ' ';
+      if (barChart) {
+        let xData = []
+        if (barChart.xAxis.data.length > 0 && Array.isArray(barChart.xAxis.data)) {
+          xData = barChart.xAxis.data.map(data => {
+            let splitData = data.split(":");
+            return splitData.length > 1 ? splitData[1].trim() : data;
+          });
+        }
+        const seriesDataValues = extractDataValues(barChart.series);
+        const initialOption = {
+          title: {
+            text: ''
+          },
+          tooltip: {
+            type: 'value'
+          },
+          xAxis: {
+            data: xData,
+            axisLabel: {
+              interval: 0,
+              formatter: function (value: string) {
+                return value + ' ';
+              }
+            },
+            axisTick: {show: true},
+          },
+          yAxis: {},
+          legend: {
+            data: seriesDataValues.map(series => series.name)
+          },
+          toolbox: {
+            show: true,
+            orient: 'vertical',
+            left: 'right',
+            top: 'center',
+            feature: {
+              mark: {show: true},
+              dataView: {show: true, readOnly: false},
+              saveAsImage: {show: true}
             }
           },
-          axisTick: {show: true},
-        },
-        yAxis: {},
-        legend: {
-          data: seriesDataValues.map(series => series.name)
-        },
-        toolbox: {
-          show: true,
-          orient: 'vertical',
-          left: 'right',
-          top: 'center',
-          feature: {
-            mark: {show: true},
-            dataView: {show: true, readOnly: false},
-            saveAsImage: {show: true}
-          }
-        },
-        series: seriesDataValues.map(series => ({
+          series: seriesDataValues.map(series => ({
             ...series,
             itemStyle: {
               color: institutionColors[series.name]
             },
             emphasis: {
               focus: 'series'
+            },
+            label: {
+              show: true,
+              position: 'inside',
+              rotate: 90,
+              verticalAlign: 'middle',
+              formatter: function (params: any) {
+                if (params.value > 10) {
+                  return params.seriesName
+                } else {
+                  return ''
+                }
+              }
             }
-          }
-        ))
-      };
-      console.log('Initial Option:', initialOption); // Debug line
-      setOption(initialOption);
-    }
-  }, [barChart]);
+          }))
+        };
+        console.log('Initial Option:', initialOption); // Debug line
+        setOption(initialOption);
+      }
+    },[barChart]
+  )
+  ;
 
   useEffect(() => {
     if (echartsRef.current) {
@@ -195,6 +199,8 @@ const barchart = () => {
         <Filter
           filterState={barFilterState}
           handleFilterChange={handleBarFilterChange}
+          maxInstitutions={6}
+          useDefaults={true}
         />
         <br/>
       </div>
