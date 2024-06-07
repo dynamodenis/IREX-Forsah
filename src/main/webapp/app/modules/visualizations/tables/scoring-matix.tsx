@@ -70,7 +70,7 @@ export const ScoringMatrix = () => {
   useEffect(() => {
     const selectedInstitutions = filterState.selectedInstitutions;
     const selectedYears = filterState.selectedYears;
-    if (selectedInstitutions.length > 0 && selectedYears.length > 0) {
+    if (selectedInstitutions && selectedInstitutions.length > 0 && selectedYears && selectedYears.length > 0) {
       dispatch(getScoringMatrix({selectedInstitutions, selectedYears}));
     }
   }, [dispatch, filterState.selectedInstitutions, filterState.selectedYears]);
@@ -184,7 +184,8 @@ export const ScoringMatrix = () => {
 
     <div className="validation-wrapper">
       <div style={{marginBottom: '20px'}}>
-        <Filter handleFilterChange={handleFilterChange} filterState={tableSMFilterState}/>
+        <Filter handleFilterChange={handleFilterChange} filterState={tableSMFilterState}
+          maxInstitutions={1} useDefaults={false}/>
       </div>
       <div className="spacer20"/>
 
