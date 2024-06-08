@@ -15,6 +15,8 @@ import radarChartsSlice from 'app/modules/charts/radar-chart-reducer';
 import barChartSlice from "app/modules/charts/bar-chart-reducer";
 import filterSlice from "app/shared/filter/filter-component-reducer";
 import tableScoringMatrixReducer from 'app/modules/visualizations/tables/table-scoring-matrix-reducer';
+import tableReviewTemplateReducer from 'app/modules/visualizations/tables/table-review-template-reducer';
+import tableBandingCriteriaSlice from 'app/modules/visualizations/tables/table-banding-criteria-reducer';
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
 
 const rootReducer: ReducersMapObject = {
@@ -32,6 +34,8 @@ const rootReducer: ReducersMapObject = {
   barChartSlice,
   filterSlice,
   tableScoringMatrixReducer,
+  tableReviewTemplateReducer,
+  tableBandingCriteriaSlice,
   /* jhipster-needle-add-reducer-combine - JHipster will add reducer here */
   ...entitiesReducers,
 };

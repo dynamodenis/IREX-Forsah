@@ -3,8 +3,6 @@ package org.irex.forsah.service.dto.tables_visualizations;
 import org.irex.forsah.repository.projections.ScoringMatrixRowProjection;
 
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.List;
 
 public class ScoringMatrixRowDTO implements Serializable, ScoringMatrixRowProjection {
 
@@ -14,11 +12,13 @@ public class ScoringMatrixRowDTO implements Serializable, ScoringMatrixRowProjec
     private String criteria;
     private Long surveyId;
     private String objective;
-    private List<ResponseByInstitutionDTO> responses;
+
+    private Integer score;
+    private String capacityBuilding;
+    private String facilitatorComments;
 
     // Constructors
     public ScoringMatrixRowDTO() {
-        responses = new ArrayList<ResponseByInstitutionDTO>();
     }
 
     public ScoringMatrixRowDTO(String section, String subSection, String criteria, String objective) {
@@ -26,18 +26,7 @@ public class ScoringMatrixRowDTO implements Serializable, ScoringMatrixRowProjec
         this.subSection = subSection;
         this.criteria = criteria;
         this.objective = objective;
-        responses = new ArrayList<ResponseByInstitutionDTO>();
-    }
-
-    public ScoringMatrixRowDTO(String koboXPath, String section, String subSection, String criteria, Long surveyId, String objective) {
-        this.koboXPath = koboXPath;
-        this.section = section;
-        this.subSection = subSection;
-        this.criteria = criteria;
-        this.surveyId = surveyId;
-        this.objective = objective;
-        responses = new ArrayList<ResponseByInstitutionDTO>();
-    }    
+    }   
 
     @Override
     public String getKoboXPath() {
@@ -99,17 +88,28 @@ public class ScoringMatrixRowDTO implements Serializable, ScoringMatrixRowProjec
         this.objective = objective;
     }
 
-    public List<ResponseByInstitutionDTO> getResponses() {
-        return responses;
+    public Integer getScore() {
+        return score;
     }
 
-    public void setResponses(List<ResponseByInstitutionDTO> responses) {
-        this.responses = responses;
+    public void setScore(Integer score) {
+        this.score = score;
     }
 
-    public void addResponse(ResponseByInstitutionDTO response) {
-        if (responses == null) responses = new ArrayList<ResponseByInstitutionDTO>();
-        responses.add(response);
+    public String getCapacityBuilding() {
+        return capacityBuilding;
+    }
+
+    public void setCapacityBuilding(String capacityBuilding) {
+        this.capacityBuilding = capacityBuilding;
+    }
+
+    public String getFacilitatorComments() {
+        return facilitatorComments;
+    }
+
+    public void setFacilitatorComments(String facilitatorComments) {
+        this.facilitatorComments = facilitatorComments;
     }
 
 

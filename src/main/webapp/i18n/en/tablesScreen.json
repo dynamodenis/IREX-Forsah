@@ -13,31 +13,30 @@
         "exportPageRows": "Export Page Rows"
       },
       "scoringMatrix": {
-        "title": "Scoring Matrix",
-        "detailTable": {
-          "columns": {
-            "institution": "Insitution",
-            "score": "Score",
-            "capacityBuilding": "Capacity Building",
-            "facilitatorComments": "Facilitator Comments"
-          },
-          "noResponses": "No responses found for this row."
-        }
+        "title": "Scoring Matrix",        
+        "columns": {
+          "score": "Score",
+          "capacityBuilding": "Capacity Building",
+          "facilitatorComments": "Facilitator Comments"
+        },
+        "noResponses": "No responses found for this row."        
       },
       "bandingCriteria": {
         "title": "Banding Criteria",
-        "detailTable": {
-          "columns": {
-            "band": "Band"
-          }
+        "columns": {
+          "fledgling": "Fledgling",
+          "emerging": "Emerging",
+          "consolidating": "Consolidating",
+          "sustaining": "Sustaining"
         }
       },
       "reviewTemplate": {
         "title": "Review Template",
-        "detailTable": {
-          "columns": {
-            "section": "Section"
-          }
+        "columns": {
+          "recommendedEvidence": "Recommended evidence sources",
+          "quantifiableData": "Quantifiable data",
+          "recommendedStakeholders": "Recommended Stakeholders for consultation",
+          "recommendedDocumentation": "Recommended Documentation"
         }
       }
     }

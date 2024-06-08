@@ -460,3 +460,10 @@ Loading spinner styles - Start
 /* ==========================================================================
 Loading spinner styles - Start
 ========================================================================== */
+
+
+
+.form-check-input:checked {
+  background-color: #098b8e !important;
+  border-color: #098b8e !important;
+}

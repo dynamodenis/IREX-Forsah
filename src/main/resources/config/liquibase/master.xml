@@ -63,4 +63,5 @@
     <include file="config/liquibase/changelog/20240528101456_edit_survey_versions_to_sync_questions.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240528122802_changes_to_sync_desc_of_questions.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/FORSAH-174.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240607152812_update_Surveys.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

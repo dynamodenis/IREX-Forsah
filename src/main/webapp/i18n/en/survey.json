@@ -23,6 +23,7 @@
       "name": "Name",
       "institution": "Institution",
       "type": "Type",
+      "activated": "Activated",
       "help": {
         "idCode": "&#39;IdCode&#39; is the unique identifier of the survey in KoboToolbox"
       }

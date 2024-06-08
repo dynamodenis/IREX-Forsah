@@ -161,6 +161,11 @@ public class Institution implements Serializable {
         this.acronym = acronism;
     }
 
+    public Institution acronym(String acronism) {
+        this.acronym = acronism;
+        return this;
+    }
+
     public String getComment() {
         return this.comment;
     }

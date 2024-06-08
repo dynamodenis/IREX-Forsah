@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Badge, Button, Table } from 'reactstrap';
+import { Badge, Button, Table, Tooltip } from 'reactstrap';
 import { Translate, getSortState } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
+import { faSort, faSortUp, faSortDown, faCheck, faBan } from '@fortawesome/free-solid-svg-icons';
 import { ASC, DESC, SORT } from 'app/shared/util/pagination.constants';
 import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
@@ -18,6 +18,15 @@ export const Survey = () => {
   const navigate = useNavigate();
 
   const [sortState, setSortState] = useState(overrideSortStateWithQueryParams(getSortState(pageLocation, 'id'), pageLocation.search));
+  const [tooltipInstitutionOpen, setTooltipInstitutionOpen] = useState('');
+
+  const toggleTooltipInstitution = (name) => {
+    if (tooltipInstitutionOpen === name) {
+      setTooltipInstitutionOpen('');
+    } else {
+      setTooltipInstitutionOpen(name);
+    }
+  };
 
   const surveyList = useAppSelector(state => state.survey.entities);
   const loading = useAppSelector(state => state.survey.loading);
@@ -86,8 +95,11 @@ export const Survey = () => {
                   <Translate contentKey="irexForsahApp.survey.name">Name</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
                 </th>
-                <th  onClick={sort('type')}>
+                <th onClick={sort('type')}>
                   <Translate contentKey="irexForsahApp.survey.type">Type</Translate> <FontAwesomeIcon icon="sort" />
+                </th>
+                <th onClick={sort('activated')}>
+                  <Translate contentKey="irexForsahApp.survey.activated">Activated</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th>
                   <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate> <FontAwesomeIcon icon="sort" />
@@ -100,12 +112,24 @@ export const Survey = () => {
                 <tr key={`entity-${i}`} data-cy="entityTable">
                   <td>{survey.name}</td>
                   <td><Badge color="info">{SURVEY_TYPE_DISPLAY[survey.type]} </Badge></td>
+                  <td style={{minWidth: '120px'}}>
+                    { survey.activated ? 
+                      <Badge color="success"><FontAwesomeIcon icon={faCheck} /></Badge> : 
+                      <Badge color="secondary"><FontAwesomeIcon icon={faBan} /></Badge>
+                    }
+                  </td>
                   <td>
                     {survey.institutions
                       ? survey.institutions.map((val, j) => (
                           <span key={j}>
-                            <Link to={`/institution/${val.id}`}>{val.name}</Link>
+                            <Link to={`/institution/${val.id}`} id={`srv-${survey.id}-insti-${val.id}`} > {val.acronym} </Link>
                             {j === survey.institutions.length - 1 ? '' : ', '}
+
+                            <Tooltip target={`srv-${survey.id}-insti-${val.id}`} placement="top" 
+                              autohide={true} flip={true} toggle={() => toggleTooltipInstitution(`srv-${survey.id}-insti-${val.id}`)} 
+                              isOpen={tooltipInstitutionOpen == `srv-${survey.id}-insti-${val.id}`}>
+                              {val.name}
+                            </Tooltip>
                           </span>
                         ))
                       : null}
