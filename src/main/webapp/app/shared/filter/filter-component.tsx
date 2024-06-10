@@ -157,7 +157,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           />
         </div>
         <div className="filter-button">
-          <button onClick={handleApply}>Apply</button>
+          <button className='btn btn-primary' onClick={handleApply}>Apply</button>
         </div>
       </div>
     </div>
