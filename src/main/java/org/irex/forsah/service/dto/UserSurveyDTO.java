@@ -12,18 +12,20 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
     private String link;
     private String status;
     private String comment;
+    private String reviewComment;
     private String surveyKoboIdStr;
     private Long replyKoboId;
     private Long todoId;
     private Integer todoYear;
 
     //(ins.name, s.name, std.locatorId, std.link, std.status, std.comment)
-    public UserSurveyDTO(String institutionName, String surveyName, Integer locatorId, String link,
+    public UserSurveyDTO(String institutionName, String surveyName, Integer locatorId, String link, String reviewComment, 
                          String status, String comment, String surveyKoboIdStr, Long replyKoboId, Long todoId, Integer todoYear) {
         this.institutionName = institutionName;
         this.surveyName = surveyName;
         this.locatorId = locatorId;
         this.link = link;
+        this.reviewComment = reviewComment;
         this.status = status;
         this.comment = comment;
         this.surveyKoboIdStr = surveyKoboIdStr;
@@ -94,6 +96,16 @@ public class UserSurveyDTO implements Serializable, UserSurveyProjection {
     @Override
     public void setComment(String comment) {
         this.comment = comment;
+    }
+
+    @Override
+    public String getReviewComment() {
+        return reviewComment;
+    }
+
+    @Override
+    public void setReviewComment(String reviewComment) {
+        this.reviewComment = reviewComment;
     }
 
     @Override

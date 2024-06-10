@@ -2,12 +2,13 @@ import React, {useState, useEffect} from 'react';
 import Survey from "./types"
 import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
-import { Row, Collapse, Button, Badge} from 'reactstrap';
+import { Row, Collapse, Button, Badge, Modal, ModalHeader, ModalBody, Label, Alert, ModalFooter} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {getUserSurveys, userHomeSlice, getTempEditLink } from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
 import { SURVEYTODO_STATUS, SURVEY_STATUS_COLORS } from 'app/config/constants';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faComment } from '@fortawesome/free-solid-svg-icons';
 
 export const DataCollection = () => {
   const dispatch = useAppDispatch();
@@ -24,6 +25,10 @@ export const DataCollection = () => {
 
   const [collapseIsOpen, setCollapseIsOpen] = useState([]);
   const [surveyOpened, setSurveyOpened] = useState([]);
+
+  const [modalCommentIsOpen, setModalCommentIsOpen] = useState(false);
+  const [modalDataSelected, setModalDataSelected] = useState("");
+  const [modalReviewComentText, setModalReviewComentText] = useState("");
 
   const [connectToSSE, setConnectToSSE] = useState(true);
   const [messageFromBE, setMessageFromBE] = useState('');
@@ -126,6 +131,13 @@ export const DataCollection = () => {
     }
   }, [tempEditLink]);
 
+  const openCommentModal = (surveyName, surveyYear, reviewComment) => {
+    const subtitle = translate('irexForsahApp.dataCollection.modal.subtitle', {surveyName: surveyName, surveyYear: surveyYear});
+    setModalDataSelected(subtitle.props.dangerouslySetInnerHTML.__html);
+    setModalReviewComentText(reviewComment);
+    setModalCommentIsOpen(true);
+  }
+
   return (
     <div>
     {isAuthenticated && account && (
@@ -143,7 +155,7 @@ export const DataCollection = () => {
       </div>
 
       { loading && <LoadingSpinner /> }
-      { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataValidation.messages.loadingTempLink') } /> }
+      { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataCollection.messages.loadingTempLink') } /> }
 
         <Row>
         <input type='hidden' value={`BE message: ${messageFromBE}`} />
@@ -167,9 +179,10 @@ export const DataCollection = () => {
             <Collapse isOpen={collapseIsOpen[index]}>
               <div className="card-body sub-heading pb-1 pt-4">
                 <div className="row mb-3">
-                  <div className="col">Survey</div>
-                  <div className="col">Status</div>
-                  <div className="col">Comments</div>
+                  <div className="col"><Translate contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></div>
+                  <div className="col"><Translate contentKey="irexForsahApp.dataCollection.table.status">status</Translate></div>
+                  <div className="col"><Translate contentKey="irexForsahApp.dataCollection.table.description">description</Translate>.</div>
+                  <div className="col"><Translate contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate></div>
                 </div>
               </div>
               <div className="card-body pb-1 pt-4 border-0">
@@ -216,6 +229,18 @@ export const DataCollection = () => {
                     <p>{survey.comment}</p>
                   </div>
 
+                  <div className="col justify-content-center">
+                    {
+                      survey.reviewComment && survey.reviewComment != '' ? (
+                        <>
+                          <FontAwesomeIcon icon={faComment} style={{color: '#a9c8c8', cursor: 'pointer'}}
+                            onClick={() => openCommentModal(survey.surveyName, survey.todoYear, survey.reviewComment)}/>
+                        </>
+                      ) : (
+                        <p className="small-text"><Translate contentKey="irexForsahApp.dataCollection.messages.noComments">noComments</Translate></p> )
+                    }
+                  </div>
+
                   { surveyOpened.includes(survey.todoId) && (
                       <p className='small-text orange-text'><em>Item opened and blocked to avoid duplicates responses. To unblock, please refresh the list.</em></p>
                     )}
@@ -227,6 +252,29 @@ export const DataCollection = () => {
         ))}
       </div>
     )}
+
+
+
+    <Modal isOpen={modalCommentIsOpen} backdrop={true} size='lg'>
+      <ModalHeader>
+        <FontAwesomeIcon icon={faComment} /> {' '} <Translate contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate>
+      </ModalHeader>
+      <ModalBody>
+        <Label dangerouslySetInnerHTML={{ __html: modalDataSelected }} />
+
+        <Alert color="secondary">
+          <em><Label dangerouslySetInnerHTML={{ __html: modalReviewComentText }} /></em>
+        </Alert>
+      </ModalBody>
+
+      <ModalFooter>
+        <Button color="secondary" onClick={() =>  setModalCommentIsOpen(false)}>
+          <Translate contentKey="irexForsahApp.dataCollection.modal.close"/>
+        </Button>
+      </ModalFooter>
+    </Modal>
+
+
     </div>
   )
 }
