@@ -5,6 +5,7 @@ type Survey = {
   link: string;
   status: string;
   comment: string;
+  reviewComment: string;
   surveyKoboIdStr: string;
   replyKoboId: number;
   todoId: number;

@@ -470,15 +470,15 @@ h3{
   }
 }
 
-button.btn-primary[type=submit]:not(:disabled), button:not(:disabled){
-  border-radius: 3px;
-	-webkit-border-radius: 3px;
-	-moz-border-radius: 3px;
-  background-color: $light-green !important;
-  border: 1px solid $light-green !important;
-  font-size: 0.9rem;
-  padding: 10px 20px;
-}
+// button.btn-primary[type=submit]:not(:disabled), button:not(:disabled){
+//   border-radius: 3px;
+// 	-webkit-border-radius: 3px;
+// 	-moz-border-radius: 3px;
+//   background-color: $light-green !important;
+//   border: 1px solid $light-green !important;
+//   font-size: 0.9rem;
+//   padding: 10px 20px;
+// }
 
 // Reusable styles
 .no-padding {
