@@ -96,7 +96,9 @@ export const InstitutionSurveyToDoList = () => {
           <CardBody>
             <Row>
               <Col md="2">
-                <div className="filter-header">Status</div>
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.status">status</Translate>
+                </div>
                 <Select
                   name="status"
                   options={[
@@ -110,7 +112,9 @@ export const InstitutionSurveyToDoList = () => {
               </Col>
 
               <Col md="6">
-                <div className="filter-header">Surveys</div>
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.survey">survey</Translate>
+                </div>
                 <Select
                     name="surveys"
                     options={[
@@ -124,7 +128,9 @@ export const InstitutionSurveyToDoList = () => {
               </Col>
 
               <Col md="2">
-                <div className="filter-header">Year</div>
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.year">year</Translate>
+                </div>
                 <Select
                     name="year"
                     options={[
@@ -139,7 +145,9 @@ export const InstitutionSurveyToDoList = () => {
 
               <Col md="2">
                 <div>
-                  <div className="filter-header">LocatorId</div>
+                  <div className="filter-header">
+                    <Translate contentKey="irexForsahApp.surveyToDos.listView.locatorId">locatorId</Translate>
+                  </div>
                   <input type='number' className='form-control' value={filterLocatorId}
                     onChange={(event) => setFilterLocatorId(event.target.value)} />
                 </div>

@@ -61,7 +61,11 @@
     "surveyToDos": {
       "listView": {
         "title": "Survey To Dos of Institution",
-        "notFound": "No Survey To Dos found"
+        "notFound": "No Survey To Dos found",
+        "status": "Status",
+        "locatorId": "Locator ID",
+        "survey": "Survey",
+        "year": "Year"
       },
       "detailsView": {
         "title": "Survey To Do Details",
