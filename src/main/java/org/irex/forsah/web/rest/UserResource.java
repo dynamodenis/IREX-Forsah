@@ -7,13 +7,16 @@ import jakarta.validation.constraints.Pattern;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
 import org.irex.forsah.config.Constants;
 import org.irex.forsah.domain.Authority;
+import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
+import org.irex.forsah.service.InstitutionService;
 import org.irex.forsah.service.MailService;
 import org.irex.forsah.service.UserNamesCannotBeEmptyException;
 import org.irex.forsah.service.UserService;
@@ -91,15 +94,17 @@ public class UserResource {
     @Value("${spring.underTest}")
     private Boolean underTest;
     private final UserService userService;
+    private final InstitutionService institutionService;
 
     private final UserRepository userRepository;
 
     private final MailService mailService;
 
-    public UserResource(UserService userService, UserRepository userRepository, MailService mailService) {
+    public UserResource(UserService userService, UserRepository userRepository, MailService mailService, InstitutionService institutionService) {
         this.userService = userService;
         this.userRepository = userRepository;
         this.mailService = mailService;
+        this.institutionService = institutionService;
     }
 
     /**
@@ -337,6 +342,8 @@ public class UserResource {
                     }
                 }
             }            
+            List<Institution> institutions = institutionService.getInstitutionsByUserId(user.get().getId());
+            user.get().setLinkedInstitutions(institutions.stream().map(Institution::getName).collect(Collectors.toSet()));
         }
 
         return ResponseUtil.wrapOrNotFound(user);

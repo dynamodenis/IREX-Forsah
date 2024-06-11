@@ -18,6 +18,7 @@
     "login": "Login",
     "firstName": "First name",
     "lastName": "Last name",
+    "fullName": "Full name",
     "name": "Name",
     "email": "Email",
     "activated": "Activated",
@@ -26,9 +27,14 @@
     "langKey": "Language",
     "createdBy": "Created by",
     "createdDate": "Created date",
+    "creation": "Creation",
+    "creationData": "By <em>{{ createdBy }}</em> on <em>{{ createdDate }}</em>",
     "lastModifiedBy": "Modified by",
     "lastModifiedDate": "Modified date",
+    "lastModify": "Last Modify",
+    "lastModifyData": "By <em>{{ lastModifiedBy }}</em> on <em>{{ lastModifiedDate }}</em>",
     "resetPassword": "Reset password",
-    "institutions": "Institutions"
+    "institutions": "Institutions",
+    "noInstitutions": "No institutions"
   }
 }
