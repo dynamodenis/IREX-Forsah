@@ -44,12 +44,32 @@ type ExtendedQueryParams = IQueryParams & {
 
 export const getEntitiesByInstitution = createAsyncThunk(
   'surveyToDo/fetch_entity_list',
-  async ({ sort, institutionId }: ExtendedQueryParams, thunkAPI) => {
+  async ({ institutionId }: ExtendedQueryParams, thunkAPI) => {
     if (institutionId === undefined || institutionId === null) {
       const state = thunkAPI.getState() as IRootState;
       institutionId = state.surveyToDo.institutionId;
     }
-    const requestUrl = `${apiUrl}/all-by-institution/${institutionId}?${sort ? `sort=${sort}&` : ''}cacheBuster=${new Date().getTime()}`;
+    const requestUrl = `${apiUrl}/all-by-institution/${institutionId}`;
+    return axios.get<ISurveyToDo[]>(requestUrl);
+  }
+);
+
+export const getEntitiesByInstitutionWithFilters = createAsyncThunk(
+  'surveyToDo/fetch_entity_list_by_institution_with_filters', 
+  async ({ institutionId, status, survey, year, locatorId } : 
+    { institutionId: string | number; status?: string; survey?: string; year?: string; locatorId?: string }) => {
+    let requestUrl = `${apiUrl}/all-by-institution/${institutionId}`;
+
+    const queryParams: string[] = [];
+    if (status) queryParams.push(`status=${status}`);
+    if (survey) queryParams.push(`surveyId=${survey}`);
+    if (year) queryParams.push(`year=${year}`);
+    if (locatorId) queryParams.push(`locatorId=${locatorId}`);
+
+    if (queryParams.length) {
+      requestUrl += `?${queryParams.join('&')}`;
+    }
+
     return axios.get<ISurveyToDo[]>(requestUrl);
   }
 );
@@ -89,7 +109,7 @@ export const createEntity = createAsyncThunk(
     thunkAPI.dispatch(getEntitiesByInstitution({}));
     return result;
   },
-  { serializeError: serializeAxiosError },
+  { serializeError: serializeAxiosError }, 
 );
 
 export const updateEntity = createAsyncThunk(
@@ -151,20 +171,13 @@ export const SurveyToDoSlice = createEntitySlice({
         state.updateSuccess = true;
         state.entity = {};
       })
-      .addMatcher(isFulfilled(getEntitiesByInstitution), (state, action) => {
+      .addMatcher(isFulfilled(getEntitiesByInstitution, getEntitiesByInstitutionWithFilters), (state, action) => {
         const { data } = action.payload;
 
         return {
           ...state,
           loading: false,
-          entities: data.sort((a, b) => {
-            if (!action.meta?.arg?.sort) {
-              return 1;
-            }
-            const order = action.meta.arg.sort.split(',')[1];
-            const predicate = action.meta.arg.sort.split(',')[0];
-            return order === ASC ? (a[predicate] < b[predicate] ? -1 : 1) : b[predicate] < a[predicate] ? -1 : 1;
-          }),
+          entities: data
         };
       })
       .addMatcher(isFulfilled(createEntity, updateEntity, partialUpdateEntity), (state, action) => {
@@ -173,7 +186,7 @@ export const SurveyToDoSlice = createEntitySlice({
         state.updateSuccess = true;
         state.entity = action.payload.data;
       })
-      .addMatcher(isPending(getEntitiesByInstitution, getEntity), state => {
+      .addMatcher(isPending(getEntitiesByInstitution, getEntitiesByInstitutionWithFilters, getEntity), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.loading = true;
