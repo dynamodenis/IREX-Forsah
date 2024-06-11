@@ -18,7 +18,7 @@ interface OptionType {
 
 const FilterComponent: React.FC<FilterComponentProps> = ({
                                                            filterState
-                                                           , handleFilterChange, maxInstitutions , useDefaults
+                                                           , handleFilterChange, maxInstitutions, useDefaults
                                                          }) => {
 
   const dispatch = useAppDispatch();
@@ -121,11 +121,13 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
               ...institutions.map(institution => ({
                 value: institution,
                 label: institution.name
-              }))] : pendingInstitutions.map(id => ({
-              value: {id},
-              label: institutions.find(institution => institution.id === id).acronym ?
-                institutions.find(institution => institution.id === id).acronym : institutions.find(institution => institution.id === id).name
-            }))}
+              }))] : pendingInstitutions.map(id => {
+              const institution = institutions.find(institution => institution.id === id);
+              return {
+                value: {id},
+                label: institution ? (institution.acronym ? institution.acronym : institution.name) : ''
+              }
+            })}
             className="basic-multi-select"
             classNamePrefix="select"
             onChange={handleInstitutionChange}
