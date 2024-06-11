@@ -46,4 +46,9 @@ public class FilterServiceImpl implements FilterService {
         filter.setYears(surveyToDoRepository.getAvailableYears());
         return filter;
     }
+
+    @Override
+    public List<Integer> getAvailableYearsByInstitution(Long institutionId) {
+        return surveyToDoRepository.getAvailableYearsByInstitution(institutionId);
+    }
 }

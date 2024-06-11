@@ -13,13 +13,21 @@ const filterState: IFilter = {
   loginName: null
 }
 
-const apiURL = 'api/filter/all-by-user';
+const apiURL = 'api/filter';
 
 export const getFilter = createAsyncThunk(
   'data/fetch',
   async (params: { userLogin: string, useDefaults: boolean }) => {
-    const response = await axios.post<IFilter>(`${apiURL}`, params);
+    const response = await axios.post<IFilter>(`${apiURL}/all-by-user`, params);
     return response.data;
+  }
+);
+
+export const getAvailableYearsByInstitution = createAsyncThunk(
+  'surveyToDo/fetch_available_years_by_institution',
+  async (institutionId: string | number ) => {    
+    const requestUrl = `${apiURL}/available-years-by-institution/${institutionId}`;
+    return axios.get<any[]>(requestUrl);
   }
 );
 
@@ -37,6 +45,16 @@ export const filterSlice = createSlice({
         state.loading = true;
       })
       .addCase(getFilter.rejected, (state, action) => {
+        state.loading = false;
+        state.errorMessage = action.error.message;
+      }).addCase(getAvailableYearsByInstitution.fulfilled, (state, action) => {
+        state.loading = false;
+        state.years = action.payload.data;
+      })
+      .addCase(getAvailableYearsByInstitution.pending, state => {
+        state.loading = true;
+      })
+      .addCase(getAvailableYearsByInstitution.rejected, (state, action) => {
         state.loading = false;
         state.errorMessage = action.error.message;
       });

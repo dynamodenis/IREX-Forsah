@@ -1,33 +1,59 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, Row, Col, Table, Badge, Alert, ButtonGroup } from 'reactstrap';
+import { Button, Row, Col, Table, Badge, Alert, ButtonGroup, Card, CardHeader, CardBody, CardText, CardFooter, CardTitle } from 'reactstrap';
 import { Translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faExternalLink } from '@fortawesome/free-solid-svg-icons';
+import { faFilter } from '@fortawesome/free-solid-svg-icons';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
+import Select from 'react-select';
 
 import { getEntity as getInstitutionEntity } from '../institution.reducer';
-import { setInstitutionId, getEntitiesByInstitution } from './surveyToDo.reducer';
+import { setInstitutionId, getEntitiesByInstitutionWithFilters, getAllStates } from './surveyToDo.reducer';
+import { getEntitiesByInstitution as getSurveys } from 'app/entities/survey/survey.reducer';
+import { getAvailableYearsByInstitution } from 'app/shared/filter/filter-component-reducer';
 import { SURVEY_STATUS_COLORS } from 'app/config/constants';
 
 export const InstitutionSurveyToDoList = () => {
   const dispatch = useAppDispatch();
   const { id } = useParams<'id'>();
 
-  
-
-  useEffect(() => {
-    dispatch(setInstitutionId(id));
-    dispatch(getInstitutionEntity(id));
-    dispatch(getEntitiesByInstitution({ sort: "", institutionId: id }));
-  }, []);
-
   const institutionEntity = useAppSelector(state => state.institution.entity);
   const surveyToDoList = useAppSelector(state => state.surveyToDo.entities);
   const loading = useAppSelector(state => state.surveyToDo.loading);
+  const states = useAppSelector(state => state.surveyToDo.toDoStates);
+  const surveys = useAppSelector(state => state.survey.entities);
+  const years = useAppSelector(state => state.filterSlice.years);
+
+  const objAll = { value: '', label: 'Select All' };
+  const [filterStatus, setFilterStatus] = useState({ value: 'pending', label: 'pending' });
+  const [filterSurvey, setFilterSurvey] = useState(objAll);
+  const [filterYear, setFilterYear] = useState(objAll);
+  const [filterLocatorId, setFilterLocatorId] = useState('');
+  
+
+  useEffect(() => {
+    dispatch(getAllStates());
+    dispatch(getAvailableYearsByInstitution(id));
+    dispatch(getSurveys(id));
+    dispatch(setInstitutionId(id));
+    dispatch(getInstitutionEntity(id));
+    handleSyncList();
+  }, []);
 
   const handleSyncList = () => {
-    dispatch(getEntitiesByInstitution({ sort: "", institutionId: id }));
+    dispatch(getEntitiesByInstitutionWithFilters({ institutionId: id, status: filterStatus.value, survey: filterSurvey.value, year: filterYear.value, locatorId: filterLocatorId }));
+  };
+
+  const handleFilterStatusChange = (selectedOption: any) => {
+    setFilterStatus(selectedOption);
+  };
+
+  const handleFilterSurveyChange = (selectedOption: any) => {
+    setFilterSurvey(selectedOption);
+  };
+
+  const handleFilterYearChange = (selectedOption: any) => {
+    setFilterYear(selectedOption);
   };
 
   return (
@@ -38,11 +64,11 @@ export const InstitutionSurveyToDoList = () => {
           <Translate contentKey="irexForsahApp.surveyToDos.listView.title">List</Translate> {' '}
           <em>'{institutionEntity.name}'</em>
 
-            <div className="d-flex justify-content-end">
-            <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
+          <div className="d-flex justify-content-end" style={{marginTop: 10}}>
+            {/* <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
               <FontAwesomeIcon icon="sync" spin={loading} />{' '}
               <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
-            </Button>
+            </Button> */}
             <Link to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new`} className="btn btn-primary jh-create-entity me-2"
                 id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="plus" />
@@ -61,6 +87,81 @@ export const InstitutionSurveyToDoList = () => {
             </Link>
           </div>
         </h2>
+
+        <Card className="my-2" style={{ width: '100%' }} >
+          {/* <CardHeader>
+            Filters
+          </CardHeader> */}
+
+          <CardBody>
+            <Row>
+              <Col md="2">
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.status">status</Translate>
+                </div>
+                <Select
+                  name="status"
+                  options={[
+                    objAll, 
+                    ...states.map(state => ({ value: state, label: state }))
+                  ]}
+                  value={filterStatus}
+                  classNamePrefix="select"
+                  onChange={handleFilterStatusChange}
+                /> 
+              </Col>
+
+              <Col md="6">
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.survey">survey</Translate>
+                </div>
+                <Select
+                    name="surveys"
+                    options={[
+                      objAll, 
+                      ...surveys.map(survey => ({ value: survey.id, label: survey.name }))
+                    ]}
+                    value={filterSurvey}
+                    classNamePrefix="select"
+                    onChange={handleFilterSurveyChange}
+                  /> 
+              </Col>
+
+              <Col md="2">
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.year">year</Translate>
+                </div>
+                <Select
+                    name="year"
+                    options={[
+                      objAll, 
+                      ...years.map(year => ({ value: year, label: year }))
+                    ]}
+                    value={filterYear}
+                    classNamePrefix="select"
+                    onChange={handleFilterYearChange}
+                  />
+              </Col>
+
+              <Col md="2">
+                <div>
+                  <div className="filter-header">
+                    <Translate contentKey="irexForsahApp.surveyToDos.listView.locatorId">locatorId</Translate>
+                  </div>
+                  <input type='number' className='form-control' value={filterLocatorId}
+                    onChange={(event) => setFilterLocatorId(event.target.value)} />
+                </div>
+              </Col>
+            </Row>
+            
+          </CardBody>
+          <CardFooter>
+          <Button color="secondary" onClick={handleSyncList} outline>
+            <FontAwesomeIcon icon={faFilter} />{' '}
+              Filter
+            </Button> 
+          </CardFooter>
+        </Card>
 
         <dl className="jh-entity-details">
 

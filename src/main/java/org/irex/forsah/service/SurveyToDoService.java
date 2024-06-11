@@ -26,8 +26,10 @@ import org.irex.forsah.service.dto.ResponseDTO;
 import org.irex.forsah.service.dto.ReviewDetailAttachmentGroupDTO;
 import org.irex.forsah.service.dto.ReviewDetailObjectDTO;
 import org.irex.forsah.service.dto.ReviewHeaderObjectDTO;
+import org.irex.forsah.service.specifications.SurveyToDoSpecification;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import jakarta.persistence.EntityManager;
@@ -302,6 +304,29 @@ public class SurveyToDoService {
 
     public boolean existsByInstitutionSurveyAndYear(Institution institution, Survey survey, Integer year) {
         return surveyToDoRepository.findByInstitutionAndSurveyAndYear(institution, survey, year).isPresent();
+    }
+
+
+    public List<SurveyToDo> findAllByInstitutionIdWithFilters(Long pInstitutionId, Integer pYear, String pStatus, Integer pLocatorId, Long pSurveyId) {
+        Specification<SurveyToDo> spec = Specification.where(SurveyToDoSpecification.belongsToInstitution(pInstitutionId));
+
+        if (pYear != null) {
+            spec = spec.and(SurveyToDoSpecification.hasYear(pYear));
+        }
+
+        if (pStatus != null) {
+            spec = spec.and(SurveyToDoSpecification.hasStatus(pStatus));
+        }
+
+        if (pLocatorId != null) {
+            spec = spec.and(SurveyToDoSpecification.hasLocatorId(pLocatorId));
+        }
+
+        if (pSurveyId != null) {
+            spec = spec.and(SurveyToDoSpecification.hasSurveyId(pSurveyId));
+        }
+
+        return surveyToDoRepository.findAll(spec);
     }
 
 }

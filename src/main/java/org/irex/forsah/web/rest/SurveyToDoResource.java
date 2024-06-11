@@ -201,9 +201,15 @@ public class SurveyToDoResource {
      * @return
      */
     @GetMapping("/all-by-institution/{institutionId}")
-    public List<SurveyToDo> getSurveyToDoByInstitution(@PathVariable("institutionId") Long institutionId) {
-        log.debug("REST request to get SurveyToDo by Institution Id : {}", institutionId);
-        return surveyToDoRepository.findAllByInstitutionId(institutionId);
+    public ResponseEntity<List<SurveyToDo>> getAllSurveysToDo(
+        @PathVariable("institutionId") Long institutionId,
+        @RequestParam(required = false) Integer year,
+        @RequestParam(required = false) String status,
+        @RequestParam(required = false) Integer locatorId,
+        @RequestParam(required = false) Long surveyId) {
+        
+        List<SurveyToDo> surveys = surveyToDoService.findAllByInstitutionIdWithFilters(institutionId, year, status, locatorId, surveyId);
+        return ResponseEntity.ok().body(surveys);
     }
 
 

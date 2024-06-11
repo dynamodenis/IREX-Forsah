@@ -16,7 +16,7 @@ import org.springframework.stereotype.Repository;
  */
 @SuppressWarnings("unused")
 @Repository
-public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long> {
+public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long>, JpaSpecificationExecutor<SurveyToDo> {
     
     @Query("SELECT std " +
     " FROM SurveyToDo std " +
@@ -36,4 +36,7 @@ public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long> {
 
     @Query("select distinct s.year from SurveyToDo s order by s.year desc")
     List<Integer> getAvailableYears();
+
+    @Query("SELECT DISTINCT s.year FROM SurveyToDo s WHERE s.institution.id = :institutionId ORDER BY s.year DESC")
+    List<Integer> getAvailableYearsByInstitution(@Param("institutionId") Long institutionId);
 }
