@@ -34,7 +34,7 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         INNER JOIN institutions AS i ON r.institution_id = i.id
         INNER JOIN survey_to_dos AS sto ON r.id = sto.reply_id
         WHERE rp.question_x_path ~ '.*\\/total_score' AND i.id IN :institutions AND sto.year IN :years
-        ORDER BY i.name, i.acronym, rp.question_x_path;""", nativeQuery = true)
+        ORDER BY rp.question_x_path;""", nativeQuery = true)
     List<Object[]> findAllScores(@Param("institutions") List<Integer> institutions, @Param("years") List<Integer> years);
 
     @Query(value = """
@@ -61,6 +61,15 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         ORDER BY i.name, rp.question_x_path;
         """, nativeQuery = true)
     List<Object[]> findReplyInstitutionName(@Param("institutionName") String institutionName);
+
+
+    @Query(value = """
+        SELECT DISTINCT rp.question_x_path
+        FROM reply_details AS rp
+        WHERE rp.question_x_path ~ '.*\\/total_score'
+        ORDER BY rp.question_x_path;
+        """, nativeQuery = true)
+    List<String> findAllIndicators();
 
 
     /*
@@ -116,46 +125,6 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
     List<ScoringMatrixRowProjection> findScoringMatrixRows();
 
 
-    /*
-     * This query is used to get the data FROM REPLIES for the scoring matrix table. 
-     * It returns the scores, capacity building requirements and facilitator comments for instituion received in the parameters
-     */
-    // #region Query to Check directly in the database
-    /*
-     WITH xPathSources AS (
-        SELECT unnest(ARRAY[
-            'fup_section_1/fup_section_1_1/fup_section_1_1_1',
-            'fup_section_1/fup_section_1_1/fup_section_1_1_2',
-            'fup_section_1/fup_section_1_1/fup_section_1_1_3',
-            'fup_section_1/fup_section_1_2/fup_section_1_2_2'
-        ]) AS xPathSource
-    )
-    SELECT
-        r.survey_id AS surveyId,
-        r.institution_id AS institutionId,
-        i.name AS institutionName,
-        xp.xPathSource AS XPathSource,
-        MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_score_[0-9_]+' AND rd.question_x_path NOT LIKE '%fup_score_category%' THEN rd.reply_txt END) AS score,
-        MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_capacity_building_requirements%' THEN rd.reply_txt END) AS capacityBuilding,
-        MAX(CASE WHEN rd.question_x_path SIMILAR TO xp.xPathSource || '%fup_facilitator_comments%' THEN rd.reply_txt END) AS facilitatorComments
-    FROM
-        replies AS r
-        INNER JOIN survey_to_dos AS std ON r.id = std.reply_id
-        INNER JOIN reply_details AS rd ON r.id = rd.reply_id
-        INNER JOIN public.institutions i on i.id = r.institution_id
-        CROSS JOIN xPathSources xp
-    WHERE
-        std.status <> '' -- std.status = 'approved'
-        AND std.year IN (2024, 2025, 2026, 2027)
-        AND r.institution_id IN (SELECT id FROM institutions)
-        AND r.survey_id = 1003
-        AND rd.question_x_path SIMILAR TO xp.xPathSource || '%'
-    GROUP BY r.survey_id, r.institution_id,i.name, xp.xPathSource
-    ORDER BY r.institution_id, xp.xPathSource;
-     */
-    //#endregion
-
-    // #region Query
     @Query(value = """
         SELECT
             r.survey_id AS surveyId,
@@ -182,11 +151,10 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         """, nativeQuery = true)
         // #endregion
     List<ScoringMatrixRepliesInstiProjection> findScoringMatrixRepliesByInstitutions(
-        @Param("institutionId") Integer institutionId,  
+        @Param("institutionId") Integer institutionId,
         @Param("years") List<Integer> years,
         @Param("xPathSources") String xPathSources,
         @Param("surveys") List<Long> surveys);
-
 
 
     /*

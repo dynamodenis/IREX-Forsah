@@ -50,36 +50,63 @@ public class ChartsServiceImpl implements ChartsService {
         if (filter.getSelectedInstitutions().isEmpty() || filter.getSelectedYears().isEmpty()) {
             throw new IllegalArgumentException("Institutions and years cannot be null or empty");
         }
+        Set<RadarIndicator> indicators = new LinkedHashSet<>();
+        List<String> indicatorsList = replyDetailsRepository.findAllIndicators();
+        for (String indicator : indicatorsList) {
+            int firstSlash = indicator.indexOf("/");
+            int secondSlash = indicator.indexOf("/", firstSlash + 1);
+            String rootPath = indicator.substring(0, secondSlash);
+            RadarIndicator radarIndicator = new RadarIndicator();
+            Optional<Question> matchingQuestion = questions.stream()
+                .filter(question -> question.getKoboXPath().equalsIgnoreCase(rootPath)).findFirst();
+            if (matchingQuestion.isPresent()) {
+                radarIndicator.setName(matchingQuestion.orElseThrow().getQuestion());
+            }
+            radarIndicator.setMax(MAX);
+            indicators.add(radarIndicator);
+        }
 
         List<Object[]> result = replyDetailsRepository.findAllScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
 
-        Set<ChartsQuery> ChartsQuerys = new LinkedHashSet<>();
+        Set<ChartsQuery> ChartsQuery = new LinkedHashSet<>();
         assert result != null;
-        extracted(result, questions, ChartsQuerys);
+        extracted(result, questions, ChartsQuery);
 
         Map<String, Set<SeriesData>> institutionDataMap = new LinkedHashMap<>();
-        Set<RadarIndicator> indicators = new LinkedHashSet<>();
         ChartLegend legend = new ChartLegend();
         Set<Series> seriesList = new LinkedHashSet<>();
 
-        for (ChartsQuery entry : ChartsQuerys) {
+        for (ChartsQuery entry : ChartsQuery) {
             String matchingQuestion = entry.getMatchingQuestion();
             String institution = entry.getInstitution();
             Integer value = Integer.valueOf(entry.getReplyTxt());
-            RadarIndicator indicator = new RadarIndicator();
-            indicator.setName(matchingQuestion.trim());
-            int MAX_SCORE = MAX;
-            indicator.setMax(MAX_SCORE);
-            indicators.add(indicator);
             if (institutionDataMap.containsKey(institution)) {
                 institutionDataMap.get(institution).forEach(rData -> {
                     if (rData.getName().equals(institution)) {
-                        rData.getValue().add(value);
+                        String[] parts = matchingQuestion.split("\\.");
+                            int firstNumber = Integer.parseInt(parts[0]);
+                        int secondNumber = Integer.parseInt(parts[1]);
+                        int index;
+                        if (firstNumber != secondNumber){
+                             index = (firstNumber - 1) + secondNumber - 1;
+                        } else {
+                            index = firstNumber - 1;
+                        }
+                        rData.updateValue(index, value);
                     }
                 });
             } else {
-                SeriesData rData = new SeriesData();
-                rData.getValue().add(value);
+                SeriesData rData = new SeriesData(indicators.size());
+                String[] parts = matchingQuestion.split("\\.");
+                int firstNumber = Integer.parseInt(parts[0]);
+                int secondNumber = Integer.parseInt(parts[1]);
+                int index;
+                if (firstNumber != secondNumber){
+                    index = (firstNumber - 1) + secondNumber - 1;
+                } else {
+                    index = firstNumber - 1;
+                }
+                rData.updateValue(index, value);
                 rData.setName(institution);
                 Set<SeriesData> newSeriesDataSet = new LinkedHashSet<>();
                 newSeriesDataSet.add(rData);
@@ -168,7 +195,7 @@ public class ChartsServiceImpl implements ChartsService {
             series.setName(entry.getKey());
             series.setType(BAR);
             List<ChartsQuery> values = entry.getValue();
-            SeriesData seriesData = new SeriesData();
+            SeriesData seriesData = new SeriesData(9);
             seriesData.setName(entry.getKey());
             for (ChartsQuery ChartsQuery : values) {
                 seriesData.getValue().add(Integer.valueOf(ChartsQuery.getReplyTxt()));
@@ -190,7 +217,7 @@ public class ChartsServiceImpl implements ChartsService {
                 .map(Integer::valueOf)
                 .toList();
 
-            SeriesData drillSeriesData = new SeriesData();
+            SeriesData drillSeriesData = new SeriesData(9);
             drillSeriesData.getValue().addAll(replyTxtsAsIntegers);
             drillSeriesData.setName(entry.getKey());
             drillDown.setSeries(List.of(new Series(entry.getKey(), BAR, Set.of(drillSeriesData))));

@@ -152,6 +152,12 @@
       "clearAll": "Clear all filters"
     }
   },
+  "visualisation": {
+    "charts": {
+      "sectionComparison": "Section Comparison",
+      "subSectionComparison": "Sub-Section Comparison"
+    }
+  },
   "error": {
     "internalServerError": "Internal server error",
     "server.not.reachable": "Server not reachable",

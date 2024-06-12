@@ -6,13 +6,19 @@ import java.util.List;
 import java.util.Objects;
 
 public class SeriesData implements Serializable {
-    private List<Integer> value = new ArrayList<>();
+    private ArrayList<Integer> value = new ArrayList<>();
     private String name;
+    private Integer size;
 
-    public SeriesData() {
+   public SeriesData(int capacity) {
+    this.value = new ArrayList<>();
+    this.value.ensureCapacity(capacity);
+    this.size = capacity;
+    for (int i = 0; i < size; i++) {
+        this.value.add(0);
     }
-
-    public SeriesData(List<Integer> values, String name) {
+}
+    public SeriesData(ArrayList<Integer> values, String name) {
         this.value = values;
         this.name = name;
     }
@@ -21,7 +27,7 @@ public class SeriesData implements Serializable {
         return value;
     }
 
-    public void setValue(List<Integer> value) {
+    public void setValue(ArrayList<Integer> value) {
         this.value = value;
     }
 
@@ -31,6 +37,15 @@ public class SeriesData implements Serializable {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+
+    public void updateValue(int index, Integer value) {
+        if (index >= 0 && index < size) {
+            this.value.set(index, value);
+        } else {
+            throw new IndexOutOfBoundsException("Index: " + index + ", Size: " + this.value.size());
+        }
     }
 
     @Override
