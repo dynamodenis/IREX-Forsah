@@ -10,7 +10,10 @@ public class SeriesData implements Serializable {
     private String name;
     private Integer size;
 
-   public SeriesData(int capacity) {
+    public SeriesData() {
+    }
+
+    public SeriesData(int capacity) {
     this.value = new ArrayList<>();
     this.value.ensureCapacity(capacity);
     this.size = capacity;
@@ -40,7 +43,23 @@ public class SeriesData implements Serializable {
     }
 
 
-    public void updateValue(int index, Integer value) {
+    public void updateValue(String name, Integer value) {
+
+        String[] parts = name.split("\\.");
+        int index = 0;
+        int firstNumber = Integer.parseInt(parts[0]);
+        int secondNumber = Integer.parseInt(parts[1]);
+        if (firstNumber == 1) {
+            index = secondNumber - 1;
+        } else if (firstNumber == 2) {
+            index = 2 + secondNumber;
+        } else if (firstNumber == 3) {
+            index = 4 + secondNumber;
+        } else if (firstNumber == 4) {
+            index = 6 + secondNumber;
+        } else if (firstNumber == 5) {
+            index = 7 + secondNumber;
+        }
         if (index >= 0 && index < size) {
             this.value.set(index, value);
         } else {

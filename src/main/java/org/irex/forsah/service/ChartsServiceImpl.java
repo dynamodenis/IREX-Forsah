@@ -83,30 +83,12 @@ public class ChartsServiceImpl implements ChartsService {
             if (institutionDataMap.containsKey(institution)) {
                 institutionDataMap.get(institution).forEach(rData -> {
                     if (rData.getName().equals(institution)) {
-                        String[] parts = matchingQuestion.split("\\.");
-                            int firstNumber = Integer.parseInt(parts[0]);
-                        int secondNumber = Integer.parseInt(parts[1]);
-                        int index;
-                        if (firstNumber != secondNumber){
-                             index = (firstNumber - 1) + secondNumber - 1;
-                        } else {
-                            index = firstNumber - 1;
-                        }
-                        rData.updateValue(index, value);
+                        rData.updateValue(matchingQuestion, value);
                     }
                 });
             } else {
                 SeriesData rData = new SeriesData(indicators.size());
-                String[] parts = matchingQuestion.split("\\.");
-                int firstNumber = Integer.parseInt(parts[0]);
-                int secondNumber = Integer.parseInt(parts[1]);
-                int index;
-                if (firstNumber != secondNumber){
-                    index = (firstNumber - 1) + secondNumber - 1;
-                } else {
-                    index = firstNumber - 1;
-                }
-                rData.updateValue(index, value);
+                rData.updateValue(matchingQuestion, value);
                 rData.setName(institution);
                 Set<SeriesData> newSeriesDataSet = new LinkedHashSet<>();
                 newSeriesDataSet.add(rData);
@@ -195,7 +177,7 @@ public class ChartsServiceImpl implements ChartsService {
             series.setName(entry.getKey());
             series.setType(BAR);
             List<ChartsQuery> values = entry.getValue();
-            SeriesData seriesData = new SeriesData(9);
+            SeriesData seriesData = new SeriesData();
             seriesData.setName(entry.getKey());
             for (ChartsQuery ChartsQuery : values) {
                 seriesData.getValue().add(Integer.valueOf(ChartsQuery.getReplyTxt()));
@@ -217,7 +199,7 @@ public class ChartsServiceImpl implements ChartsService {
                 .map(Integer::valueOf)
                 .toList();
 
-            SeriesData drillSeriesData = new SeriesData(9);
+            SeriesData drillSeriesData = new SeriesData();
             drillSeriesData.getValue().addAll(replyTxtsAsIntegers);
             drillSeriesData.setName(entry.getKey());
             drillDown.setSeries(List.of(new Series(entry.getKey(), BAR, Set.of(drillSeriesData))));
