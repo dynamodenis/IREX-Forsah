@@ -2,6 +2,7 @@ package org.irex.forsah.web.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -46,6 +47,9 @@ class SurveyResourceIT {
     private static final String DEFAULT_NAME = "AAAAAAAAAA";
     private static final String UPDATED_NAME = "BBBBBBBBBB";
 
+    private static final String DEFAULT_TYPE = "data_collection";
+    private static final String UPDATED_TYPE = "data_analysis";
+
     private static final String ENTITY_API_URL = "/api/surveys";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -73,7 +77,12 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createEntity(EntityManager em) {
-        Survey survey = new Survey().idCode(DEFAULT_ID_CODE).publicLink(DEFAULT_PUBLIC_LINK).name(DEFAULT_NAME).activated(true);
+        Survey survey = new Survey()
+            .idCode(DEFAULT_ID_CODE)
+            .publicLink(DEFAULT_PUBLIC_LINK)
+            .name(DEFAULT_NAME)
+            .activated(true)
+            .type(DEFAULT_TYPE);
         return survey;
     }
 
@@ -84,7 +93,7 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createUpdatedEntity(EntityManager em) {
-        Survey survey = new Survey().idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME).activated(true);
+        Survey survey = new Survey().idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME).activated(true).type(UPDATED_TYPE);
         return survey;
     }
 

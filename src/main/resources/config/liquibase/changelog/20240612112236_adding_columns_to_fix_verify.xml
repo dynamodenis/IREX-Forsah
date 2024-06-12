@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20240612112236-institutions" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="institutions"/>
+            <not>
+                <columnExists tableName="institutions" columnName="acronym"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="institutions">
+            <column name="acronym" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240612112236-surveyToDos" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="survey_to_dos"/>
+            <not>
+                <columnExists tableName="survey_to_dos" columnName="year"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="survey_to_dos">
+            <column name="year" type="integer">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240612112236-surveys-1" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="surveys"/>
+            <not>
+                <columnExists tableName="surveys" columnName="activated"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="surveys">
+            <column name="activated" type="boolean">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240612112236-surveys-2" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="surveys"/>
+            <not>
+                <columnExists tableName="surveys" columnName="type"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="surveys">
+            <column name="type" type="varchar(255)">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+</databaseChangeLog>
