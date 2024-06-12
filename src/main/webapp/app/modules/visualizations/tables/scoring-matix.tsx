@@ -104,7 +104,7 @@ export const ScoringMatrix = () => {
     enableGrouping: true,
     enableStickyHeader: true,
     initialState: {
-      //grouping: ['section', 'subSection'], //an array of columns to group by by default (can be multiple)
+      grouping: ['section', 'subSection'],
       pagination: { pageIndex: 0, pageSize: 20 },
     },
     muiTableContainerProps: { sx: { maxHeight: '600px' } },
