@@ -36,6 +36,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import jakarta.transaction.Transactional;
+import org.springframework.data.domain.Sort;
 
 /**
  * Service for handling SurveyToDos.
@@ -326,7 +327,10 @@ public class SurveyToDoService {
             spec = spec.and(SurveyToDoSpecification.hasSurveyId(pSurveyId));
         }
 
-        return surveyToDoRepository.findAll(spec);
+        Sort sort = Sort.by(Sort.Order.asc("year"))
+                        .and(Sort.by(Sort.Order.asc("survey.name")));
+
+    return surveyToDoRepository.findAll(spec, sort);
     }
 
 }
