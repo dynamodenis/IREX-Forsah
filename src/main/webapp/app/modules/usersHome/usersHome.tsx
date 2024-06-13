@@ -82,7 +82,7 @@ export const UsersHome = () => {
             </NavItem>
             }
 
-            {(!isUser && !isValidator) &&
+            {(!isUser) &&
             <NavItem>
               <NavLink to="#" onClick={toggleVisualization} >
                 <img src="/content/images/icons/data-viz-icon.svg" alt="data visualization icon"/>
@@ -167,7 +167,7 @@ export const UsersHome = () => {
 
                 <Route path="/visualizations/charts" element={
                     <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN,
-                      AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
+                      AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER, AUTHORITIES.VALIDATOR]}>
                       <Charts />
                     </PrivateRoute>
                   }
@@ -175,7 +175,7 @@ export const UsersHome = () => {
 
                 <Route path="/visualizations/tables" element={
                     <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN,
-                      AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER]}>
+                      AUTHORITIES.IREX_USER, AUTHORITIES.TVET_USER, AUTHORITIES.VALIDATOR]}>
                       <Tables />
                     </PrivateRoute>
                   }
