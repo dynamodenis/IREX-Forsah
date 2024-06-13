@@ -69,7 +69,14 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
         WHERE rp.question_x_path ~ '.*\\/total_score'
         ORDER BY rp.question_x_path;
         """, nativeQuery = true)
-    List<String> findAllIndicators();
+    List<String> findAllSubSections();
+
+    @Query(value = """
+        SELECT DISTINCT q.question
+        FROM questions as q
+        WHERE q.kobo_x_path ~ '^fup_section_[0-9]+$';
+        """, nativeQuery = true)
+    List<String> findAllSections();
 
 
     /*

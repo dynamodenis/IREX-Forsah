@@ -51,7 +51,7 @@ public class ChartsServiceImpl implements ChartsService {
             throw new IllegalArgumentException("Institutions and years cannot be null or empty");
         }
         Set<RadarIndicator> indicators = new LinkedHashSet<>();
-        List<String> indicatorsList = replyDetailsRepository.findAllIndicators();
+        List<String> indicatorsList = replyDetailsRepository.findAllSubSections();
         for (String indicator : indicatorsList) {
             int firstSlash = indicator.indexOf("/");
             int secondSlash = indicator.indexOf("/", firstSlash + 1);
@@ -83,12 +83,12 @@ public class ChartsServiceImpl implements ChartsService {
             if (institutionDataMap.containsKey(institution)) {
                 institutionDataMap.get(institution).forEach(rData -> {
                     if (rData.getName().equals(institution)) {
-                        rData.updateValue(matchingQuestion, value);
+                        rData.updateValueForRadar(matchingQuestion, value);
                     }
                 });
             } else {
                 SeriesData rData = new SeriesData(indicators.size());
-                rData.updateValue(matchingQuestion, value);
+                rData.updateValueForRadar(matchingQuestion, value);
                 rData.setName(institution);
                 Set<SeriesData> newSeriesDataSet = new LinkedHashSet<>();
                 newSeriesDataSet.add(rData);
@@ -141,7 +141,7 @@ public class ChartsServiceImpl implements ChartsService {
             throw new IllegalArgumentException("Institutions and years cannot be null or empty");
         }
         List<Object[]> result = replyDetailsRepository.findBarChartScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
-
+        List<String> sections = replyDetailsRepository.findAllSections();
 
         Set<ChartsQuery> chartsQueries = new LinkedHashSet<>();
         for (Object[] row : result) {
@@ -171,18 +171,14 @@ public class ChartsServiceImpl implements ChartsService {
 
         BarChartDTO barChartDTO = new BarChartDTO();
         xAxis xAxis = new xAxis();
+        xAxis.getData().addAll(sections);
         xAxis.setType(CATEGORY);
+
         for (Map.Entry<String, List<ChartsQuery>> entry : groupedBySection.entrySet()) {
             Series series = new Series();
             series.setName(entry.getKey());
             series.setType(BAR);
-            List<ChartsQuery> values = entry.getValue();
-            SeriesData seriesData = new SeriesData();
-            seriesData.setName(entry.getKey());
-            for (ChartsQuery ChartsQuery : values) {
-                seriesData.getValue().add(Integer.valueOf(ChartsQuery.getReplyTxt()));
-                xAxis.getData().add(ChartsQuery.getMatchingQuestion());
-            }
+            SeriesData seriesData = getData(entry, xAxis);
             series.getData().add(seriesData);
             barChartDTO.getSeries().add(series);
             Set<ChartsQuery> drillResults = new LinkedHashSet<>();
@@ -208,6 +204,18 @@ public class ChartsServiceImpl implements ChartsService {
         xAxis.sortData();
         barChartDTO.setxAxis(xAxis);
         return barChartDTO;
+    }
+
+    private static SeriesData getData(Map.Entry<String, List<ChartsQuery>> entry, xAxis xAxis) {
+        List<ChartsQuery> values = entry.getValue();
+        SeriesData seriesData = new SeriesData(xAxis.getData().size());
+        seriesData.setName(entry.getKey());
+        for (ChartsQuery ChartsQuery : values) {
+            int space = ChartsQuery.getMatchingQuestion().indexOf(" ") + 1;
+            int index = Integer.parseInt(ChartsQuery.getMatchingQuestion().substring( space, space + 1));
+            seriesData.updateValue(index - 1, Integer.parseInt(ChartsQuery.getReplyTxt()));
+        }
+        return seriesData;
     }
 
 }

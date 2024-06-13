@@ -42,8 +42,11 @@ public class SeriesData implements Serializable {
         this.name = name;
     }
 
+    public void updateValue(int index, int value) {
+        this.value.set(index, value);
+    }
 
-    public void updateValue(String name, Integer value) {
+    public void updateValueForRadar(String name, Integer value) {
 
         String[] parts = name.split("\\.");
         int index = 0;
