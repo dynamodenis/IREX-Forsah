@@ -46,6 +46,9 @@ public class Survey implements Serializable {
     
     @Column(name = "activated")
     private boolean activated;
+    
+    @Column(name = "section_number")
+    private Integer sectionNumber;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(
@@ -135,6 +138,19 @@ public class Survey implements Serializable {
 
     public void setActivated(boolean activated) {
         this.activated = activated;
+    }
+
+    public Integer getSectionNumber() {
+        return this.sectionNumber;
+    }
+
+    public Survey sectionNumber(Integer sectionNumber) {
+        this.setSectionNumber(sectionNumber);
+        return this;
+    }
+
+    public void setSectionNumber(Integer sectionNumber) {
+        this.sectionNumber = sectionNumber;
     }
 
     public Set<Institution> getInstitutions() {

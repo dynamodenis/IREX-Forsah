@@ -99,13 +99,27 @@ export const SurveyUpdate = () => {
           ) : (            
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity}>
 
-              <div className="mb-3">
-                <label htmlFor="survey-name" id="nameLabel" className="form-label">
-                  <Translate contentKey="irexForsahApp.survey.name">Name</Translate>
-                </label>
-                <input name="name" id="survey-name" readOnly data-cy="name" value={surveyEntity.name} 
-                  type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
-              </div>
+              <Row>
+                <Col md="10">
+                  <div className="mb-3">
+                    <label htmlFor="survey-name" id="nameLabel" className="form-label">
+                      <Translate contentKey="irexForsahApp.survey.name">Name</Translate>
+                    </label>
+                    <input name="name" id="survey-name" readOnly data-cy="name" value={surveyEntity.name} 
+                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
+                  </div>
+                </Col>
+                <Col md="2">
+                  <div className="mb-3">
+                    <label htmlFor="survey-name" id="nameLabel" className="form-label">
+                      <Translate contentKey="irexForsahApp.survey.section">Section</Translate>
+                    </label>
+                    <input name="sectionNumber" id="survey-sectionNumber" readOnly data-cy="section" value={surveyEntity.sectionNumber} 
+                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
+                  </div>
+                </Col>
+              </Row>
+              
 
               <Row>
                 <Col md="4">

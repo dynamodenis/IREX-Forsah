@@ -40,26 +40,41 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
     default List<Survey> findAllByInstitutionId(int pInstitutionId) {
         return this.fetchBagRelationships(pInstitutionId);
     }
+    
+    default List<Survey> findAllByInstitutionIdAndType(int pInstitutionId, String pType) {        
+        List<Survey> list = this.fetchBagRelationships(pInstitutionId);
+        if (pType != null && !pType.isEmpty()) {
+            list.removeIf(s -> !s.getType().equals(pType));
+        }
+        list.sort((s1, s2) -> s1.getName().compareTo(s2.getName()));
+        return list;
+    }
+
+
+
     @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment, " +
-        " std.year, s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId, std.year as todoYear, std.id as todoId, r.reviewComment as reviewComment " +
-        "FROM Institution ins " +
-        "INNER JOIN ins.users ru " +
-        "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
-        "LEFT JOIN Survey s ON std.survey.id = s.id " +
-        "LEFT JOIN Reply r ON std.reply.id = r.id " +
-        "WHERE ru.id = :userId " + 
-        "ORDER BY std.year ASC, s.name ASC ")
+        " std.year, s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId, std.year as todoYear, std.id as todoId, r.reviewComment as reviewComment, " +
+        " s.sectionNumber as sectionNumber, s.type as type " +
+        " FROM Institution ins " +
+        "   INNER JOIN ins.users ru " +
+        "   INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
+        "   LEFT JOIN Survey s ON std.survey.id = s.id " +
+        "   LEFT JOIN Reply r ON std.reply.id = r.id " +
+        " WHERE ru.id = :userId " + 
+        " ORDER BY std.year ASC, s.sectionNumber ASC, s.type DESC ")
     List<UserSurveyProjection> findSurveysToDoByUser(@Param("userId") Long userId);
 
     @Query("SELECT ins.name as institutionName, s.name as surveyName, std.locatorId as locatorId, std.link as link, std.status as status, std.comment as comment, " +
-        " s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId, std.year as todoYear, std.id as todoId, r.reviewComment as reviewComment " +
-        "FROM Institution ins " +
-        "INNER JOIN ins.users ru " +
-        "INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
-        "LEFT JOIN Survey s ON std.survey.id = s.id " +
-        "LEFT JOIN Reply r ON std.reply.id = r.id " +
-        "GROUP BY ins.name, s.name, std.locatorId, std.link, std.status, std.comment, s.idCode, r.koboIdResponse, std.year, std.id, r.reviewComment " + 
-        "ORDER BY std.year ASC, s.name ASC ")
+        " s.idCode as surveyKoboIdStr, r.koboIdResponse as replyKoboId, std.year as todoYear, std.id as todoId, r.reviewComment as reviewComment, " +
+        " s.sectionNumber as sectionNumber, s.type as type " +
+        " FROM Institution ins " +
+        "   INNER JOIN ins.users ru " +
+        "   INNER JOIN SurveyToDo std ON ins.id = std.institution.id " +
+        "   LEFT JOIN Survey s ON std.survey.id = s.id " +
+        "   LEFT JOIN Reply r ON std.reply.id = r.id " +
+        " GROUP BY ins.name, s.name, std.locatorId, std.link, std.status, std.comment, s.idCode, r.koboIdResponse, " +
+        "   std.year, std.id, r.reviewComment, s.sectionNumber, s.type " + 
+        " ORDER BY std.year ASC, s.sectionNumber ASC, s.type DESC ")
     List<UserSurveyProjection> findAllSurveys();
 
 }

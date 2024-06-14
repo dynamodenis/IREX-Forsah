@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.irex.forsah.domain.Survey;
@@ -184,8 +186,13 @@ public class SurveyService {
                     } else if (surveyBasic.getName().toLowerCase().indexOf("data analysis") != -1) {
                         survey.setType(SurveyTypeConstants.DATA_ANALYSIS_SCORING);
                     }
+                    Integer sectionNumber = getSectionNumberFromName(surveyBasic.getName());
+                    if (sectionNumber != null) {
+                        survey.setSectionNumber(sectionNumber);
+                    }
                     surveyRepository.save(survey);
                 }
+
                 versionOptional = getSurveyVersionByVersion(surveyBasic.getSurveyVersion());
                 if (versionOptional.isPresent()) {
                     searchVersion = !(versionOptional.orElseThrow().getSurvey().getIdCode().equals(survey.getIdCode()));
@@ -233,6 +240,20 @@ public class SurveyService {
         log.info("########### Public link searched: {}  ###############", publicLinkSearched);
         log.info("########### Only versions saved: {}  ###############", onlyVersionsSaved);
         log.info("##################################################");
+    }
+
+    private Integer getSectionNumberFromName(String pSurveyName) {
+
+        String regex = "(?i)section\\s+(\\d{1,2})";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(pSurveyName);
+
+        if (matcher.find()) {
+            String numberStr = matcher.group(1);
+            return Integer.parseInt(numberStr);
+        }
+
+        return null;
     }
 
 
@@ -522,6 +543,11 @@ public class SurveyService {
             tmpSurvey.setType(SurveyTypeConstants.DATA_COLLECTION);
         } else if (tmpSurvey.getName().toLowerCase().indexOf("data analysis") != -1) {
             tmpSurvey.setType(SurveyTypeConstants.DATA_ANALYSIS_SCORING);
+        }
+        
+        Integer sectionNumber = getSectionNumberFromName(tmpSurvey.getName());
+        if (sectionNumber != null) {
+            tmpSurvey.setSectionNumber(sectionNumber);
         }
 
         try {

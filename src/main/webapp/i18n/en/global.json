@@ -175,7 +175,13 @@
     "file": {
       "could.not.extract": "Could not extract file",
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
+    },
+    "surveyToDo": {
+      "existsWithInstitutionSurveyAndYear": "Survey To Do already exists with the same Institution, Survey and Year",
+      "locatorId.required": "Locator ID is required",
+      "incorrectLocatorId.linked": "Incorrect Locator ID linked to this <em>Data Analysis and Scoring</em> survey. <br> Please check <strong>Year</strong> and <strong>Survey Section</strong>"
     }
+    
   },
   "footer": "© 2024 IREX"
 }

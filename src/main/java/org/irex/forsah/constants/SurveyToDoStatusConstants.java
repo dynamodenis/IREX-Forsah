@@ -14,6 +14,7 @@ public final class SurveyToDoStatusConstants {
 
 
     public static final List<String> ALL_STATES = List.of(PENDING, REJECTED, ANSWERED, RE_ANSWERED, APPROVED);
+    public static final List<String> OPEN = List.of(PENDING, REJECTED, ANSWERED, RE_ANSWERED);
 
     private SurveyToDoStatusConstants() {}
 }

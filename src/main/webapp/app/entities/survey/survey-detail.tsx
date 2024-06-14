@@ -64,6 +64,12 @@ export const SurveyDetail = () => {
           </dt>
           <dd>{surveyEntity.name}</dd>
           <dt>
+            <span id="section">
+              <Translate contentKey="irexForsahApp.survey.section">section</Translate>
+            </span>
+          </dt>
+          <dd>{surveyEntity.sectionNumber}</dd>
+          <dt>
             <span id="type">
               <Translate contentKey="irexForsahApp.survey.type">Type</Translate>
             </span>

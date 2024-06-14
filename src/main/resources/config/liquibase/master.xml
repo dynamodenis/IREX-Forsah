@@ -65,4 +65,5 @@
     <include file="/config/liquibase/changelog/FORSAH-174.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20240607152812_update_Surveys.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20240612112236_adding_columns_to_fix_verify.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240613161508_Survey_section.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

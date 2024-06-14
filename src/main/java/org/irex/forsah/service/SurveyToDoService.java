@@ -36,6 +36,9 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import jakarta.transaction.Transactional;
+
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 
 /**
@@ -98,6 +101,7 @@ public class SurveyToDoService {
     public List<ReviewHeaderObjectDTO> getSurveyToDoForReview(Long pUserId) {
         List<ReviewHeaderObjectDTO> resultList = new ArrayList();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM-dd-yyyy");
+        List<String> states = Arrays.asList(SurveyToDoStatusConstants.ANSWERED, SurveyToDoStatusConstants.RE_ANSWERED);
 
         // Step 1: Get all institutions linked to the user
         List<Institution> institutions = institutionRepository.findByUser(pUserId);
@@ -119,8 +123,8 @@ public class SurveyToDoService {
             //#endregion
 
             // Step 2: Get all SurveyToDo linked to the institution
-            List<SurveyToDo> surveyToDos = surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), SurveyToDoStatusConstants.ANSWERED);
-            surveyToDos.addAll(surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), SurveyToDoStatusConstants.RE_ANSWERED));
+
+            List<SurveyToDo> surveyToDos = surveyToDoRepository.findAllByInstitutionIdAndStatus(institution.getId(), states);
 
             List<SurveyToDo> dataCollectionSurveys = new ArrayList<SurveyToDo>();
             List<ReviewDetailObjectDTO> details = new ArrayList<ReviewDetailObjectDTO>();
@@ -307,6 +311,21 @@ public class SurveyToDoService {
         return surveyToDoRepository.findByInstitutionAndSurveyAndYear(institution, survey, year).isPresent();
     }
 
+    /*
+     * Check if a SurveyToDo DataCollection exists for a DataAnalysis survey with the same locatorId.
+     */
+    public boolean checkExistLocatorIdforDataAnalysisSurvey(SurveyToDo pToDo) {
+        Pageable pageable = PageRequest.of(0, 1);
+        List<SurveyToDo> results = surveyToDoRepository.findOneByFilters(pToDo.getInstitution().getId(), 
+                                                            pToDo.getLocatorId(), 
+                                                            pToDo.getYear(), 
+                                                            SurveyTypeConstants.DATA_COLLECTION, 
+                                                            pToDo.getSurvey().getSectionNumber(),
+                                                            pageable);
+
+        return !results.isEmpty();
+    }
+
 
     public List<SurveyToDo> findAllByInstitutionIdWithFilters(Long pInstitutionId, Integer pYear, String pStatus, Integer pLocatorId, Long pSurveyId) {
         Specification<SurveyToDo> spec = Specification.where(SurveyToDoSpecification.belongsToInstitution(pInstitutionId));
@@ -328,9 +347,13 @@ public class SurveyToDoService {
         }
 
         Sort sort = Sort.by(Sort.Order.asc("year"))
-                        .and(Sort.by(Sort.Order.asc("survey.name")));
+                        .and(Sort.by(Sort.Order.asc("survey.sectionNumber")))
+                        .and(Sort.by(Sort.Order.desc("survey.type")));
 
-    return surveyToDoRepository.findAll(spec, sort);
+        return surveyToDoRepository.findAll(spec, sort);
     }
 
+    public List<SurveyToDo> findOpenByInstitutionIdAndSurveyType(Long pInstitutionId, Integer pSurveySection, String pSurveyType) {
+        return surveyToDoRepository.findOpenByInstitutionIdAndSurveyTypeAndSection(pInstitutionId, pSurveySection, pSurveyType, SurveyToDoStatusConstants.OPEN);
+    }
 }

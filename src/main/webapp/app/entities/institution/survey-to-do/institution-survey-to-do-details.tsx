@@ -30,13 +30,15 @@ export const InstitutionSurveyToDoDetails = () => {
           <Translate contentKey="irexForsahApp.surveyToDos.detailsView.title">Survey To Do Details</Translate>
 
           <div className="d-flex justify-content-end">
-            <Button tag={Link} to={`/usersHome/institution/${id}/survey-to-dos/${surveyToDoId}/edit`} replace color="primary" className='me-2'>
-              <FontAwesomeIcon icon="pencil-alt" />{' '}
-              <span className="d-none d-md-inline">
-                <Translate contentKey="entity.action.edit">Edit</Translate>
-              </span>
-            </Button>
-
+            {surveyToDoEntity.survey && surveyToDoEntity.survey.type && (
+              <Button tag={Link} to={`/usersHome/institution/${id}/survey-to-dos/${surveyToDoId}/edit?surveyType=${surveyToDoEntity.survey.type}`} replace color="primary" className='me-2'>
+                <FontAwesomeIcon icon="pencil-alt" />{' '}
+                <span className="d-none d-md-inline">
+                  <Translate contentKey="entity.action.edit">Edit</Translate>
+                </span>
+              </Button>
+            )}
+            
             <Link to={`/usersHome/institution/${id}/survey-to-dos`} className="btn btn-secondary pad-t-15 me-2"
                 id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="arrow-left" />{' '}
