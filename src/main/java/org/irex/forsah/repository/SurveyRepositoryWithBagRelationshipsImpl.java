@@ -60,7 +60,7 @@ public class SurveyRepositoryWithBagRelationshipsImpl implements SurveyRepositor
     List<Survey> fetchSurveysByInstitutionId(Integer institutionId) {
         HashMap<Object, Integer> order = new HashMap<>();
         List<Survey> result = entityManager
-            .createQuery("select survey from Survey survey left join fetch survey.institutions institution where institution.id = :institutionId", Survey.class)
+            .createQuery("select survey from Survey survey left join fetch survey.institutions institution where institution.id = :institutionId ORDER BY survey.sectionNumber ASC, survey.type DESC ", Survey.class)
             .setParameter("institutionId", institutionId)
             .getResultList();
         IntStream.range(0, result.size()).forEach(index -> order.put(result.get(index).getName(), index));

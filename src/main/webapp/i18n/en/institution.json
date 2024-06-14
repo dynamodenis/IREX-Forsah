@@ -65,7 +65,11 @@
         "status": "Status",
         "locatorId": "Locator ID",
         "survey": "Survey",
-        "year": "Year"
+        "year": "Year",
+        "search": "Search",
+        "chooseSurveyType": "Please, choose the type of survey you want to create:",
+        "dataCollection": "Data Collection",
+        "dataAnalysis": "Data Analysis"
       },
       "detailsView": {
         "title": "Survey To Do Details",
@@ -94,7 +98,8 @@
         "btnGetLocatorFromPrevious": "Get LocatorID from previous ToDo",
         "noPreviousSurveyToDoFound": "No previous Survey To Do found",
         "btnEdit": "Edit Locator ID",
-        "year": "Year"
+        "year": "Year",
+        "surveyType": "Survey Type: "
       },
       "buttons": {
         "goToSurvey": "Go to Survey",

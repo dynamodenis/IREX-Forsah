@@ -231,13 +231,19 @@ public class SurveyResource {
         return surveyService.syncAllSurveys();
     }
 
-  @GetMapping("/all-by-institution-id/{pInstitutionId}")
+    @GetMapping("/all-by-institution-id/{pInstitutionId}")
     public List<Survey> getAllSurveysByInstitution(@PathVariable("pInstitutionId") Integer pInstitutionId) {
         log.debug("REST request to get all Surveys by Institution Id : {}", pInstitutionId);
         return surveyRepository.findAllByInstitutionId(pInstitutionId);
     }
 
-  @GetMapping("/usersSurveys/{login}")
+    @GetMapping("/all-by-institution-id-and-type/{pInstitutionId}/{pType}")
+    public List<Survey> getAllSurveysByInstitutionAndType(@PathVariable("pInstitutionId") Integer pInstitutionId, @PathVariable("pType") String pType) {
+        log.debug("REST request to get all Surveys by Institution Id : {} and Type : {}", pInstitutionId, pType);
+        return surveyRepository.findAllByInstitutionIdAndType(pInstitutionId, pType);
+    }
+
+    @GetMapping("/usersSurveys/{login}")
     public ResponseEntity<List<UserSurveyDTO>> getSurveysByUser(@PathVariable String login) {
         log.debug("REST request to get Surveys for User : {}", login);
          List<UserSurveyDTO> surveys = surveyService.getSurveysByUser(login);

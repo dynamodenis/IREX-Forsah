@@ -11,6 +11,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import org.irex.forsah.constants.SurveyToDoStatusConstants;
+import org.irex.forsah.constants.SurveyTypeConstants;
 import org.irex.forsah.domain.Reply;
 import org.irex.forsah.domain.SurveyToDo;
 import org.irex.forsah.domain.User;
@@ -70,8 +71,19 @@ public class SurveyToDoResource {
             throw new BadRequestAlertException("A new surveyToDo cannot already have an ID", ENTITY_NAME, "idexists");
         }
         if (surveyToDoService.existsByInstitutionSurveyAndYear(surveyToDo.getInstitution(), surveyToDo.getSurvey(), surveyToDo.getYear())) {
-            throw new BadRequestAlertException("A SurveyToDo already exists with the same institution, survey, and year", ENTITY_NAME, "surveyToDoexists");
+            throw new BadRequestAlertException("A SurveyToDo already exists", ENTITY_NAME, "surveyToDo.existsWithInstitutionSurveyAndYear");
         }
+        if (surveyToDo.getLocatorId() == null) {
+            throw new BadRequestAlertException("LocatorId is required for Data Analysis Scoring", ENTITY_NAME, "surveyToDo.locatorId.required");
+        }
+
+        // Check locatorId reference for Data Analysis Scoring
+        if (surveyToDo.getSurvey().getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+            if (surveyToDoService.checkExistLocatorIdforDataAnalysisSurvey(surveyToDo) == false) {
+                throw new BadRequestAlertException("Incorrect locatorId liked", ENTITY_NAME, "surveyToDo.incorrectLocatorId.linked");
+            }            
+        }
+
         SurveyToDo result = surveyToDoRepository.save(surveyToDo);
         String entityLink = surveyToDoService.buildLink(result);
         result.setLink(entityLink);
@@ -112,8 +124,19 @@ public class SurveyToDoResource {
         Optional<SurveyToDo> existingSurveyToDo = surveyToDoRepository.findById(id);
         if (existingSurveyToDo.isPresent() && !Objects.equals(existingSurveyToDo.orElseThrow().getYear(), surveyToDo.getYear())) {
             if (surveyToDoService.existsByInstitutionSurveyAndYear(surveyToDo.getInstitution(), surveyToDo.getSurvey(), surveyToDo.getYear())) {
-                throw new BadRequestAlertException("A SurveyToDo already exists with the same institution, survey, and year", ENTITY_NAME, "surveyToDoexists");
+                throw new BadRequestAlertException("A SurveyToDo already exists", ENTITY_NAME, "surveyToDo.existsWithInstitutionSurveyAndYear");
             }
+        }
+
+        if (surveyToDo.getLocatorId() == null) {
+            throw new BadRequestAlertException("LocatorId is required for Data Analysis Scoring", ENTITY_NAME, "surveyToDo.locatorId.required");
+        }
+
+        // Check locatorId reference for Data Analysis Scoring
+        if (surveyToDo.getSurvey().getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+            if (surveyToDoService.checkExistLocatorIdforDataAnalysisSurvey(surveyToDo) == false) {
+                throw new BadRequestAlertException("Incorrect locatorId liked", ENTITY_NAME, "surveyToDo.incorrectLocatorId.linked");
+            }            
         }
 
         String entityLink = surveyToDoService.buildLink(surveyToDo);
@@ -209,6 +232,16 @@ public class SurveyToDoResource {
         @RequestParam(required = false) Long surveyId) {
         
         List<SurveyToDo> surveys = surveyToDoService.findAllByInstitutionIdWithFilters(institutionId, year, status, locatorId, surveyId);
+        return ResponseEntity.ok().body(surveys);
+    }
+
+    @GetMapping("/open-by-institution/{institutionId}/{surveyType}")
+    public ResponseEntity<List<SurveyToDo>> findOpenByInstitutionIdAndSurveyType(
+        @PathVariable("institutionId") Long institutionId,
+        @PathVariable("surveyType") String surveyType,
+        @RequestParam(required = true) Integer surveySection
+    ) {
+        List<SurveyToDo> surveys = surveyToDoService.findOpenByInstitutionIdAndSurveyType(institutionId, surveySection, surveyType);
         return ResponseEntity.ok().body(surveys);
     }
 

@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyToDo;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
@@ -22,15 +23,29 @@ public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long>, J
     " FROM SurveyToDo std " +
     " INNER JOIN Survey srv ON std.survey.id = srv.id " +
     " WHERE std.institution.id = :institutionId " +
-    " ORDER BY std.year ASC, srv.name ASC ")
+    " ORDER BY std.year ASC, srv.sectionNumber ASC, srv.type DESC ")
     List<SurveyToDo> findAllByInstitutionId(@Param("institutionId") Long institutionId);
 
     @Query("SELECT std " +
     " FROM SurveyToDo std " +
     " INNER JOIN Survey srv ON std.survey.id = srv.id " +
-    " WHERE std.institution.id = :institutionId and std.status = :status " +
-    " ORDER BY std.year ASC, srv.name ASC ")
-    List<SurveyToDo> findAllByInstitutionIdAndStatus(@Param("institutionId") Long institutionId, @Param("status") String status);
+    " WHERE std.institution.id = :institutionId" +
+    "   AND std.status IN (:pStates) " +
+    " ORDER BY std.year ASC, srv.sectionNumber ASC, srv.type DESC ")
+    List<SurveyToDo> findAllByInstitutionIdAndStatus(@Param("institutionId") Long institutionId, @Param("pStates") List<String> pStates);
+
+    @Query("SELECT std " +
+    " FROM SurveyToDo std " +
+    " INNER JOIN Survey srv ON std.survey.id = srv.id " +
+    " WHERE std.institution.id = :pInstitutionId " +
+    "   AND srv.type = :pSurveyType " + 
+    "   AND srv.sectionNumber = :pSurveySection " + 
+    "   AND std.status IN (:pStates) " +
+    " ORDER BY std.year ASC, srv.sectionNumber ASC, srv.type DESC ")
+    List<SurveyToDo> findOpenByInstitutionIdAndSurveyTypeAndSection(@Param("pInstitutionId") Long pInstitutionId, 
+                                                                    @Param("pSurveySection") Integer pSurveySection,
+                                                                    @Param("pSurveyType") String pSurveyType,
+                                                                    @Param("pStates") List<String> pStates);
 
     Optional<SurveyToDo> findByInstitutionAndSurveyAndYear(Institution institution, Survey survey, Integer year);
 
@@ -39,4 +54,19 @@ public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long>, J
 
     @Query("SELECT DISTINCT s.year FROM SurveyToDo s WHERE s.institution.id = :institutionId ORDER BY s.year DESC")
     List<Integer> getAvailableYearsByInstitution(@Param("institutionId") Long institutionId);
+
+    @Query("SELECT std " +
+           "FROM SurveyToDo std " +
+           "INNER JOIN Survey srv ON std.survey.id = srv.id " +
+           "WHERE std.institution.id = :pInstitutionId " +
+           "  AND std.locatorId = :pLocatorId " +
+           "  AND std.year = :pYear " +
+           "  AND srv.type = :pSurveyType " +
+           "  AND srv.sectionNumber = :pSurveySection")
+    List<SurveyToDo> findOneByFilters(@Param("pInstitutionId") Long pInstitutionId, 
+                                      @Param("pLocatorId") Integer pLocatorId, 
+                                      @Param("pYear") Integer pYear, 
+                                      @Param("pSurveyType") String pSurveyType, 
+                                      @Param("pSurveySection") Integer pSurveySection, 
+                                      Pageable pageable);
 }

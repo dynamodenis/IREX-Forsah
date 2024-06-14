@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20240613161508-column" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="surveys"/>
+            <not>
+                <columnExists tableName="surveys" columnName="section_number"/>
+            </not>
+        </preConditions>
+
+        <addColumn tableName="surveys">
+            <column name="section_number" type="integer">
+                <constraints nullable="true"/>
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240613161508-data" author="drossi">
+        <sql>UPDATE surveys SET section_number = 1 WHERE name ILIKE '%section 1%';</sql>
+        <sql>UPDATE surveys SET section_number = 2 WHERE name ILIKE '%section 2%';</sql>
+        <sql>UPDATE surveys SET section_number = 3 WHERE name ILIKE '%section 3%';</sql>
+        <sql>UPDATE surveys SET section_number = 4 WHERE name ILIKE '%section 4%';</sql>
+        <sql>UPDATE surveys SET section_number = 5 WHERE name ILIKE '%section 5%';</sql>
+    </changeSet>
+
+
+</databaseChangeLog>

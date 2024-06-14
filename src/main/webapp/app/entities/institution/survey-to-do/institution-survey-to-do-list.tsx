@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Button, Row, Col, Table, Badge, Alert, ButtonGroup, Card, CardHeader, CardBody, CardText, CardFooter, CardTitle } from 'reactstrap';
+import { Button, Row, Col, Table, Badge, Alert, ButtonGroup, Card, CardBody, CardFooter, Modal, ModalHeader, ModalBody, ModalFooter } from 'reactstrap';
 import { Translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faFilter } from '@fortawesome/free-solid-svg-icons';
@@ -11,7 +11,7 @@ import { getEntity as getInstitutionEntity } from '../institution.reducer';
 import { setInstitutionId, getEntitiesByInstitutionWithFilters, getAllStates } from './surveyToDo.reducer';
 import { getEntitiesByInstitution as getSurveys } from 'app/entities/survey/survey.reducer';
 import { getAvailableYearsByInstitution } from 'app/shared/filter/filter-component-reducer';
-import { SURVEY_STATUS_COLORS } from 'app/config/constants';
+import { SURVEY_STATUS_COLORS, SURVEY_TYPE } from 'app/config/constants';
 
 export const InstitutionSurveyToDoList = () => {
   const dispatch = useAppDispatch();
@@ -29,6 +29,8 @@ export const InstitutionSurveyToDoList = () => {
   const [filterSurvey, setFilterSurvey] = useState(objAll);
   const [filterYear, setFilterYear] = useState(objAll);
   const [filterLocatorId, setFilterLocatorId] = useState('');
+
+  const [modalNewToDoIsOpen, setModalNewToDoIsOpen] = useState(false);
   
 
   useEffect(() => {
@@ -65,16 +67,12 @@ export const InstitutionSurveyToDoList = () => {
           <em>'{institutionEntity.name}'</em>
 
           <div className="d-flex justify-content-end" style={{marginTop: 10}}>
-            {/* <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
-              <FontAwesomeIcon icon="sync" spin={loading} />{' '}
-              <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
-            </Button> */}
-            <Link to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new`} className="btn btn-primary jh-create-entity me-2"
-                id="jh-create-entity" data-cy="entityCreateButton">
-              <FontAwesomeIcon icon="plus" />
-              &nbsp;
+
+            <button className='btn btn-primary me-2' onClick={() => setModalNewToDoIsOpen(true)}>
+              <FontAwesomeIcon icon="plus" />  &nbsp;
               <Translate contentKey="irexForsahApp.surveyToDos.buttons.createNew">Create new Survey ToDo</Translate>
-            </Link>
+            </button>
+
             <Link to={`/usersHome/institution/${institutionEntity.id}`} className="btn btn-secondary pad-t-15 me-2"
                 id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="arrow-left" />{' '}
@@ -158,7 +156,7 @@ export const InstitutionSurveyToDoList = () => {
           <CardFooter>
           <Button color="secondary" onClick={handleSyncList} outline>
             <FontAwesomeIcon icon={faFilter} />{' '}
-              Filter
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.search">search</Translate>
             </Button> 
           </CardFooter>
         </Card>
@@ -193,7 +191,7 @@ export const InstitutionSurveyToDoList = () => {
                         </span>
                       </Button>
 
-                      <Button tag={Link} to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}/edit`} color="info" size="sm" data-cy="entityEditButton">
+                      <Button tag={Link} to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}/edit?surveyType=${surveyToDo.survey.type}`} color="info" size="sm" data-cy="entityEditButton">
                         <FontAwesomeIcon icon="pencil-alt" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.edit">Edit</Translate>
@@ -214,6 +212,33 @@ export const InstitutionSurveyToDoList = () => {
 
       </dl>
       </Col>
+
+      <Modal isOpen={modalNewToDoIsOpen} backdrop={true}>
+        <ModalHeader>
+          <FontAwesomeIcon icon="plus" /> &nbsp;
+          <Translate contentKey="irexForsahApp.surveyToDos.buttons.createNew">Create new Survey ToDo</Translate>
+        </ModalHeader>
+        <ModalBody>
+          <p><Translate contentKey="irexForsahApp.surveyToDos.listView.chooseSurveyType">Choose type</Translate></p>
+          
+          <ButtonGroup style={{width: '100%'}}>
+            <Button outline tag={Link} color="secondary" block
+                to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new?surveyType=${SURVEY_TYPE.DATA_COLLECTION}`}>
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.dataCollection">Data collection</Translate>
+            </Button>
+            <Button outline tag={Link} color="secondary" block 
+                to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new?surveyType=${SURVEY_TYPE.DATA_ANALYSIS_SCORING}`}>
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.dataAnalysis">dataAnalysis</Translate>
+            </Button>
+          </ButtonGroup>
+        </ModalBody>
+
+        <ModalFooter>
+          <Button color="secondary" onClick={() =>  setModalNewToDoIsOpen(false)}>
+            <Translate contentKey="irexForsahApp.dataValidation.modal.close"/>
+          </Button>
+        </ModalFooter>
+      </Modal>
     </Row>
   );
 };

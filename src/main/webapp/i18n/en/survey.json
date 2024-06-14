@@ -24,6 +24,7 @@
       "institution": "Institution",
       "type": "Type",
       "activated": "Activated",
+      "section": "Section",
       "help": {
         "idCode": "&#39;IdCode&#39; is the unique identifier of the survey in KoboToolbox"
       }

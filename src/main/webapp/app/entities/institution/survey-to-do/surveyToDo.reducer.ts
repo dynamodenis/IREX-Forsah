@@ -11,6 +11,7 @@ interface ExtendedEntityState<T> extends EntityState<T> {
   institutionId?: string | number;
   toDoStates?: ReadonlyArray<any>;
   newLocatorId: number | null;
+  openEntities?: ReadonlyArray<ISurveyToDo>;
 }
 
 const initialState: ExtendedEntityState<ISurveyToDo> = {
@@ -22,7 +23,8 @@ const initialState: ExtendedEntityState<ISurveyToDo> = {
   updateSuccess: false,
   institutionId: null,
   toDoStates: [],
-  newLocatorId: null
+  newLocatorId: null,
+  openEntities: []
 };
 
 const apiUrl = 'api/survey-to-dos';
@@ -50,6 +52,19 @@ export const getEntitiesByInstitution = createAsyncThunk(
       institutionId = state.surveyToDo.institutionId;
     }
     const requestUrl = `${apiUrl}/all-by-institution/${institutionId}`;
+    return axios.get<ISurveyToDo[]>(requestUrl);
+  }
+);
+
+export const getOpenByInstitutionAndType = createAsyncThunk(
+  'surveyToDo/fetch_open_entities_by_institution_and_type',
+  async ({ institutionId, surveySection, type: surveyType } : { institutionId: string | number, surveySection: number, type:string }, thunkAPI) => {
+
+    if (institutionId === undefined || institutionId === null) {
+      const state = thunkAPI.getState() as IRootState;
+      institutionId = state.surveyToDo.institutionId;
+    }
+    const requestUrl = `${apiUrl}/open-by-institution/${institutionId}/${surveyType}?surveySection=${surveySection}`;
     return axios.get<ISurveyToDo[]>(requestUrl);
   }
 );
@@ -162,6 +177,9 @@ export const SurveyToDoSlice = createEntitySlice({
         state.loading = false;
         state.toDoStates = action.payload.data;
     })
+    .addCase(getNewLocatorId.pending, (state, action) => {
+      state.loading = true;
+    })
     .addCase(getNewLocatorId.fulfilled, (state, action) => {
         state.loading = false;
         state.newLocatorId = action.payload.data;
@@ -170,32 +188,41 @@ export const SurveyToDoSlice = createEntitySlice({
         state.updating = false;
         state.updateSuccess = true;
         state.entity = {};
-      })
-      .addMatcher(isFulfilled(getEntitiesByInstitution, getEntitiesByInstitutionWithFilters), (state, action) => {
-        const { data } = action.payload;
+    })
+    .addMatcher(isFulfilled(getEntitiesByInstitution, getEntitiesByInstitutionWithFilters), (state, action) => {
+      const { data } = action.payload;
 
-        return {
-          ...state,
-          loading: false,
-          entities: data
-        };
-      })
-      .addMatcher(isFulfilled(createEntity, updateEntity, partialUpdateEntity), (state, action) => {
-        state.updating = false;
-        state.loading = false;
-        state.updateSuccess = true;
-        state.entity = action.payload.data;
-      })
-      .addMatcher(isPending(getEntitiesByInstitution, getEntitiesByInstitutionWithFilters, getEntity), state => {
-        state.errorMessage = null;
-        state.updateSuccess = false;
-        state.loading = true;
-      })
-      .addMatcher(isPending(createEntity, updateEntity, partialUpdateEntity, deleteEntity), state => {
-        state.errorMessage = null;
-        state.updateSuccess = false;
-        state.updating = true;
-      });
+      return {
+        ...state,
+        loading: false,
+        entities: data
+      };
+    })
+    .addMatcher(isFulfilled(createEntity, updateEntity, partialUpdateEntity), (state, action) => {
+      state.updating = false;
+      state.loading = false;
+      state.updateSuccess = true;
+      state.entity = action.payload.data;
+    })
+    .addMatcher(isPending(getEntitiesByInstitution, getEntitiesByInstitutionWithFilters, getEntity, getOpenByInstitutionAndType), state => {
+      state.errorMessage = null;
+      state.updateSuccess = false;
+      state.loading = true;
+    })
+    .addMatcher(isPending(createEntity, updateEntity, partialUpdateEntity, deleteEntity), state => {
+      state.errorMessage = null;
+      state.updateSuccess = false;
+      state.updating = true;
+    })
+    .addMatcher(isFulfilled(getOpenByInstitutionAndType), (state, action) => {
+      const { data } = action.payload;
+
+      return {
+        ...state,
+        loading: false,
+        openEntities: data
+      };
+    });
   },
 });
 

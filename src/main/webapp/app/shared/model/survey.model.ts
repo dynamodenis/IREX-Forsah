@@ -7,6 +7,7 @@ export interface ISurvey {
   name?: string | null;
   type?: string | null;
   activated?: boolean | null;
+  sectionNumber?: number | null;
   institutions?: IInstitution[] | null;
 }
 
