@@ -23,8 +23,8 @@ const apiUrl = 'api/surveys';
 
 // Actions
 
-export const getEntities = createAsyncThunk('survey/fetch_entity_list', async ({ sort }: IQueryParams) => {
-  const requestUrl = `${apiUrl}?${sort ? `sort=${sort}&` : ''}cacheBuster=${new Date().getTime()}`;
+export const getEntities = createAsyncThunk('survey/fetch_entity_list', async () => {
+  const requestUrl = `${apiUrl}`;
   return axios.get<ISurvey[]>(requestUrl);
 });
 
@@ -64,7 +64,7 @@ export const createEntity = createAsyncThunk(
   'survey/create_entity',
   async (entity: ISurvey, thunkAPI) => {
     const result = await axios.post<ISurvey>(apiUrl, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
+    thunkAPI.dispatch(getEntities());
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -74,7 +74,7 @@ export const updateEntity = createAsyncThunk(
   'survey/update_entity',
   async (entity: ISurvey, thunkAPI) => {
     const result = await axios.put<ISurvey>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
+    thunkAPI.dispatch(getEntities());
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -84,7 +84,7 @@ export const partialUpdateEntity = createAsyncThunk(
   'survey/partial_update_entity',
   async (entity: ISurvey, thunkAPI) => {
     const result = await axios.patch<ISurvey>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
+    thunkAPI.dispatch(getEntities());
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -95,7 +95,7 @@ export const deleteEntity = createAsyncThunk(
   async (id: string | number, thunkAPI) => {
     const requestUrl = `${apiUrl}/${id}`;
     const result = await axios.delete<ISurvey>(requestUrl);
-    thunkAPI.dispatch(getEntities({}));
+    thunkAPI.dispatch(getEntities());
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -123,14 +123,7 @@ export const SurveySlice = createEntitySlice({
         return {
           ...state,
           loading: false,
-          entities: data.sort((a, b) => {
-            if (!action.meta?.arg?.sort) {
-              return 1;
-            }
-            const order = action.meta.arg.sort.split(',')[1];
-            const predicate = action.meta.arg.sort.split(',')[0];
-            return order === ASC ? (a[predicate] < b[predicate] ? -1 : 1) : b[predicate] < a[predicate] ? -1 : 1;
-          }),
+          entities: data,
         };
       })
       .addMatcher(isFulfilled(getEntitiesByInstitution, getEntitiesByInstitutionAndType), (state, action) => {

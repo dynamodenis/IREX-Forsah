@@ -38,7 +38,7 @@ export const SurveyVersionUpdate = () => {
       dispatch(getEntity(id));
     }
 
-    dispatch(getSurveys({}));
+    dispatch(getSurveys());
   }, []);
 
   useEffect(() => {
