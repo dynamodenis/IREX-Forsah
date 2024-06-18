@@ -2,8 +2,6 @@ package org.irex.forsah.repository;
 
 import java.util.List;
 import java.util.Optional;
-
-import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Survey;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

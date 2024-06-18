@@ -4,9 +4,11 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.irex.forsah.constants.SurveyTypeConstants;
 import org.irex.forsah.domain.Survey;
@@ -182,11 +184,20 @@ public class SurveyResource {
     @GetMapping("")
     public List<Survey> getAllSurveys(@RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload) {
         log.debug("REST request to get all Surveys");
+        List<Survey> surveys;
         if (eagerload) {
-            return surveyRepository.findAllWithEagerRelationships();
+            surveys = surveyRepository.findAllWithEagerRelationships();
         } else {
-            return surveyRepository.findAll();
+            surveys = surveyRepository.findAll();
         }
+
+        surveys = surveys.stream().sorted(
+            Comparator.comparing(Survey::isActivated, Comparator.nullsLast(Comparator.reverseOrder()))
+            .thenComparing(Comparator.comparing(Survey::getSectionNumber, Comparator.nullsLast(Comparator.naturalOrder())))
+            .thenComparing(Comparator.comparing(Survey::getType, Comparator.nullsLast(Comparator.reverseOrder())))
+        ).collect(Collectors.toList());
+
+        return surveys;
     }
 
     /**

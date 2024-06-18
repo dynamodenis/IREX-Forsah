@@ -65,40 +65,82 @@ public class ChartsServiceImpl implements ChartsService {
             radarIndicator.setMax(MAX);
             indicators.add(radarIndicator);
         }
-
         List<Object[]> result = replyDetailsRepository.findAllScores(filter.getSelectedInstitutions(), filter.getSelectedYears());
-
-        Set<ChartsQuery> ChartsQuery = new LinkedHashSet<>();
+        Set<ChartsQuery> chartsQuery = new LinkedHashSet<>();
         assert result != null;
-        extracted(result, questions, ChartsQuery);
-
-        Map<String, Set<SeriesData>> institutionDataMap = new LinkedHashMap<>();
-        ChartLegend legend = new ChartLegend();
-        Set<Series> seriesList = new LinkedHashSet<>();
-
-        for (ChartsQuery entry : ChartsQuery) {
-            String matchingQuestion = entry.getMatchingQuestion();
-            String institution = entry.getInstitution();
-            Integer value = Integer.valueOf(entry.getReplyTxt());
-            if (institutionDataMap.containsKey(institution)) {
-                institutionDataMap.get(institution).forEach(rData -> {
-                    if (rData.getName().equals(institution)) {
-                        rData.updateValueForRadar(matchingQuestion, value);
-                    }
-                });
-            } else {
-                SeriesData rData = new SeriesData(indicators.size());
-                rData.updateValueForRadar(matchingQuestion, value);
-                rData.setName(institution);
-                Set<SeriesData> newSeriesDataSet = new LinkedHashSet<>();
-                newSeriesDataSet.add(rData);
-                institutionDataMap.put(institution, newSeriesDataSet);
+        extracted(result, questions, chartsQuery);
+        /*
+         * If the selected years are more than one, then we need to group the data by years.
+         * legends will be the years.
+         */
+        if (filter.getSelectedYears().size() > 1) {
+            return getRadarByYears(chartsQuery, indicators);
+        } else {
+            ChartLegend legend = new ChartLegend();
+            Set<Series> seriesList = new LinkedHashSet<>();
+            Map<String, Set<SeriesData>> institutionDataMap = new LinkedHashMap<>();
+            for (ChartsQuery entry : chartsQuery) {
+                String matchingQuestion = entry.getMatchingQuestion();
+                String institution = entry.getInstitution();
+                Integer value = Integer.valueOf(entry.getReplyTxt());
+                if (institutionDataMap.containsKey(institution)) {
+                    institutionDataMap.get(institution).forEach(rData -> {
+                        if (rData.getName().equals(institution)) {
+                            rData.updateValueForRadar(matchingQuestion, value);
+                        }
+                    });
+                } else {
+                    SeriesData rData = new SeriesData(indicators.size());
+                    rData.updateValueForRadar(matchingQuestion, value);
+                    rData.setName(institution);
+                    Set<SeriesData> newSeriesDataSet = new LinkedHashSet<>();
+                    newSeriesDataSet.add(rData);
+                    institutionDataMap.put(institution, newSeriesDataSet);
+                }
+                legend.getData().add(institution);
             }
-            legend.getData().add(institution);
+
+            for (Map.Entry<String, Set<SeriesData>> entry : institutionDataMap.entrySet()) {
+                String institution = entry.getKey();
+                Set<SeriesData> rData = entry.getValue();
+                Series rSeries = new Series();
+                rSeries.setName(institution);
+                rSeries.setType(RADAR);
+                rSeries.setData(rData);
+                seriesList.add(rSeries);
+            }
+
+            radar.setSeries(seriesList);
+            radar.setIndicators(indicators);
+            radar.setLegend(legend);
+            return radar;
         }
 
-        for (Map.Entry<String, Set<SeriesData>> entry : institutionDataMap.entrySet()) {
-            String institution = entry.getKey();
+    }
+
+    private RadarChartDTO getRadarByYears(Set<ChartsQuery> chartsQuery, Set<RadarIndicator> indicators) {
+        RadarChartDTO radarByYears = new RadarChartDTO();
+        ChartLegend legend = new ChartLegend();
+        Map<Integer, Set<SeriesData>> yearsDataMap = new LinkedHashMap<>();
+        Set<Series> seriesList = new LinkedHashSet<>();
+        Map<Integer, List<ChartsQuery>> byYears = chartsQuery.stream().collect(Collectors.groupingBy(ChartsQuery::getYear));
+        byYears.forEach((year, queries) -> {
+            Set<SeriesData> newSeriesDataSet = new LinkedHashSet<>();
+            SeriesData rData = new SeriesData(indicators.size());
+            for (ChartsQuery entry : queries) {
+                String matchingQuestion = entry.getMatchingQuestion();
+                Integer value = Integer.valueOf(entry.getReplyTxt());
+                rData.updateValueForRadar(matchingQuestion, value);
+                rData.setName(year.toString());
+
+            }
+            newSeriesDataSet.add(rData);
+            yearsDataMap.put(year, newSeriesDataSet);
+            legend.getData().add(year.toString());
+        });
+
+        for (Map.Entry<Integer, Set<SeriesData>> entry : yearsDataMap.entrySet()) {
+            String institution = String.valueOf(entry.getKey());
             Set<SeriesData> rData = entry.getValue();
             Series rSeries = new Series();
             rSeries.setName(institution);
@@ -107,11 +149,10 @@ public class ChartsServiceImpl implements ChartsService {
             seriesList.add(rSeries);
         }
 
-        radar.setSeries(seriesList);
-        radar.setIndicators(indicators);
-        radar.setLegend(legend);
-        return radar;
-
+        radarByYears.setSeries(seriesList);
+        radarByYears.setIndicators(indicators);
+        radarByYears.setLegend(legend);
+        return radarByYears;
     }
 
 
@@ -128,7 +169,13 @@ public class ChartsServiceImpl implements ChartsService {
             if (matchingQuestion.isPresent()) {
                 section = matchingQuestion.orElseThrow().getQuestion();
             }
-            ChartsQuery ChartsQuery = new ChartsQuery(row[0].toString(), row[1].toString(), row[2].toString(), section);
+            ChartsQuery ChartsQuery;
+            if (row.length == 3) {
+                ChartsQuery = new ChartsQuery(row[0].toString(), row[1].toString(), row[2].toString(), section);
+
+            } else {
+                ChartsQuery = new ChartsQuery(row[0].toString(), row[1].toString(), row[2].toString(), section, (Integer) row[5]);
+            }
             ChartsQuerys.add(ChartsQuery);
         }
     }
@@ -212,7 +259,7 @@ public class ChartsServiceImpl implements ChartsService {
         seriesData.setName(entry.getKey());
         for (ChartsQuery ChartsQuery : values) {
             int space = ChartsQuery.getMatchingQuestion().indexOf(" ") + 1;
-            int index = Integer.parseInt(ChartsQuery.getMatchingQuestion().substring( space, space + 1));
+            int index = Integer.parseInt(ChartsQuery.getMatchingQuestion().substring(space, space + 1));
             seriesData.updateValue(index - 1, Integer.parseInt(ChartsQuery.getReplyTxt()));
         }
         return seriesData;

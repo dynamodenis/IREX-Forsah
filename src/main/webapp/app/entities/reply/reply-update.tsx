@@ -45,7 +45,7 @@ export const ReplyUpdate = () => {
       dispatch(getEntity(id));
     }
 
-    dispatch(getSurveys({}));
+    dispatch(getSurveys());
     dispatch(getUsers({}));
     dispatch(getInstitutions(account.login)); 
   }, []);
