@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd
+                        http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd">
+
+    <!--
+        Added the entity SyncConfiguration.
+    -->
+    <changeSet id="20240617170624-table" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <not>
+                <tableExists tableName="sync_configuration"/>
+            </not>
+        </preConditions>
+
+        <createTable tableName="sync_configuration">
+            <column name="id" type="bigint">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="surveys_sync_status" type="boolean">
+                <constraints nullable="false" />
+            </column>
+            <column name="replies_sync_status" type="boolean">
+                <constraints nullable="false" />
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="20240617170624-data" author="drossi">
+        <preConditions onFail="CONTINUE">
+            <tableExists tableName="sync_configuration"/>
+        </preConditions>
+
+        <sql> INSERT INTO sync_configuration (id, surveys_sync_status, replies_sync_status) VALUES (1, true, true); </sql>
+    </changeSet>
+
+   
+</databaseChangeLog>

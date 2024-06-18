@@ -54,6 +54,7 @@ public class SurveyService {
     private final SurveyVersionRepository surveyVersionRepository;
     private final QuestionRepository questionRepository;
     private final QuestionOptionRepository questionOptionRepository;
+    private final SyncConfigurationService syncConfigurationService;
     private final String koboBaseUrl;
     private final String koboToken;
     private final UserService userService;
@@ -66,7 +67,8 @@ public class SurveyService {
                          @Value("${kobo.base-url}") String pKoboBaseUrl,
                          @Value("${kobo.token-super-admin}") String pKoboToken,
                          UserService userService,
-                         SurveyToDoService surveyToDoService) {
+                         SurveyToDoService surveyToDoService,
+                         SyncConfigurationService syncConfigurationService) {
         this.surveyRepository = surveyRepository;
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
@@ -75,6 +77,7 @@ public class SurveyService {
         koboToken = pKoboToken;
         this.userService = userService;
         this.surveyToDoService = surveyToDoService;
+        this.syncConfigurationService = syncConfigurationService;
     }
 
     public Optional<Survey> getByIdCode(String pIdCode) {
@@ -89,6 +92,21 @@ public class SurveyService {
      */
     @Scheduled(fixedRate = 5 * 60 * 1000)
     public List<KoboSurveyBasicDataDTO> syncAllSurveys() {
+
+        // Check if the sync process is running
+        if (!syncConfigurationService.isRunning_SurveysSyncStatus()) {
+            log.info("");
+            log.info("");
+            log.info("");
+            log.info("###################################################");
+            log.info("########## SURVEYS SYNC IS NOT RUNNING ############");
+            log.info("###################################################");
+            log.info("");
+            log.info("");
+            log.info("");
+            return new ArrayList<>();
+        }
+
         List<KoboSurveyBasicDataDTO> listAllSurveys = new ArrayList<KoboSurveyBasicDataDTO>();
         String path = "assets/?format=json";
 

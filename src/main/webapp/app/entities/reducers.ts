@@ -17,6 +17,8 @@ import accreditationBody from 'app/entities/other-reducers/accreditationBodies-r
 import programLevel from 'app/entities/other-reducers/programsLevel-reducer';
 import trainingProgram from 'app/entities/other-reducers/trainingProgram-reducer';
 import dataValidationReducer from 'app/modules/usersHome/data-validation.reducer';
+import syncConfigurationReducer from 'app/modules/syncConfiguration/sync-configuration-reducer';
+
 const entitiesReducers = {
   survey,
   question,
@@ -36,7 +38,8 @@ const entitiesReducers = {
   accreditationBody,
   programLevel,
   trainingProgram,
-  dataValidationReducer
+  dataValidationReducer,
+  syncConfigurationReducer
 };
 
 export default entitiesReducers;

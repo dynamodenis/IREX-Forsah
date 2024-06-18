@@ -66,4 +66,5 @@
     <include file="/config/liquibase/changelog/20240607152812_update_Surveys.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20240612112236_adding_columns_to_fix_verify.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20240613161508_Survey_section.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240617170624_added_entity_SyncConfiguration.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
