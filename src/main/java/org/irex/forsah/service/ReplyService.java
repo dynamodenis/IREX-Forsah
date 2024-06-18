@@ -68,6 +68,7 @@ public class ReplyService {
     private final InstitutionRepository institutionRepository;
     private final String koboBaseUrl;
     private final String koboToken;
+    private final SyncConfigurationService syncConfigurationService;
 
     public ReplyService(SurveyService surveyService,
                         QuestionRepository questionRepository,
@@ -78,7 +79,8 @@ public class ReplyService {
                         UserRepository userRepository,
                         InstitutionRepository institutionRepository,
                         @Value("${kobo.base-url}") String pKoboBaseUrl,
-                        @Value("${kobo.token-super-admin}") String pKoboToken) {
+                        @Value("${kobo.token-super-admin}") String pKoboToken,
+                        SyncConfigurationService syncConfigurationService) {
         this.surveyService = surveyService;
         this.questionRepository = questionRepository;
         this.replyRepository = replyRepository;
@@ -89,6 +91,7 @@ public class ReplyService {
         this.institutionRepository = institutionRepository;
         koboBaseUrl = pKoboBaseUrl;
         koboToken = pKoboToken;
+        this.syncConfigurationService = syncConfigurationService;
     }
 
     private long totalRepliesInDB = 0;
@@ -215,8 +218,23 @@ public class ReplyService {
     }
 
 
-    @Scheduled(initialDelay = 15 * 1000, fixedRate = 5 * 60 * 1000)
+    @Scheduled(initialDelay = 15 * 1000, fixedRate = 2 * 60 * 1000)
     public void syncAllReplies() {
+        
+        // Check if the process is running
+        if (!syncConfigurationService.isRunning_RepliesSyncStatus()) {
+            System.out.println("");
+            System.out.println("");
+            System.out.println("");
+            System.out.println("*********************************************************");
+            System.out.println("************** REPLIES SYNC IS NOT RUNNING **************");
+            System.out.println("*********************************************************");
+            System.out.println("");
+            System.out.println("");
+            System.out.println("");
+            return;
+        }
+
         String path = "assets/{formId}/data.json";
         List<Survey> listAllSurveys = surveyService.getAllSurveys();
 

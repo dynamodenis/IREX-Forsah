@@ -17,6 +17,7 @@ import Password from "app/modules/account/password/password";
 import Settings from "app/modules/account/settings/settings";
 import Charts from 'app/modules/visualizations/charts';
 import Tables from 'app/modules/visualizations/tables';
+import SyncConfiguration from '../syncConfiguration';
 
 export const UsersHome = () => {
   const [currentRoute, setCurrentRoute] = useState('/');
@@ -151,6 +152,17 @@ export const UsersHome = () => {
                 <Translate contentKey="global.menu.account.settings"/>
               </NavLink>
             </NavItem>
+
+            {isSuperAdmin  &&
+              <NavItem className={activeTab === 'syncConfiguration' ? 'active' : ''}>
+                <NavLink to="syncConfiguration" onClick={() => handleTabClick('syncConfiguration')}>
+                <span className="icon dv-icon"/>
+                <img src="/content/images/icons/sync-icon.svg" alt="data validation icon"/>
+                <Translate contentKey="global.menu.syncConfiguration"/>
+              </NavLink>
+            </NavItem>
+            }
+
             <NavItem>
               <NavLink to="#" onClick={event => handleLogout(event)}>
                 <span className="icon dc-icon"/>
@@ -218,6 +230,12 @@ export const UsersHome = () => {
                 />
                 <Route path="/account" element={<Settings/>}/>
                 <Route path="/password" element={<Password/>}/>
+                <Route path="/syncConfiguration" element={
+                    <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN]}>
+                      <SyncConfiguration />
+                    </PrivateRoute>
+                  }
+                />
               </Routes>
             )}
           </Col>

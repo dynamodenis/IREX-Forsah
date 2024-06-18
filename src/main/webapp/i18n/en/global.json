@@ -12,6 +12,7 @@
       "usermanagement": "User Management",
       "institutionmanagement": "Institution Management",
       "formmanagement": "Form Management",
+      "syncConfiguration": "Sync Configuration",
       "platformmenu": "Platform Menu",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
       "entities": {
