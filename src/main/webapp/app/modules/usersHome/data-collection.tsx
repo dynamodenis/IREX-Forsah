@@ -2,7 +2,7 @@ import React, {useState, useEffect} from 'react';
 import Survey from "./types"
 import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
-import { Row, Collapse, Button, Badge, Modal, ModalHeader, ModalBody, Label, Alert, ModalFooter} from 'reactstrap';
+import { Row, Collapse, Button, Badge, Modal, ModalHeader, ModalBody, Label, Alert, ModalFooter, Col} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import {getUserSurveys, userHomeSlice, getTempEditLink } from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
 import { SURVEYTODO_STATUS, SURVEY_STATUS_COLORS } from 'app/config/constants';
@@ -178,58 +178,61 @@ export const DataCollection = () => {
 
             <Collapse isOpen={collapseIsOpen[index]}>
               <div className="card-body sub-heading pb-1 pt-4">
-                <div className="row mb-3">
-                  <div className="col"><Translate contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></div>
-                  <div className="col"><Translate contentKey="irexForsahApp.dataCollection.table.status">status</Translate></div>
-                  <div className="col"><Translate contentKey="irexForsahApp.dataCollection.table.description">description</Translate>.</div>
-                  <div className="col"><Translate contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate></div>
-                </div>
+                <Row>
+                  <Col md={4}><Translate contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></Col>
+                  <Col md={2}><Translate contentKey="irexForsahApp.dataCollection.table.status">status</Translate></Col>
+                  <Col md={4}><Translate contentKey="irexForsahApp.dataCollection.table.description">description</Translate></Col>
+                  <Col md={2}><Translate contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate></Col>
+                </Row>
               </div>
               <div className="card-body pb-1 pt-4 border-0">
               {(surveys as Survey[]).map((survey, index) => (
-                <div key={`${survey.institutionName}-${survey.surveyName}-${index}`} className="row mb-3">
-                  <div className="col">
+
+                <Row key={`${survey.institutionName}-${survey.surveyName}-${index}`} className="mb-3">
+                  <Col md={4}>
                     <h5>
-                      { surveyOpened.includes(survey.todoId) ? (
-                        <>
-                          <span>
-                            <FontAwesomeIcon icon="ban" className='orange-text'/>
-                            {' '}
-                            <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
-                            {survey.surveyName}
-                          </span>
-                        </>
-                      ) : (
-                        <>
-                          <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
-                          {survey.status === SURVEYTODO_STATUS.PENDING ? (
-                            <Button color="link" onClick={() => openSurvey(survey.todoId, survey.link)}>
+                        { surveyOpened.includes(survey.todoId) ? (
+                          <>
+                            <span>
+                              <FontAwesomeIcon icon="ban" className='orange-text'/>
+                              {' '}
+                              <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
                               {survey.surveyName}
-                            </Button>
-                          ) : (
-                            survey.status === SURVEYTODO_STATUS.REJECTED ? (
-                              <Button color="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                            </span>
+                          </>
+                        ) : (
+                          <>
+                            <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
+                            {survey.status === SURVEYTODO_STATUS.PENDING ? (
+                              <Button color="link" onClick={() => openSurvey(survey.todoId, survey.link)}>
                                 {survey.surveyName}
                               </Button>
                             ) : (
-                              <span>{survey.surveyName}</span>
-                            )
-                          )}
-                        </>
-                      )}
+                              survey.status === SURVEYTODO_STATUS.REJECTED ? (
+                                <Button color="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                                  {survey.surveyName}
+                                </Button>
+                              ) : (
+                                <span>{survey.surveyName}</span>
+                              )
+                            )}
+                          </>
+                        )}
 
-                    </h5>
-                  </div>
-                  <div className="col">
+                      </h5>
+                  </Col>
+
+                  <Col md={2}>
                     <Badge color={SURVEY_STATUS_COLORS[survey.status] || "default"}>
                       {survey.status}
                     </Badge>
-                  </div>
-                  <div className="col">
-                    <p>{survey.comment}</p>
-                  </div>
+                  </Col>
 
-                  <div className="col justify-content-center">
+                  <Col md={4}>
+                    <p>{survey.comment}</p>
+                  </Col>
+
+                  <Col md={2} className="justify-content-center">
                     {
                       survey.reviewComment && survey.reviewComment != '' ? (
                         <>
@@ -239,12 +242,11 @@ export const DataCollection = () => {
                       ) : (
                         <p className="small-text"><Translate contentKey="irexForsahApp.dataCollection.messages.noComments">noComments</Translate></p> )
                     }
-                  </div>
-
+                  </Col>
                   { surveyOpened.includes(survey.todoId) && (
                       <p className='small-text orange-text'><em>Item opened and blocked to avoid duplicates responses. To unblock, please refresh the list.</em></p>
                     )}
-                </div>
+                </Row>
               ))}
             </div>
             </Collapse>

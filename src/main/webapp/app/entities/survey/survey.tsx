@@ -32,11 +32,7 @@ export const Survey = () => {
   const loading = useAppSelector(state => state.survey.loading);
 
   const getAllEntities = () => {
-    dispatch(
-      getEntities({
-        sort: `${sortState.sort},${sortState.order}`,
-      }),
-    );
+    dispatch(getEntities());
   };
 
   const sortEntities = () => {
