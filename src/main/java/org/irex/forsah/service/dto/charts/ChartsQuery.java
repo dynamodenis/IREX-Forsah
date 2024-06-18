@@ -6,6 +6,15 @@ public class ChartsQuery {
     private String institution;
     private String matchingQuestion;
     private String sortingKey;
+    private Integer year;
+
+    public ChartsQuery(String replyTxt, String path, String institution, String matchingQuestion, Integer year) {
+        this.replyTxt = replyTxt;
+        this.path = path;
+        this.institution = institution;
+        this.matchingQuestion = matchingQuestion;
+        this.year = year;
+    }
 
     public ChartsQuery(String replyTxt, String path, String institution, String matchingQuestion) {
         this.replyTxt = replyTxt;
@@ -48,6 +57,14 @@ public class ChartsQuery {
 
     public String getMatchingQuestion() {
         return matchingQuestion;
+    }
+
+    public Integer getYear() {
+        return year;
+    }
+
+    public void setYear(Integer year) {
+        this.year = year;
     }
 
     public void setMatchingQuestion(String matchingQuestion) {
