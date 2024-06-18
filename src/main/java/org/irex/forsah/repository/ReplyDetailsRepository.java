@@ -28,7 +28,8 @@ public interface ReplyDetailsRepository extends JpaRepository<ReplyDetails, Long
 
     @Query(value =
         """
-        SELECT DISTINCT rp.reply_txt, rp.question_x_path, COALESCE(i.acronym, i.name) AS institution, i.name, i.acronym
+        SELECT DISTINCT rp.reply_txt, rp.question_x_path, COALESCE(i.acronym, i.name) AS institution,
+                        i.name, i.acronym, sto.year
         FROM reply_details AS rp
         INNER JOIN replies AS r ON rp.reply_id = r.id
         INNER JOIN institutions AS i ON r.institution_id = i.id

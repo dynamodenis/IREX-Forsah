@@ -5,7 +5,6 @@ import {getRadarData} from "./radar-chart-reducer";
 import {Spinner} from 'reactstrap';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 import colors from "app/shared/util/colors-utils";
-import {getBarData} from "app/modules/charts/bar-chart-reducer";
 
 const RadarChart: React.FC = () => {
   const dispatch = useAppDispatch();
@@ -18,6 +17,8 @@ const RadarChart: React.FC = () => {
   const years = useAppSelector((state) => state.filterSlice.years);
   const selectedInstitutions = useAppSelector((state) => state.filterSlice.selectedInstitutions);
   const selectedYears = useAppSelector((state) => state.filterSlice.selectedYears);
+  const [error, setError] = useState(null);
+
 
   const [radarFilterState, setRadarFilterState] = useState({
     selectedInstitutions,
@@ -26,35 +27,38 @@ const RadarChart: React.FC = () => {
     years
   });
 
-useEffect(() => {
-  setRadarFilterState(prevState => ({
-    ...prevState,
-    institutions: institutions,
-    years: years,
-    selectedInstitutions: selectedInstitutions,
-    selectedYears: selectedYears
-  }));
-}, [selectedInstitutions, selectedYears, institutions, years]);
+  useEffect(() => {
+    setRadarFilterState(prevState => ({
+      ...prevState,
+      institutions: institutions,
+      years: years,
+      selectedInstitutions: selectedInstitutions,
+      selectedYears: selectedYears
+    }));
+  }, [selectedInstitutions, selectedYears, institutions, years]);
 
-useEffect(() => {
-  if (radarFilterState.selectedInstitutions && radarFilterState.selectedInstitutions.length > 0 && radarFilterState.selectedYears.length > 0) {
-    handleRadarFilterChange({
-      selectedInstitutions: radarFilterState.selectedInstitutions,
-      selectedYears: radarFilterState.selectedYears
-    });
-  }
-}, [radarFilterState]);
+  useEffect(() => {
+    if (radarFilterState.selectedInstitutions && radarFilterState.selectedInstitutions.length > 0 && radarFilterState.selectedYears.length > 0) {
+      handleRadarFilterChange({
+        selectedInstitutions: radarFilterState.selectedInstitutions,
+        selectedYears: radarFilterState.selectedYears
+      });
+    }
+  }, [radarFilterState]);
 
 
   const handleRadarFilterChange = (radarFilter: {
     selectedInstitutions: number[]; selectedYears: number[]
   }) => {
     if (radarFilter.selectedInstitutions && radarFilter.selectedYears
-      && radarFilter.selectedInstitutions.length > 0 && radarFilter.selectedYears.length > 0) {
-      dispatch(getRadarData(radarFilter));
+      && radarFilter.selectedInstitutions.length < 1 || radarFilter.selectedYears.length < 1) {
+      setError("Institutions and Years are required.");
+    } else if (radarFilter.selectedInstitutions.length > 1 && radarFilter.selectedYears.length > 1) {
+        setError("Only one Institution can be used for year comparison");
     } else {
-      console.log("Institutions and years cannot be empty ");
+      dispatch(getRadarData(radarFilter));
     }
+
   }
 
 
@@ -69,10 +73,9 @@ useEffect(() => {
       data: legend && legend.data ? legend.data : [],
     },
     toolbox: {
-      show: true,
-      orient: 'horizontal',
+      orient: 'vertical',
       left: 'right',
-      top: 'top',
+      top: 'center',
       feature: {
         mark: {show: true},
         dataView: {show: true, readOnly: false},
@@ -99,6 +102,7 @@ useEffect(() => {
                 useDefaults={true}
         />
       </div>
+      {error &&  <div>{error}</div>}
       <div style={{display: 'flex', justifyContent: 'center', alignItems: 'center', height: '600px', width: '100%'}}>
         {loading ? (
           <Spinner style={{width: '3rem', height: '3rem'}}/>
