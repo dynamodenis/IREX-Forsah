@@ -876,6 +876,16 @@
                                 </execution>
                             </executions>
                         </plugin>
+                        <plugin>
+                            <groupId>com.google.cloud.tools</groupId>
+                            <artifactId>jib-maven-plugin</artifactId>
+                            <configuration>
+                                <to>
+                                    <image>registry.hub.docker.com/ddimunziodg/irex_forsah:staging</image>
+                                </to>
+                                <!-- rest of your configuration -->
+                            </configuration>
+                        </plugin>
                     </plugins>
                 </pluginManagement>
             </build>
@@ -1051,6 +1061,16 @@
                     <plugin>
                         <groupId>io.github.git-commit-id</groupId>
                         <artifactId>git-commit-id-maven-plugin</artifactId>
+                    </plugin>
+                    <plugin>
+                        <groupId>com.google.cloud.tools</groupId>
+                        <artifactId>jib-maven-plugin</artifactId>
+                        <configuration>
+                            <to>
+                                <image>registry.hub.docker.com/ddimunziodg/irex_forsah:prod</image>
+                            </to>
+                            <!-- rest of your configuration -->
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>
