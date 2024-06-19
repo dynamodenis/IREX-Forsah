@@ -4,7 +4,7 @@ import {getReviewTemplate} from "./table-review-template-reducer";
 import {Translate, translate} from 'react-jhipster';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 import LoadingSpinner from "app/shared/components/LoadingSpinner";
-import { jsPDF } from 'jspdf'; //or use your library of choice here
+import { jsPDF } from 'jspdf'; // or use your library of choice here
 import autoTable from 'jspdf-autotable';
 import { Box } from "@mui/material";
 import { Button } from "reactstrap";
@@ -17,10 +17,10 @@ import { ITableReviewTemplate } from "app/shared/model/tables_visualization/tabl
 export const ReviewTemplate = () => {
   const dispatch = useAppDispatch();
   const loading = useAppSelector((state) => state.tableReviewTemplateReducer.loading);
-  const reviewTemplateData = useAppSelector((state) => state.tableReviewTemplateReducer.entities);  
+  const reviewTemplateData = useAppSelector((state) => state.tableReviewTemplateReducer.entities);
 
   const [reviewTemplateRows, setReviewTemplateRows] = useState([]);
-  
+
   const columns = useMemo(
     () => [
       {
@@ -58,12 +58,12 @@ export const ReviewTemplate = () => {
     dispatch(getReviewTemplate());
   }, []);
 
-  
+
 
   useEffect(() => {
-    if (!loading && reviewTemplateData) {     
+    if (!loading && reviewTemplateData) {
 
-      let rowsAux = reviewTemplateData.map((row, index) => {
+      const rowsAux = reviewTemplateData.map((row, index) => {
         return {
             ...row,
             section: row.section.split(':')[1].trim()
@@ -75,31 +75,31 @@ export const ReviewTemplate = () => {
 
 
   const table = useMaterialReactTable({
-    columns: columns,
+    columns,
     data: reviewTemplateRows ? reviewTemplateRows : [],
     enableRowSelection: false,
     enableGrouping: true,
     enableStickyHeader: true,
     initialState: {
-      //grouping: ['section', 'subSection'], //an array of columns to group by by default (can be multiple)
+      // grouping: ['section', 'subSection'], //an array of columns to group by by default (can be multiple)
       pagination: { pageIndex: 0, pageSize: 20 },
     },
     muiTableContainerProps: { sx: { maxHeight: '600px' } },
-    renderTopToolbarCustomActions: ({ table }) => (
+    renderTopToolbarCustomActions: ({ table: tbl }) => (
       <Box sx={{ display: 'flex', gap: '16px', padding: '8px', flexWrap: 'wrap', }} >
         <Button
-          disabled={table.getPrePaginationRowModel().rows.length === 0}
-          //export all rows, including from the next page, (still respects filtering and sorting)
-          onClick={() => handleExportRows(table.getPrePaginationRowModel().rows) }
+          disabled={tbl.getPrePaginationRowModel().rows.length === 0}
+          // export all rows, including from the next page, (still respects filtering and sorting)
+          onClick={() => handleExportRows(tbl.getPrePaginationRowModel().rows) }
         >
           <FontAwesomeIcon icon={faDownload} />{' '}
           <Translate contentKey="irexForsahApp.tables.buttons.exportAllRows" />
         </Button>
 
         <Button
-          disabled={table.getRowModel().rows.length === 0}
-          //export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
-          onClick={() => handleExportRows(table.getRowModel().rows)}
+          disabled={tbl.getRowModel().rows.length === 0}
+          // export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
+          onClick={() => handleExportRows(tbl.getRowModel().rows)}
         >
           <FontAwesomeIcon icon={faDownload} />{' '}
           <Translate contentKey="irexForsahApp.tables.buttons.exportPageRows" />
@@ -118,7 +118,7 @@ export const ReviewTemplate = () => {
 
   const handleExportRows = (rows: MRT_Row<ITableReviewTemplate>[]) => {
     const doc = new jsPDF('l');
-    
+
     const tableData = rows.map((row) => [
       row.original.section,
       row.original.subSection,
@@ -141,11 +141,11 @@ export const ReviewTemplate = () => {
     doc.save(`ReviewTemplateTable-${formattedDate}.pdf`);
   };
 
-    
+
   return (
 
     <div className="validation-wrapper">
-      
+
       <div style={{height: '100%'}}>
         { loading ? ( <LoadingSpinner /> ) : ( <MaterialReactTable table={table} /> ) }
       </div>

@@ -15,7 +15,6 @@ import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidati
 import { SURVEYTODO_STATUS, SURVEY_TYPE, SURVEY_TYPE_DISPLAY } from 'app/config/constants';
 import { ISurvey } from 'app/shared/model/survey.model';
 
-
 export const InstitutionSurveyToDoEdit = () => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
@@ -116,23 +115,23 @@ useEffect(() => {
       } else {
         if (surveyToDoEntity.survey != null) {
           const surveyId = surveyToDoEntity.survey?.id;
-          const survey = surveys.find(s => s.id == surveyId);
+          const survey = surveys.find(s => s.id === surveyId);
           if (survey) {
             setSurveySelected(survey);
           } else {
             setSurveySelected(surveys[0]);
           }
         }
-        
+
       }
     } else {
       setInstitutionWithoutSurvey(true);
     }
   };
 
-  const getOthersToDosFilteredFormated = (othersToDos) => {  
-    let listNewObjects = [];
-    othersToDos.forEach(todo => {
+  const getOthersToDosFilteredFormated = (oToDos) => {
+    const listNewObjects = [];
+    oToDos.forEach(todo => {
       listNewObjects.push({
         value: todo.locatorId,
         label: todo.survey.name,
@@ -144,11 +143,11 @@ useEffect(() => {
     return listNewObjects;
   }
 
-  const formatOptionLabel = ({ value, label, status, year }) => (
+  const formatOptionLabel = ({ value, label, st, y }) => (
     <div style={{ display: "flex" }}>
-      <Badge color="secondary">{`${status}`}</Badge> &nbsp;
+      <Badge color="secondary">{`${st}`}</Badge> &nbsp;
       <span className='badge bg-info'>LocID # {`${value}`}</span> &nbsp;
-      <em>{` (${year}) ${label}`}</em>
+      <em>{` (${y}) ${label}`}</em>
     </div>
   );
 
@@ -192,17 +191,17 @@ useEffect(() => {
   const getLocatorIdFromPrevious = (pSurveySelected?) => {
     setLocatorIdGenerated(false);
     setShowGetLocatorIdFromPrevious(true);
-    const paramType = surveyType == SURVEY_TYPE.DATA_COLLECTION ? SURVEY_TYPE.DATA_ANALYSIS_SCORING : SURVEY_TYPE.DATA_COLLECTION;
+    const paramType = surveyType === SURVEY_TYPE.DATA_COLLECTION ? SURVEY_TYPE.DATA_ANALYSIS_SCORING : SURVEY_TYPE.DATA_COLLECTION;
     const paramSurveySection = pSurveySelected != null ? pSurveySelected.sectionNumber : surveySelected.sectionNumber;
     dispatch(getOpenByInstitutionAndType({ institutionId: id, surveySection: paramSurveySection, type: paramType}));
   };
 
   const handleSurveyChange = event => {
     const surveyId = event.target.value;
-    const survey = surveys.find(s => s.id == surveyId);
+    const survey = surveys.find(s => s.id === surveyId);
     setSurveySelected(survey);
 
-    if (surveyType == SURVEY_TYPE.DATA_ANALYSIS_SCORING && 
+    if (surveyType === SURVEY_TYPE.DATA_ANALYSIS_SCORING &&
         (showGetLocatorIdFromPrevious || locatorIdGenerated)) {
       getLocatorIdFromPrevious(survey);
     }
@@ -255,17 +254,18 @@ useEffect(() => {
                 <p>
                   <h5>
                     <Translate contentKey="irexForsahApp.surveyToDo.forInstitution">For Institution</Translate>
-                    <em className='font-w-400'>'{institutionEntity.name}'</em>
+                    <em className='font-w-400'>{institutionEntity.name}</em>
                   </h5>
                   <h5>
                     <Translate contentKey="irexForsahApp.surveyToDos.editView.surveyType">Type</Translate>
-                    <em className='font-w-400'>'{SURVEY_TYPE_DISPLAY[surveyType]}'</em>
+                    <em className='font-w-400'>{SURVEY_TYPE_DISPLAY[surveyType]}</em>
                   </h5>
-                </p>              
+                </p>
               )
             }
         </Col>
       </Row>
+
 
       <Row className="justify-content-center" style={{marginTop: 10}}>
         <Col md="8">
@@ -286,9 +286,9 @@ useEffect(() => {
                     value={surveyToDoEntity.id}
                   />
                 </Col>
-                
+
               ) : null}
-                
+
 
                 <Col md={isNew ? "4" : "2"}>
                   <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.status')}
@@ -338,7 +338,7 @@ useEffect(() => {
                     data-cy="year"
                     type="number"
                     value={year}
-                    onChange={setYear}                
+                    onChange={setYear}
                     onError={handleFieldErrorChange}
                     validate={{
                       pattern: { value: new RegExp('^[0-9]{4}$'), message: translate('irexForsahApp.surveyToDo.yearError') }
@@ -349,7 +349,7 @@ useEffect(() => {
                 <Col md="10">
                   <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.comment')}
                     id="surveyToDo-comment" name="comment" data-cy="comment" type="text"
-                    value={comment} onChange={(event) => setComment(event.target.value)} /> 
+                    value={comment} onChange={(event) => setComment(event.target.value)} />
                 </Col>
               </Row>
 
@@ -360,7 +360,7 @@ useEffect(() => {
 
                 <Row>
                   {
-                    locatorIdGenerated == false ? (
+                    locatorIdGenerated === false ? (
                       <div>
 
                       {
@@ -375,7 +375,7 @@ useEffect(() => {
                               <CardBody>
                                 <Row>
                                   {
-                                    othersToDosFiltered.length == 0 ? (
+                                    othersToDosFiltered.length === 0 ? (
 
                                         <Alert color="warning">
                                           <Row>
@@ -422,15 +422,15 @@ useEffect(() => {
                           </div>
                         ) : (
                           <div>
-                            { surveyType == SURVEY_TYPE.DATA_COLLECTION && (
+                            { surveyType === SURVEY_TYPE.DATA_COLLECTION && (
                               <Button className="me-2" color="info" onClick={generateNewLocatorId} block outline>
                                 <FontAwesomeIcon icon={faPlusSquare} />{' '}
                                 <Translate contentKey="irexForsahApp.surveyToDos.editView.bntNewLocatorId">Generate LocatorId</Translate>
                               </Button>
                             )}
-                            
+
                             {
-                              surveyType == SURVEY_TYPE.DATA_ANALYSIS_SCORING && (
+                              surveyType === SURVEY_TYPE.DATA_ANALYSIS_SCORING && (
                                 <Button className="me-2" color="info" onClick={() => getLocatorIdFromPrevious(null)} block outline>
                                   <FontAwesomeIcon icon={faHandPointer}/>{' '}
                                   <Translate contentKey="irexForsahApp.surveyToDos.editView.btnGetLocatorFromPrevious">Get LocatorId from previous</Translate>
@@ -452,15 +452,15 @@ useEffect(() => {
 
                         <Col md="6" style={{paddingRight: 0}}>
                           <div>
-                            { surveyType == SURVEY_TYPE.DATA_COLLECTION && (
+                            { surveyType === SURVEY_TYPE.DATA_COLLECTION && (
                               <Button className="me-2" color="info" onClick={generateNewLocatorId} block outline>
                                 <FontAwesomeIcon icon={faPlusSquare} />{' '}
                                 <Translate contentKey="irexForsahApp.surveyToDos.editView.bntNewLocatorId">Generate LocatorId</Translate>
                               </Button>
                             )}
-                            
+
                             {
-                              surveyType == SURVEY_TYPE.DATA_ANALYSIS_SCORING && (
+                              surveyType === SURVEY_TYPE.DATA_ANALYSIS_SCORING && (
                                 <Button className="me-2" color="info" onClick={() => getLocatorIdFromPrevious(null)} block outline>
                                   <FontAwesomeIcon icon={faHandPointer}/>{' '}
                                   <Translate contentKey="irexForsahApp.surveyToDos.editView.btnGetLocatorFromPrevious">Get LocatorId from previous</Translate>
@@ -486,7 +486,7 @@ useEffect(() => {
                   </Alert>
                 ) : (
 
-                  <Button color="primary" className='pad-buttons' id="save-entity" data-cy="entityCreateSaveButton" 
+                  <Button color="primary" className='pad-buttons' id="save-entity" data-cy="entityCreateSaveButton"
                     type="submit" disabled={updating || showGetLocatorIdFromPrevious}>
                     <FontAwesomeIcon icon="save" />
                     &nbsp;

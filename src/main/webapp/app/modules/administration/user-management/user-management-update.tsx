@@ -49,7 +49,7 @@ export const UserManagementUpdate = () => {
       dispatch(getInstitutionsByUser(login));
     }
     dispatch(getRoles());
-    
+
     return () => {
       dispatch(reset());
     };
@@ -80,7 +80,7 @@ export const UserManagementUpdate = () => {
       setInstitutionsCompleted(institutions.length > 0);
     } else {
       setInstitutionsSelected([]);
-      if (institutions.length > 0 && institutionsByUserLoading == false) {
+      if (institutions.length > 0 && institutionsByUserLoading === false) {
         setInstitutionsSelected(transformToListboxItems(institutionsByUser));
         setInstitutionsCompleted(true);
       } else setInstitutionsCompleted(false);
@@ -107,9 +107,9 @@ export const UserManagementUpdate = () => {
     }
     handleClose();
   };
- 
+
   const resetUserPassword = (pEmail: string) => {
-    if (isNew == false) {
+    if (isNew === false) {
       dispatch(resetPassword(pEmail));
       handleClose();
     }
@@ -121,7 +121,7 @@ export const UserManagementUpdate = () => {
   const handleRolSelectionChange = (newSelectedItems: ListboxItem[]) => {
     setRolesSelected(newSelectedItems);
   };
-  
+
   return (
     <div>
       <Row className="justify-content-center">
@@ -172,7 +172,7 @@ export const UserManagementUpdate = () => {
               />
 
               {
-                isTvetAdmin == false && authorities && authorities.length > 0 &&
+                isTvetAdmin === false && authorities && authorities.length > 0 &&
                 <DualListbox
                   items={transformAuthoritiesListToListboxItems(authorities)}
                   selectedItems={rolesSelected}
@@ -182,7 +182,7 @@ export const UserManagementUpdate = () => {
                   onSelectionChange={handleRolSelectionChange}
                 />
               }
-              
+
               <ValidatedField
                 type="text"
                 name="firstName"
@@ -252,7 +252,7 @@ export const UserManagementUpdate = () => {
               </ValidatedField>
 
               {
-                isTvetAdmin == false && institutionsCompleted &&
+                isTvetAdmin === false && institutionsCompleted &&
                 <DualListbox
                   items={transformToListboxItems(institutions)}
                   selectedItems={institutionsSelected}
@@ -262,7 +262,7 @@ export const UserManagementUpdate = () => {
                   onSelectionChange={handleInstitutionSelectionChange}
                 />
               }
-              
+
               <Row>
                 <Col>
                   <Button tag={Link} to="/usersHome/user-management" replace color="info">
@@ -281,8 +281,8 @@ export const UserManagementUpdate = () => {
                   </Button>
                 </Col>
                 {
-                  isNew == false &&
-                  <Col className="d-flex justify-content-end">                  
+                  isNew === false &&
+                  <Col className="d-flex justify-content-end">
                     <Button onClick={() => resetUserPassword(user.email)} replace color="secondary">
                       <FontAwesomeIcon icon="sync" />
                       &nbsp;
@@ -292,7 +292,7 @@ export const UserManagementUpdate = () => {
                     </Button>
                   </Col>
                 }
-                
+
               </Row>
             </ValidatedForm>
           )}

@@ -2,10 +2,8 @@ import React from 'react';
 import { Route } from 'react-router-dom';
 
 import ErrorBoundaryRoutes from 'app/shared/error/error-boundary-routes';
-
 import QuestionOption from './question-option';
 import QuestionOptionDetail from './question-option-detail';
-import QuestionOptionUpdate from './question-option-update';
 import QuestionOptionDeleteDialog from './question-option-delete-dialog';
 
 const QuestionOptionRoutes = () => (

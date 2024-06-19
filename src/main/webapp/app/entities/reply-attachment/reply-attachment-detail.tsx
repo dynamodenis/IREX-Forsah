@@ -43,7 +43,7 @@ export const ReplyAttachmentDetail = () => {
             </span>
           </dt>
           <dd>
-          <a target='_blank' href={`${replyAttachmentEntity.url}`}> {replyAttachmentEntity.url} </a>
+          <a target='_blank' href={`${replyAttachmentEntity.url}`} rel="noreferrer"> {replyAttachmentEntity.url} </a>
           </dd>
           <dt>
             <Translate contentKey="irexForsahApp.replyAttachment.reply">Reply</Translate>

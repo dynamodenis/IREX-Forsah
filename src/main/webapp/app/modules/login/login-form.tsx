@@ -30,7 +30,7 @@ const LoginForm = (props: ILoginFormProps) => {
     register,
     formState: { errors, touchedFields },
   } = useForm({ mode: 'onTouched' });
-  
+
 
   const handleLoginSubmit = e => {
     handleSubmit(login)(e);
@@ -44,17 +44,17 @@ const LoginForm = (props: ILoginFormProps) => {
         <div className="login-form-content">
           <Row>
             <Col md="12" className="no-padding">
-              { 
-                loginLoading && 
+              {
+                loginLoading &&
                 <Row className="justify-content-center">
                   <Col md="1">
-                    <FontAwesomeIcon className="justify-content-center" icon="sync" spin={true} size="4x"/> 
+                    <FontAwesomeIcon className="justify-content-center" icon="sync" spin={true} size="4x"/>
                   </Col>
                 </Row>
               }
 
               {
-                loginError && loginLoading == false ? (
+                loginError && loginLoading === false ? (
                 <Alert color="danger" data-cy="loginError">
                   <Translate contentKey="login.messages.error.authentication">
                     <strong>Failed to sign in!</strong> Please check your credentials and try again.

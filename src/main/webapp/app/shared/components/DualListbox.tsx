@@ -15,22 +15,18 @@ interface DualListboxProps {
 }
 
 const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initialSelectedItems, label, name, id, onSelectionChange, showMoveAllButtons = false }) => {
-
-  console.log("DualListbox: ", items, initialSelectedItems, label, name, id, onSelectionChange, showMoveAllButtons);
-
   const [availableItems, setAvailableItems] = useState<ListboxItem[]>(items.filter(item => !initialSelectedItems.find(si => si.id === item.id)));
   const [selectedItems, setSelectedItems] = useState<ListboxItem[]>(items.filter(item => initialSelectedItems.find(si => si.id === item.id)));
-
 
   const [selectedAvailable, setSelectedAvailable] = useState<ListboxItem[]>([]);
   const [selectedSelected, setSelectedSelected] = useState<ListboxItem[]>([]);
 
   useEffect(() => {
     cleanSelections();
-    const availableItems = items.filter(item => !initialSelectedItems.find(si => si.id === item.id));
-    const selectedItems = items.filter(item => initialSelectedItems.find(si => si.id === item.id));
-    setSelectedItems(selectedItems);
-    setAvailableItems(availableItems);
+    const aItems = items.filter(item => !initialSelectedItems.find(si => si.id === item.id));
+    const sItems = items.filter(item => initialSelectedItems.find(si => si.id === item.id));
+    setSelectedItems(sItems);
+    setAvailableItems(aItems);
   }, [initialSelectedItems]);
 
   // Updates the status and notifies the consumer of the component when the selection changes
@@ -41,7 +37,7 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
       onSelectionChange(newSelectedItems);
     }
   };
-  
+
 
   const handleSelectAvailable = (event: React.ChangeEvent<HTMLSelectElement>) => {
     const selected = Array.from(event.target.selectedOptions, option => availableItems.find(item => item.id.toString() === option.value)!);
@@ -70,7 +66,7 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
     }
     cleanSelections();
   };
-  
+
   const moveAll = (fromSelected: boolean) => {
     if (fromSelected) {
       const newAvailableItems = [...availableItems, ...selectedItems];
@@ -81,7 +77,7 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
     }
     cleanSelections();
   };
-  
+
 
   return (
     <div className="mb-3rem">
@@ -106,33 +102,33 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
                 Add Selected &nbsp;
                 <FontAwesomeIcon icon={faChevronRight} />
               </Button>
-              
+
               {
-                showMoveAllButtons && 
+                showMoveAllButtons &&
                   <Button outline onClick={() => moveAll(false)} color='success'>
                   Add All &nbsp;
                   <FontAwesomeIcon icon={faAnglesRight} />
-                </Button>                
+                </Button>
               }
 
               <Button outline onClick={() => moveSelected(true)} color='danger'>
                 <FontAwesomeIcon icon={faChevronLeft} /> &nbsp;
                 Remove Selected
               </Button>
-              
+
               {
-                showMoveAllButtons && 
+                showMoveAllButtons &&
                   <Button outline onClick={() => moveAll(true)} color='danger'>
                     <FontAwesomeIcon icon={faAnglesLeft} /> &nbsp;
                     Remove All
-                  </Button>                
+                  </Button>
               }
             </ButtonGroup>
           </Col>
 
           <Col className='dual-listbox-column'>
             <label>Selected</label>
-            <select multiple value={selectedSelected.map(item => item.id.toString())} 
+            <select multiple value={selectedSelected.map(item => item.id.toString())}
               onChange={handleSelectSelected} id={id} name={name}
               className='form-control dual-listbox-select'>
               {selectedItems.map(item => (
@@ -141,10 +137,10 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
             </select>
           </Col>
         </Row>
-        
+
       </div>
     </div>
-    
+
   );
 }
 

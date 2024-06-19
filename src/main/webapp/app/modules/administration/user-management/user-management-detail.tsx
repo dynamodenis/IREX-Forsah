@@ -42,7 +42,7 @@ export const UserManagementDetail = () => {
   useEffect(() => {
     if (user) {
       const lastModifiedDate = user.lastModifiedDate ?  formatDate(user.lastModifiedDate) : ''; 
-      const lastModifyDataHTML = translate('userManagement.lastModifyData', { lastModifiedBy: user.lastModifiedBy, lastModifiedDate: lastModifiedDate });
+      const lastModifyDataHTML = translate('userManagement.lastModifyData', { lastModifiedBy: user.lastModifiedBy, lastModifiedDate });
       setLastModifiedData(lastModifyDataHTML.props.dangerouslySetInnerHTML.__html);
 
       const creationDate = user.createdDate ?  formatDate(user.createdDate) : '';

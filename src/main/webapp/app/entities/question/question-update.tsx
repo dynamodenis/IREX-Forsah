@@ -41,7 +41,7 @@ export const QuestionUpdate = () => {
       dispatch(getEntity(id));
     }
 
-    //dispatch(getSurveys({}));
+    // dispatch(getSurveys({}));
     dispatch(getIndicators({}));
   }, []);
 
@@ -60,7 +60,7 @@ export const QuestionUpdate = () => {
     const entity = {
       ...questionEntity,
       ...values,
-      //survey: surveys.find(it => it.id.toString() === values.survey.toString()),
+      // survey: surveys.find(it => it.id.toString() === values.survey.toString()),
       survey: { id: questionEntity.survey?.id },
       indicator: indicators.find(it => it.id.toString() === values.indicator.toString()),
     };

@@ -63,7 +63,7 @@ describe('Header', () => {
     // Find AccountMenu component
     expect(html).toContain('account-menu');
     // Ribbon
-    //expect(html).toContain('ribbon');
+    // expect(html).toContain('ribbon');
   });
 
   it('Renders a Header component in prod profile with LoadingBar, Navbar, Nav.', () => {
@@ -89,9 +89,9 @@ describe('Header', () => {
     // Not find AdminMenu component
     expect(html).not.toContain('admin-menu');
     // Find EntitiesMenu component
-    //expect(html).toContain('entity-menu');
+    // expect(html).toContain('entity-menu');
     // Find AccountMenu component
-    //expect(html).toContain('account-menu');
+    // expect(html).toContain('account-menu');
   });
 
   it('Renders a Header component in prod profile with no logged in User', () => {

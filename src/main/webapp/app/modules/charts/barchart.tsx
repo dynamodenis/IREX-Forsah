@@ -32,14 +32,14 @@ const barchart = () => {
   useEffect(() => {
     setBarFilterState(prevState => ({
       ...barFilterState,
-      selectedYears: selectedYears,
-      selectedInstitutions: selectedInstitutions,
-      institutions: institutions,
+      selectedYears,
+      selectedInstitutions,
+      institutions,
     }));
   }, [selectedInstitutions, selectedYears, institutions, years]);
 
   const extractDataValues = (series: any[]): any[] => {
-    let groupedData: any = {};
+    const groupedData: any = {};
 
     series.forEach(item => {
       if (Array.isArray(item.data)) {
@@ -80,8 +80,6 @@ const barchart = () => {
     if (filter.selectedInstitutions && filter.selectedYears
       && filter.selectedInstitutions.length > 0 && filter.selectedYears.length > 0) {
       dispatch(getBarData(filter));
-    } else {
-      console.log("Institutions and years cannot be empty ");
     }
   }
 
@@ -90,7 +88,7 @@ const barchart = () => {
         let xData = []
         if (barChart.xAxis.data.length > 0 && Array.isArray(barChart.xAxis.data)) {
           xData = barChart.xAxis.data.map(data => {
-            let splitData = data.split(":");
+            const splitData = data.split(":");
             return splitData.length > 1 ? splitData[1].trim() : data;
           });
         }
@@ -106,7 +104,7 @@ const barchart = () => {
             data: xData,
             axisLabel: {
               interval: 0,
-              formatter: function (value: string) {
+              formatter (value: string) {
                 return value + ' ';
               }
             },
@@ -140,7 +138,7 @@ const barchart = () => {
               position: 'inside',
               rotate: 90,
               verticalAlign: 'middle',
-              formatter: function (params: any) {
+              formatter (params: any) {
                 if (params.value > 10) {
                   return params.seriesName
                 } else {
@@ -150,7 +148,6 @@ const barchart = () => {
             }
           }))
         };
-        console.log('Initial Option:', initialOption); // Debug line
         setOption(initialOption);
       }
     },[barChart]
@@ -172,7 +169,7 @@ const barchart = () => {
               axisLabel: {
                 interval: 0,
                 rotate: 45,
-                formatter: function (value: string) {
+                formatter (value: string) {
                   return value.length > 10 ? value.slice(0, 10) + '...' : value;
                 }
               }

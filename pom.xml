@@ -845,6 +845,7 @@
                 <liquibase-plugin.url>jdbc:postgresql://localhost:5433/irex_forsah</liquibase-plugin.url>
                 <liquibase-plugin.username>forsah</liquibase-plugin.username>
                 <liquibase-plugin.password/>
+                <kobo.url>https://kf.forsah-stg.dgstg.org</kobo.url>
             </properties>
             <dependencies>
                 <dependency>
@@ -978,6 +979,7 @@
                 <liquibase-plugin.url>jdbc:postgresql://localhost:5433/irex_forsah</liquibase-plugin.url>
                 <liquibase-plugin.username>forsah</liquibase-plugin.username>
                 <liquibase-plugin.password/>
+                <kobo.url>https://kf.forsah.dgpreprod.org</kobo.url>
             </properties>
             <build>
                 <plugins>

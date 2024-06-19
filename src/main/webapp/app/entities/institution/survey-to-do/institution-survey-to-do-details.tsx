@@ -38,7 +38,7 @@ export const InstitutionSurveyToDoDetails = () => {
                 </span>
               </Button>
             )}
-            
+
             <Link to={`/usersHome/institution/${id}/survey-to-dos`} className="btn btn-secondary pad-t-15 me-2"
                 id="jh-create-entity" data-cy="entityCreateButton">
               <FontAwesomeIcon icon="arrow-left" />{' '}
@@ -51,7 +51,7 @@ export const InstitutionSurveyToDoDetails = () => {
         <dl className="jh-entity-details">
 
         {
-          surveyToDoEntity.id != undefined ? (
+          surveyToDoEntity.id !== undefined ? (
             <div>
               <Row>
                 <Col md="2">
@@ -116,9 +116,9 @@ export const InstitutionSurveyToDoDetails = () => {
                 </Col>
 
               </Row>
-                
 
-                
+
+
 
 
                 <dt className='mt-10'>
@@ -133,7 +133,7 @@ export const InstitutionSurveyToDoDetails = () => {
                     <Translate contentKey="irexForsahApp.surveyToDos.detailsView.link">Link</Translate>
                   </span>
                 </dt>
-                <dd><a href={surveyToDoEntity.link} target='_blank'>{surveyToDoEntity.link}</a></dd>
+                <dd><a href={surveyToDoEntity.link} target='_blank' rel="noreferrer">{surveyToDoEntity.link}</a></dd>
 
               </div>
             )
