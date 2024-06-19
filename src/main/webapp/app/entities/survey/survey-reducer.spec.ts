@@ -77,6 +77,7 @@ describe('Entities reducer tests', () => {
     it('should reset the state', () => {
       expect(reducer({ ...initialState, loading: true }, reset())).toEqual({
         ...initialState,
+        types: [],
       });
     });
   });
@@ -119,6 +120,7 @@ describe('Entities reducer tests', () => {
         ...initialState,
         loading: false,
         entities: payload.data,
+        types: [],
       });
     });
 
@@ -133,6 +135,7 @@ describe('Entities reducer tests', () => {
         ...initialState,
         loading: false,
         entity: payload.data,
+        types: [],
       });
     });
 
@@ -148,6 +151,7 @@ describe('Entities reducer tests', () => {
         updating: false,
         updateSuccess: true,
         entity: payload.data,
+        types: [],
       });
     });
 
