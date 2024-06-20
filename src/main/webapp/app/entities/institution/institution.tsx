@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Table } from 'reactstrap';
-import { Translate, getSortState } from 'react-jhipster';
+import { Translate, getSortState, translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSort, faSortUp, faSortDown, faCheckSquare } from '@fortawesome/free-solid-svg-icons';
 import { ASC, DESC, SORT } from 'app/shared/util/pagination.constants';
@@ -112,6 +112,9 @@ export const Institution = () => {
                   <Translate contentKey="irexForsahApp.institution.id">ID</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('id')} />
                 </th> */}
+              <th >
+                <Translate contentKey="irexForsahApp.institution.logo">Logo</Translate>
+              </th>
               <th className="hand" onClick={sort('name')}>
                 <Translate contentKey="irexForsahApp.institution.name">Name</Translate>{' '}
                 <FontAwesomeIcon icon={getSortIconByFieldName('name')}/>
@@ -124,7 +127,7 @@ export const Institution = () => {
                 <Translate contentKey="irexForsahApp.institution.region">Region</Translate>{' '}
               </th>
               <th className="hand" onClick={sort('comment')}>
-                <Translate contentKey="irexForsahApp.institution.comment">Comment</Translate>{' '}
+                <Translate contentKey="irexForsahApp.institution.commentTable">Comment</Translate>{' '}
                 <FontAwesomeIcon icon={getSortIconByFieldName('comment')}/>
               </th>
               <th/>
@@ -138,6 +141,15 @@ export const Institution = () => {
                       {institution.id}
                     </Button>
                   </td> */}
+                  <td className="image-cell">
+                    <div className="table-image-container">
+                      {institution.logo ? (
+                          <img src={`data:image/png;base64,${institution.logo}`} alt={translate('irexForsahApp.institution.logo')}/>
+                      ) : (
+                          <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
+                      )} 
+                    </div>
+                  </td>
                   <td>{institution.name}</td>
                   <td>{institution.acronym}</td>
                   <td>{institution.region?.name} {institution.governorate ? ' | ' + institution.governorate.name : ''}</td>

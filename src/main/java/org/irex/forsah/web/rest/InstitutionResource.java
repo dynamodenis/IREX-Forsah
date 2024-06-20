@@ -2,6 +2,8 @@ package org.irex.forsah.web.rest;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
@@ -20,6 +22,8 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
 
@@ -54,7 +58,10 @@ public class InstitutionResource {
      * @throws URISyntaxException if the Location URI syntax is incorrect.
      */
     @PostMapping("")
-    public ResponseEntity<Institution> createInstitution(@Valid @RequestBody Institution institution) throws URISyntaxException {
+    public ResponseEntity<Institution> createInstitution(
+        @Valid @RequestPart("institution") Institution institution, 
+        @RequestPart(value = "logo", required = false) MultipartFile logoFile
+    ) throws URISyntaxException, IOException {
         log.debug("REST request to save Institution : {}", institution);
         if (institution.getId() != null) {
             throw new BadRequestAlertException("A new institution cannot already have an ID", ENTITY_NAME, "idexists");
@@ -62,7 +69,8 @@ public class InstitutionResource {
         if (institution.getGovernorate().getId() == null) {
             institution.setGovernorate(null);
         }
-        Institution result = institutionRepository.save(institution);
+        
+        Institution result = institutionService.saveInstitution(institution, logoFile);
         return ResponseEntity
             .created(new URI("/api/institutions/" + result.getId()))
             .headers(HeaderUtil.createAlert(applicationName, "irexForsahApp.institution.created", institution.getName()))
@@ -78,12 +86,14 @@ public class InstitutionResource {
      * or with status {@code 400 (Bad Request)} if the institution is not valid,
      * or with status {@code 500 (Internal Server Error)} if the institution couldn't be updated.
      * @throws URISyntaxException if the Location URI syntax is incorrect.
+     * @throws IOException 
      */
     @PutMapping("/{id}")
     public ResponseEntity<Institution> updateInstitution(
         @PathVariable(value = "id", required = false) final Long id,
-        @Valid @RequestBody Institution institution
-    ) throws URISyntaxException {
+        @Valid @RequestPart("institution") Institution institution,
+        @RequestPart(value = "logo", required = false) MultipartFile logoFile
+    ) throws URISyntaxException, IOException {
         log.debug("REST request to update Institution : {}, {}", id, institution);
         if (institution.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
@@ -98,7 +108,8 @@ public class InstitutionResource {
         if (institution.getGovernorate().getId() == null) {
             institution.setGovernorate(null);
         }
-        Institution result = institutionRepository.save(institution);
+        
+        Institution result = institutionService.saveInstitution(institution, logoFile);
         return ResponseEntity
             .ok()
             .headers(HeaderUtil.createAlert(applicationName, "irexForsahApp.institution.updated", institution.getName()))

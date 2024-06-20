@@ -476,3 +476,51 @@ Loading spinner styles - Start
 .font-w-400 {
   font-weight: 400 !important;
 }
+
+.image-container {
+  height: 150px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background-color: #f0f0f0;
+}
+
+.image-container img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  object-position: center;
+}
+
+.mt-15 {
+  margin-top: 15px !important;
+}
+
+.width-100 {
+  width: 100% !important;
+}
+
+.table-image-container {
+  height: 30px;
+  width: 30px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  background-color: white;
+  border-radius: 50%;
+}
+
+.table-image-container img {
+  height: 100%;
+  width: auto;
+  object-fit: contain;
+  object-position: center;
+}
+
+.image-cell {
+  padding: 0;
+  text-align: center;
+}

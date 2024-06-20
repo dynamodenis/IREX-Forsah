@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, Row, Col, FormText } from 'reactstrap';
+import { Button, Row, Col, FormText, FormGroup, Label, Input, Card, CardBody, CardTitle, CardSubtitle, CardText, CardHeader, Alert, CardImg } from 'reactstrap';
 import { Translate, translate, ValidatedField, ValidatedForm } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faUpload, faTimes, faSync, faHandPointer, faTrash } from '@fortawesome/free-solid-svg-icons';
 
 import { extractIdsAsObj } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
@@ -21,6 +22,7 @@ import DualListbox from 'app/shared/components/DualListbox';
 import { ListboxItem, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
 import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidation';
 import { set } from 'lodash';
+import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 
 export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const dispatch = useAppDispatch();
@@ -216,9 +218,9 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     };
 
     if (isNew) {
-      dispatch(createEntity(entity));
+      dispatch(createEntity({ entity, logoFile }));
     } else {
-      dispatch(updateEntity(entity));
+      dispatch(updateEntity({ entity, logoFile }));
     }
   };
 
@@ -304,6 +306,51 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     setEntityUsers(newSelectedItems);
   };
 
+  //#region Logo
+  const MAX_FILE_SIZE = 1.5 * 1024 * 1024; // 1.5MB
+  const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/gif"];
+
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [errorLogo, setErrorLogo] = useState('');
+  const [filePreview, setFilePreview] = useState("");
+  const [changeLogo, setChangeLogo] = useState(false);
+
+  const handleLogoChange = event => {
+    const file = event.target.files[0];
+    if (file.size > MAX_FILE_SIZE) {
+      const errorKey = 'irexForsahApp.institution.validations.file.exceedsSize';
+      setErrorLogo(errorKey);
+      return;
+    }
+
+    if (!ALLOWED_MIME_TYPES.includes(file.type)) {
+      const errorKey = 'irexForsahApp.institution.validations.file.invalidType';
+      setErrorLogo(errorKey);
+      return false;
+    }
+
+    setErrorLogo('');
+    setLogoFile(file);
+    setFilePreview(URL.createObjectURL(file));
+  };
+
+  const handleCancelChangeLogo = () => {
+    setChangeLogo(false);
+    handleClearLogoSelected();
+  }
+
+  const handleClearLogoSelected = () => {
+    setLogoFile(null);
+    setFilePreview("");
+    setErrorLogo('');
+  }
+  
+  // const handleLogoUpload = () => {
+  //   if (logoFile && id) {
+  //     dispatch(uploadLogo({ institutionId: parseInt(id, 10), logoFile }));
+  //   }
+  // };
+  //#endregion
 
   return (
     <div key="div-institution-update">
@@ -317,57 +364,140 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
       <Row className="justify-content-center">
         <Col md="8">
           {loading ? (
-            <p>Loading...</p>
+            <LoadingSpinner />
           ) : (
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity} key="form-institution-update">
-              {!isNew ? (
-                <ValidatedField
-                  name="id"
-                  required
-                  readOnly
-                  id="institution-id"
-                  label={translate('global.field.id')}
-                  validate={{ required: true }}
-                />
-              ) : null}
+              <Row>
+                <Col md="8">
+                  {!isNew ? (
+                    <ValidatedField
+                      name="id"
+                      required
+                      readOnly
+                      id="institution-id"
+                      label={translate('global.field.id')}
+                      validate={{ required: true }}
+                      value={id}
+                    />
+                  ) : null}
 
-              <FieldFormWithValidation
-                label={translate('irexForsahApp.institution.name')}
-                id="institution-name"
-                name="name"
-                data-cy="name"
-                type="text"
-                value={name}
-                onChange={setName}
-                onError={handleFieldErrorChange}
-                validate={{
-                  required: { value: true, message: translate('entity.validation.required') },
-                }}
-              />
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.institution.name')}
+                    id="institution-name"
+                    name="name"
+                    data-cy="name"
+                    type="text"
+                    value={name}
+                    onChange={setName}
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      required: { value: true, message: translate('entity.validation.required') },
+                    }}
+                  />
 
-              <FieldFormWithValidation
-                label={translate('irexForsahApp.institution.acronym')}
-                id="institution-acronym"
-                name="acronym"
-                data-cy="acronym"
-                type="text"
-                value={acronym}
-                onChange={setAcronym}
-                onError={handleFieldErrorChange}
-                validate={{
-                  required: { value: true, message: translate('entity.validation.required') },
-                }}
-              />
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.institution.acronym')}
+                    id="institution-acronym"
+                    name="acronym"
+                    data-cy="acronym"
+                    type="text"
+                    value={acronym}
+                    onChange={setAcronym}
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      required: { value: true, message: translate('entity.validation.required') },
+                    }}
+                  />
+                </Col>
 
-              <ValidatedField
-                label={translate('irexForsahApp.institution.logo')}
-                id="institution-logo"
-                name="logo"
-                data-cy="logo"
-                type="text"
-              />
+                <Col md="4">
+                    <Card>
+                      <CardHeader>
+                        {
+                          changeLogo ? (
+                             <label><Translate contentKey="irexForsahApp.institution.changeLogo">ChangeLogo</Translate></label>
+                          ) : (
+                            <>
+                            {institutionEntity.logo ? (
+                                <Translate contentKey="irexForsahApp.institution.logo">Logo</Translate>
+                            ) : (
+                                <label><Translate contentKey="irexForsahApp.institution.addLogo">addLogo</Translate></label>                                
+                            )}
+                            </>
+                          )
+                        }
+                      </CardHeader>
 
+                      <div className='image-container'>
+                        {
+                          (changeLogo || isNew || (!isNew && !institutionEntity.logo)) ? (
+                            <>
+                              {filePreview && filePreview != "" ? (
+                                <img src={filePreview} alt={translate('irexForsahApp.institution.logoPreview')} />
+                                ) : (
+                                <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
+                                )
+                              }
+                            </>
+                          ) : (
+                            <>
+                              {institutionEntity.logo ? (
+                                  <img src={`data:image/png;base64,${institutionEntity.logo}`} alt={translate('irexForsahApp.institution.logo')}/>
+                              ) : (
+                                  <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
+                              )}
+                            </>
+                          )
+                        }                        
+                      </div>
+                      
+                      <CardBody>
+                        {
+                          changeLogo || isNew || (!isNew && !institutionEntity.logo) ? (
+                            <>                              
+                              <div className="justify-content-between modal-footer">
+                                <Input type="file" name="logo" id="institution-logo" style={{visibility:"hidden", padding: "0px", height: "0px"}} 
+                                    onChange={handleLogoChange} accept="image/jpeg, image/png, image/gif"  />
+                                <label htmlFor="institution-logo" className={`btn btn-primary ${!(changeLogo && !isNew) && !filePreview ? 'width-100' : ''}`} >
+                                  <FontAwesomeIcon icon={faHandPointer} /> &nbsp; 
+                                  <Translate contentKey="irexForsahApp.institution.chooseLogo">chooseLogo</Translate>
+                                </label>                                    
 
+                                {changeLogo && !isNew && 
+                                  <Button onClick={handleCancelChangeLogo} color="secondary">
+                                    <FontAwesomeIcon icon={faTimes} /> &nbsp; 
+                                    <Translate contentKey="irexForsahApp.institution.cancel">cancel</Translate>
+                                  </Button>
+                                }
+
+                                { !institutionEntity.logo && filePreview &&
+                                  <Button onClick={handleClearLogoSelected} color="secondary">
+                                    <FontAwesomeIcon icon={faTrash} /> &nbsp;
+                                    <Translate contentKey="irexForsahApp.institution.clear">clear</Translate>
+                                  </Button>
+                                }
+                              </div>
+                            </>
+                          ) : (
+                            <Button onClick={() => setChangeLogo(true)} color="primary" className='mt-15' block>
+                              <FontAwesomeIcon icon={faSync} /> &nbsp; 
+                              <Translate contentKey="irexForsahApp.institution.change">change</Translate>
+                            </Button>
+                          )
+                        }
+                        
+                      </CardBody>
+                    </Card>
+
+                    { errorLogo != '' && (
+                      <Alert color="danger">
+                        <Translate contentKey={`${errorLogo}`}>Error</Translate>
+                      </Alert>
+                    )}
+                
+                </Col>
+              </Row>
+              
               <div className="card survey-card my-3 mb-5">
                 <div className="card-header">
                   <h3 className="pt-2">
