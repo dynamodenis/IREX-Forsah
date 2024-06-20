@@ -38,6 +38,8 @@ public class InstitutionResource {
     private final Logger log = LoggerFactory.getLogger(InstitutionResource.class);
 
     private static final String ENTITY_NAME = "institution";
+    private static final double MAX_FILE_SIZE = 1.5 * 1024 * 1024; // 1.5 MB
+    private static final String[] ALLOWED_MIME_TYPES = {"image/jpeg", "image/png", "image/gif"};
 
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
@@ -70,6 +72,7 @@ public class InstitutionResource {
             institution.setGovernorate(null);
         }
         
+        validateFile(logoFile);
         Institution result = institutionService.saveInstitution(institution, logoFile);
         return ResponseEntity
             .created(new URI("/api/institutions/" + result.getId()))
@@ -109,11 +112,32 @@ public class InstitutionResource {
             institution.setGovernorate(null);
         }
         
+        validateFile(logoFile);
         Institution result = institutionService.saveInstitution(institution, logoFile);
         return ResponseEntity
             .ok()
             .headers(HeaderUtil.createAlert(applicationName, "irexForsahApp.institution.updated", institution.getName()))
             .body(result);
+    }
+
+    private void validateFile(MultipartFile pFile) {
+        if (pFile != null) {
+            if (pFile.getSize() > MAX_FILE_SIZE) {
+                throw new BadRequestAlertException("File size exceeds the maximum limit of 3MB", "institution", "institutions.file.exceedsSize");
+            }
+    
+            boolean isValidMimeType = false;
+            for (String mimeType : ALLOWED_MIME_TYPES) {
+                if (mimeType.equals(pFile.getContentType())) {
+                    isValidMimeType = true;
+                    break;
+                }
+            }
+    
+            if (!isValidMimeType) {
+                throw new BadRequestAlertException("Invalid file type.", "institution", "institutions.file.invalidType");
+            }
+        }        
     }
 
     /**

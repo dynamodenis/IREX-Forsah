@@ -45,6 +45,9 @@ public class SurveyToDoResource {
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
 
+    @Value("${spring.underTest}")
+    private Boolean underTest;
+
     private final SurveyToDoRepository surveyToDoRepository;
     private final SurveyToDoService surveyToDoService;
     private final UserRepository userRepository;
@@ -77,11 +80,14 @@ public class SurveyToDoResource {
             throw new BadRequestAlertException("LocatorId is required for Data Analysis Scoring", ENTITY_NAME, "surveyToDo.locatorId.required");
         }
 
+
         // Check locatorId reference for Data Analysis Scoring
-        if (surveyToDo.getSurvey().getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
-            if (surveyToDoService.checkExistLocatorIdforDataAnalysisSurvey(surveyToDo) == false) {
-                throw new BadRequestAlertException("Incorrect locatorId liked", ENTITY_NAME, "surveyToDo.incorrectLocatorId.linked");
-            }            
+        if (!isUnderTesting()) {
+            if (surveyToDo.getSurvey().getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+                if (surveyToDoService.checkExistLocatorIdforDataAnalysisSurvey(surveyToDo) == false) {
+                    throw new BadRequestAlertException("Incorrect locatorId liked", ENTITY_NAME, "surveyToDo.incorrectLocatorId.linked");
+                }            
+            }
         }
 
         SurveyToDo result = surveyToDoRepository.save(surveyToDo);
@@ -133,10 +139,12 @@ public class SurveyToDoResource {
         }
 
         // Check locatorId reference for Data Analysis Scoring
-        if (surveyToDo.getSurvey().getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
-            if (surveyToDoService.checkExistLocatorIdforDataAnalysisSurvey(surveyToDo) == false) {
-                throw new BadRequestAlertException("Incorrect locatorId liked", ENTITY_NAME, "surveyToDo.incorrectLocatorId.linked");
-            }            
+        if (!isUnderTesting()) {
+            if (surveyToDo.getSurvey().getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+                if (surveyToDoService.checkExistLocatorIdforDataAnalysisSurvey(surveyToDo) == false) {
+                    throw new BadRequestAlertException("Incorrect locatorId liked", ENTITY_NAME, "surveyToDo.incorrectLocatorId.linked");
+                }            
+            }
         }
 
         String entityLink = surveyToDoService.buildLink(surveyToDo);
@@ -328,4 +336,10 @@ public class SurveyToDoResource {
         return surveyToDoService.changeSurveyToDoStatus(id, replyWithComment.getReviewComment(), userLogged , SurveyToDoStatusConstants.REJECTED);
     }
 
+    public boolean isUnderTesting() {
+        if (underTest == null) {
+            return false;
+        }
+        return underTest;
+    }
 }

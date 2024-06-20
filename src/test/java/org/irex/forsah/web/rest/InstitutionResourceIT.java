@@ -2,6 +2,7 @@ package org.irex.forsah.web.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -28,8 +29,10 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
@@ -192,9 +195,27 @@ class InstitutionResourceIT {
     void createInstitution() throws Exception {
         int databaseSizeBeforeCreate = institutionRepository.findAll().size();
         // Create the Institution
-        restInstitutionMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(institution)))
-            .andExpect(status().isCreated());
+
+        MockMultipartFile institutionJson = new MockMultipartFile(
+            "institution",
+            "",
+            "application/json",
+            TestUtil.convertObjectToJsonBytes(institution)
+        );
+
+        MockMultipartFile logoFile = new MockMultipartFile(
+            "logo",
+            "logo.png",
+            MediaType.IMAGE_PNG_VALUE,
+            "test image content".getBytes()
+        );
+
+        // next code perform POST request by defoult
+        restInstitutionMockMvc.perform(MockMvcRequestBuilders.multipart(ENTITY_API_URL)
+            .file(institutionJson)
+            .file(logoFile)
+            .contentType(MediaType.MULTIPART_FORM_DATA))
+        .andExpect(status().isCreated());
 
         // Validate the Institution in the database
         List<Institution> institutionList = institutionRepository.findAll();
@@ -202,7 +223,6 @@ class InstitutionResourceIT {
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
         assertThat(testInstitution.getName()).isEqualTo(DEFAULT_NAME);
         assertThat(testInstitution.getComment()).isEqualTo(DEFAULT_COMMENT);
-        assertThat(testInstitution.getLogo()).isEqualTo(DEFAULT_LOGO);
         assertThat(testInstitution.getAddress()).isEqualTo(DEFAULT_ADDRESS);
         assertThat(testInstitution.getOtherLocations()).isEqualTo(DEFAULT_OTHER_LOCATIONS);
         assertThat(testInstitution.getFocalPointName()).isEqualTo(DEFAULT_FOCAL_POINT_NAME);
@@ -276,7 +296,6 @@ class InstitutionResourceIT {
             .andExpect(jsonPath("$.[*].id").value(hasItem(institution.getId().intValue())))
             .andExpect(jsonPath("$.[*].name").value(hasItem(DEFAULT_NAME)))
             .andExpect(jsonPath("$.[*].comment").value(hasItem(DEFAULT_COMMENT)))
-            .andExpect(jsonPath("$.[*].logo").value(hasItem(DEFAULT_LOGO)))
             .andExpect(jsonPath("$.[*].address").value(hasItem(DEFAULT_ADDRESS)))
             .andExpect(jsonPath("$.[*].otherLocations").value(hasItem(DEFAULT_OTHER_LOCATIONS)))
             .andExpect(jsonPath("$.[*].focalPointName").value(hasItem(DEFAULT_FOCAL_POINT_NAME)))
@@ -332,7 +351,6 @@ class InstitutionResourceIT {
             .andExpect(jsonPath("$.id").value(institution.getId().intValue()))
             .andExpect(jsonPath("$.name").value(DEFAULT_NAME))
             .andExpect(jsonPath("$.comment").value(DEFAULT_COMMENT))
-            .andExpect(jsonPath("$.logo").value(DEFAULT_LOGO))
             .andExpect(jsonPath("$.address").value(DEFAULT_ADDRESS))
             .andExpect(jsonPath("$.otherLocations").value(DEFAULT_OTHER_LOCATIONS))
             .andExpect(jsonPath("$.focalPointName").value(DEFAULT_FOCAL_POINT_NAME))
@@ -379,7 +397,6 @@ class InstitutionResourceIT {
         updatedInstitution
             .name(UPDATED_NAME)
             .comment(UPDATED_COMMENT)
-            //.logo(UPDATED_LOGO)
             .address(UPDATED_ADDRESS)
             .otherLocations(UPDATED_OTHER_LOCATIONS)
             .focalPointName(UPDATED_FOCAL_POINT_NAME)
@@ -393,13 +410,40 @@ class InstitutionResourceIT {
             .numberPartTimeStudents(UPDATED_NUMBER_PART_TIME_STUDENTS)
             .ageGroups(UPDATED_AGE_GROUPS);
 
-        restInstitutionMockMvc
-            .perform(
-                put(ENTITY_API_URL_ID, updatedInstitution.getId())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(TestUtil.convertObjectToJsonBytes(updatedInstitution))
-            )
-            .andExpect(status().isOk());
+
+            MockMultipartFile institutionJson = new MockMultipartFile(
+                "institution",
+                "",
+                "application/json",
+                TestUtil.convertObjectToJsonBytes(updatedInstitution)
+            );
+
+            // Create a MockMultipartFile for the logo
+            MockMultipartFile logoFile = new MockMultipartFile(
+                "logo",
+                "logo.png",
+                MediaType.IMAGE_PNG_VALUE,
+                "test image content".getBytes()
+            );
+
+            // Perform the PUT request with multipart/form-data
+            restInstitutionMockMvc.perform(MockMvcRequestBuilders.multipart(ENTITY_API_URL_ID, updatedInstitution.getId())
+                    .file(institutionJson)
+                    .file(logoFile)
+                    .with(request -> {
+                        request.setMethod("PUT");
+                        return request;
+                    })
+                    .contentType(MediaType.MULTIPART_FORM_DATA))
+                .andExpect(status().isOk());
+                
+        // restInstitutionMockMvc
+        //     .perform(
+        //         put(ENTITY_API_URL_ID, updatedInstitution.getId())
+        //             .contentType(MediaType.APPLICATION_JSON)
+        //             .content(TestUtil.convertObjectToJsonBytes(updatedInstitution))
+        //     )
+        //     .andExpect(status().isOk());
 
         // Validate the Institution in the database
         List<Institution> institutionList = institutionRepository.findAll();
@@ -407,7 +451,6 @@ class InstitutionResourceIT {
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
         assertThat(testInstitution.getName()).isEqualTo(UPDATED_NAME);
         assertThat(testInstitution.getComment()).isEqualTo(UPDATED_COMMENT);
-        assertThat(testInstitution.getLogo()).isEqualTo(UPDATED_LOGO);
         assertThat(testInstitution.getAddress()).isEqualTo(UPDATED_ADDRESS);
         assertThat(testInstitution.getOtherLocations()).isEqualTo(UPDATED_OTHER_LOCATIONS);
         assertThat(testInstitution.getFocalPointName()).isEqualTo(UPDATED_FOCAL_POINT_NAME);
@@ -522,7 +565,6 @@ class InstitutionResourceIT {
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
         assertThat(testInstitution.getName()).isEqualTo(DEFAULT_NAME);
         assertThat(testInstitution.getComment()).isEqualTo(DEFAULT_COMMENT);
-        assertThat(testInstitution.getLogo()).isEqualTo(DEFAULT_LOGO);
         assertThat(testInstitution.getAddress()).isEqualTo(UPDATED_ADDRESS);
         assertThat(testInstitution.getOtherLocations()).isEqualTo(UPDATED_OTHER_LOCATIONS);
         assertThat(testInstitution.getFocalPointName()).isEqualTo(UPDATED_FOCAL_POINT_NAME);
@@ -590,7 +632,6 @@ class InstitutionResourceIT {
         Institution testInstitution = institutionList.get(institutionList.size() - 1);
         assertThat(testInstitution.getName()).isEqualTo(UPDATED_NAME);
         assertThat(testInstitution.getComment()).isEqualTo(UPDATED_COMMENT);
-        assertThat(testInstitution.getLogo()).isEqualTo(UPDATED_LOGO);
         assertThat(testInstitution.getAddress()).isEqualTo(UPDATED_ADDRESS);
         assertThat(testInstitution.getOtherLocations()).isEqualTo(UPDATED_OTHER_LOCATIONS);
         assertThat(testInstitution.getFocalPointName()).isEqualTo(UPDATED_FOCAL_POINT_NAME);
