@@ -73,7 +73,7 @@ export const DataCollection = () => {
       eventSource.addEventListener('koboResponseReceived', (event) => {
         console.log(" ############################ Event received from BE: koboResponseReceived");
           setMessageFromBE(event.data);
-          setTimeout(searchSurveys, 2000); // Refresh the surveys after 2 seconds          
+          setTimeout(searchSurveys, 2000); // Refresh the surveys after 2 seconds
       });
 
       eventSource.onerror = (error) => {
@@ -171,25 +171,25 @@ export const DataCollection = () => {
         </Row>
 
         {Object.entries(surveysByInstitution).map(([institution, surveys], index) => (
-          <div key={institution} className="card survey-card my-3 mb-5">
+          <div key={institution} className="card survey-card my-3 mb-2">
             <div className="card-header" onClick={() => toggleCollapse(index)}>
-              <h3 className="pt-2">Institution: {institution}</h3>
+              <h3 className="pt-2"><span className="heading-label">Institution /</span> {institution}</h3>
             </div>
 
             <Collapse isOpen={collapseIsOpen[index]}>
-              <div className="card-body sub-heading pb-1 pt-4">
+              <div className="card-body sub-heading pb-2 pt-2">
                 <Row>
-                  <Col md={4}><Translate contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></Col>
-                  <Col md={2}><Translate contentKey="irexForsahApp.dataCollection.table.status">status</Translate></Col>
+                  <Col md={5}><Translate contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></Col>
+                  <Col md={1}><Translate contentKey="irexForsahApp.dataCollection.table.status">status</Translate></Col>
                   <Col md={4}><Translate contentKey="irexForsahApp.dataCollection.table.description">description</Translate></Col>
                   <Col md={2}><Translate contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate></Col>
                 </Row>
               </div>
-              <div className="card-body pb-1 pt-4 border-0">
+              <div className="card-body pb-2 pt-3 border-0">
               {(surveys as Survey[]).map((survey, index) => (
 
-                <Row key={`${survey.institutionName}-${survey.surveyName}-${index}`} className="mb-3">
-                  <Col md={4}>
+                <Row key={`${survey.institutionName}-${survey.surveyName}-${index}`} className="mb-2 pb-2">
+                  <Col md={5}>
                     <h5>
                         { surveyOpened.includes(survey.todoId) ? (
                           <>
@@ -202,16 +202,16 @@ export const DataCollection = () => {
                           </>
                         ) : (
                           <>
-                            <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
+                            <Badge color="info">{survey.todoYear}</Badge>{' '}
                             {survey.status === SURVEYTODO_STATUS.PENDING ? (
-                              <Button color="link" onClick={() => openSurvey(survey.todoId, survey.link)}>
+                              <span className="link survey-title" onClick={() => openSurvey(survey.todoId, survey.link)}>
                                 {survey.surveyName}
-                              </Button>
+                              </span>
                             ) : (
                               survey.status === SURVEYTODO_STATUS.REJECTED ? (
-                                <Button color="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                                <span className="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
                                   {survey.surveyName}
-                                </Button>
+                                </span>
                               ) : (
                                 <span>{survey.surveyName}</span>
                               )
@@ -222,14 +222,14 @@ export const DataCollection = () => {
                       </h5>
                   </Col>
 
-                  <Col md={2}>
+                  <Col md={1}>
                     <Badge color={SURVEY_STATUS_COLORS[survey.status] || "default"}>
                       {survey.status}
                     </Badge>
                   </Col>
 
                   <Col md={4}>
-                    <p>{survey.comment}</p>
+                    <p className="comment">{survey.comment}</p>
                   </Col>
 
                   <Col md={2} className="justify-content-center">

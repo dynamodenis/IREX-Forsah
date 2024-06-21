@@ -121,7 +121,7 @@ h1 {
   }
   .banner{
     margin: $base-unit $base-unit + 5 3px $base-unit;
-    padding: $base-unit * 2;
+    padding: $base-unit * 2 $base-unit * 4;
     p{
       padding-top: $base-unit * 2;
     }
@@ -195,10 +195,12 @@ h1 {
   font-weight: bold;
 }
 .survey-card{
-  border: 1px solid darken($border-light, 5%) !important;
-
+  border-bottom: 2px solid $card-header-border !important;
+  border-left: 1px solid transparent !important;
+  border-right: 1px solid transparent !important;
+  border-top: 1px solid transparent !important;
+  border-radius: 0 !important;
   a{
-    color: $dark-vivid-green;
     font-weight: 400;
     text-decoration: none;
     &:hover{
@@ -213,6 +215,28 @@ h1 {
    }
   }
 
+  .badge{
+    -webkit-border-radius: $base-unit !important; /* Safari and Chrome */
+    -moz-border-radius: $base-unit !important; /* Firefox */
+    -o-border-radius: $base-unit !important; /* Older Opera */
+    border-radius: $base-unit !important;
+    font-weight: 400 !important;
+    margin-left: -20px;
+    padding: 7px 18px !important;
+    text-transform: capitalize;
+    &.bg-info{
+      background-color: $survey-bg !important;
+      border: 1px solid $survey-bg !important;
+      color: $body-text-color !important;
+      font-size: 0.8rem !important;
+      margin-left: -10px;
+      margin-right: 5px;
+      &:hover{
+        @include btn-hover();
+      }
+    }
+  }
+
   .col{
     @include phone{
       flex:  none;
@@ -221,39 +245,62 @@ h1 {
   }
 
   .card-header{
-    background-color: $dark-vivid-green;
-    background-image:url('data:image/svg+xml,<%3Fxml version="1.0" encoding="UTF-8"%3F><svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 512 512"><defs><style> .arrow { fill: %23fff; stroke-width: 0px; } </style></defs><path class="arrow" d="M512,160l-32,32-52-52-100,100-56-56,100-100-52-52L352,0h160v160ZM0,352l32-32,52,52,100-100,56,56-100,100,52,52-32,32H0v-160Z"/></svg>');
+    background-color: $white;
+    background-image:url('data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz48c3ZnIGlkPSJMYXllcl8xIiBkYXRhLW5hbWU9IkxheWVyIDEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgdmVyc2lvbj0iMS4xIiB2aWV3Qm94PSIwIDAgNTEyIDUxMiI+PGRlZnM+PHN0eWxlPiAuYXJyb3cgeyBmaWxsOiAjYmJiYmJiOyBzdHJva2Utd2lkdGg6IDBweDsgfSA8L3N0eWxlPjwvZGVmcz48cGF0aCBjbGFzcz0iYXJyb3ciIGQ9Ik01MTIsMTYwbC0zMiwzMi01Mi01Mi0xMDAsMTAwLTU2LTU2LDEwMC0xMDAtNTItNTJMMzUyLDBoMTYwdjE2MFpNMCwzNTJsMzItMzIsNTIsNTIsMTAwLTEwMCw1Niw1Ni0xMDAsMTAwLDUyLDUyLTMyLDMySDB2LTE2MFoiLz48L3N2Zz4K');
     background-repeat: no-repeat;
     background-position: 98% center;
     background-size: 1.2rem 1.2rem;
     border-bottom: none;
     cursor: pointer;
+    padding-left: 3px;
+    transition: padding 0.2s ease-in-out;
     &:hover{
-      background-color: darken($dark-vivid-green, 15%);
+      background-color: #eeeeee;
+      padding-left: $base-unit + 5;
     }
 
     h3{
-      color: $white;
+      color: $body-text-darker;
       font-family: $title-font;
-      font-size: 1.3rem;
+      font-size: 1.1rem;
+      .heading-label{
+        color: $label-grey;
+      }
     }
   }
   .card-body{
+    padding-left: 0;
+    padding-right: 0;
 
     h5{
-      font-size: 1.1rem;
+      font-size: 0.9rem;
+      color: $body-text-color;
+    }
+
+    .comment{
+      font-size: 0.9rem;
+      line-height: 110%;
     }
 
     .row{
-      border-bottom: 2px solid $border-light;
-      margin: 0 15px;
+      border-bottom: 1px solid $border-light;
+      margin: 0;
+      display: flex;
+      align-items: center;
+
+      .col-md-4,
+      .col-md-2 {
+    display: flex;
+    align-items: center;
+}
     }
 
     &.sub-heading{
-      background-color: $light-vivid-green;
-      color: $white;
-      font-size: 1.2rem;
-      font-weight: 700;
+      background-color: $survey-bg;
+      border-bottom: 1px solid $border-light;
+      color: $subheading-text;
+      font-size: 0.85rem;
+      font-weight: 600;
       @include phone{
         display: none;
       }
@@ -379,15 +426,40 @@ h1 {
 
 // Admin items list
   .badge{
+
     &.bg-info{
       background-color: darken($bg-secondary, 15%) !important;
     }
+    &.bg-pending{
+      background-color: $pending;
+    }
+    &.bg-answered{
+      background-color: $answered;
+      color: #969696;
+      text-decoration: underline;
+    }
+    &.bg-reanswered{
+      background-color: $answered;
+      color: #969696;
+      text-decoration: underline;
+    }
+    &.bg-approved{
+      background-color: $approved;
+    }
+    &.bg-rejected{
+      background-color: $rejected;
+    }
+  }
+
+  .btn{
+    font-size: 0.8rem !important;
   }
 
 .btn-info{
-  background-color: $light-vivid-green !important;
-  border: 1px solid $light-vivid-green !important;
+  background-color: $muted-green !important;
+  border: 1px solid $muted-green !important;
   color: $white !important;
+  font-size: 0.8rem !important;
   &:hover{
     @include btn-hover();
   }
@@ -414,10 +486,23 @@ h1 {
   }
 }
 .btn-link{
-  color: $dark-vivid-green !important;
+  color: $body-text-color !important;
   text-decoration: none !important;
   &:hover{
-    @include btn-hover();
+    @include btn-hover-light();
+  }
+  &.survey-title{
+    font-size: 0.9rem !important;
+  }
+}
+
+.link{
+  &.survey-title{
+    font-size: 0.9rem !important;
+    cursor: pointer;
+    &:hover{
+      color: #85935d;
+    }
   }
 }
 
