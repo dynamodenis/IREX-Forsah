@@ -2,7 +2,6 @@
 name: irexforsah
 services:
   environment:
-    image: ddimunziodg/irex_forsah:prod
     env_file:
       - .env-prod
   app:
@@ -28,8 +27,17 @@ services:
       postgresql:
         condition: service_healthy
     networks:
-      - forsah-app
+      - forsah
+      - nginx
+  postgresql:
+    extends:
+      file: ./postgresql.yml
+      service: postgresql
+    networks:
+      - forsah
+      - nginx
 
 networks:
-  kobofe_nginx_1:
+  forsah:
+  nginx:
     external: true
