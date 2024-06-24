@@ -25,11 +25,23 @@ services:
       timeout: 5s
       retries: 40
     depends_on:
-      postgresql:
-        condition: service_healthy
+      - postgresql
+    networks:
+      - kobofe_nginx_1
+  postgresql:
+    image: postgres:latest
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=irex_forsah
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
     networks:
       - kobofe_nginx_1
 
 networks:
   kobofe_nginx_1:
     external: true
+
+volumes:
+  postgres_data:
