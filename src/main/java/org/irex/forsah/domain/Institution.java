@@ -36,8 +36,8 @@ public class Institution implements Serializable {
     @Column(name = "comment")
     private String comment;
 
-    @Column(name = "logo")
-    private String logo;
+    @Column(name = "logo", columnDefinition = "bytea")
+    private byte[] logo;
 
     @Column(name = "address")
     private String address;
@@ -179,16 +179,16 @@ public class Institution implements Serializable {
         this.comment = comment;
     }
 
-    public String getLogo() {
+    public byte[] getLogo() {
         return this.logo;
     }
 
-    public Institution logo(String logo) {
+    public Institution logo(byte[] logo) {
         this.setLogo(logo);
         return this;
     }
 
-    public void setLogo(String logo) {
+    public void setLogo(byte[] logo) {
         this.logo = logo;
     }
 

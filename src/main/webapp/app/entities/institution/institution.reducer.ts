@@ -48,18 +48,42 @@ export const getEntity = createAsyncThunk(
 
 export const createEntity = createAsyncThunk(
   'institution/create_entity',
-  async (entity: IInstitution, thunkAPI) => {
-    const result = await axios.post<IInstitution>(apiUrl, cleanEntity(entity));
+  async ({ entity, logoFile }: { entity: IInstitution; logoFile?: File }, thunkAPI) => {
+    const formData = new FormData();
+    formData.append('institution', new Blob([JSON.stringify(entity)], { type: 'application/json' }));
+    if (logoFile) {
+      formData.append('logo', logoFile);
+    }
+
+    const result = await axios.post<IInstitution>(apiUrl, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
     thunkAPI.dispatch(getEntities(userLogin));
     return result;
   },
   { serializeError: serializeAxiosError },
 );
 
+
+
 export const updateEntity = createAsyncThunk(
   'institution/update_entity',
-  async (entity: IInstitution, thunkAPI) => {
-    const result = await axios.put<IInstitution>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
+  async ({ entity, logoFile }: { entity: IInstitution; logoFile?: File }, thunkAPI) => {
+    const formData = new FormData();
+    formData.append('institution', new Blob([JSON.stringify(entity)], { type: 'application/json' }));
+    if (logoFile) {
+      formData.append('logo', logoFile);
+    }
+
+    const result = await axios.put(`${apiUrl}/${entity.id}`, formData, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+
     thunkAPI.dispatch(getEntities(userLogin));
     return result;
   },

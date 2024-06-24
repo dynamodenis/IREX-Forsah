@@ -8,7 +8,9 @@ import org.irex.forsah.security.AuthoritiesConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -23,7 +25,6 @@ import java.util.Set;
 public class InstitutionService {
 
     private final Logger log = LoggerFactory.getLogger(InstitutionService.class);
-    
 
     private final InstitutionRepository institutionRepository;
     private final UserService userService;
@@ -80,5 +81,13 @@ public class InstitutionService {
     public List<Institution> getInstitutionsByUserId(final Long pUserId) {
         List<Institution> result = institutionRepository.findByUser(pUserId);
         return result;
+    }
+
+
+    public Institution saveInstitution(Institution pInstitution, MultipartFile pLogoFile) throws IOException {
+        if (pLogoFile != null) {
+            pInstitution.setLogo(pLogoFile.getBytes());
+        }
+        return institutionRepository.save(pInstitution);
     }
 }

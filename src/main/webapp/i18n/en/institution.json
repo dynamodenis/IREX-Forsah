@@ -42,9 +42,18 @@
       "numberPartTimeStudents": "Number of PartTime Students",
       "ageGroupOfStudents": "Age group of students trained",
       "comment": "Any other relevant background information",
+      "commentTable": "Comments",
       "user": "User",
       "survey": "Survey",
       "buttonSurveyToDo": "Survey To Dos",
+      "changeLogo": "Change Logo",
+      "addLogo": "Add Logo",
+      "logoPreview": "Logo Preview",
+      "noImage": "No image",
+      "chooseLogo": "Choose Logo",
+      "cancel": "Cancel",
+      "clear": "Clear",
+      "change": "Change",
       "validations": {
         "haveErrors": "Please correct the fields with errors",
         "required": "This field is required",
@@ -55,7 +64,11 @@
         "telephone": "The phone number must begin with 0 and have 9 digits.",
         "mobilephone": "The mobile phone number must begin with 05 and have 10 digits.",
         "totalSurfaceArea": "The total surface area must be a number greater than 0 and can have up to 1 decimal places.",
-        "min-0": "The value must be greater than or equal to 0"
+        "min-0": "The value must be greater than or equal to 0",
+        "file": {
+          "exceedsSize": "File size exceeds the maximum limit of 1.5MB",
+          "invalidType": "Invalid file type. Only JPEG, PNG, and GIF are allowed."
+        }
       }
     },
     "surveyToDos": {

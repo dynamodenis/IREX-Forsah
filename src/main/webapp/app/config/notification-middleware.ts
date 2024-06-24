@@ -101,10 +101,16 @@ export default () => next => action => {
             if (typeof data === 'string' && data !== '') {
               addErrorAlert(data);
             } else {
-              toast.error(data?.message || data?.error || data?.title || 'Unknown error!');
+              if (data?.path && data?.path.includes('api/institutions') && data?.detail && data?.detail.includes('RequestTooBigException')) {
+                addErrorAlert('', 'irexForsahApp.institution.validations.file.exceedsSize');
+              } else {
+                toast.error(data?.message || data?.error || data?.title || 'Unknown error!');
+              }
             }
         }
       }
+    } else if (axiosError.config && axiosError.config.url.includes('api/institutions') && axiosError.code === 'ERR_NETWORK' && axiosError.config.method === 'put') {
+      addErrorAlert('', 'irexForsahApp.institution.validations.file.exceedsSize');
     } else if (axiosError.config && axiosError.config.url === 'api/account' && axiosError.config.method === 'get') {
       /* eslint-disable no-console */
       console.log('Authentication Error: Trying to access url api/account with GET.');

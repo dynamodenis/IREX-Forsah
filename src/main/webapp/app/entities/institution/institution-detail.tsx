@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Button, Row, Col } from 'reactstrap';
-import { Translate } from 'react-jhipster';
+import { Translate, translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheckSquare } from '@fortawesome/free-solid-svg-icons';
 
@@ -32,6 +32,21 @@ export const InstitutionDetail = ({isIrexAdmin = false}) => {
             </span>
           </dt>
           <dd>{institutionEntity.id}</dd> */}
+
+          <dt>
+            <span id="logo">
+              <Translate contentKey="irexForsahApp.institution.logo">logo</Translate>
+            </span>
+          </dt>
+          <dd>
+            <div className='image-container' style={{maxWidth: 200}}>
+              {institutionEntity.logo ? (
+                    <img src={`data:image/png;base64,${institutionEntity.logo}`} alt={translate('irexForsahApp.institution.logo')}/>
+                ) : (
+                    <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
+                )}                       
+            </div>
+          </dd>
 
           <dt>
             <span id="name">
