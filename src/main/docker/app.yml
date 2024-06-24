@@ -25,25 +25,11 @@ services:
       timeout: 5s
       retries: 40
     depends_on:
-      - postgresql
+      postgresql:
+        condition: service_healthy
     networks:
-      - irex-fosah-app
-  postgresql:
-    image: postgres:latest
-    environment:
-      - POSTGRES_USER=postgres
-      - POSTGRES_PASSWORD=postgres
-      - POSTGRES_DB=irex_forsah
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    networks:
-      - irex-fosah-app
+      - forsah-app
 
 networks:
-  irex-fosah-app:
-    external: false
   kobofe_nginx_1:
     external: true
-
-volumes:
-  postgres_data:
