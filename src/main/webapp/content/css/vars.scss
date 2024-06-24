@@ -12,18 +12,31 @@ $dark-vivid-green: #098b8e;
 $light-vivid-green: #23bec2;
 $darkest-green: #0a2c2d;
 $light-green: #9ab348;
+$muted-green: #99b83c;
+$survey-bg: #e1ecc1;
+$subheading-text: #22231d;
 $bg-green: #dce6d3;
 $bg-secondary: #d8e6e6;
 $bg-grey: #efefef;
 $border-grey: #cccccc;
-$border-light: #f8f8f8;
+$border-light: #f0f0f0;
 $body-text-color: #4f4f4f;
+$body-text-darker: #383838;
 $form-label-color: #7f8fa4;
 $form-input-bg: #f8fafc;
 $orange: #ff881f;
 $white: #ffffff;
 $light-blue: #a7c6ed;
 $medium-blue: #0067b9;
+$bg-grey: #f5f5f5;
+$label-grey: #969696;
+$card-header-border: #cdcdcd;
+
+// Badge status colors
+$pending: #5088bd;
+$answered: #ffffff;
+$approved: #8cac58;
+$rejected: #d76427;
 
 // Spacing
 $base-unit: 10px;
@@ -39,8 +52,12 @@ $extend: 100%;
 	padding: 0;
 }
 @mixin btn-hover {
-	background-color: darken($dark-green, 10%) !important;
-	border: 1px solid  darken($dark-green, 10%) !important;
+	background-color: $body-text-darker !important;
+	border: 1px solid $body-text-darker !important;
+}
+@mixin btn-hover-light {
+	background-color: darken($bg-grey, 10%) !important;
+	border: 1px solid darken($bg-grey, 10%) !important;
 }
 
 // Mobile screen sizes
