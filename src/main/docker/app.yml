@@ -2,6 +2,7 @@
 name: irexforsah
 services:
   environment:
+    image: ddimunziodg/irex_forsah:prod
     env_file:
       - .env-prod
   app:
