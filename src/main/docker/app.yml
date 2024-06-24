@@ -27,7 +27,7 @@ services:
     depends_on:
       - postgresql
     networks:
-      - kobofe_nginx_1
+      - irex-fosah-app
   postgresql:
     image: postgres:latest
     environment:
@@ -37,9 +37,11 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
-      - kobofe_nginx_1
+      - irex-fosah-app
 
 networks:
+  irex-fosah-app:
+    external: false
   kobofe_nginx_1:
     external: true
 
