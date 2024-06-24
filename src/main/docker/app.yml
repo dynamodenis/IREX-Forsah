@@ -26,7 +26,9 @@ services:
     depends_on:
       postgresql:
         condition: service_healthy
+    networks:
+      - kobofe_nginx_1
 
-  networks:
-    kobofe_nginx_1:
-      external: true
+networks:
+  kobofe_nginx_1:
+    external: true
