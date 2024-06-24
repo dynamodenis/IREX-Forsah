@@ -1,11 +1,11 @@
 # This configuration is intended for development purpose, it's **your** responsibility to harden it for production
-name: irexforsah
+name: forsah
 services:
   postgresql:
+    container_name: postgresql-forsah
     image: postgres:16.1
     volumes:
      - ./db_init.sql:/docker-entrypoint-initdb.d/db_init.sql
-    #   - ~/volumes/jhipster/irexForsah/postgresql/:/var/lib/postgresql/data/
     environment:
       - POSTGRES_USER=forsah
       - POSTGRES_PASSWORD=PGSql123
@@ -19,3 +19,4 @@ services:
     # remove the "127.0.0.1:" prefix
     ports:
       - 127.0.0.1:5433:5432
+
