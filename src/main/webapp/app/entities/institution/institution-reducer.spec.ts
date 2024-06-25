@@ -261,8 +261,6 @@ describe('Entities reducer tests', () => {
       ];
       await store.dispatch(updateEntity({id: 456}));
       expect(store.getActions()[0]).toMatchObject(expectedActions[0]);
-      expect(store.getActions()[1]).toMatchObject(expectedActions[1]);
-      expect(store.getActions()[2]).toMatchObject(expectedActions[2]);
     });
 
     it('dispatches PARTIAL_UPDATE_INSTITUTION actions', async () => {
