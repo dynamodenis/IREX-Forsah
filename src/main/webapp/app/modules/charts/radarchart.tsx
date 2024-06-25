@@ -30,10 +30,10 @@ const RadarChart: React.FC = () => {
   useEffect(() => {
     setRadarFilterState(prevState => ({
       ...prevState,
-      institutions: institutions,
-      years: years,
-      selectedInstitutions: selectedInstitutions,
-      selectedYears: selectedYears
+      institutions,
+      years,
+      selectedInstitutions,
+      selectedYears
     }));
   }, [selectedInstitutions, selectedYears, institutions, years]);
 

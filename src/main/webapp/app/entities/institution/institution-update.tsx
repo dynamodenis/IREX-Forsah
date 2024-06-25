@@ -28,7 +28,6 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  //#region Institution props states
   const [name, setName] = useState('');
   const [acronym, setAcronym] = useState('');
   const [address, setAddress] = useState('');
@@ -56,7 +55,6 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
 
   const [regionChanged, setRegionChanged] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<{ [key: string]: boolean }>({});
-  //#endregion
 
   const { id } = useParams<'id'>();
   const isNew = id === undefined;
@@ -227,14 +225,14 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   const mapIdFromList = (values) => {
     let result = [];
     if (values) {
-      result = values.map((id: any) => ({ id }));
+      result = values.map((i: any) => ({ id: i }));
     }
     return result;
   }
 
-  const ungroupAgeGroups = (ageGroups) => {
-    if(!ageGroups || ageGroups == "") return "";
-    return ageGroups.split(';');
+  const ungroupAgeGroups = (aGroups) => {
+    if(!aGroups || aGroups === "") return "";
+    return aGroups.split(';');
   }
 
   const defaultValues = () =>
@@ -244,16 +242,16 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   };
 
   const handleRegionChange = (e) => {
-    setSelectedRegionOption(parseInt(e.target.value));
+    setSelectedRegionOption(parseInt(e.target.value, 10));
     setRegionChanged(true);
   };
 
   const handleGovernorateChange = (e) => {
-    setSelectedGovernorateOption(parseInt(e.target.value));
+    setSelectedGovernorateOption(parseInt(e.target.value, 10));
   }
 
   const handleAvailableFacilitiesChange = (e) => {
-    const value = parseInt(e.target.value);
+    const value = parseInt(e.target.value, 10);
     if (selectedAvailableFacilitiesOptions.includes(value)) {
       setSelectedAvailableFacilitiesOptions(selectedAvailableFacilitiesOptions.filter(i => i !== value));
     } else {
@@ -262,15 +260,15 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
   }
 
   const handleAccreditationBodyChange = (e) => {
-    setSelectedAccreditationBodyOption(parseInt(e.target.value));
+    setSelectedAccreditationBodyOption(parseInt(e.target.value, 10));
   }
 
   const handleProgramLevelChange = (e) => {
-    setSelectedProgramLevelOption(parseInt(e.target.value));
+    setSelectedProgramLevelOption(parseInt(e.target.value, 10));
   }
 
   const handleTrainingProgramChange = (e) => {
-    const value = parseInt(e.target.value);
+    const value = parseInt(e.target.value, 10);
     if (selectedTrainingProgramOptions.includes(value)) {
       setSelectedTrainingProgramOptions(selectedTrainingProgramOptions.filter(i => i !== value));
     } else {
@@ -306,7 +304,6 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     setEntityUsers(newSelectedItems);
   };
 
-  //#region Logo
   const MAX_FILE_SIZE = 1.5 * 1024 * 1024; // 1.5MB
   const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/gif"];
 
@@ -344,13 +341,6 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     setFilePreview("");
     setErrorLogo('');
   }
-  
-  // const handleLogoUpload = () => {
-  //   if (logoFile && id) {
-  //     dispatch(uploadLogo({ institutionId: parseInt(id, 10), logoFile }));
-  //   }
-  // };
-  //#endregion
 
   return (
     <div key="div-institution-update">
@@ -421,7 +411,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                             {institutionEntity.logo ? (
                                 <Translate contentKey="irexForsahApp.institution.logo">Logo</Translate>
                             ) : (
-                                <label><Translate contentKey="irexForsahApp.institution.addLogo">addLogo</Translate></label>                                
+                                <label><Translate contentKey="irexForsahApp.institution.addLogo">addLogo</Translate></label>
                             )}
                             </>
                           )
@@ -432,7 +422,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                         {
                           (changeLogo || isNew || (!isNew && !institutionEntity.logo)) ? (
                             <>
-                              {filePreview && filePreview != "" ? (
+                              {filePreview && filePreview !== "" ? (
                                 <img src={filePreview} alt={translate('irexForsahApp.institution.logoPreview')} />
                                 ) : (
                                 <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
@@ -448,24 +438,24 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                               )}
                             </>
                           )
-                        }                        
+                        }
                       </div>
-                      
+
                       <CardBody>
                         {
                           changeLogo || isNew || (!isNew && !institutionEntity.logo) ? (
-                            <>                              
+                            <>
                               <div className="justify-content-between modal-footer">
-                                <Input type="file" name="logo" id="institution-logo" style={{visibility:"hidden", padding: "0px", height: "0px"}} 
+                                <Input type="file" name="logo" id="institution-logo" style={{visibility:"hidden", padding: "0px", height: "0px"}}
                                     onChange={handleLogoChange} accept="image/jpeg, image/png, image/gif"  />
                                 <label htmlFor="institution-logo" className={`btn btn-primary ${!(changeLogo && !isNew) && !filePreview ? 'width-100' : ''}`} >
-                                  <FontAwesomeIcon icon={faHandPointer} /> &nbsp; 
+                                  <FontAwesomeIcon icon={faHandPointer} /> &nbsp;
                                   <Translate contentKey="irexForsahApp.institution.chooseLogo">chooseLogo</Translate>
-                                </label>                                    
+                                </label>
 
-                                {changeLogo && !isNew && 
+                                {changeLogo && !isNew &&
                                   <Button onClick={handleCancelChangeLogo} color="secondary">
-                                    <FontAwesomeIcon icon={faTimes} /> &nbsp; 
+                                    <FontAwesomeIcon icon={faTimes} /> &nbsp;
                                     <Translate contentKey="irexForsahApp.institution.cancel">cancel</Translate>
                                   </Button>
                                 }
@@ -480,24 +470,24 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                             </>
                           ) : (
                             <Button onClick={() => setChangeLogo(true)} color="primary" className='mt-15' block>
-                              <FontAwesomeIcon icon={faSync} /> &nbsp; 
+                              <FontAwesomeIcon icon={faSync} /> &nbsp;
                               <Translate contentKey="irexForsahApp.institution.change">change</Translate>
                             </Button>
                           )
                         }
-                        
+
                       </CardBody>
                     </Card>
 
-                    { errorLogo != '' && (
+                    { errorLogo !== '' && (
                       <Alert color="danger">
                         <Translate contentKey={`${errorLogo}`}>Error</Translate>
                       </Alert>
                     )}
-                
+
                 </Col>
               </Row>
-              
+
               <div className="card survey-card my-3 mb-5">
                 <div className="card-header">
                   <h3 className="pt-2">
@@ -663,7 +653,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 onChange={setTotalSurfaceArea}
                 onError={handleFieldErrorChange}
                 validate={{
-                  pattern: { value: new RegExp('^[0-9]+(\.[0-9]{1})?$'), message: translate('irexForsahApp.institution.validations.totalSurfaceArea') }
+                  pattern: { value: new RegExp('^[0-9]+([0-9])?$'), message: translate('irexForsahApp.institution.validations.totalSurfaceArea') }
                 }}
               />
 

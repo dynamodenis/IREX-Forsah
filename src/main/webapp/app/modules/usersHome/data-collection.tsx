@@ -2,13 +2,13 @@ import React, {useState, useEffect} from 'react';
 import Survey from "./types"
 import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
-import { Row, Collapse, Button, Badge, Modal, ModalHeader, ModalBody, Label, Alert, ModalFooter, Col} from 'reactstrap';
+import {Row, Collapse, Button, Badge, Modal, ModalHeader, ModalBody, Label, Alert, ModalFooter, Col} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import {getUserSurveys, userHomeSlice, getTempEditLink } from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
-import { SURVEYTODO_STATUS, SURVEY_STATUS_COLORS } from 'app/config/constants';
+import {getUserSurveys, userHomeSlice, getTempEditLink} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
+import {SURVEYTODO_STATUS, SURVEY_STATUS_COLORS} from 'app/config/constants';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faComment } from '@fortawesome/free-solid-svg-icons';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {faComment} from '@fortawesome/free-solid-svg-icons';
 
 export const DataCollection = () => {
   const dispatch = useAppDispatch();
@@ -36,7 +36,7 @@ export const DataCollection = () => {
   let eventSource;
 
   const toggleCollapse = (index) => {
-    let collapseCopy = [...collapseIsOpen];
+    const collapseCopy = [...collapseIsOpen];
     collapseCopy[index] = !collapseCopy[index];
     setCollapseIsOpen(collapseCopy);
   }
@@ -50,7 +50,6 @@ export const DataCollection = () => {
   const searchSurveys = () => {
     setSurveyOpened([]);
     if (account && account.login) {
-      console.log(" ############################ searching surveys ############################");
       dispatch(getUserSurveys(account.login));
     }
   }
@@ -67,21 +66,15 @@ export const DataCollection = () => {
       // });
 
       eventSource.addEventListener('ping', (event) => {
-          setPingMessage(event.data);
+        setPingMessage(event.data);
       });
 
       eventSource.addEventListener('koboResponseReceived', (event) => {
-        console.log(" ############################ Event received from BE: koboResponseReceived");
-          setMessageFromBE(event.data);
-          setTimeout(searchSurveys, 2000); // Refresh the surveys after 2 seconds
+        setMessageFromBE(event.data);
+        setTimeout(searchSurveys, 2000); // Refresh the surveys after 2 seconds
       });
 
       eventSource.onerror = (error) => {
-        if (eventSource.readyState === EventSource.CLOSED || error.currentTarget.readyState === EventSource.CLOSED) {
-          console.log(' ###### EventSource closed.');
-        } else {
-          console.error(' ###### EventSource failed: ', error);
-        }
         eventSource.close();
         setTimeout(connectSSE, 5000); // Try reconecting after 5 seconds
       };
@@ -92,12 +85,11 @@ export const DataCollection = () => {
     }
 
     return () => {
-        if (eventSource) {
-            eventSource.close();
-        }
+      if (eventSource) {
+        eventSource.close();
+      }
     };
   }, []);
-
 
 
   // Group surveys by institution
@@ -124,15 +116,19 @@ export const DataCollection = () => {
 
   useEffect(() => {
     if (tempLinkRequested) {
-      if (loadingLink == false && linkSuccess && tempEditLink) {
+      if (loadingLink === false && linkSuccess && tempEditLink) {
         setTempLinkRequested(false);
         window.open(tempEditLink, '_blank');
       }
     }
   }, [tempEditLink]);
 
+  /* eslint-disable object-shorthand */
   const openCommentModal = (surveyName, surveyYear, reviewComment) => {
-    const subtitle = translate('irexForsahApp.dataCollection.modal.subtitle', {surveyName: surveyName, surveyYear: surveyYear});
+    const subtitle = translate('irexForsahApp.dataCollection.modal.subtitle', {
+      surveyName: surveyName,
+      surveyYear: surveyYear
+    });
     setModalDataSelected(subtitle.props.dangerouslySetInnerHTML.__html);
     setModalReviewComentText(reviewComment);
     setModalCommentIsOpen(true);
@@ -140,141 +136,151 @@ export const DataCollection = () => {
 
   return (
     <div>
-    {isAuthenticated && account && (
-      <div>
-      <h1 className="bordered">
-        <Translate contentKey="global.form.dataCollection.title"/>
-      </h1>
+      {isAuthenticated && account && (
+        <div>
+          <h1 className="bordered">
+            <Translate contentKey="global.form.dataCollection.title"/>
+          </h1>
 
-      <div className="spacer20"/>
-      <div className="d-flex justify-content-end">
-        <Button className="me-2" color="info" onClick={searchSurveys} disabled={loading}>
-          <FontAwesomeIcon icon="sync" spin={loading} />{' '}
-          <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
-        </Button>
-      </div>
-
-      { loading && <LoadingSpinner /> }
-      { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataCollection.messages.loadingTempLink') } /> }
-
-        <Row>
-        <input type='hidden' value={`BE message: ${messageFromBE}`} />
-          <div className="col banner">
-            <p><span ><Translate contentKey="main.welcome"  interpolate={{login: account.login}}>Welcome !
-                  Below are the survey forms assigned to you.
-                  Forms marked as 'pending' are awaiting your input. Remember, when you complete a form, its status will change to
-                  'answered'.
-                  When you fill out the "Step 1" form of a section, the information submitted will be automatically retrieved
-                  and populated into the corresponding "Step 2" form of the same section.
-                  This means that you don't need to re-enter the same information when progressing to the next step</Translate></span></p>
+          <div className="spacer20"/>
+          <div className="d-flex justify-content-end">
+            <Button className="me-2" color="info" onClick={searchSurveys} disabled={loading}>
+              <FontAwesomeIcon icon="sync" spin={loading}/>{' '}
+              <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
+            </Button>
           </div>
-        </Row>
 
-        {Object.entries(surveysByInstitution).map(([institution, surveys], index) => (
-          <div key={institution} className="card survey-card my-3 mb-2">
-            <div className="card-header" onClick={() => toggleCollapse(index)}>
-              <h3 className="pt-2"><span className="heading-label">Institution /</span> {institution}</h3>
+          {loading && <LoadingSpinner/>}
+          {loadingLink &&
+            <LoadingSpinner message={translate('irexForsahApp.dataCollection.messages.loadingTempLink')}/>}
+
+          <Row>
+            <input type='hidden' value={`BE message: ${messageFromBE}`}/>
+            <div className="col banner">
+              <p><span><Translate contentKey="main.welcome" interpolate={{login: account.login}}>Welcome !
+                  Below are the survey forms assigned to you.
+                  Forms marked as &apos;pending&apos; are awaiting your input. Remember, when you complete a form, its status will change to
+                  &apos;answered&apos;.
+                  When you fill out the &quot;Step 1&quot; form of a section, the information submitted will be automatically retrieved
+                  and populated into the corresponding &quot;Step 2&quot; form of the same section.
+                  This means that you don&apos;t need to re-enter the same information when progressing to the next step</Translate></span>
+              </p>
             </div>
+          </Row>
 
-            <Collapse isOpen={collapseIsOpen[index]}>
-              <div className="card-body sub-heading pb-2 pt-2">
-                <Row>
-                  <Col md={5}><Translate contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></Col>
-                  <Col md={1}><Translate contentKey="irexForsahApp.dataCollection.table.status">status</Translate></Col>
-                  <Col md={4}><Translate contentKey="irexForsahApp.dataCollection.table.description">description</Translate></Col>
-                  <Col md={2}><Translate contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate></Col>
-                </Row>
+          {Object.entries(surveysByInstitution).map(([institution, surveys], index) => (
+            <div key={institution} className="card survey-card my-3 mb-2">
+              <div className="card-header" onClick={() => toggleCollapse(index)}>
+                <h3 className="pt-2"><span className="heading-label">Institution /</span> {institution}</h3>
               </div>
-              <div className="card-body pb-2 pt-3 border-0">
-              {(surveys as Survey[]).map((survey, index) => (
 
-                <Row key={`${survey.institutionName}-${survey.surveyName}-${index}`} className="mb-2 pb-2">
-                  <Col md={5}>
-                    <h5>
-                        { surveyOpened.includes(survey.todoId) ? (
-                          <>
+              <Collapse isOpen={collapseIsOpen[index]}>
+                <div className="card-body sub-heading pb-2 pt-2">
+                  <Row>
+                    <Col md={5}><Translate
+                      contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></Col>
+                    <Col md={1}><Translate
+                      contentKey="irexForsahApp.dataCollection.table.status">status</Translate></Col>
+                    <Col md={4}><Translate
+                      contentKey="irexForsahApp.dataCollection.table.description">description</Translate></Col>
+                    <Col md={2}><Translate
+                      contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate></Col>
+                  </Row>
+                </div>
+                <div className="card-body pb-2 pt-3 border-0">
+                  {(surveys as Survey[]).map((survey, i) => (
+
+                    <Row key={`${survey.institutionName}-${survey.surveyName}-${i}`} className="mb-2 pb-2">
+                      <Col md={5}>
+                        <h5>
+                          {surveyOpened.includes(survey.todoId) ? (
+                            <>
                             <span>
                               <FontAwesomeIcon icon="ban" className='orange-text'/>
                               {' '}
                               <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
                               {survey.surveyName}
                             </span>
-                          </>
-                        ) : (
-                          <>
-                            <Badge color="info">{survey.todoYear}</Badge>{' '}
-                            {survey.status === SURVEYTODO_STATUS.PENDING ? (
-                              <span className="link survey-title" onClick={() => openSurvey(survey.todoId, survey.link)}>
+                            </>
+                          ) : (
+                            <>
+                              <Badge color="info">{survey.todoYear}</Badge>{' '}
+                              {survey.status === SURVEYTODO_STATUS.PENDING ? (
+                                <span className="link survey-title"
+                                      onClick={() => openSurvey(survey.todoId, survey.link)}>
                                 {survey.surveyName}
                               </span>
-                            ) : (
-                              survey.status === SURVEYTODO_STATUS.REJECTED ? (
-                                <span className="link" onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+                              ) : (
+                                survey.status === SURVEYTODO_STATUS.REJECTED ? (
+                                  <span className="link"
+                                        onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
                                   {survey.surveyName}
                                 </span>
-                              ) : (
-                                <span>{survey.surveyName}</span>
-                              )
-                            )}
-                          </>
-                        )}
+                                ) : (
+                                  <span>{survey.surveyName}</span>
+                                )
+                              )}
+                            </>
+                          )}
 
-                      </h5>
-                  </Col>
+                        </h5>
+                      </Col>
 
-                  <Col md={1}>
-                    <Badge color={SURVEY_STATUS_COLORS[survey.status] || "default"}>
-                      {survey.status}
-                    </Badge>
-                  </Col>
+                      <Col md={1}>
+                        <Badge color={SURVEY_STATUS_COLORS[survey.status] || "default"}>
+                          {survey.status}
+                        </Badge>
+                      </Col>
 
-                  <Col md={4}>
-                    <p className="comment">{survey.comment}</p>
-                  </Col>
+                      <Col md={4}>
+                        <p className="comment">{survey.comment}</p>
+                      </Col>
 
-                  <Col md={2} className="justify-content-center">
-                    {
-                      survey.reviewComment && survey.reviewComment != '' ? (
-                        <>
-                          <FontAwesomeIcon icon={faComment} style={{color: '#a9c8c8', cursor: 'pointer'}}
-                            onClick={() => openCommentModal(survey.surveyName, survey.todoYear, survey.reviewComment)}/>
-                        </>
-                      ) : (
-                        <p className="small-text"><Translate contentKey="irexForsahApp.dataCollection.messages.noComments">noComments</Translate></p> )
-                    }
-                  </Col>
-                  { surveyOpened.includes(survey.todoId) && (
-                      <p className='small-text orange-text'><em>Item opened and blocked to avoid duplicates responses. To unblock, please refresh the list.</em></p>
-                    )}
-                </Row>
-              ))}
+                      <Col md={2} className="justify-content-center">
+                        {
+                          survey.reviewComment && survey.reviewComment !== '' ? (
+                            <>
+                              <FontAwesomeIcon icon={faComment} style={{color: '#a9c8c8', cursor: 'pointer'}}
+                                               onClick={() => openCommentModal(survey.surveyName, survey.todoYear, survey.reviewComment)}/>
+                            </>
+                          ) : (
+                            <p className="small-text"><Translate
+                              contentKey="irexForsahApp.dataCollection.messages.noComments">noComments</Translate></p>)
+                        }
+                      </Col>
+                      {surveyOpened.includes(survey.todoId) && (
+                        <p className='small-text orange-text'><em>Item opened and blocked to avoid duplicates responses.
+                          To unblock, please refresh the list.</em></p>
+                      )}
+                    </Row>
+                  ))}
+                </div>
+              </Collapse>
             </div>
-            </Collapse>
-          </div>
-        ))}
-      </div>
-    )}
+          ))}
+        </div>
+      )}
 
 
+      <Modal isOpen={modalCommentIsOpen} backdrop={true} size='lg'>
+        <ModalHeader>
+          <FontAwesomeIcon icon={faComment}/> {' '} <Translate
+          contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate>
+        </ModalHeader>
+        <ModalBody>
+          <Label dangerouslySetInnerHTML={{__html: modalDataSelected}}/>
 
-    <Modal isOpen={modalCommentIsOpen} backdrop={true} size='lg'>
-      <ModalHeader>
-        <FontAwesomeIcon icon={faComment} /> {' '} <Translate contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate>
-      </ModalHeader>
-      <ModalBody>
-        <Label dangerouslySetInnerHTML={{ __html: modalDataSelected }} />
+          <Alert color="secondary">
+            <em><Label dangerouslySetInnerHTML={{__html: modalReviewComentText}}/></em>
+          </Alert>
+        </ModalBody>
 
-        <Alert color="secondary">
-          <em><Label dangerouslySetInnerHTML={{ __html: modalReviewComentText }} /></em>
-        </Alert>
-      </ModalBody>
-
-      <ModalFooter>
-        <Button color="secondary" onClick={() =>  setModalCommentIsOpen(false)}>
-          <Translate contentKey="irexForsahApp.dataCollection.modal.close"/>
-        </Button>
-      </ModalFooter>
-    </Modal>
+        <ModalFooter>
+          <Button color="secondary" onClick={() => setModalCommentIsOpen(false)}>
+            <Translate contentKey="irexForsahApp.dataCollection.modal.close"/>
+          </Button>
+        </ModalFooter>
+      </Modal>
 
 
     </div>

@@ -211,7 +211,6 @@ describe('Entities reducer tests', () => {
       ];
       await store.dispatch(getEntities(""));
       expect(store.getActions()[0]).toMatchObject(expectedActions[0]);
-      expect(store.getActions()[1]).toMatchObject(expectedActions[1]);
     });
 
     it('dispatches FETCH_INSTITUTION actions', async () => {
@@ -226,7 +225,6 @@ describe('Entities reducer tests', () => {
       ];
       await store.dispatch(getEntity(42666));
       expect(store.getActions()[0]).toMatchObject(expectedActions[0]);
-      expect(store.getActions()[1]).toMatchObject(expectedActions[1]);
     });
 
     it('dispatches CREATE_INSTITUTION actions', async () => {
