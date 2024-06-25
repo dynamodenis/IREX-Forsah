@@ -109,8 +109,8 @@ export const Survey = () => {
                   <td>{survey.name}</td>
                   <td><Badge color="info">{SURVEY_TYPE_DISPLAY[survey.type]} </Badge></td>
                   <td style={{minWidth: '120px'}}>
-                    { survey.activated ? 
-                      <Badge color="success"><FontAwesomeIcon icon={faCheck} /></Badge> : 
+                    { survey.activated ?
+                      <Badge color="success"><FontAwesomeIcon icon={faCheck} /></Badge> :
                       <Badge color="secondary"><FontAwesomeIcon icon={faBan} /></Badge>
                     }
                   </td>
@@ -121,9 +121,9 @@ export const Survey = () => {
                             <Link to={`/institution/${val.id}`} id={`srv-${survey.id}-insti-${val.id}`} > {val.acronym} </Link>
                             {j === survey.institutions.length - 1 ? '' : ', '}
 
-                            <Tooltip target={`srv-${survey.id}-insti-${val.id}`} placement="top" 
-                              autohide={true} flip={true} toggle={() => toggleTooltipInstitution(`srv-${survey.id}-insti-${val.id}`)} 
-                              isOpen={tooltipInstitutionOpen == `srv-${survey.id}-insti-${val.id}`}>
+                            <Tooltip target={`srv-${survey.id}-insti-${val.id}`} placement="top"
+                              autohide={true} flip={true} toggle={() => toggleTooltipInstitution(`srv-${survey.id}-insti-${val.id}`)}
+                              isOpen={tooltipInstitutionOpen === `srv-${survey.id}-insti-${val.id}`}>
                               {val.name}
                             </Tooltip>
                           </span>

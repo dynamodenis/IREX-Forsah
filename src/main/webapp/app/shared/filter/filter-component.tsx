@@ -30,7 +30,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
   const [selectedInstitutions, setSelectedInstitutions] = useState<number[]>([]);
 
   useEffect(() => {
-    dispatch(getFilter({userLogin: loginName, useDefaults: useDefaults}));
+    dispatch(getFilter({userLogin: loginName, useDefaults}));
   }, [dispatch]);
 
 
@@ -122,10 +122,10 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
                 value: institution,
                 label: institution.name
               }))] : pendingInstitutions.map(id => {
-              const institution = institutions.find(institution => institution.id === id);
+              const ins = institutions.find(institution => institution.id === id);
               return {
                 value: {id},
-                label: institution ? (institution.acronym ? institution.acronym : institution.name) : ''
+                label: ins ? (ins.acronym ? ins.acronym : ins.name) : ''
               }
             })}
             className="basic-multi-select"

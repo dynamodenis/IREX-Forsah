@@ -12,11 +12,11 @@ import PasswordStrengthBar from 'app/shared/layout/password/password-strength-ba
 import { savePassword, reset as passwordReset } from '../password/password.reducer';
 
 export const SettingsPage = () => {
-  
+
   const dispatch = useAppDispatch();
   const account = useAppSelector(state => state.authentication.account);
   const successMessage = useAppSelector(state => state.settings.successMessage);
-  const errorMessage = useAppSelector(state => state.settings.errorMessage);  
+  const errorMessage = useAppSelector(state => state.settings.errorMessage);
 
   const [langKey, setLangKey] = useState(account.langKey);
   const [firstName, setFirstName] = useState(account.firstName);
@@ -30,7 +30,7 @@ export const SettingsPage = () => {
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  
+
 
 
   useEffect(() => {
@@ -63,7 +63,7 @@ export const SettingsPage = () => {
   };
 
   const handleValidPasswordSubmit = () => {
-    if (currentPassword == '' || newPassword == '') {
+    if (currentPassword === '' || newPassword === '') {
       toast.error(translate('global.messages.error.empty'));
       return;
     }
@@ -243,7 +243,7 @@ export const SettingsPage = () => {
                 />
               </Col>
 
-            <Row>             
+            <Row>
               <Col md={{ offset: 3, size: 3 }}>
                 <PasswordStrengthBar password={newPassword} />
               </Col>

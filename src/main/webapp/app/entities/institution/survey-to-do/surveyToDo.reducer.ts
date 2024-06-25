@@ -29,11 +29,9 @@ const initialState: ExtendedEntityState<ISurveyToDo> = {
 
 const apiUrl = 'api/survey-to-dos';
 
-// Actions
-
 export const setInstitutionId = createAsyncThunk(
   'surveyToDo/set_institution_id',
-  async (id: string | number) => {
+  (id: string | number) => {
     return id;
   },
   { serializeError: serializeAxiosError },
@@ -70,8 +68,8 @@ export const getOpenByInstitutionAndType = createAsyncThunk(
 );
 
 export const getEntitiesByInstitutionWithFilters = createAsyncThunk(
-  'surveyToDo/fetch_entity_list_by_institution_with_filters', 
-  async ({ institutionId, status, survey, year, locatorId } : 
+  'surveyToDo/fetch_entity_list_by_institution_with_filters',
+  async ({ institutionId, status, survey, year, locatorId } :
     { institutionId: string | number; status?: string; survey?: string; year?: string; locatorId?: string }) => {
     let requestUrl = `${apiUrl}/all-by-institution/${institutionId}`;
 
@@ -124,7 +122,7 @@ export const createEntity = createAsyncThunk(
     thunkAPI.dispatch(getEntitiesByInstitution({}));
     return result;
   },
-  { serializeError: serializeAxiosError }, 
+  { serializeError: serializeAxiosError },
 );
 
 export const updateEntity = createAsyncThunk(

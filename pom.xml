@@ -845,6 +845,7 @@
                 <liquibase-plugin.url>jdbc:postgresql://localhost:5433/irex_forsah</liquibase-plugin.url>
                 <liquibase-plugin.username>forsah</liquibase-plugin.username>
                 <liquibase-plugin.password/>
+                <kobo.url>https://kf.forsah-stg.dgstg.org</kobo.url>
             </properties>
             <dependencies>
                 <dependency>
@@ -874,6 +875,16 @@
                                     </goals>
                                 </execution>
                             </executions>
+                        </plugin>
+                        <plugin>
+                            <groupId>com.google.cloud.tools</groupId>
+                            <artifactId>jib-maven-plugin</artifactId>
+                            <configuration>
+                                <to>
+                                    <image>registry.hub.docker.com/ddimunziodg/irex_forsah:staging</image>
+                                </to>
+                                <!-- rest of your configuration -->
+                            </configuration>
                         </plugin>
                     </plugins>
                 </pluginManagement>
@@ -978,6 +989,7 @@
                 <liquibase-plugin.url>jdbc:postgresql://localhost:5433/irex_forsah</liquibase-plugin.url>
                 <liquibase-plugin.username>forsah</liquibase-plugin.username>
                 <liquibase-plugin.password/>
+                <kobo.url>https://kf.forsah.dgpreprod.org</kobo.url>
             </properties>
             <build>
                 <plugins>
@@ -1049,6 +1061,16 @@
                     <plugin>
                         <groupId>io.github.git-commit-id</groupId>
                         <artifactId>git-commit-id-maven-plugin</artifactId>
+                    </plugin>
+                    <plugin>
+                        <groupId>com.google.cloud.tools</groupId>
+                        <artifactId>jib-maven-plugin</artifactId>
+                        <configuration>
+                            <to>
+                                <image>registry.hub.docker.com/ddimunziodg/irex_forsah:prod</image>
+                            </to>
+                            <!-- rest of your configuration -->
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>

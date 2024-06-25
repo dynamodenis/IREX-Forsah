@@ -55,7 +55,7 @@ export const Validation = () => {
     if (itemsToReview.length > 0) {
       setCollapseIsOpen(itemsToReview.map(() => false));
 
-      let tooltipsStatus = [];
+      const tooltipsStatus = [];
       itemsToReview.forEach((item) => {
         item.details.forEach((detail) => {
           tooltipsStatus.push({id: 'app-' + detail.todoReplyId, status: false});
@@ -67,14 +67,14 @@ export const Validation = () => {
   }, [itemsToReview]);
 
   const toggleCollapse = (index) => {
-    let collapseCopy = [...collapseIsOpen];
+    const collapseCopy = [...collapseIsOpen];
     collapseCopy[index] = !collapseCopy[index];
     setCollapseIsOpen(collapseCopy);
   }
 
   const toggleTooltip = (replyId) => {
-    let tooltipsCopy = [...tooltipIsOpen];
-    let index = tooltipsCopy.findIndex(tooltip => tooltip.id == replyId);
+    const tooltipsCopy = [...tooltipIsOpen];
+    const index = tooltipsCopy.findIndex(tooltip => tooltip.id === replyId);
     tooltipsCopy[index].status = !tooltipsCopy[index].status;
     setTooltipIsOpen(tooltipsCopy);
   }
@@ -84,7 +84,7 @@ export const Validation = () => {
   }
 
   useEffect(() => {
-    if (loadingLink == false && linkSuccess && tempViewLink) {
+    if (loadingLink === false && linkSuccess && tempViewLink) {
       window.open(tempViewLink, '_blank');
       dispatch(setTempViewLink(''));
     }
@@ -106,7 +106,7 @@ export const Validation = () => {
     setShowAlertComentInModal(false);
     setReviewAction(action);
     setModalActionPlaceholder(translate(`irexForsahApp.dataValidation.modal.${action}.placeholder`));
-    const subtitle = translate('irexForsahApp.dataValidation.modal.subtitle', {surveyName: surveyName, replySubmmitter: replySubmmitter, replyDate: replyDate});
+    const subtitle = translate('irexForsahApp.dataValidation.modal.subtitle', {surveyName, replySubmmitter, replyDate});
     setModalDataSelected(subtitle.props.dangerouslySetInnerHTML.__html);
 
     setTodoIdSelected(todoId);
@@ -115,11 +115,11 @@ export const Validation = () => {
 
   const confirmAction = () => {
     setShowAlertComentInModal(false);
-    if (reviewAction == REVIEW_ACTIONS.REJECT && modalActionComments.length == 0) {
+    if (reviewAction === REVIEW_ACTIONS.REJECT && modalActionComments.length === 0) {
       setShowAlertComentInModal(true);
       return;
     }
-    if (reviewAction == REVIEW_ACTIONS.APPROVE) {
+    if (reviewAction === REVIEW_ACTIONS.APPROVE) {
       dispatch(approveReply({todoId: todoIdSelected, reviewComment: modalActionComments}));
     } else {
       dispatch(rejectReply({todoId: todoIdSelected, reviewComment: modalActionComments}));
@@ -128,10 +128,10 @@ export const Validation = () => {
   }
 
   useEffect(() => {
-    if (updateDispached && updating == false && updateSuccess == false) {
+    if (updateDispached && updating === false && updateSuccess === false) {
       setUpdateDispached(false);
       toast.error(errorMessage);
-    } else if (updateDispached && updating == false && updateSuccess == true) {
+    } else if (updateDispached && updating === false && updateSuccess === true) {
       setUpdateDispached(false);
       setModalIsOpen(false);
       toast.success(message);
@@ -142,7 +142,7 @@ export const Validation = () => {
   }, [updating, updateSuccess]);
 
   const openCommentModal = (surveyName, replyDate, replySubmmitter, reviewComment) => {
-    const subtitle = translate('irexForsahApp.dataValidation.modal.subtitle', {surveyName: surveyName, replySubmmitter: replySubmmitter, replyDate: replyDate});
+    const subtitle = translate('irexForsahApp.dataValidation.modal.subtitle', {surveyName, replySubmmitter, replyDate});
     setModalDataSelected(subtitle.props.dangerouslySetInnerHTML.__html);
     setModalReviewComentText(reviewComment);
     setModalCommentIsOpen(true);
@@ -215,8 +215,8 @@ export const Validation = () => {
                   </thead>
                   <tbody>
                     {
-                      item.details.map((detail, index) => (
-                        <tr key={index}>
+                      item.details.map((detail, idx) => (
+                        <tr key={idx}>
                           <td>
                             <Button color="link" onClick={() => getTempLinkView(detail.surveyKoboId, detail.replyKoboId)}>
                               {detail.surveyName}
@@ -227,7 +227,7 @@ export const Validation = () => {
                           <td>{detail.replyDate}</td>
                           <td className="justify-content-center">
                             {
-                              detail.replyReviewComment && detail.replyReviewComment != '' ? (
+                              detail.replyReviewComment && detail.replyReviewComment !== '' ? (
                                 <>
                                   <FontAwesomeIcon icon={faComment} style={{color: '#a9c8c8', cursor: 'pointer'}}
                                     onClick={() => openCommentModal(detail.surveyName, detail.replyDate, detail.replySubmmitter, detail.replyReviewComment)}/>
@@ -243,7 +243,7 @@ export const Validation = () => {
                           </td>
                           <td>
                             {
-                              detail.dataCollection_SurveyKoboId != null && detail.dataCollection_SurveyKoboId != '' &&
+                              detail.dataCollection_SurveyKoboId != null && detail.dataCollection_SurveyKoboId !== '' &&
                               detail.dataCollection_ReplyKoboId != null && detail.dataCollection_ReplyKoboId > 0 && (
                                 <Button color="link" onClick={() => getTempLinkView(detail.dataCollection_SurveyKoboId, detail.dataCollection_ReplyKoboId)}>
                                   {detail.dataCollection_SurveyName}
@@ -256,7 +256,7 @@ export const Validation = () => {
                               onClick={() => openModal(REVIEW_ACTIONS.APPROVE, detail.todoId, detail.surveyName, detail.replyDate, detail.replySubmmitter)}/>
 
                             <Tooltip autohide={true} flip={true} target={'approveButton-' + detail.todoReplyId}
-                              isOpen={tooltipIsOpen.find(t => t.id == 'app-' + detail.todoReplyId && t.status) }
+                              isOpen={tooltipIsOpen.find(t => t.id === 'app-' + detail.todoReplyId && t.status) }
                               toggle={() => toggleTooltip('app-' + detail.todoReplyId)} >
                               Approve this submission
                             </Tooltip>
@@ -266,7 +266,7 @@ export const Validation = () => {
                               onClick={() => openModal(REVIEW_ACTIONS.REJECT, detail.todoId, detail.surveyName, detail.replyDate, detail.replySubmmitter)}/>
 
                             <Tooltip autohide={true} flip={true} target={'rejectButton-' + detail.todoReplyId}
-                              isOpen={tooltipIsOpen.find(t => t.id == 'rej-' + detail.todoReplyId && t.status) }
+                              isOpen={tooltipIsOpen.find(t => t.id === 'rej-' + detail.todoReplyId && t.status) }
                               toggle={() => toggleTooltip('rej-' + detail.todoReplyId)} >
                               Reject this submission
                             </Tooltip>
@@ -282,16 +282,16 @@ export const Validation = () => {
         ))
       }
 
-      <Modal isOpen={modalIsOpen} backdrop={true} size={`${reviewAction == REVIEW_ACTIONS.REJECT ? 'lg' : ''}`}>
+      <Modal isOpen={modalIsOpen} backdrop={true} size={`${reviewAction === REVIEW_ACTIONS.REJECT ? 'lg' : ''}`}>
         <ModalHeader>
-          {reviewAction == REVIEW_ACTIONS.APPROVE && (
+          {reviewAction === REVIEW_ACTIONS.APPROVE && (
             <>
               <span className="status approved" />
               <Translate contentKey="irexForsahApp.dataValidation.modal.approve.title"/>
             </>)
           }
 
-          {reviewAction == REVIEW_ACTIONS.REJECT && (
+          {reviewAction === REVIEW_ACTIONS.REJECT && (
             <>
               <span className="status rejected" /> {' '}
               <Translate contentKey="irexForsahApp.dataValidation.modal.reject.title"/>
@@ -319,8 +319,8 @@ export const Validation = () => {
         </ModalBody>
 
         <ModalFooter className="justify-content-between">
-          <Button color={`${reviewAction == REVIEW_ACTIONS.REJECT ? 'danger' : 'primary'}`} onClick={confirmAction}>
-            <FontAwesomeIcon icon={reviewAction == REVIEW_ACTIONS.REJECT ? faBan : faCheck} /> {' '}
+          <Button color={`${reviewAction === REVIEW_ACTIONS.REJECT ? 'danger' : 'primary'}`} onClick={confirmAction}>
+            <FontAwesomeIcon icon={reviewAction === REVIEW_ACTIONS.REJECT ? faBan : faCheck} /> {' '}
             <Translate contentKey={`irexForsahApp.dataValidation.modal.${reviewAction}.button`}/>
           </Button>
 

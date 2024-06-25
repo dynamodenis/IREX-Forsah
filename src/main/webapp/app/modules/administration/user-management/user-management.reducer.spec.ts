@@ -169,6 +169,7 @@ describe('User management reducer tests', () => {
         updating: false,
         updateSuccess: false,
         totalItems: 0,
+        resetPasswordSuccess: false,
       };
       const initialStateNew = {
         ...initialState,

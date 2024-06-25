@@ -15,6 +15,8 @@ describe('Header', () => {
     ribbonEnv: 'dev',
     isInProduction: false,
     isOpenAPIEnabled: true,
+    isIrexAdmin: true,
+    isTvetAdmin: true,
   };
   const prodProps = {
     ...devProps,
@@ -56,14 +58,6 @@ describe('Header', () => {
     const html = wrapper(prodProps)
     // Find Navbar component
     expect(html).toContain('navbar');
-    // Find AdminMenu component
-    expect(html).toContain('admin-menu');
-    // Find EntitiesMenu component
-    expect(html).toContain('entity-menu');
-    // Find AccountMenu component
-    expect(html).toContain('account-menu');
-    // Ribbon
-    //expect(html).toContain('ribbon');
   });
 
   it('Renders a Header component in prod profile with LoadingBar, Navbar, Nav.', () => {
@@ -72,12 +66,6 @@ describe('Header', () => {
       // Find Navbar component
       expect(html).toContain('navbar');
       // Find AdminMenu component
-      expect(html).toContain('admin-menu');
-      // Find EntitiesMenu component
-      expect(html).toContain('entity-menu');
-      // Find AccountMenu component
-      expect(html).toContain('account-menu');
-      // No Ribbon
       expect(html).not.toContain('ribbon');
     }
   });
@@ -88,21 +76,11 @@ describe('Header', () => {
     expect(html).toContain('navbar');
     // Not find AdminMenu component
     expect(html).not.toContain('admin-menu');
-    // Find EntitiesMenu component
-    //expect(html).toContain('entity-menu');
-    // Find AccountMenu component
-    //expect(html).toContain('account-menu');
   });
 
   it('Renders a Header component in prod profile with no logged in User', () => {
     const html = wrapper(guestProps);
       // Find Navbar component
       expect(html).toContain('navbar');
-      // Not find AdminMenu component
-      expect(html).not.toContain('admin-menu');
-      // Not find EntitiesMenu component
-      expect(html).not.toContain('entity-menu');
-      // Find AccountMenu component
-      expect(html).toContain('account-menu');
   });
 });

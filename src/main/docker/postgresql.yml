@@ -5,7 +5,6 @@ services:
     image: postgres:16.1
     volumes:
      - ./db_init.sql:/docker-entrypoint-initdb.d/db_init.sql
-    #   - ~/volumes/jhipster/irexForsah/postgresql/:/var/lib/postgresql/data/
     environment:
       - POSTGRES_USER=forsah
       - POSTGRES_PASSWORD=PGSql123

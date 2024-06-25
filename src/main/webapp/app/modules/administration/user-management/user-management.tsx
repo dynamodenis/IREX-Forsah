@@ -140,7 +140,7 @@ export const UserManagement = () => {
         </div>
       <Table responsive>
         <thead>
-          <tr>            
+          <tr>
             <th className="hand" onClick={sort('firstName')}>
               <Translate contentKey="userManagement.name">Name</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('firstName')} />
             </th>
@@ -151,18 +151,18 @@ export const UserManagement = () => {
               <Translate contentKey="userManagement.email">Email</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('email')} />
             </th> */}
             <th />
-            
+
             <th>
               <Translate contentKey="userManagement.profiles">Profiles</Translate>
             </th>
-            
+
             <th />
           </tr>
         </thead>
         <tbody>
           {users.map((user, i) => (
-            <tr id={user.login} key={`user-${i}`}>              
-              
+            <tr id={user.login} key={`user-${i}`}>
+
               <td>{user.firstName} {user.lastName}</td>
               <td>{user.login}</td>
               {/* <td>{user.email}</td> */}
@@ -188,7 +188,7 @@ export const UserManagement = () => {
                     ))
                   : null}
               </td>
-              
+
               <td className="text-end">
                 <div className="btn-group flex-btn-group-container">
                   <Button tag={Link} to={user.login} color="info" size="sm">
@@ -204,7 +204,7 @@ export const UserManagement = () => {
                     </span>
                   </Button>
                   {
-                    isTvetAdmin == false &&
+                    isTvetAdmin === false &&
                     <Button tag={Link} to={`${user.login}/delete`} color="danger" size="sm" disabled={account.login === user.login}>
                       <FontAwesomeIcon icon="trash" />{' '}
                       <span className="d-none d-md-inline">

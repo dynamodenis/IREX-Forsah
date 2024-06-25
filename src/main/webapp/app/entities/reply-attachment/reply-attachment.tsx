@@ -112,7 +112,7 @@ export const ReplyAttachment = () => {
                   </td>
                   <td>{replyAttachment.fileName}</td>
                   <td>
-                    <a target='_blank' href={`${replyAttachment.url}`}> {replyAttachment.url} </a>
+                    <a target='_blank' href={`${replyAttachment.url}`} rel="noreferrer"> {replyAttachment.url} </a>
                   </td>
                   <td>{replyAttachment.reply ? <Link to={`/reply/${replyAttachment.reply.id}`}>{replyAttachment.reply.id}</Link> : ''}</td>
                   <td className="text-end">

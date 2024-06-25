@@ -7,7 +7,7 @@ export interface IFilter {
   years?: number[] | [];
   selectedInstitutions?: number[]; // changed from number | []
   selectedYears?: number[]; // changed from number | []
-  loginName?: String | null;
+  loginName?: string | null;
 }
 export const defaultValue: Readonly<IFilter> = {};
 

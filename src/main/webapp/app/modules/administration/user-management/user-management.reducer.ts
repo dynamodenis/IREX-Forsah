@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { createAsyncThunk, createSlice, isFulfilled, isPending, isRejected } from '@reduxjs/toolkit';
-
 import { IUser, defaultValue } from 'app/shared/model/user.model';
 import { IQueryParams, serializeAxiosError } from 'app/shared/reducers/reducer.utils';
 
@@ -78,7 +77,6 @@ export const deleteUser = createAsyncThunk(
 export const resetPassword = createAsyncThunk(
   'userManagement/resetPassword',
   async (pMail: string, thunkAPI) => {
-    console.log(pMail);
     const result = await axios.post('api/account/reset-password/init', pMail, { headers: { ['Content-Type']: 'text/plain' } });
     thunkAPI.dispatch(getUsersAsAdmin({}));
     return result;

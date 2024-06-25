@@ -2,7 +2,7 @@
 name: irexforsah
 services:
   app:
-    image: ddimunziodg/irex_forsah:latest
+    image: ddimunziodg/irex_forsah:prod
     environment:
       - _JAVA_OPTIONS=-Xmx1024m -Xms512m
       - SPRING_PROFILES_ACTIVE=prod,api-docs

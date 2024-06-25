@@ -114,7 +114,7 @@ jhipster:
         token-validity-in-seconds: 86400
         token-validity-in-seconds-for-remember-me: 2592000
   mail: # specific JHipster mail property, for standard properties see MailProperties
-    base-url: https://forsah-stg.dgstg.org # Modify according to your server's URL
+    base-url: https://forsah.dgpreprod.org # Modify according to your server's URL
   logging:
     use-json-format: false # By default, logs are not in Json format
     logstash: # Forward logs to logstash over a socket, used by LoggingConfiguration
@@ -133,5 +133,5 @@ jhipster:
 
 # application:
 kobo:
-  base-url: https://kf.forsah-stg.dgstg.org/api/v2/
-  token-super-admin: 6ae09c073f58d70ce2b6028236addc5f1ccdfbb3
+  base-url: https://kf.forsah.dgpreprod.org/api/v2/
+  token-super-admin: 992b5297ac3e91416e9d3f66baa16c8b164b5599

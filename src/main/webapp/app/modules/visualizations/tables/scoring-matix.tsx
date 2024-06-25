@@ -5,11 +5,10 @@ import {getScoringMatrix} from "./table-scoring-matrix-reducer";
 import {Translate, translate} from 'react-jhipster';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 import LoadingSpinner from "app/shared/components/LoadingSpinner";
-import { jsPDF } from 'jspdf'; //or use your library of choice here
+import { jsPDF } from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import { Box } from "@mui/material";
 import { Button } from "reactstrap";
-import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import Filter from "app/shared/filter/filter-component";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 
@@ -33,7 +32,7 @@ export const ScoringMatrix = () => {
   });
 
   const [scoringMatrix, setScoringMatrix] = useState([]);
-  
+
   const columns = useMemo(
     () => [
       {
@@ -84,9 +83,9 @@ export const ScoringMatrix = () => {
   }, [institutions, years]);
 
   useEffect(() => {
-    if (!loading && scoringMatrixData.rows) {     
+    if (!loading && scoringMatrixData.rows) {
 
-      let rowsAux = scoringMatrixData.rows.map((row, index) => {
+      const rowsAux = scoringMatrixData.rows.map((row, index) => {
         return {
             ...row,
             section: row.section.split(':')[1].trim()
@@ -98,7 +97,7 @@ export const ScoringMatrix = () => {
 
 
   const table = useMaterialReactTable({
-    columns: columns,
+    columns,
     data: scoringMatrix ? scoringMatrix : [],
     enableRowSelection: false,
     enableGrouping: true,
@@ -108,21 +107,21 @@ export const ScoringMatrix = () => {
       pagination: { pageIndex: 0, pageSize: 20 },
     },
     muiTableContainerProps: { sx: { maxHeight: '600px' } },
-    renderTopToolbarCustomActions: ({ table }) => (
+    renderTopToolbarCustomActions: ({ table: tbl }) => (
       <Box sx={{ display: 'flex', gap: '16px', padding: '8px', flexWrap: 'wrap', }} >
         <Button
-          disabled={table.getPrePaginationRowModel().rows.length === 0}
-          //export all rows, including from the next page, (still respects filtering and sorting)
-          onClick={() => handleExportRows(table.getPrePaginationRowModel().rows) }
+          disabled={tbl.getPrePaginationRowModel().rows.length === 0}
+          // export all rows, including from the next page, (still respects filtering and sorting)
+          onClick={() => handleExportRows(tbl.getPrePaginationRowModel().rows) }
         >
           <FontAwesomeIcon icon={faDownload} />{' '}
           <Translate contentKey="irexForsahApp.tables.buttons.exportAllRows" />
         </Button>
 
         <Button
-          disabled={table.getRowModel().rows.length === 0}
-          //export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
-          onClick={() => handleExportRows(table.getRowModel().rows)}
+          disabled={tbl.getRowModel().rows.length === 0}
+          // export all rows as seen on the screen (respects pagination, sorting, filtering, etc.)
+          onClick={() => handleExportRows(tbl.getRowModel().rows)}
         >
           <FontAwesomeIcon icon={faDownload} />{' '}
           <Translate contentKey="irexForsahApp.tables.buttons.exportPageRows" />
@@ -141,7 +140,7 @@ export const ScoringMatrix = () => {
 
   const handleExportRows = (rows: MRT_Row<ITableScoringMatrixRow>[]) => {
     const doc = new jsPDF('l');
-    
+
     const tableData = rows.map((row) => [
       row.original.section,
       row.original.subSection,
@@ -174,12 +173,10 @@ export const ScoringMatrix = () => {
         institutions: tableSMFilterState.institutions,
         years: tableSMFilterState.years
       });
-    } else {
-      console.log("Institutions and years cannot be empty ");
     }
   }
 
-  
+
   return (
 
     <div className="validation-wrapper">

@@ -1,7 +1,7 @@
 export interface IResponseObject {
   isError?: boolean;
   message?: string;
-  data?: any | null;
+  data?: null;
 }
 
 export const defaultValue: Readonly<IResponseObject> = {};

@@ -4,8 +4,8 @@ import configureStore from 'redux-mock-store';
 import thunk from 'redux-thunk';
 import sinon from 'sinon';
 
-import { EntityState } from 'app/shared/reducers/reducer.utils';
-import { IInstitution, defaultValue } from 'app/shared/model/institution.model';
+import {EntityState} from 'app/shared/reducers/reducer.utils';
+import {IInstitution, defaultValue} from 'app/shared/model/institution.model';
 import reducer, {
   createEntity,
   deleteEntity,
@@ -47,13 +47,13 @@ describe('Entities reducer tests', () => {
 
   function testMultipleTypes(types, payload, testFunction, error?) {
     types.forEach(e => {
-      testFunction(reducer(undefined, { type: e, payload, error }));
+      testFunction(reducer(undefined, {type: e, payload, error}));
     });
   }
 
   describe('Common', () => {
     it('should return the initial state', () => {
-      testInitialState(reducer(undefined, { type: '' }));
+      testInitialState(reducer(undefined, {type: ''}));
     });
   });
 
@@ -83,8 +83,15 @@ describe('Entities reducer tests', () => {
     });
 
     it('should reset the state', () => {
-      expect(reducer({ ...initialState, loading: true }, reset())).toEqual({
+      expect(reducer({
         ...initialState,
+        loading: true,
+        institutionsByUser: [],
+        institutionsByUserLoading: false
+      }, reset())).toEqual({
+        ...initialState,
+        institutionsByUser: [],
+        institutionsByUserLoading: false
       });
     });
   });
@@ -117,7 +124,7 @@ describe('Entities reducer tests', () => {
 
   describe('Successes', () => {
     it('should fetch all entities', () => {
-      const payload = { data: [{ 1: 'fake1' }, { 2: 'fake2' }] };
+      const payload = {data: [{1: 'fake1'}, {2: 'fake2'}]};
       expect(
         reducer(undefined, {
           type: getEntities.fulfilled.type,
@@ -127,11 +134,13 @@ describe('Entities reducer tests', () => {
         ...initialState,
         loading: false,
         entities: payload.data,
+        institutionsByUser: [],
+        institutionsByUserLoading: false
       });
     });
 
     it('should fetch a single entity', () => {
-      const payload = { data: { 1: 'fake1' } };
+      const payload = {data: {1: 'fake1'}};
       expect(
         reducer(undefined, {
           type: getEntity.fulfilled.type,
@@ -141,11 +150,13 @@ describe('Entities reducer tests', () => {
         ...initialState,
         loading: false,
         entity: payload.data,
+        institutionsByUser: [],
+        institutionsByUserLoading: false
       });
     });
 
     it('should create/update entity', () => {
-      const payload = { data: 'fake payload' };
+      const payload = {data: 'fake payload'};
       expect(
         reducer(undefined, {
           type: createEntity.fulfilled.type,
@@ -156,6 +167,8 @@ describe('Entities reducer tests', () => {
         updating: false,
         updateSuccess: true,
         entity: payload.data,
+        institutionsByUser: [],
+        institutionsByUserLoading: false,
       });
     });
 
@@ -175,7 +188,7 @@ describe('Entities reducer tests', () => {
   describe('Actions', () => {
     let store;
 
-    const resolvedObject = { value: 'whatever' };
+    const resolvedObject = {value: 'whatever'};
     beforeEach(() => {
       const mockStore = configureStore([thunk]);
       store = mockStore({});
@@ -196,7 +209,7 @@ describe('Entities reducer tests', () => {
           payload: resolvedObject,
         },
       ];
-      await store.dispatch(getEntities({}));
+      await store.dispatch(getEntities(""));
       expect(store.getActions()[0]).toMatchObject(expectedActions[0]);
       expect(store.getActions()[1]).toMatchObject(expectedActions[1]);
     });
@@ -229,7 +242,7 @@ describe('Entities reducer tests', () => {
           payload: resolvedObject,
         },
       ];
-      await store.dispatch(createEntity({ id: 456 }));
+      await store.dispatch(createEntity({id: 456}));
       expect(store.getActions()[0]).toMatchObject(expectedActions[0]);
       expect(store.getActions()[1]).toMatchObject(expectedActions[1]);
       expect(store.getActions()[2]).toMatchObject(expectedActions[2]);
@@ -248,7 +261,7 @@ describe('Entities reducer tests', () => {
           payload: resolvedObject,
         },
       ];
-      await store.dispatch(updateEntity({ id: 456 }));
+      await store.dispatch(updateEntity({id: 456}));
       expect(store.getActions()[0]).toMatchObject(expectedActions[0]);
       expect(store.getActions()[1]).toMatchObject(expectedActions[1]);
       expect(store.getActions()[2]).toMatchObject(expectedActions[2]);
@@ -267,7 +280,7 @@ describe('Entities reducer tests', () => {
           payload: resolvedObject,
         },
       ];
-      await store.dispatch(partialUpdateEntity({ id: 123 }));
+      await store.dispatch(partialUpdateEntity({id: 123}));
       expect(store.getActions()[0]).toMatchObject(expectedActions[0]);
       expect(store.getActions()[1]).toMatchObject(expectedActions[1]);
       expect(store.getActions()[2]).toMatchObject(expectedActions[2]);
@@ -286,7 +299,7 @@ describe('Entities reducer tests', () => {
           payload: resolvedObject,
         },
       ];
-      await store.dispatch(deleteEntity(42666));
+      await store.dispatch(deleteEntity({id:42666, login: 'admin'}));
       expect(store.getActions()[0]).toMatchObject(expectedActions[0]);
       expect(store.getActions()[1]).toMatchObject(expectedActions[1]);
       expect(store.getActions()[2]).toMatchObject(expectedActions[2]);

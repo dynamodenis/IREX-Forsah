@@ -1,7 +1,7 @@
-import { translate } from 'react-jhipster';
-import { toast } from 'react-toastify';
-import { isFulfilledAction, isRejectedAction } from 'app/shared/reducers/reducer.utils';
-import { AxiosError, AxiosHeaderValue } from 'axios';
+import {translate} from 'react-jhipster';
+import {toast} from 'react-toastify';
+import {isFulfilledAction, isRejectedAction} from 'app/shared/reducers/reducer.utils';
+import {AxiosError, AxiosHeaderValue} from 'axios';
 
 const addErrorAlert = (message, key?, data?) => {
   let errorMessage = '';
@@ -17,8 +17,9 @@ const addErrorAlert = (message, key?, data?) => {
   toast.error(errorMessage);
 };
 
+/* eslint-disable complexity */
 export default () => next => action => {
-  const { error, payload } = action;
+  const {error, payload} = action;
 
   /**
    *
@@ -29,16 +30,16 @@ export default () => next => action => {
     let alert: string | null = null;
     let alertParams: string | null = null;
     headers &&
-      Object.entries<string>(headers).forEach(([k, v]) => {
-        if (k.toLowerCase().endsWith('app-alert')) {
-          alert = v;
-        } else if (k.toLowerCase().endsWith('app-params')) {
-          alertParams = decodeURIComponent(v.replace(/\+/g, ' '));
-        }
-      });
+    Object.entries<string>(headers).forEach(([k, v]) => {
+      if (k.toLowerCase().endsWith('app-alert')) {
+        alert = v;
+      } else if (k.toLowerCase().endsWith('app-params')) {
+        alertParams = decodeURIComponent(v.replace(/\+/g, ' '));
+      }
+    });
     if (alert) {
       const alertParam = alertParams;
-      toast.success(translate(alert, { param: alertParam }));
+      toast.success(translate(alert, {param: alertParam}));
     }
   }
 
@@ -63,16 +64,16 @@ export default () => next => action => {
             let errorHeader: string | null = null;
             let entityKey: string | null = null;
             response?.headers &&
-              Object.entries<AxiosHeaderValue>(response.headers).forEach(([k, v]) => {
-                if (k.toLowerCase().endsWith('app-error')) {
-                  errorHeader = v as string;
-                } else if (k.toLowerCase().endsWith('app-params')) {
-                  entityKey = v as string;
-                }
-              });
+            Object.entries<AxiosHeaderValue>(response.headers).forEach(([k, v]) => {
+              if (k.toLowerCase().endsWith('app-error')) {
+                errorHeader = v as string;
+              } else if (k.toLowerCase().endsWith('app-params')) {
+                entityKey = v as string;
+              }
+            });
             if (errorHeader) {
               const entityName = translate('global.menu.entities.' + entityKey);
-              addErrorAlert(errorHeader, errorHeader, { entityName });
+              addErrorAlert(errorHeader, errorHeader, {entityName});
             } else if (data?.fieldErrors) {
               const fieldErrors = data.fieldErrors;
               for (const fieldError of fieldErrors) {
@@ -82,11 +83,12 @@ export default () => next => action => {
                 // convert 'something[14].other[4].id' to 'something[].other[].id' so translations can be written to it
                 const convertedField = fieldError.field.replace(/\[\d*\]/g, '[]');
                 const fieldName = translate(`irexForsahApp.${fieldError.objectName}.${convertedField}`);
-                addErrorAlert(`Error on field "${fieldName}"`, `error.${fieldError.message}`, { fieldName });
+                addErrorAlert(`Error on field "${fieldName}"`, `error.${fieldError.message}`, {fieldName});
               }
             } else if (typeof data === 'string' && data !== '') {
               addErrorAlert(data);
-            } else if (data?.message.includes('.') && data?.message.includes(' ') == false) {
+            }
+            if (data?.message && data.message.includes('.') && data.message.includes(' ') === false) {
               addErrorAlert("", data?.message);
             } else {
               toast.error(data?.message || data?.error || data?.title || 'Unknown error!');
@@ -123,3 +125,4 @@ export default () => next => action => {
 
   return next(action);
 };
+/* eslint-enable complexity */
