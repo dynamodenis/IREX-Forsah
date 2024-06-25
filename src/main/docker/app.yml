@@ -1,13 +1,7 @@
 # This configuration is intended for development purpose, it's **your** responsibility to harden it for production
-name: forsah
+name: irexforsah
 services:
   app:
-    container_name: forsah-prod
-    networks:
-        - forsah-prod
-        - kobofe_kobo-fe-network
-    env_file:
-      - .env-prod
     image: ddimunziodg/irex_forsah:prod
     environment:
       - _JAVA_OPTIONS=-Xmx1024m -Xms512m
@@ -33,10 +27,3 @@ services:
     extends:
       file: ./postgresql.yml
       service: postgresql
-      network:
-        - forsah-prod
-
-networks:
-  forsah-prod:
-  kobofe_kobo-fe-network:
-    external: true
