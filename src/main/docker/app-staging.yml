@@ -1,9 +1,6 @@
 # This configuration is intended for development purpose, it's **your** responsibility to harden it for production
 name: irexforsah
 services:
-  environment:
-    env_file:
-      - .env-stg
   app:
     image: ddimunziodg/irex_forsah:latest
     environment:
@@ -26,7 +23,7 @@ services:
     depends_on:
       postgresql:
         condition: service_healthy
-
-  networks:
-    kobofe_nginx_1:
-      external: true
+  postgresql:
+    extends:
+      file: ./postgresql.yml
+      service: postgresql
