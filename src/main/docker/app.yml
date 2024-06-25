@@ -5,7 +5,7 @@ services:
     container_name: forsah-prod
     networks:
         - forsah-prod
-        - kobo-fe-network
+        - kobofe_kobo-fe-network
     env_file:
       - .env-prod
     image: ddimunziodg/irex_forsah:prod
@@ -38,5 +38,5 @@ services:
 
 networks:
   forsah-prod:
-  kobo-fe-network:
+  kobofe_kobo-fe-network:
     external: true
