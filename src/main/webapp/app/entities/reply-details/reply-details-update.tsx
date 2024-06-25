@@ -14,6 +14,8 @@ import { IQuestion } from 'app/shared/model/question.model';
 import { getEntities as getQuestions } from 'app/entities/question/question.reducer';
 import { IReplyDetails } from 'app/shared/model/reply-details.model';
 import { getEntity, updateEntity, createEntity, reset } from './reply-details.reducer';
+import { truncateString } from 'app/shared/util/string-utils';
+
 
 export const ReplyDetailsUpdate = () => {
   const dispatch = useAppDispatch();
@@ -113,13 +115,19 @@ export const ReplyDetailsUpdate = () => {
                 type="text"
               />
               <ValidatedField
+                label={translate('irexForsahApp.replyDetails.questionXPath')}
+                id="reply-details-questionXPath"
+                name="questionXPath"
+                data-cy="questionXPath"
+                type="text"
+              />
+              <ValidatedField
                 id="reply-details-reply"
                 name="reply"
                 data-cy="reply"
                 label={translate('irexForsahApp.replyDetails.reply')}
                 type="select"
               >
-                <option value="" key="0" />
                 {replies
                   ? replies.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
@@ -135,11 +143,10 @@ export const ReplyDetailsUpdate = () => {
                 label={translate('irexForsahApp.replyDetails.question')}
                 type="select"
               >
-                <option value="" key="0" />
                 {questions
                   ? questions.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {truncateString(otherEntity.question, 120)}
                       </option>
                     ))
                   : null}

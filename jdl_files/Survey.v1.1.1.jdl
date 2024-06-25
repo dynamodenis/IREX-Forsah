@@ -1,0 +1,9 @@
+
+entity Survey (Surveys) {
+    /**
+     * 'IdCode' is the unique identifier of the survey in KoboToolbox
+     */
+    IdCode String required
+    publicLink String
+    name String
+}

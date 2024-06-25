@@ -6,22 +6,29 @@
   "entityTableName": "surveys",
   "fields": [
     {
-      "documentation": "'code' is the unique identifier of the survey\\nwe can have multiple versions of the same survey",
-      "fieldName": "code",
+      "documentation": "'IdCode' is the unique identifier of the survey in KoboToolbox",
+      "fieldName": "idCode",
       "fieldType": "String",
       "fieldValidateRules": ["required"]
     },
     {
-      "fieldName": "version",
-      "fieldType": "String",
-      "fieldValidateRules": ["required"]
+      "fieldName": "publicLink",
+      "fieldType": "String"
     },
     {
-      "fieldName": "versionDate",
-      "fieldType": "LocalDate"
+      "fieldName": "name",
+      "fieldType": "String"
     }
   ],
   "name": "Survey",
-  "relationships": [],
+  "relationships": [
+    {
+      "otherEntityName": "institution",
+      "otherEntityRelationshipName": "survey",
+      "relationshipName": "institution",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-many"
+    }
+  ],
   "searchEngine": "no"
 }

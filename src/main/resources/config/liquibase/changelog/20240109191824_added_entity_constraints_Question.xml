@@ -15,11 +15,11 @@
                                  referencedTableName="surveys"
                                  />
 
-        <addForeignKeyConstraint baseColumnNames="question_reply_type_id"
+        <addForeignKeyConstraint baseColumnNames="indicator_id"
                                  baseTableName="questions"
-                                 constraintName="fk_questions__question_reply_type_id"
+                                 constraintName="fk_questions__indicator_id"
                                  referencedColumnNames="id"
-                                 referencedTableName="question_reply_type"
+                                 referencedTableName="indicators"
                                  />
     </changeSet>
 </databaseChangeLog>

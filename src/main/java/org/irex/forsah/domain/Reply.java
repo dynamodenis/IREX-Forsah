@@ -37,24 +37,39 @@ public class Reply implements Serializable {
     @Column(name = "review_comment")
     private String reviewComment;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @Column(name = "locator_id")
+    private Integer locatorId;
+
+    @Column(name = "kobo_id_response", nullable = false)
+    private Long koboIdResponse;
+
+    @Column(name = "kobo_id_str_response")
+    private String koboIdStrResponse;
+
+    @ManyToOne(optional = false)
+    @NotNull
+    @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    private ReplyState state;
+    @ManyToOne(fetch = FetchType.EAGER)
+    private User reviewUser;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "internalUser" }, allowSetters = true)
-    private ApplicationUser authorUser;
+    @ManyToOne(fetch = FetchType.EAGER)
+    private User submitterUser;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "internalUser" }, allowSetters = true)
-    private ApplicationUser reviewUser;
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
+    private Institution institution;
 
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "reply")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "reply", "question" }, allowSetters = true)
     private Set<ReplyDetails> replyDetails = new HashSet<>();
+
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "reply")
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "reply" }, allowSetters = true)
+    private Set<ReplyAttachment> replyAttachments = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -110,6 +125,45 @@ public class Reply implements Serializable {
         this.reviewComment = reviewComment;
     }
 
+    public Integer getLocatorId() {
+        return this.locatorId;
+    }
+
+    public Reply locatorId(Integer locatorId) {
+        this.setLocatorId(locatorId);
+        return this;
+    }
+
+    public void setLocatorId(Integer locatorId) {
+        this.locatorId = locatorId;
+    }
+
+    public Long getKoboIdResponse() {
+        return this.koboIdResponse;
+    }
+
+    public Reply koboIdResponse(Long koboIdResponse) {
+        this.setKoboIdResponse(koboIdResponse);
+        return this;
+    }
+
+    public void setKoboIdResponse(Long koboIdResponse) {
+        this.koboIdResponse = koboIdResponse;
+    }
+
+    public String getKoboIdStrResponse() {
+        return this.koboIdStrResponse;
+    }
+
+    public Reply koboIdStrResponse(String koboIdStrResponse) {
+        this.setKoboIdStrResponse(koboIdStrResponse);
+        return this;
+    }
+
+    public void setKoboIdStrResponse(String koboIdStrResponse) {
+        this.koboIdStrResponse = koboIdStrResponse;
+    }
+
     public Survey getSurvey() {
         return this.survey;
     }
@@ -123,42 +177,42 @@ public class Reply implements Serializable {
         return this;
     }
 
-    public ReplyState getState() {
-        return this.state;
-    }
-
-    public void setState(ReplyState replyState) {
-        this.state = replyState;
-    }
-
-    public Reply state(ReplyState replyState) {
-        this.setState(replyState);
-        return this;
-    }
-
-    public ApplicationUser getAuthorUser() {
-        return this.authorUser;
-    }
-
-    public void setAuthorUser(ApplicationUser applicationUser) {
-        this.authorUser = applicationUser;
-    }
-
-    public Reply authorUser(ApplicationUser applicationUser) {
-        this.setAuthorUser(applicationUser);
-        return this;
-    }
-
-    public ApplicationUser getReviewUser() {
+    public User getReviewUser() {
         return this.reviewUser;
     }
 
-    public void setReviewUser(ApplicationUser applicationUser) {
-        this.reviewUser = applicationUser;
+    public void setReviewUser(User user) {
+        this.reviewUser = user;
     }
 
-    public Reply reviewUser(ApplicationUser applicationUser) {
-        this.setReviewUser(applicationUser);
+    public Reply reviewUser(User user) {
+        this.setReviewUser(user);
+        return this;
+    }
+
+    public User getSubmitterUser() {
+        return this.submitterUser;
+    }
+
+    public void setSubmitterUser(User user) {
+        this.submitterUser = user;
+    }
+
+    public Reply submitterUser(User user) {
+        this.setSubmitterUser(user);
+        return this;
+    }
+
+    public Institution getInstitution() {
+        return this.institution;
+    }
+
+    public void setInstitution(Institution institution) {
+        this.institution = institution;
+    }
+
+    public Reply institution(Institution institution) {
+        this.setInstitution(institution);
         return this;
     }
 
@@ -193,6 +247,37 @@ public class Reply implements Serializable {
         return this;
     }
 
+    public Set<ReplyAttachment> getReplyAttachments() {
+        return this.replyAttachments;
+    }
+
+    public void setReplyAttachments(Set<ReplyAttachment> replyAttachments) {
+        if (this.replyAttachments != null) {
+            this.replyAttachments.forEach(i -> i.setReply(null));
+        }
+        if (replyAttachments != null) {
+            replyAttachments.forEach(i -> i.setReply(this));
+        }
+        this.replyAttachments = replyAttachments;
+    }
+
+    public Reply replyAttachments(Set<ReplyAttachment> replyAttachments) {
+        this.setReplyAttachments(replyAttachments);
+        return this;
+    }
+
+    public Reply addReplyAttachment(ReplyAttachment replyAttachment) {
+        this.replyAttachments.add(replyAttachment);
+        replyAttachment.setReply(this);
+        return this;
+    }
+
+    public Reply removeReplyAttachment(ReplyAttachment replyAttachment) {
+        this.replyAttachments.remove(replyAttachment);
+        replyAttachment.setReply(null);
+        return this;
+    }
+
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
 
     @Override
@@ -220,6 +305,8 @@ public class Reply implements Serializable {
             ", date='" + getDate() + "'" +
             ", reviewDate='" + getReviewDate() + "'" +
             ", reviewComment='" + getReviewComment() + "'" +
+            ", locatorId=" + getLocatorId() +
+            ", koboIdResponse=" + getKoboIdResponse() +
             "}";
     }
 }

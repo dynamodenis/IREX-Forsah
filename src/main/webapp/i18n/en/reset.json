@@ -7,7 +7,9 @@
       },
       "messages": {
         "info": "Enter the email address you used to register",
-        "success": "Check your email for details on how to reset your password."
+        "success": "Check your email for details on how to reset your password.",
+        "success2": "If you have an account with us, you will receive instructions to reset your password via email"
+
       }
     },
     "finish": {
@@ -17,7 +19,7 @@
       },
       "messages": {
         "info": "Choose a new password",
-        "success": "<strong>Your password has been reset.</strong> Please ",
+        "success": "<strong>Your password has been reset.</strong> Please log in again",
         "keymissing": "The reset key is missing.",
         "error": "Your password couldn't be reset. Remember a password request is only valid for 24 hours."
       }

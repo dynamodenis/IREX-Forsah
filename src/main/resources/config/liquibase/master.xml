@@ -11,20 +11,61 @@
     <property name="datetimeType" value="datetime" dbms="postgresql"/>
 
     <include file="config/liquibase/changelog/00000000000000_initial_schema.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109191524_added_entity_ReplyState.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109191624_added_entity_QuestionReplyType.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191724_added_entity_Survey.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191824_added_entity_Question.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109191924_added_entity_QuestionPossibleValue.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109192024_added_entity_Reply.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109192124_added_entity_ReplyDetails.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109192224_added_entity_ApplicationUser.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_Institution.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_SurveyVersion.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191624_added_entity_Indicator.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_ReplyAttachment.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_QuestionOption.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_SurveyToDo.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_Region.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191624_added_entity_Governorate.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191724_added_entity_AvailableFacilitie.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191824_added_entity_AccreditationBody.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191924_added_entity_ProgramLevel.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109192024_added_entity_TrainingProgramEconomicSector.xml" relativeToChangelogFile="false"/>
     <!-- jhipster-needle-liquibase-add-changelog - JHipster will add liquibase changelogs here -->
     <include file="config/liquibase/changelog/20240109191824_added_entity_constraints_Question.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109191924_added_entity_constraints_QuestionPossibleValue.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109192024_added_entity_constraints_Reply.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109192124_added_entity_constraints_ReplyDetails.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109192224_added_entity_constraints_ApplicationUser.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191724_added_entity_constraints_Survey.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_SurveyVersion.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_ReplyAttachment.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_QuestionOption.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_SurveyToDo.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240109191624_added_entity_constraints_Governorate.xml" relativeToChangelogFile="false"/>
+    <!-- <include file="config/liquibase/changelog/20240109191524_added_entity_constraints_Institution.xml" relativeToChangelogFile="false"/> -->
     <!-- jhipster-needle-liquibase-add-constraints-changelog - JHipster will add liquibase constraints changelogs here -->
     <!-- jhipster-needle-liquibase-add-incremental-changelog - JHipster will add incremental liquibase changelogs here -->
+    <include file="config/liquibase/changelog/20240328192124_edited_entity_Institution.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240329111546_edited_entity_Reply.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240329112530_edited_constraint_entity_Reply.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240329120509_edited_entity_Survey.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240329150910_edited_relations_entity_Institution.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240329152732_edited_relations_entity_Survey.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240401124532_delete_old_entities.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240402151917_edited_entity_Survey.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240403182645_edited_entity_SurveyToDo.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240404102513_add_SurveyTodo_locator_id_sequence.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240419180305_edited_entity_Institution.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240422104418_add_values_to_tables_related_with_institution.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240503154523_edited_entity_Reply.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240506171631_edited_entity_Reply.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240507165621_edited_entity_Reply.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240513100642_edited_entity_ReplyAttachments.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240514150702_fixing_entity_Reply.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240515000502_edit_entity_Reply.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240521104352_update_Surveys.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240522180552_insert_validator_role.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240528101456_edit_survey_versions_to_sync_questions.xml" relativeToChangelogFile="false"/>
+    <include file="config/liquibase/changelog/20240528122802_changes_to_sync_desc_of_questions.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/FORSAH-174.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240607152812_update_Surveys.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240612112236_adding_columns_to_fix_verify.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240613161508_Survey_section.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240617170624_added_entity_SyncConfiguration.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240618161107_change_institution_logo_type.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

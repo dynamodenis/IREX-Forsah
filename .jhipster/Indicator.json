@@ -1,0 +1,25 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191624"
+  },
+  "applications": "*",
+  "entityTableName": "indicators",
+  "fields": [
+    {
+      "fieldName": "name",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "code",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "description",
+      "fieldType": "String"
+    }
+  ],
+  "name": "Indicator",
+  "relationships": [],
+  "searchEngine": "no"
+}

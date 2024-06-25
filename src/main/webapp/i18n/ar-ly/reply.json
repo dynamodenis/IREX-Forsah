@@ -21,11 +21,13 @@
       "date": "Date",
       "reviewDate": "Review Date",
       "reviewComment": "Review Comment",
+      "locatorId": "Locator Id",
       "survey": "Survey",
-      "state": "State",
-      "authorUser": "Author User",
       "reviewUser": "Review User",
-      "replyDetails": "Reply Details"
+      "submitterUser": "Submitter User",
+      "institution": "Institution",
+      "replyDetails": "Reply Details",
+      "replyAttachment": "Reply Attachment"
     }
   }
 }

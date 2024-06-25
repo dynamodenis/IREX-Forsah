@@ -1,0 +1,23 @@
+{
+  "irexForsahApp": {
+    "dataCollection": {
+      "home": {
+        "title": "Data Collection"
+      },
+      "table": {
+        "survey": "Survey",
+        "status": "Status",
+        "description": "Desc.",
+        "reviewComment": "Review Comments"
+      },
+      "messages":{
+        "loadingTempLink": "Preparing form in Kobo...",
+        "noComments": "No comments"
+      },
+      "modal": {
+        "subtitle": "Review comments of survey <strong> <em>{{surveyYear}}</em> | {{ surveyName }} </strong>",
+        "close": "Close"
+      }
+    }
+  }
+}

@@ -9,7 +9,7 @@
         "notFound": "No Surveys found"
       },
       "created": "A new Survey is created with identifier {{ param }}",
-      "updated": "A Survey is updated with identifier {{ param }}",
+      "updated": "The Survey '{{ param }}' was successfully updated",
       "deleted": "A Survey is deleted with identifier {{ param }}",
       "delete": {
         "question": "Are you sure you want to delete Survey {{ id }}?"
@@ -18,11 +18,15 @@
         "title": "Survey"
       },
       "id": "ID",
-      "code": "Code",
-      "version": "Version",
-      "versionDate": "Version Date",
+      "idCode": "Id Code",
+      "publicLink": "Public Link",
+      "name": "Name",
+      "institution": "Institution",
+      "type": "Type",
+      "activated": "Activated",
+      "section": "Section",
       "help": {
-        "code": "&#39;code&#39; is the unique identifier of the survey\nwe can have multiple versions of the same survey"
+        "idCode": "&#39;IdCode&#39; is the unique identifier of the survey in KoboToolbox"
       }
     }
   }

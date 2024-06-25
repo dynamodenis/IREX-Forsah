@@ -15,18 +15,48 @@ describe('Question e2e test', () => {
   const questionPageUrlPattern = new RegExp('/question(\\?.*)?$');
   const username = Cypress.env('E2E_USERNAME') ?? 'user';
   const password = Cypress.env('E2E_PASSWORD') ?? 'user';
-  const questionSample = { question: 'but despite mmm' };
+  const questionSample = { question: 'worst' };
 
   let question;
+  let survey;
 
   beforeEach(() => {
     cy.login(username, password);
   });
 
   beforeEach(() => {
+    // create an instance at the required relationship entity:
+    cy.authenticatedRequest({
+      method: 'POST',
+      url: '/api/surveys',
+      body: { idCode: 'hospitality likewise phosphate', publicLink: 'scramble intermarry mid' },
+    }).then(({ body }) => {
+      survey = body;
+    });
+  });
+
+  beforeEach(() => {
     cy.intercept('GET', '/api/questions+(?*|)').as('entitiesRequest');
     cy.intercept('POST', '/api/questions').as('postEntityRequest');
     cy.intercept('DELETE', '/api/questions/*').as('deleteEntityRequest');
+  });
+
+  beforeEach(() => {
+    // Simulate relationships api for better performance and reproducibility.
+    cy.intercept('GET', '/api/surveys', {
+      statusCode: 200,
+      body: [survey],
+    });
+
+    cy.intercept('GET', '/api/indicators', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/question-options', {
+      statusCode: 200,
+      body: [],
+    });
   });
 
   afterEach(() => {
@@ -36,6 +66,17 @@ describe('Question e2e test', () => {
         url: `/api/questions/${question.id}`,
       }).then(() => {
         question = undefined;
+      });
+    }
+  });
+
+  afterEach(() => {
+    if (survey) {
+      cy.authenticatedRequest({
+        method: 'DELETE',
+        url: `/api/surveys/${survey.id}`,
+      }).then(() => {
+        survey = undefined;
       });
     }
   });
@@ -79,7 +120,10 @@ describe('Question e2e test', () => {
         cy.authenticatedRequest({
           method: 'POST',
           url: '/api/questions',
-          body: questionSample,
+          body: {
+            ...questionSample,
+            survey: survey,
+          },
         }).then(({ body }) => {
           question = body;
 
@@ -159,20 +203,19 @@ describe('Question e2e test', () => {
     });
 
     it('should create an instance of Question', () => {
-      cy.get(`[data-cy="question"]`).type('suspiciously');
-      cy.get(`[data-cy="question"]`).should('have.value', 'suspiciously');
+      cy.get(`[data-cy="question"]`).type('milky washtub bribery');
+      cy.get(`[data-cy="question"]`).should('have.value', 'milky washtub bribery');
 
-      cy.get(`[data-cy="description"]`).type('because reignite');
-      cy.get(`[data-cy="description"]`).should('have.value', 'because reignite');
+      cy.get(`[data-cy="description"]`).type('washbasin first');
+      cy.get(`[data-cy="description"]`).should('have.value', 'washbasin first');
 
-      cy.get(`[data-cy="order"]`).type('31734');
-      cy.get(`[data-cy="order"]`).should('have.value', '31734');
+      cy.get(`[data-cy="koboXPath"]`).type('annual');
+      cy.get(`[data-cy="koboXPath"]`).should('have.value', 'annual');
 
-      cy.get(`[data-cy="koboXPath"]`).type('ew');
-      cy.get(`[data-cy="koboXPath"]`).should('have.value', 'ew');
+      cy.get(`[data-cy="koboName"]`).type('bunch loyally');
+      cy.get(`[data-cy="koboName"]`).should('have.value', 'bunch loyally');
 
-      cy.get(`[data-cy="koboName"]`).type('consequently synergy');
-      cy.get(`[data-cy="koboName"]`).should('have.value', 'consequently synergy');
+      cy.get(`[data-cy="survey"]`).select(1);
 
       cy.get(entityCreateSaveButtonSelector).click();
 

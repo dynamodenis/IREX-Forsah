@@ -5,17 +5,20 @@ import { Translate, TextFormat, JhiPagination, JhiItemCount, getPaginationState 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
 
-import { APP_DATE_FORMAT } from 'app/config/constants';
+import { APP_DATE_FORMAT, AUTHORITIES, ROLE_DISPLAY_NAMES } from 'app/config/constants';
 import { ASC, DESC, ITEMS_PER_PAGE, SORT } from 'app/shared/util/pagination.constants';
 import { overridePaginationStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { getUsersAsAdmin, updateUser } from './user-management.reducer';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
+import { toast } from 'react-toastify';
 
 export const UserManagement = () => {
   const dispatch = useAppDispatch();
 
   const pageLocation = useLocation();
   const navigate = useNavigate();
+
+  const [isTvetAdmin, setIsTvetAdmin] = useState(false);
 
   const [pagination, setPagination] = useState(
     overridePaginationStateWithQueryParams(getPaginationState(pageLocation, ITEMS_PER_PAGE, 'id'), pageLocation.search),
@@ -84,6 +87,31 @@ export const UserManagement = () => {
   const users = useAppSelector(state => state.userManagement.users);
   const totalItems = useAppSelector(state => state.userManagement.totalItems);
   const loading = useAppSelector(state => state.userManagement.loading);
+  const updateSuccess = useAppSelector(state => state.userManagement.updateSuccess);
+  const resetPasswordSuccess = useAppSelector(state => state.userManagement.resetPasswordSuccess);
+
+  useEffect(() => {
+    if (updateSuccess) {
+      handleSyncList();
+    }
+  }, [updateSuccess]);
+
+  useEffect(() => {
+    if (account && account.login) {
+      account.authorities.forEach(authority => {
+        if (authority === AUTHORITIES.TVET_ADMIN) {
+          setIsTvetAdmin(true);
+        }
+      });
+    }
+  }, [account]);
+
+  useEffect(() => {
+    if (resetPasswordSuccess) {
+      toast.success('Password reset successfully');
+    }
+  }, [resetPasswordSuccess]);
+
   const getSortIconByFieldName = (fieldName: string) => {
     const sortFieldName = pagination.sort;
     const order = pagination.order;
@@ -95,9 +123,12 @@ export const UserManagement = () => {
   };
 
   return (
-    <div>
-      <h2 id="user-management-page-heading" data-cy="userManagementPageHeading">
-        <Translate contentKey="userManagement.home.title">Users</Translate>
+    <div className="table-responsive">
+        <h1 className="bordered" id="user-management-page-heading" data-cy="userManagementPageHeading">
+          <Translate contentKey="userManagement.home.title">Users</Translate>
+        </h1>
+        <div className="spacer20"/>
+
         <div className="d-flex justify-content-end">
           <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
@@ -107,82 +138,57 @@ export const UserManagement = () => {
             <FontAwesomeIcon icon="plus" /> <Translate contentKey="userManagement.home.createLabel">Create a new user</Translate>
           </Link>
         </div>
-      </h2>
-      <Table responsive striped>
+      <Table responsive>
         <thead>
           <tr>
-            <th className="hand" onClick={sort('id')}>
-              <Translate contentKey="global.field.id">ID</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('id')} />
+            <th className="hand" onClick={sort('firstName')}>
+              <Translate contentKey="userManagement.name">Name</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('firstName')} />
             </th>
             <th className="hand" onClick={sort('login')}>
               <Translate contentKey="userManagement.login">Login</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('login')} />
             </th>
-            <th className="hand" onClick={sort('email')}>
+            {/* <th className="hand" onClick={sort('email')}>
               <Translate contentKey="userManagement.email">Email</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('email')} />
-            </th>
+            </th> */}
             <th />
-            <th className="hand" onClick={sort('langKey')}>
-              <Translate contentKey="userManagement.langKey">Lang Key</Translate>{' '}
-              <FontAwesomeIcon icon={getSortIconByFieldName('langKey')} />
-            </th>
+
             <th>
               <Translate contentKey="userManagement.profiles">Profiles</Translate>
             </th>
-            <th className="hand" onClick={sort('createdDate')}>
-              <Translate contentKey="userManagement.createdDate">Created Date</Translate>{' '}
-              <FontAwesomeIcon icon={getSortIconByFieldName('createdDate')} />
-            </th>
-            <th className="hand" onClick={sort('lastModifiedBy')}>
-              <Translate contentKey="userManagement.lastModifiedBy">Last Modified By</Translate>{' '}
-              <FontAwesomeIcon icon={getSortIconByFieldName('lastModifiedBy')} />
-            </th>
-            <th id="modified-date-sort" className="hand" onClick={sort('lastModifiedDate')}>
-              <Translate contentKey="userManagement.lastModifiedDate">Last Modified Date</Translate>{' '}
-              <FontAwesomeIcon icon={getSortIconByFieldName('lastModifiedDate')} />
-            </th>
+
             <th />
           </tr>
         </thead>
         <tbody>
           {users.map((user, i) => (
             <tr id={user.login} key={`user-${i}`}>
-              <td>
-                <Button tag={Link} to={user.login} color="link" size="sm">
-                  {user.id}
-                </Button>
-              </td>
+
+              <td>{user.firstName} {user.lastName}</td>
               <td>{user.login}</td>
-              <td>{user.email}</td>
+              {/* <td>{user.email}</td> */}
               <td>
                 {user.activated ? (
                   <Button color="success" onClick={toggleActive(user)}>
-                    <Translate contentKey="userManagement.activated">Activated</Translate>
+                    {/* <Translate contentKey="userManagement.activated">Activated</Translate> */}
+                    Activated
                   </Button>
                 ) : (
                   <Button color="danger" onClick={toggleActive(user)}>
-                    <Translate contentKey="userManagement.deactivated">Deactivated</Translate>
+                    {/* <Translate contentKey="userManagement.deactivated">Deactivated</Translate> */}
+                    Deactivated
                   </Button>
                 )}
               </td>
-              <td>{user.langKey}</td>
               <td>
                 {user.authorities
                   ? user.authorities.map((authority, j) => (
                       <div key={`user-auth-${i}-${j}`}>
-                        <Badge color="info">{authority}</Badge>
+                        <Badge color="info">{ROLE_DISPLAY_NAMES[authority]}</Badge>
                       </div>
                     ))
                   : null}
               </td>
-              <td>
-                {user.createdDate ? <TextFormat value={user.createdDate} type="date" format={APP_DATE_FORMAT} blankOnInvalid /> : null}
-              </td>
-              <td>{user.lastModifiedBy}</td>
-              <td>
-                {user.lastModifiedDate ? (
-                  <TextFormat value={user.lastModifiedDate} type="date" format={APP_DATE_FORMAT} blankOnInvalid />
-                ) : null}
-              </td>
+
               <td className="text-end">
                 <div className="btn-group flex-btn-group-container">
                   <Button tag={Link} to={user.login} color="info" size="sm">
@@ -197,12 +203,16 @@ export const UserManagement = () => {
                       <Translate contentKey="entity.action.edit">Edit</Translate>
                     </span>
                   </Button>
-                  <Button tag={Link} to={`${user.login}/delete`} color="danger" size="sm" disabled={account.login === user.login}>
-                    <FontAwesomeIcon icon="trash" />{' '}
-                    <span className="d-none d-md-inline">
-                      <Translate contentKey="entity.action.delete">Delete</Translate>
-                    </span>
-                  </Button>
+                  {
+                    isTvetAdmin === false &&
+                    <Button tag={Link} to={`${user.login}/delete`} color="danger" size="sm" disabled={account.login === user.login}>
+                      <FontAwesomeIcon icon="trash" />{' '}
+                      <span className="d-none d-md-inline">
+                        <Translate contentKey="entity.action.delete">Delete</Translate>
+                      </span>
+                    </Button>
+                  }
+
                 </div>
               </td>
             </tr>

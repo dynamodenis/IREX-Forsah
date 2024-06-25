@@ -1,9 +1,9 @@
 package org.irex.forsah.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.irex.forsah.domain.ApplicationUserTestSamples.*;
+import static org.irex.forsah.domain.InstitutionTestSamples.*;
+import static org.irex.forsah.domain.ReplyAttachmentTestSamples.*;
 import static org.irex.forsah.domain.ReplyDetailsTestSamples.*;
-import static org.irex.forsah.domain.ReplyStateTestSamples.*;
 import static org.irex.forsah.domain.ReplyTestSamples.*;
 import static org.irex.forsah.domain.SurveyTestSamples.*;
 
@@ -41,39 +41,15 @@ class ReplyTest {
     }
 
     @Test
-    void stateTest() throws Exception {
+    void institutionTest() throws Exception {
         Reply reply = getReplyRandomSampleGenerator();
-        ReplyState replyStateBack = getReplyStateRandomSampleGenerator();
+        Institution institutionBack = getInstitutionRandomSampleGenerator();
 
-        reply.setState(replyStateBack);
-        assertThat(reply.getState()).isEqualTo(replyStateBack);
+        reply.setInstitution(institutionBack);
+        assertThat(reply.getInstitution()).isEqualTo(institutionBack);
 
-        reply.state(null);
-        assertThat(reply.getState()).isNull();
-    }
-
-    @Test
-    void authorUserTest() throws Exception {
-        Reply reply = getReplyRandomSampleGenerator();
-        ApplicationUser applicationUserBack = getApplicationUserRandomSampleGenerator();
-
-        reply.setAuthorUser(applicationUserBack);
-        assertThat(reply.getAuthorUser()).isEqualTo(applicationUserBack);
-
-        reply.authorUser(null);
-        assertThat(reply.getAuthorUser()).isNull();
-    }
-
-    @Test
-    void reviewUserTest() throws Exception {
-        Reply reply = getReplyRandomSampleGenerator();
-        ApplicationUser applicationUserBack = getApplicationUserRandomSampleGenerator();
-
-        reply.setReviewUser(applicationUserBack);
-        assertThat(reply.getReviewUser()).isEqualTo(applicationUserBack);
-
-        reply.reviewUser(null);
-        assertThat(reply.getReviewUser()).isNull();
+        reply.institution(null);
+        assertThat(reply.getInstitution()).isNull();
     }
 
     @Test
@@ -96,5 +72,27 @@ class ReplyTest {
         reply.setReplyDetails(new HashSet<>());
         assertThat(reply.getReplyDetails()).doesNotContain(replyDetailsBack);
         assertThat(replyDetailsBack.getReply()).isNull();
+    }
+
+    @Test
+    void replyAttachmentTest() throws Exception {
+        Reply reply = getReplyRandomSampleGenerator();
+        ReplyAttachment replyAttachmentBack = getReplyAttachmentRandomSampleGenerator();
+
+        reply.addReplyAttachment(replyAttachmentBack);
+        assertThat(reply.getReplyAttachments()).containsOnly(replyAttachmentBack);
+        assertThat(replyAttachmentBack.getReply()).isEqualTo(reply);
+
+        reply.removeReplyAttachment(replyAttachmentBack);
+        assertThat(reply.getReplyAttachments()).doesNotContain(replyAttachmentBack);
+        assertThat(replyAttachmentBack.getReply()).isNull();
+
+        reply.replyAttachments(new HashSet<>(Set.of(replyAttachmentBack)));
+        assertThat(reply.getReplyAttachments()).containsOnly(replyAttachmentBack);
+        assertThat(replyAttachmentBack.getReply()).isEqualTo(reply);
+
+        reply.setReplyAttachments(new HashSet<>());
+        assertThat(reply.getReplyAttachments()).doesNotContain(replyAttachmentBack);
+        assertThat(replyAttachmentBack.getReply()).isNull();
     }
 }

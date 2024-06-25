@@ -3,14 +3,10 @@ import { Route } from 'react-router-dom';
 
 import ErrorBoundaryRoutes from 'app/shared/error/error-boundary-routes';
 
-import ReplyState from './reply-state';
-import QuestionReplyType from './question-reply-type';
 import Survey from './survey';
-import Question from './question';
-import QuestionPossibleValue from './question-possible-value';
-import Reply from './reply';
-import ReplyDetails from './reply-details';
-import ApplicationUser from './application-user';
+import Institution from './institution';
+import PrivateRoute from 'app/shared/auth/private-route';
+import { AUTHORITIES } from 'app/config/constants';
 /* jhipster-needle-add-route-import - JHipster will add routes here */
 
 export default () => {
@@ -18,14 +14,27 @@ export default () => {
     <div>
       <ErrorBoundaryRoutes>
         {/* prettier-ignore */}
-        <Route path="reply-state/*" element={<ReplyState />} />
-        <Route path="question-reply-type/*" element={<QuestionReplyType />} />
-        <Route path="survey/*" element={<Survey />} />
-        <Route path="question/*" element={<Question />} />
-        <Route path="question-possible-value/*" element={<QuestionPossibleValue />} />
+        <Route path="survey/*" element={
+            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
+              <Survey />
+            </PrivateRoute>
+          }
+        />
+
+        <Route path="institution/*" element={
+            <PrivateRoute hasAnyAuthorities={[AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]}>
+              <Institution />
+            </PrivateRoute>
+          }
+        />
+
+        {/* <Route path="question/*" element={<Question />} />
         <Route path="reply/*" element={<Reply />} />
         <Route path="reply-details/*" element={<ReplyDetails />} />
-        <Route path="application-user/*" element={<ApplicationUser />} />
+        <Route path="survey-version/*" element={<SurveyVersion />} />
+        <Route path="indicator/*" element={<Indicator />} />
+        <Route path="reply-attachment/*" element={<ReplyAttachment />} />
+        <Route path="question-option/*" element={<QuestionOption />} /> */}
         {/* jhipster-needle-add-route-path - JHipster will add routes here */}
       </ErrorBoundaryRoutes>
     </div>

@@ -3,7 +3,6 @@ import { loadingBarReducer as loadingBar } from 'react-redux-loading-bar';
 
 import administration from 'app/modules/administration/administration.reducer';
 import userManagement from 'app/modules/administration/user-management/user-management.reducer';
-import register from 'app/modules/account/register/register.reducer';
 import activate from 'app/modules/account/activate/activate.reducer';
 import password from 'app/modules/account/password/password.reducer';
 import settings from 'app/modules/account/settings/settings.reducer';
@@ -12,6 +11,12 @@ import entitiesReducers from 'app/entities/reducers';
 import applicationProfile from './application-profile';
 import authentication from './authentication';
 import locale from './locale';
+import radarChartsSlice from 'app/modules/charts/radar-chart-reducer';
+import barChartSlice from "app/modules/charts/bar-chart-reducer";
+import filterSlice from "app/shared/filter/filter-component-reducer";
+import tableScoringMatrixReducer from 'app/modules/visualizations/tables/table-scoring-matrix-reducer';
+import tableReviewTemplateReducer from 'app/modules/visualizations/tables/table-review-template-reducer';
+import tableBandingCriteriaSlice from 'app/modules/visualizations/tables/table-banding-criteria-reducer';
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
 
 const rootReducer: ReducersMapObject = {
@@ -20,12 +25,17 @@ const rootReducer: ReducersMapObject = {
   applicationProfile,
   administration,
   userManagement,
-  register,
   activate,
   passwordReset,
   password,
   settings,
   loadingBar,
+  radarChartsSlice,
+  barChartSlice,
+  filterSlice,
+  tableScoringMatrixReducer,
+  tableReviewTemplateReducer,
+  tableBandingCriteriaSlice,
   /* jhipster-needle-add-reducer-combine - JHipster will add reducer here */
   ...entitiesReducers,
 };

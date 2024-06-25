@@ -1,0 +1,271 @@
+import React, {useEffect, useState} from 'react';
+import {Link, useParams} from 'react-router-dom';
+import {
+  Button,
+  Row,
+  Col,
+  Table,
+  Badge,
+  Alert,
+  ButtonGroup,
+  Card,
+  CardBody,
+  CardFooter,
+  Modal,
+  ModalHeader,
+  ModalBody,
+  ModalFooter
+} from 'reactstrap';
+import {Translate} from 'react-jhipster';
+import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
+import {faFilter} from '@fortawesome/free-solid-svg-icons';
+import {useAppDispatch, useAppSelector} from 'app/config/store';
+import Select from 'react-select';
+
+import {getEntity as getInstitutionEntity} from '../institution.reducer';
+import {setInstitutionId, getEntitiesByInstitutionWithFilters, getAllStates} from './surveyToDo.reducer';
+import {getEntitiesByInstitution as getSurveys} from 'app/entities/survey/survey.reducer';
+import {getAvailableYearsByInstitution} from 'app/shared/filter/filter-component-reducer';
+import {SURVEY_STATUS_COLORS, SURVEY_TYPE} from 'app/config/constants';
+
+export const InstitutionSurveyToDoList = () => {
+  const dispatch = useAppDispatch();
+  const {id} = useParams<'id'>();
+
+  const institutionEntity = useAppSelector(state => state.institution.entity);
+  const surveyToDoList = useAppSelector(state => state.surveyToDo.entities);
+  const loading = useAppSelector(state => state.surveyToDo.loading);
+  const states = useAppSelector(state => state.surveyToDo.toDoStates);
+  const surveys = useAppSelector(state => state.survey.entities);
+  const years = useAppSelector(state => state.filterSlice.years);
+
+  const objAll = {value: '', label: 'Select All'};
+  const [filterStatus, setFilterStatus] = useState({value: 'pending', label: 'pending'});
+  const [filterSurvey, setFilterSurvey] = useState(objAll);
+  const [filterYear, setFilterYear] = useState(objAll);
+  const [filterLocatorId, setFilterLocatorId] = useState('');
+
+  const [modalNewToDoIsOpen, setModalNewToDoIsOpen] = useState(false);
+
+
+  useEffect(() => {
+    dispatch(getAllStates());
+    dispatch(getAvailableYearsByInstitution(id));
+    dispatch(getSurveys(id));
+    dispatch(setInstitutionId(id));
+    dispatch(getInstitutionEntity(id));
+    handleSyncList();
+  }, []);
+
+  const handleSyncList = () => {
+    dispatch(getEntitiesByInstitutionWithFilters({
+      institutionId: id,
+      status: filterStatus.value,
+      survey: filterSurvey.value,
+      year: filterYear.value,
+      locatorId: filterLocatorId
+    }));
+  };
+
+  const handleFilterStatusChange = (selectedOption: any) => {
+    setFilterStatus(selectedOption);
+  };
+
+  const handleFilterSurveyChange = (selectedOption: any) => {
+    setFilterSurvey(selectedOption);
+  };
+
+  const handleFilterYearChange = (selectedOption: any) => {
+    setFilterYear(selectedOption);
+  };
+
+  return (
+    <Row>
+      <Col>
+        <h2 data-cy="institutionDetailsHeading">
+
+          <Translate contentKey="irexForsahApp.surveyToDos.listView.title">List</Translate> {' '}
+          <em>&apos;{institutionEntity.name}&apos;</em>
+
+          <div className="d-flex justify-content-end" style={{marginTop: 10}}>
+
+            <button className='btn btn-primary me-2' onClick={() => setModalNewToDoIsOpen(true)}>
+              <FontAwesomeIcon icon="plus"/>  &nbsp;
+              <Translate contentKey="irexForsahApp.surveyToDos.buttons.createNew">Create new Survey ToDo</Translate>
+            </button>
+
+            <Link to={`/usersHome/institution/${institutionEntity.id}`} className="btn btn-secondary pad-t-15 me-2"
+                  id="jh-create-entity" data-cy="entityCreateButton">
+              <FontAwesomeIcon icon="arrow-left"/>{' '}
+              <Translate contentKey="irexForsahApp.surveyToDos.buttons.backInstitution">Back to Institution</Translate>
+            </Link>
+            <Link to='/usersHome/institution' className="btn btn-secondary pad-t-15"
+                  id="jh-create-entity" data-cy="entityCreateButton">
+              <FontAwesomeIcon icon="arrow-left"/>{' '}
+              <Translate contentKey="irexForsahApp.surveyToDos.buttons.backList">Back to List</Translate>
+            </Link>
+          </div>
+        </h2>
+
+        <Card className="my-2" style={{width: '100%'}}>
+          {/* <CardHeader>
+            Filters
+          </CardHeader> */}
+
+          <CardBody>
+            <Row>
+              <Col md="2">
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.status">status</Translate>
+                </div>
+                <Select
+                  name="status"
+                  options={[
+                    objAll,
+                    ...states.map(state => ({value: state, label: state}))
+                  ]}
+                  value={filterStatus}
+                  classNamePrefix="select"
+                  onChange={handleFilterStatusChange}
+                />
+              </Col>
+
+              <Col md="6">
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.survey">survey</Translate>
+                </div>
+                <Select
+                  name="surveys"
+                  options={[
+                    objAll,
+                    ...surveys.map(survey => ({value: survey.id, label: survey.name}))
+                  ]}
+                  value={filterSurvey}
+                  classNamePrefix="select"
+                  onChange={handleFilterSurveyChange}
+                />
+              </Col>
+
+              <Col md="2">
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.year">year</Translate>
+                </div>
+                <Select
+                  name="year"
+                  options={[
+                    objAll,
+                    ...years.map(year => ({value: year, label: year}))
+                  ]}
+                  value={filterYear}
+                  classNamePrefix="select"
+                  onChange={handleFilterYearChange}
+                />
+              </Col>
+
+              <Col md="2">
+                <div>
+                  <div className="filter-header">
+                    <Translate contentKey="irexForsahApp.surveyToDos.listView.locatorId">locatorId</Translate>
+                  </div>
+                  <input type='number' className='form-control' value={filterLocatorId}
+                         onChange={(event) => setFilterLocatorId(event.target.value)}/>
+                </div>
+              </Col>
+            </Row>
+
+          </CardBody>
+          <CardFooter>
+            <Button color="secondary" onClick={handleSyncList} outline>
+              <FontAwesomeIcon icon={faFilter}/>{' '}
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.search">search</Translate>
+            </Button>
+          </CardFooter>
+        </Card>
+
+        <dl className="jh-entity-details">
+
+          {surveyToDoList && surveyToDoList.length > 0 ? (
+            <Col>
+              {[...surveyToDoList].sort((a, b) => a.year - b.year).map((surveyToDo, i) => (
+                <Alert key={i} color={i % 2 === 0 ? "dark" : "secondary"}>
+                  <Row>
+                    <Col md="9">
+                      <div>
+                        <Badge color={SURVEY_STATUS_COLORS[surveyToDo.status] || "default"}>
+                          {surveyToDo.status}
+                        </Badge> &nbsp;
+                        <strong><em>{surveyToDo.year}</em>{' | ' + surveyToDo.survey.name}</strong>
+                      </div>
+                      <br/>
+
+                      <div>
+                        <Badge color="secondary" pill> Locator: {surveyToDo.locatorId} </Badge> &nbsp;
+                        <em>{surveyToDo.comment}</em>
+                      </div>
+                    </Col>
+                    <Col md="3" className="text-end">
+                      <ButtonGroup>
+                        <Button tag={Link}
+                                to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}`}
+                                color="info" size="sm" data-cy="entityEditButton">
+                          <FontAwesomeIcon icon="eye"/>{' '}
+                          <span className="d-none d-md-inline">
+                          <Translate contentKey="entity.action.view">View</Translate>
+                        </span>
+                        </Button>
+
+                        <Button tag={Link}
+                                to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}/edit?surveyType=${surveyToDo.survey.type}`}
+                                color="info" size="sm" data-cy="entityEditButton">
+                          <FontAwesomeIcon icon="pencil-alt"/>{' '}
+                          <span className="d-none d-md-inline">
+                          <Translate contentKey="entity.action.edit">Edit</Translate>
+                        </span>
+                        </Button>
+                      </ButtonGroup>
+
+                    </Col>
+                  </Row>
+                </Alert>
+              ))}
+            </Col>
+          ) : (
+            <div className="alert alert-warning">
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.notFound">No Survey To Dos found</Translate>
+            </div>
+          )}
+
+        </dl>
+      </Col>
+
+      <Modal isOpen={modalNewToDoIsOpen} backdrop={true}>
+        <ModalHeader>
+          <FontAwesomeIcon icon="plus"/> &nbsp;
+          <Translate contentKey="irexForsahApp.surveyToDos.buttons.createNew">Create new Survey ToDo</Translate>
+        </ModalHeader>
+        <ModalBody>
+          <p><Translate contentKey="irexForsahApp.surveyToDos.listView.chooseSurveyType">Choose type</Translate></p>
+
+          <ButtonGroup style={{width: '100%'}}>
+            <Button outline tag={Link} color="secondary" block
+                    to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new?surveyType=${SURVEY_TYPE.DATA_COLLECTION}`}>
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.dataCollection">Data collection</Translate>
+            </Button>
+            <Button outline tag={Link} color="secondary" block
+                    to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new?surveyType=${SURVEY_TYPE.DATA_ANALYSIS_SCORING}`}>
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.dataAnalysis">dataAnalysis</Translate>
+            </Button>
+          </ButtonGroup>
+        </ModalBody>
+
+        <ModalFooter>
+          <Button color="secondary" onClick={() => setModalNewToDoIsOpen(false)}>
+            <Translate contentKey="irexForsahApp.dataValidation.modal.close"/>
+          </Button>
+        </ModalFooter>
+      </Modal>
+    </Row>
+  );
+};
+
+export default InstitutionSurveyToDoList;

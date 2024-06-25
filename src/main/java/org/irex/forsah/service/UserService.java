@@ -4,15 +4,19 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
+
 import org.irex.forsah.config.Constants;
 import org.irex.forsah.domain.Authority;
+import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.AuthorityRepository;
+import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.security.SecurityUtils;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.UserDTO;
+import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.CacheManager;
@@ -22,6 +26,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import tech.jhipster.security.RandomUtil;
 
 /**
@@ -29,34 +34,34 @@ import tech.jhipster.security.RandomUtil;
  */
 @Service
 @Transactional
-public class UserService {
+public class UserService{
 
     private final Logger log = LoggerFactory.getLogger(UserService.class);
 
     private final UserRepository userRepository;
-
     private final PasswordEncoder passwordEncoder;
-
     private final AuthorityRepository authorityRepository;
-
     private final CacheManager cacheManager;
+    private final InstitutionRepository institutionRepository;
 
     public UserService(
         UserRepository userRepository,
         PasswordEncoder passwordEncoder,
         AuthorityRepository authorityRepository,
+        InstitutionRepository institutionRepository,
         CacheManager cacheManager
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authorityRepository = authorityRepository;
+        this.institutionRepository = institutionRepository;
         this.cacheManager = cacheManager;
     }
 
-    public Optional<User> activateRegistration(String key) {
-        log.debug("Activating user for activation key {}", key);
+    public Optional<User> activateRegistration(String pKey) {
+        log.debug("Activating user for activation key {}", pKey);
         return userRepository
-            .findOneByActivationKey(key)
+            .findOneByActivationKey(pKey)
             .map(user -> {
                 // activate given user for the registration key.
                 user.setActivated(true);
@@ -66,6 +71,7 @@ public class UserService {
                 return user;
             });
     }
+
 
     public Optional<User> completePasswordReset(String newPassword, String key) {
         log.debug("Reset user password for reset key {}", key);
@@ -93,47 +99,47 @@ public class UserService {
             });
     }
 
-    public User registerUser(AdminUserDTO userDTO, String password) {
-        userRepository
-            .findOneByLogin(userDTO.getLogin().toLowerCase())
-            .ifPresent(existingUser -> {
-                boolean removed = removeNonActivatedUser(existingUser);
-                if (!removed) {
-                    throw new UsernameAlreadyUsedException();
-                }
-            });
-        userRepository
-            .findOneByEmailIgnoreCase(userDTO.getEmail())
-            .ifPresent(existingUser -> {
-                boolean removed = removeNonActivatedUser(existingUser);
-                if (!removed) {
-                    throw new EmailAlreadyUsedException();
-                }
-            });
-        User newUser = new User();
-        String encryptedPassword = passwordEncoder.encode(password);
-        newUser.setLogin(userDTO.getLogin().toLowerCase());
-        // new user gets initially a generated password
-        newUser.setPassword(encryptedPassword);
-        newUser.setFirstName(userDTO.getFirstName());
-        newUser.setLastName(userDTO.getLastName());
-        if (userDTO.getEmail() != null) {
-            newUser.setEmail(userDTO.getEmail().toLowerCase());
-        }
-        newUser.setImageUrl(userDTO.getImageUrl());
-        newUser.setLangKey(userDTO.getLangKey());
-        // new user is not active
-        newUser.setActivated(false);
-        // new user gets registration key
-        newUser.setActivationKey(RandomUtil.generateActivationKey());
-        Set<Authority> authorities = new HashSet<>();
-        authorityRepository.findById(AuthoritiesConstants.USER).ifPresent(authorities::add);
-        newUser.setAuthorities(authorities);
-        userRepository.save(newUser);
-        this.clearUserCaches(newUser);
-        log.debug("Created Information for User: {}", newUser);
-        return newUser;
-    }
+    // public User registerUser(AdminUserDTO userDTO, String password) {
+    //     userRepository
+    //         .findOneByLogin(userDTO.getLogin().toLowerCase())
+    //         .ifPresent(existingUser -> {
+    //             boolean removed = removeNonActivatedUser(existingUser);
+    //             if (!removed) {
+    //                 throw new UsernameAlreadyUsedException();
+    //             }
+    //         });
+    //     userRepository
+    //         .findOneByEmailIgnoreCase(userDTO.getEmail())
+    //         .ifPresent(existingUser -> {
+    //             boolean removed = removeNonActivatedUser(existingUser);
+    //             if (!removed) {
+    //                 throw new EmailAlreadyUsedException();
+    //             }
+    //         });
+    //     User newUser = new User();
+    //     String encryptedPassword = passwordEncoder.encode(password);
+    //     newUser.setLogin(userDTO.getLogin().toLowerCase());
+    //     // new user gets initially a generated password
+    //     newUser.setPassword(encryptedPassword);
+    //     newUser.setFirstName(userDTO.getFirstName());
+    //     newUser.setLastName(userDTO.getLastName());
+    //     if (userDTO.getEmail() != null) {
+    //         newUser.setEmail(userDTO.getEmail().toLowerCase());
+    //     }
+    //     newUser.setImageUrl(userDTO.getImageUrl());
+    //     newUser.setLangKey(userDTO.getLangKey());
+    //     // new user is not active
+    //     newUser.setActivated(false);
+    //     // new user gets registration key
+    //     newUser.setActivationKey(RandomUtil.generateActivationKey());
+    //     Set<Authority> authorities = new HashSet<>();
+    //     authorityRepository.findById(AuthoritiesConstants.USER).ifPresent(authorities::add);
+    //     newUser.setAuthorities(authorities);
+    //     userRepository.save(newUser);
+    //     this.clearUserCaches(newUser);
+    //     log.debug("Created Information for User: {}", newUser);
+    //     return newUser;
+    // }
 
     private boolean removeNonActivatedUser(User existingUser) {
         if (existingUser.isActivated()) {
@@ -146,6 +152,17 @@ public class UserService {
     }
 
     public User createUser(AdminUserDTO userDTO) {
+        return createUser(userDTO, "");
+    }
+
+    /**
+     * Create a new user.
+     * @param userDTO
+     * @param usernameTVETAdminRequester: username of the TVET Admin who requested the creation of the user
+     * It is assumed that if the parameter usernameTVETAdminRequester has a value, it corresponds to a user whose role is TVET Admin
+     * @return
+     */
+    public User createUser(AdminUserDTO userDTO, String usernameTVETAdminRequester) {
         User user = new User();
         user.setLogin(userDTO.getLogin().toLowerCase());
         user.setFirstName(userDTO.getFirstName());
@@ -155,7 +172,7 @@ public class UserService {
         }
         user.setImageUrl(userDTO.getImageUrl());
         if (userDTO.getLangKey() == null) {
-            user.setLangKey(Constants.DEFAULT_LANGUAGE); // default language
+            user.setLangKey(Constants.DEFAULT_LANGUAGE);
         } else {
             user.setLangKey(userDTO.getLangKey());
         }
@@ -174,11 +191,32 @@ public class UserService {
                 .collect(Collectors.toSet());
             user.setAuthorities(authorities);
         }
+        
+        // It is assumed that if the parameter usernameTVETAdminRequester has a value, it corresponds to a user whose role is TVET Admin
+        if (usernameTVETAdminRequester != "") {
+            Optional<User> userTVETAdminRequester = userRepository.findOneByLogin(usernameTVETAdminRequester);
+            List<Institution> institutions = institutionRepository.findByUser(userTVETAdminRequester.orElse(null).getId()); 
+            Set<Institution> institutionsSet = new HashSet<>(institutions);
+            user.setInstitutions(institutionsSet);
+        } else if (userDTO.getLinkedInstitutions() != null) {
+            Set<Institution> institutions = new HashSet<>();
+            if (userDTO.getLinkedInstitutions().size() > 0)
+            {
+                for (String institutionId : userDTO.getLinkedInstitutions()) {
+                    Optional<Institution> institution = institutionRepository.findById(Long.parseLong(institutionId));
+                    institution.ifPresent(institutions::add);
+                }
+            }
+            user.setInstitutions(institutions);
+        }
+        
         userRepository.save(user);
         this.clearUserCaches(user);
+
         log.debug("Created Information for User: {}", user);
         return user;
     }
+
 
     /**
      * Update all information for a specific user, and return the modified user.
@@ -211,6 +249,19 @@ public class UserService {
                     .filter(Optional::isPresent)
                     .map(Optional::get)
                     .forEach(managedAuthorities::add);
+
+                if (userDTO.getLinkedInstitutions() != null) {
+                    Set<Institution> institutions = new HashSet<>();
+                    if (userDTO.getLinkedInstitutions().size() > 0)
+                    {
+                        for (String institutionId : userDTO.getLinkedInstitutions()) {
+                            Optional<Institution> institution = institutionRepository.findById(Long.parseLong(institutionId));
+                            institution.ifPresent(institutions::add);
+                        }
+                    }
+                    user.setInstitutions(institutions);
+                }
+
                 userRepository.save(user);
                 this.clearUserCaches(user);
                 log.debug("Changed Information for User: {}", user);
@@ -276,6 +327,11 @@ public class UserService {
     @Transactional(readOnly = true)
     public Page<AdminUserDTO> getAllManagedUsers(Pageable pageable) {
         return userRepository.findAll(pageable).map(AdminUserDTO::new);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<AdminUserDTO> getAllManagedUsersByRole(Pageable pageable, Set<Authority> authorities) {
+        return userRepository.findByAuthorities(pageable, authorities).map(AdminUserDTO::new);
     }
 
     @Transactional(readOnly = true)

@@ -38,7 +38,8 @@ Development Ribbon
 Navbar styles
 ========================================================================== */
 .jh-navbar {
-  background-color: #353d47;
+  background-color: #ffffff;
+  border-bottom: 1px solid #cccccc;
   padding: 0.2em 1em;
   .profile-image {
     margin: -10px 0px;
@@ -61,9 +62,14 @@ Navbar styles
     }
   }
   a.nav-link {
+    color: #275254;
     font-weight: 400;
-    > span {
-      margin-left: 5px;
+    svg{
+      margin-right: 5px;
+    }
+    &.active{
+      border-bottom: 4px solid #d96627;
+      color: #275254;
     }
   }
   .jh-navbar-toggler {
@@ -95,21 +101,25 @@ Navbar styles
     text-decoration: none;
   }
   .brand-icon {
-    height: 35px;
+    float: left;
+    display: block;
     width: auto;
-    display: inline-block;
     img {
-      width: 45px;
+      width: 150px;
     }
   }
 }
 
 .brand-title {
-  font-size: 1.25rem;
-  margin-left: 0.25rem;
-  color: $header-color;
+  display: block;
+  float: left;
+  font-size: 1.8rem;
+  font-weight: 400;
+  line-height: 210%;
+  margin-left: 1.2rem;
+  color: #18484a;
   &:hover {
-    color: $header-color-hover;
+    // color: $header-color-hover;
     text-decoration: none;
   }
 }
@@ -120,4 +130,7 @@ Navbar styles
   position: absolute;
   top: 0px;
   z-index: 1031;
+}
+.app-header {
+  margin-bottom: 25px;
 }

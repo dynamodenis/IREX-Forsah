@@ -4,11 +4,19 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.irex.forsah.constants.SurveyTypeConstants;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.SurveyRepository;
+import org.irex.forsah.repository.UserRepository;
+import org.irex.forsah.service.SurveyService;
+import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,13 +39,20 @@ public class SurveyResource {
 
     private static final String ENTITY_NAME = "survey";
 
+
     @Value("${jhipster.clientApp.name}")
     private String applicationName;
 
     private final SurveyRepository surveyRepository;
 
-    public SurveyResource(SurveyRepository surveyRepository) {
+    private final SurveyService surveyService;
+
+    public SurveyResource(SurveyRepository surveyRepository,
+                          SurveyService surveyService,
+                          UserRepository userRepository) {
         this.surveyRepository = surveyRepository;
+        this.surveyService = surveyService;
+
     }
 
     /**
@@ -52,6 +67,11 @@ public class SurveyResource {
         log.debug("REST request to save Survey : {}", survey);
         if (survey.getId() != null) {
             throw new BadRequestAlertException("A new survey cannot already have an ID", ENTITY_NAME, "idexists");
+        }
+        if (survey.getType() == null || survey.getType().isEmpty()) {
+            throw new BadRequestAlertException("Type cannot be empty", ENTITY_NAME, "type.null");
+        } else if (!survey.getType().equals(SurveyTypeConstants.DATA_COLLECTION) && !survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+            throw new BadRequestAlertException("Invalid type", ENTITY_NAME, "type.invalid");
         }
         Survey result = surveyRepository.save(survey);
         return ResponseEntity
@@ -75,22 +95,25 @@ public class SurveyResource {
         @PathVariable(value = "id", required = false) final Long id,
         @Valid @RequestBody Survey survey
     ) throws URISyntaxException {
-        log.debug("REST request to update Survey : {}, {}", id, survey);
         if (survey.getId() == null) {
             throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
         }
         if (!Objects.equals(id, survey.getId())) {
             throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
         }
-
         if (!surveyRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+        }
+        if (survey.getType() == null || survey.getType().isEmpty()) {
+            throw new BadRequestAlertException("Type cannot be empty", ENTITY_NAME, "type.null");
+        } else if (!survey.getType().equals(SurveyTypeConstants.DATA_COLLECTION) && !survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+            throw new BadRequestAlertException("Invalid type", ENTITY_NAME, "type.invalid");
         }
 
         Survey result = surveyRepository.save(survey);
         return ResponseEntity
             .ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, survey.getId().toString()))
+            .headers(HeaderUtil.createAlert(applicationName, "irexForsahApp.survey.updated", survey.getName()))
             .body(result);
     }
 
@@ -121,18 +144,25 @@ public class SurveyResource {
         if (!surveyRepository.existsById(id)) {
             throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
         }
+        if (survey.getType() != null && survey.getType().isEmpty() == false &&
+            !survey.getType().equals(SurveyTypeConstants.DATA_COLLECTION) && !survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+            throw new BadRequestAlertException("Invalid type", ENTITY_NAME, "type.invalid");
+        }
 
         Optional<Survey> result = surveyRepository
             .findById(survey.getId())
             .map(existingSurvey -> {
-                if (survey.getCode() != null) {
-                    existingSurvey.setCode(survey.getCode());
+                if (survey.getIdCode() != null) {
+                    existingSurvey.setIdCode(survey.getIdCode());
                 }
-                if (survey.getVersion() != null) {
-                    existingSurvey.setVersion(survey.getVersion());
+                if (survey.getPublicLink() != null) {
+                    existingSurvey.setPublicLink(survey.getPublicLink());
                 }
-                if (survey.getVersionDate() != null) {
-                    existingSurvey.setVersionDate(survey.getVersionDate());
+                if (survey.getName() != null) {
+                    existingSurvey.setName(survey.getName());
+                }
+                if (survey.getType() != null) {
+                    existingSurvey.setType(survey.getType());
                 }
 
                 return existingSurvey;
@@ -148,12 +178,26 @@ public class SurveyResource {
     /**
      * {@code GET  /surveys} : get all the surveys.
      *
+     * @param eagerload flag to eager load entities from relationships (This is applicable for many-to-many).
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of surveys in body.
      */
     @GetMapping("")
-    public List<Survey> getAllSurveys() {
+    public List<Survey> getAllSurveys(@RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload) {
         log.debug("REST request to get all Surveys");
-        return surveyRepository.findAll();
+        List<Survey> surveys;
+        if (eagerload) {
+            surveys = surveyRepository.findAllWithEagerRelationships();
+        } else {
+            surveys = surveyRepository.findAll();
+        }
+
+        surveys = surveys.stream().sorted(
+            Comparator.comparing(Survey::isActivated, Comparator.nullsLast(Comparator.reverseOrder()))
+            .thenComparing(Comparator.comparing(Survey::getSectionNumber, Comparator.nullsLast(Comparator.naturalOrder())))
+            .thenComparing(Comparator.comparing(Survey::getType, Comparator.nullsLast(Comparator.reverseOrder())))
+        ).collect(Collectors.toList());
+
+        return surveys;
     }
 
     /**
@@ -165,9 +209,11 @@ public class SurveyResource {
     @GetMapping("/{id}")
     public ResponseEntity<Survey> getSurvey(@PathVariable("id") Long id) {
         log.debug("REST request to get Survey : {}", id);
-        Optional<Survey> survey = surveyRepository.findById(id);
+        Optional<Survey> survey = surveyRepository.findOneWithEagerRelationships(id);
         return ResponseUtil.wrapOrNotFound(survey);
     }
+
+
 
     /**
      * {@code DELETE  /surveys/:id} : delete the "id" survey.
@@ -183,5 +229,41 @@ public class SurveyResource {
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+    }
+
+
+    /**
+     * {@code GET  /sync-all} : Sync all surveys from Kobo's server.
+     * @return
+     */
+    @GetMapping("/sync-all")
+    public List<KoboSurveyBasicDataDTO> syncAllSurveys() {
+        log.debug("REST request to sync all Surveys from Kobo's server");
+        return surveyService.syncAllSurveys();
+    }
+
+    @GetMapping("/all-by-institution-id/{pInstitutionId}")
+    public List<Survey> getAllSurveysByInstitution(@PathVariable("pInstitutionId") Integer pInstitutionId) {
+        log.debug("REST request to get all Surveys by Institution Id : {}", pInstitutionId);
+        return surveyRepository.findAllByInstitutionId(pInstitutionId);
+    }
+
+    @GetMapping("/all-by-institution-id-and-type/{pInstitutionId}/{pType}")
+    public List<Survey> getAllSurveysByInstitutionAndType(@PathVariable("pInstitutionId") Integer pInstitutionId, @PathVariable("pType") String pType) {
+        log.debug("REST request to get all Surveys by Institution Id : {} and Type : {}", pInstitutionId, pType);
+        return surveyRepository.findAllByInstitutionIdAndType(pInstitutionId, pType);
+    }
+
+    @GetMapping("/usersSurveys/{login}")
+    public ResponseEntity<List<UserSurveyDTO>> getSurveysByUser(@PathVariable String login) {
+        log.debug("REST request to get Surveys for User : {}", login);
+         List<UserSurveyDTO> surveys = surveyService.getSurveysByUser(login);
+         return ResponseEntity.ok().body(surveys);
+    }
+
+
+    @GetMapping("/all-types")
+    public List<String> getAllTypes() {
+        return surveyService.getAllTypes();
     }
 }

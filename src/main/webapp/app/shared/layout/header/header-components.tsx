@@ -7,26 +7,34 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 export const BrandIcon = props => (
   <div {...props} className="brand-icon">
-    <img src="content/images/logo-jhipster.png" alt="Logo" />
+    <img src="content/images/irex-logo.svg" alt="Logo" />
   </div>
 );
 
 export const Brand = () => (
-  <NavbarBrand tag={Link} to="/" className="brand-logo">
+  <NavbarBrand tag={Link} to="/usersHome" className="brand-logo">
     <BrandIcon />
     <span className="brand-title">
-      <Translate contentKey="global.title">IrexForsah</Translate>
+      <Translate contentKey="global.title">Forsah</Translate>
     </span>
-    <span className="navbar-version">{VERSION.toLowerCase().startsWith('v') ? VERSION : `v${VERSION}`}</span>
   </NavbarBrand>
 );
 
 export const Home = () => (
   <NavItem>
-    <NavLink tag={Link} to="/" className="d-flex align-items-center">
-      <FontAwesomeIcon icon="home" />
+    <NavLink tag={Link} to="/usersHome" className="d-flex align-items-center">
       <span>
         <Translate contentKey="global.menu.home">Home</Translate>
+      </span>
+    </NavLink>
+  </NavItem>
+);
+
+export const UsersHome = () => (
+  <NavItem>
+    <NavLink tag={Link} to="/usersHome" className="d-flex align-items-center">
+      <span>
+        <Translate contentKey="global.menu.usersHome">UsersHome</Translate>
       </span>
     </NavLink>
   </NavItem>

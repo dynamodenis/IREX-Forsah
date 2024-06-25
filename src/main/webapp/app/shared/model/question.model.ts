@@ -1,17 +1,16 @@
 import { ISurvey } from 'app/shared/model/survey.model';
-import { IQuestionReplyType } from 'app/shared/model/question-reply-type.model';
-import { IQuestionPossibleValue } from 'app/shared/model/question-possible-value.model';
+import { IIndicator } from 'app/shared/model/indicator.model';
+import { IQuestionOption } from 'app/shared/model/question-option.model';
 
 export interface IQuestion {
   id?: number;
   question?: string;
   description?: string | null;
-  order?: number | null;
   koboXPath?: string | null;
   koboName?: string | null;
-  survey?: ISurvey | null;
-  questionReplyType?: IQuestionReplyType | null;
-  possibleValues?: IQuestionPossibleValue[] | null;
+  survey?: ISurvey;
+  indicator?: IIndicator | null;
+  questionOptions?: IQuestionOption[] | null;
 }
 
 export const defaultValue: Readonly<IQuestion> = {};

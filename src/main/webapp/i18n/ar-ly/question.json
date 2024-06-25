@@ -20,12 +20,11 @@
       "id": "ID",
       "question": "Question",
       "description": "Description",
-      "order": "Order",
       "koboXPath": "Kobo X Path",
       "koboName": "Kobo Name",
       "survey": "Survey",
-      "questionReplyType": "Question Reply Type",
-      "possibleValues": "Possible Values",
+      "indicator": "Indicator",
+      "questionOption": "Question Option",
       "help": {
         "koboXPath": "&#39;koboXPath&#39; is the unique identifier of the question in KoboToolbox"
       }

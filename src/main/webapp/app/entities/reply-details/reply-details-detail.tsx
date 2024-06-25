@@ -38,13 +38,19 @@ export const ReplyDetailsDetail = () => {
           </dt>
           <dd>{replyDetailsEntity.replyTxt}</dd>
           <dt>
+            <span id="questionXPath">
+              <Translate contentKey="irexForsahApp.replyDetails.questionXPath">Question X Path</Translate>
+            </span>
+          </dt>
+          <dd>{replyDetailsEntity.questionXPath}</dd>
+          <dt>
             <Translate contentKey="irexForsahApp.replyDetails.reply">Reply</Translate>
           </dt>
           <dd>{replyDetailsEntity.reply ? replyDetailsEntity.reply.id : ''}</dd>
           <dt>
             <Translate contentKey="irexForsahApp.replyDetails.question">Question</Translate>
           </dt>
-          <dd>{replyDetailsEntity.question ? replyDetailsEntity.question.id : ''}</dd>
+          <dd>{replyDetailsEntity.question ? replyDetailsEntity.question.question : ''}</dd>
         </dl>
         <Button tag={Link} to="/reply-details" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}
@@ -52,13 +58,13 @@ export const ReplyDetailsDetail = () => {
             <Translate contentKey="entity.action.back">Back</Translate>
           </span>
         </Button>
-        &nbsp;
+        {/* &nbsp;
         <Button tag={Link} to={`/reply-details/${replyDetailsEntity.id}/edit`} replace color="primary">
           <FontAwesomeIcon icon="pencil-alt" />{' '}
           <span className="d-none d-md-inline">
             <Translate contentKey="entity.action.edit">Edit</Translate>
           </span>
-        </Button>
+        </Button> */}
       </Col>
     </Row>
   );

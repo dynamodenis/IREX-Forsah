@@ -17,6 +17,7 @@
 ---
 # Conditionally disable springdoc on missing api-docs profile
 spring:
+  underTest: false
   config:
     activate:
       on-profile: '!api-docs'
@@ -126,7 +127,7 @@ spring:
       hibernate.query.fail_on_pagination_over_collection_fetch: true
       hibernate.query.in_clause_parameter_padding: true
     hibernate:
-      ddl-auto: none
+      ddl-auto: none #update
       naming:
         physical-strategy: org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy
         implicit-strategy: org.springframework.boot.orm.jpa.hibernate.SpringImplicitNamingStrategy
@@ -153,6 +154,10 @@ spring:
   output:
     ansi:
       console-available: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
 
 server:
   servlet:
@@ -186,7 +191,7 @@ jhipster:
   #   allow-credentials: true
   #   max-age: 1800
   mail:
-    from: irexForsah@localhost
+    from: noreply@forsah-stg.dgstg.org
   api-docs:
     default-include-pattern: /api/**
     management-include-pattern: /management/**

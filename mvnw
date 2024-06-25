@@ -33,6 +33,16 @@
 #   MAVEN_SKIP_RC - flag to disable loading of mavenrc files
 # ----------------------------------------------------------------------------
 
+
+# Check of postgres container
+if [ -z "$(docker ps -q -f name=irexforsah-postgresql-1)" ]; then
+    echo "The container irexforsah-postgresql-1 is not running. Starting it..."
+    docker compose -f src/main/docker/postgresql.yml up -d
+else
+    echo "The container irexforsah-postgresql-1 is running."
+fi
+
+
 if [ -z "$MAVEN_SKIP_RC" ] ; then
 
   if [ -f /usr/local/etc/mavenrc ] ; then

@@ -1,0 +1,17 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191824"
+  },
+  "applications": "*",
+  "entityTableName": "accreditation_bodies",
+  "fields": [
+    {
+      "fieldName": "name",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "AccreditationBody",
+  "relationships": [],
+  "searchEngine": "no"
+}

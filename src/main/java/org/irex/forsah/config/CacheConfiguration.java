@@ -48,16 +48,31 @@ public class CacheConfiguration {
             createCache(cm, org.irex.forsah.domain.User.class.getName());
             createCache(cm, org.irex.forsah.domain.Authority.class.getName());
             createCache(cm, org.irex.forsah.domain.User.class.getName() + ".authorities");
-            createCache(cm, org.irex.forsah.domain.ReplyState.class.getName());
-            createCache(cm, org.irex.forsah.domain.QuestionReplyType.class.getName());
             createCache(cm, org.irex.forsah.domain.Survey.class.getName());
             createCache(cm, org.irex.forsah.domain.Question.class.getName());
-            createCache(cm, org.irex.forsah.domain.QuestionPossibleValue.class.getName());
             createCache(cm, org.irex.forsah.domain.Reply.class.getName());
             createCache(cm, org.irex.forsah.domain.Reply.class.getName() + ".replyDetails");
             createCache(cm, org.irex.forsah.domain.ReplyDetails.class.getName());
-            createCache(cm, org.irex.forsah.domain.ApplicationUser.class.getName());
             createCache(cm, org.irex.forsah.domain.Question.class.getName() + ".possibleValues");
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName());
+            createCache(cm, org.irex.forsah.domain.SurveyVersion.class.getName());
+            createCache(cm, org.irex.forsah.domain.Indicator.class.getName());
+            createCache(cm, org.irex.forsah.domain.ReplyAttachment.class.getName());
+            createCache(cm, org.irex.forsah.domain.Reply.class.getName() + ".replyAttachments");
+            createCache(cm, org.irex.forsah.domain.QuestionOption.class.getName());
+            createCache(cm, org.irex.forsah.domain.Question.class.getName() + ".questionOptions");
+            createCache(cm, org.irex.forsah.domain.SurveyToDo.class.getName());
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".users");
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".surveys");
+            createCache(cm, org.irex.forsah.domain.Survey.class.getName() + ".institutions");
+            createCache(cm, org.irex.forsah.domain.Region.class.getName());
+            createCache(cm, org.irex.forsah.domain.Governorate.class.getName());
+            createCache(cm, org.irex.forsah.domain.AvailableFacilitie.class.getName());
+            createCache(cm, org.irex.forsah.domain.AccreditationBody.class.getName());
+            createCache(cm, org.irex.forsah.domain.ProgramLevel.class.getName());
+            createCache(cm, org.irex.forsah.domain.TrainingProgramEconomicSector.class.getName());
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".availableFacilities");
+            createCache(cm, org.irex.forsah.domain.Institution.class.getName() + ".trainingProgramEconomicSectors");
             // jhipster-needle-ehcache-add-entry
         };
     }

@@ -1,0 +1,45 @@
+/* FilterComponent.css */
+
+.filter-container {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-end;
+}
+
+.filter-header {
+  font-size: 0.9em;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+.filter-container .select__control{
+	border-color: #e1e1e1;
+	border-width: 2px;
+}
+
+.filter-select {
+	margin-right: 20px;
+  width: 60%;
+}
+
+.filter-select-small {
+  width: 20%;
+}
+
+/* Apply button */
+.filter-button{
+	margin-top: 5px;
+}
+
+.filter-button button{
+	color: #ffffff;
+	height: 38px;
+	line-height: 38px;
+	padding-bottom: 0;
+	padding-top: 0;
+}
+
+.filter-button button:hover{
+	background-color: #0a2c2d !important;
+	border: 1px solid #0a2c2d !important;
+}

@@ -1,40 +1,54 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Button, Row, Col, FormText, UncontrolledTooltip } from 'reactstrap';
-import { isNumber, Translate, translate, ValidatedField, ValidatedForm } from 'react-jhipster';
+import { Button, Row, Col, UncontrolledTooltip, FormGroup, Input, Label } from 'reactstrap';
+import { Translate, translate, ValidatedField, ValidatedForm } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { convertDateTimeFromServer, convertDateTimeToServer, displayDefaultDateTime } from 'app/shared/util/date-utils';
-import { mapIdList } from 'app/shared/util/entity-utils';
+import { extractIdsAsObj, mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
-import { ISurvey } from 'app/shared/model/survey.model';
-import { getEntity, updateEntity, createEntity, reset } from './survey.reducer';
+import { getEntities as getInstitutions } from 'app/entities/institution/institution.reducer';
+import { getEntity, updateEntity, getAllTypes } from './survey.reducer';
+import DualListbox from 'app/shared/components/DualListbox';
+import { ListboxItem, transformToListboxItems, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
+import { set } from 'lodash';
+import { SURVEY_TYPE_DISPLAY } from 'app/config/constants';
 
 export const SurveyUpdate = () => {
   const dispatch = useAppDispatch();
 
   const navigate = useNavigate();
 
-  const { id } = useParams<'id'>();
-  const isNew = id === undefined;
+  const [entityInstitutions, setEntityInstitutions] = useState([]);
+  const [type, setType] = useState('');
+  const [activated, setActivated] = useState(false);
 
+  const { id } = useParams<'id'>();
+
+  const institutions = useAppSelector(state => state.institution.entities);
   const surveyEntity = useAppSelector(state => state.survey.entity);
+  const surveyTypes = useAppSelector(state => state.survey.types);
   const loading = useAppSelector(state => state.survey.loading);
   const updating = useAppSelector(state => state.survey.updating);
   const updateSuccess = useAppSelector(state => state.survey.updateSuccess);
+  const account = useAppSelector(state => state.authentication.account);
 
   const handleClose = () => {
-    navigate('/survey');
+    navigate('/usersHome/survey');
   };
 
   useEffect(() => {
-    if (isNew) {
-      dispatch(reset());
-    } else {
-      dispatch(getEntity(id));
-    }
+    dispatch(getEntity(id));
+    dispatch(getInstitutions(account.login));
+    dispatch(getAllTypes());
   }, []);
+
+  useEffect(() => {
+    setEntityInstitutions(surveyEntity.institutions);
+    setType(surveyEntity.type);
+    setActivated(surveyEntity.activated);
+  }, [surveyEntity]);
+
 
   useEffect(() => {
     if (updateSuccess) {
@@ -51,21 +65,23 @@ export const SurveyUpdate = () => {
     const entity = {
       ...surveyEntity,
       ...values,
+      type,
+      activated,
+      institutions: extractIdsAsObj(entityInstitutions),
     };
 
-    if (isNew) {
-      dispatch(createEntity(entity));
-    } else {
-      dispatch(updateEntity(entity));
-    }
+    dispatch(updateEntity(entity));
   };
 
-  const defaultValues = () =>
-    isNew
-      ? {}
-      : {
-          ...surveyEntity,
-        };
+  const defaultValues = () => ({
+      ...surveyEntity,
+      institutions: surveyEntity?.institutions?.map(e => e.id.toString()),
+  });
+
+  
+  const handleInstitutionSelectionChange = (newSelectedItems: ListboxItem[]) => {
+    setEntityInstitutions(newSelectedItems);
+  };
 
   return (
     <div>
@@ -80,49 +96,102 @@ export const SurveyUpdate = () => {
         <Col md="8">
           {loading ? (
             <p>Loading...</p>
-          ) : (
+          ) : (            
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity}>
-              {!isNew ? (
-                <ValidatedField
-                  name="id"
-                  required
-                  readOnly
-                  id="survey-id"
-                  label={translate('global.field.id')}
-                  validate={{ required: true }}
+
+              <Row>
+                <Col md="10">
+                  <div className="mb-3">
+                    <label htmlFor="survey-name" id="nameLabel" className="form-label">
+                      <Translate contentKey="irexForsahApp.survey.name">Name</Translate>
+                    </label>
+                    <input name="name" id="survey-name" readOnly data-cy="name" value={surveyEntity.name} 
+                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
+                  </div>
+                </Col>
+                <Col md="2">
+                  <div className="mb-3">
+                    <label htmlFor="survey-name" id="nameLabel" className="form-label">
+                      <Translate contentKey="irexForsahApp.survey.section">Section</Translate>
+                    </label>
+                    <input name="sectionNumber" id="survey-sectionNumber" readOnly data-cy="section" value={surveyEntity.sectionNumber} 
+                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
+                  </div>
+                </Col>
+              </Row>
+              
+
+              <Row>
+                <Col md="4">
+                  <div className="mb-3">
+                    <label htmlFor="survey-idCode" id="idCodeLabel" className="form-label">
+                      <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>
+                    </label>
+                    <input name="idCode" id="survey-idCode" readOnly data-cy="idCode" value={surveyEntity.idCode} 
+                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" title="Read only field" />
+                  </div>
+                </Col>
+
+                <Col>
+                  <div className="mb-3">
+                    <label htmlFor="survey-publicLink" id="publicLinkLabel" className="form-label">
+                      <Translate contentKey="irexForsahApp.survey.publicLink">Public Link</Translate>
+                    </label>
+                    <input name="publicLink" id="survey-publicLink" readOnly data-cy="publicLink" value={surveyEntity.publicLink} 
+                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
+                  </div>
+                </Col>
+              </Row>
+
+              {/* <UncontrolledTooltip target="idCodeLabel">
+                <Translate contentKey="irexForsahApp.survey.help.idCode" />
+              </UncontrolledTooltip> */}
+
+              
+
+              <Row>
+                <Col md="8">
+                  <ValidatedField label={translate('irexForsahApp.survey.type')}
+                    id="survey-type" name="type" data-cy="type" type="select"
+                    value={type} onChange={(event) => setType(event.target.value)}>
+                      {surveyTypes
+                      ? surveyTypes.map(typeItem => (
+                          <option value={typeItem} key={typeItem}>
+                            {SURVEY_TYPE_DISPLAY[typeItem]}
+                          </option>
+                        ))
+                      : null}
+                  </ValidatedField>
+                </Col>
+
+                <Col md="4">
+                  <FormGroup switch style={{marginTop: 30}}>
+                    <Input
+                      type="switch"
+                      checked={activated}
+                      onClick={() => { setActivated(!activated); }}
+                      style={{width: '4rem', height: '2rem'}}
+                    />
+                    <Label check style={{marginTop: 5, marginLeft: 10}}>{translate('irexForsahApp.survey.activated')}</Label>
+                  </FormGroup>
+                </Col>
+              </Row>
+              
+
+              {
+                entityInstitutions &&
+                <DualListbox 
+                  name="institutions" 
+                  id="survey-institution"
+                  label={translate('irexForsahApp.survey.institution')}
+                  items={transformToListboxItems(institutions)}
+                  selectedItems={transformToListboxItems(entityInstitutions)}
+                  onSelectionChange={handleInstitutionSelectionChange}
                 />
-              ) : null}
-              <ValidatedField
-                label={translate('irexForsahApp.survey.code')}
-                id="survey-code"
-                name="code"
-                data-cy="code"
-                type="text"
-                validate={{
-                  required: { value: true, message: translate('entity.validation.required') },
-                }}
-              />
-              <UncontrolledTooltip target="codeLabel">
-                <Translate contentKey="irexForsahApp.survey.help.code" />
-              </UncontrolledTooltip>
-              <ValidatedField
-                label={translate('irexForsahApp.survey.version')}
-                id="survey-version"
-                name="version"
-                data-cy="version"
-                type="text"
-                validate={{
-                  required: { value: true, message: translate('entity.validation.required') },
-                }}
-              />
-              <ValidatedField
-                label={translate('irexForsahApp.survey.versionDate')}
-                id="survey-versionDate"
-                name="versionDate"
-                data-cy="versionDate"
-                type="date"
-              />
-              <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/survey" replace color="info">
+              }
+              
+
+              <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/usersHome/survey" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
                 &nbsp;
                 <span className="d-none d-md-inline">

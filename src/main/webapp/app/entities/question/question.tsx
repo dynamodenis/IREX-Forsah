@@ -72,11 +72,11 @@ export const Question = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.question.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/question/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+          {/* <Link to="/question/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
             &nbsp;
             <Translate contentKey="irexForsahApp.question.home.createLabel">Create new Question</Translate>
-          </Link>
+          </Link> */}
         </div>
       </h2>
       <div className="table-responsive">
@@ -95,10 +95,6 @@ export const Question = () => {
                   <Translate contentKey="irexForsahApp.question.description">Description</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('description')} />
                 </th>
-                <th className="hand" onClick={sort('order')}>
-                  <Translate contentKey="irexForsahApp.question.order">Order</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('order')} />
-                </th>
                 <th className="hand" onClick={sort('koboXPath')}>
                   <Translate contentKey="irexForsahApp.question.koboXPath">Kobo X Path</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('koboXPath')} />
@@ -111,8 +107,7 @@ export const Question = () => {
                   <Translate contentKey="irexForsahApp.question.survey">Survey</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th>
-                  <Translate contentKey="irexForsahApp.question.questionReplyType">Question Reply Type</Translate>{' '}
-                  <FontAwesomeIcon icon="sort" />
+                  <Translate contentKey="irexForsahApp.question.indicator">Indicator</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th />
               </tr>
@@ -127,17 +122,10 @@ export const Question = () => {
                   </td>
                   <td>{question.question}</td>
                   <td>{question.description}</td>
-                  <td>{question.order}</td>
                   <td>{question.koboXPath}</td>
                   <td>{question.koboName}</td>
-                  <td>{question.survey ? <Link to={`/survey/${question.survey.id}`}>{question.survey.id}</Link> : ''}</td>
-                  <td>
-                    {question.questionReplyType ? (
-                      <Link to={`/question-reply-type/${question.questionReplyType.id}`}>{question.questionReplyType.id}</Link>
-                    ) : (
-                      ''
-                    )}
-                  </td>
+                  <td>{question.survey ? <Link to={`/survey/${question.survey.id}`}>{question.survey.name}</Link> : ''}</td>
+                  <td>{question.indicator ? <Link to={`/indicator/${question.indicator.id}`}>{question.indicator.id}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/question/${question.id}`} color="info" size="sm" data-cy="entityDetailsButton">

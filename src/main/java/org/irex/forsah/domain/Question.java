@@ -34,9 +34,6 @@ public class Question implements Serializable {
     @Column(name = "description")
     private String description;
 
-    @Column(name = "jhi_order")
-    private Integer order;
-
     /**
      * 'koboXPath' is the unique identifier of the question in KoboToolbox
      */
@@ -47,16 +44,18 @@ public class Question implements Serializable {
     @Column(name = "kobo_name")
     private String koboName;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(optional = false)
+    @NotNull
+    @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    private QuestionReplyType questionReplyType;
+    private Indicator indicator;
 
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "question")
+    @OneToMany(fetch = FetchType.EAGER, mappedBy = "question")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "question" }, allowSetters = true)
-    private Set<QuestionPossibleValue> possibleValues = new HashSet<>();
+    private Set<QuestionOption> questionOptions = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -99,19 +98,6 @@ public class Question implements Serializable {
         this.description = description;
     }
 
-    public Integer getOrder() {
-        return this.order;
-    }
-
-    public Question order(Integer order) {
-        this.setOrder(order);
-        return this;
-    }
-
-    public void setOrder(Integer order) {
-        this.order = order;
-    }
-
     public String getKoboXPath() {
         return this.koboXPath;
     }
@@ -151,47 +137,47 @@ public class Question implements Serializable {
         return this;
     }
 
-    public QuestionReplyType getQuestionReplyType() {
-        return this.questionReplyType;
+    public Indicator getIndicator() {
+        return this.indicator;
     }
 
-    public void setQuestionReplyType(QuestionReplyType questionReplyType) {
-        this.questionReplyType = questionReplyType;
+    public void setIndicator(Indicator indicator) {
+        this.indicator = indicator;
     }
 
-    public Question questionReplyType(QuestionReplyType questionReplyType) {
-        this.setQuestionReplyType(questionReplyType);
+    public Question indicator(Indicator indicator) {
+        this.setIndicator(indicator);
         return this;
     }
 
-    public Set<QuestionPossibleValue> getPossibleValues() {
-        return this.possibleValues;
+    public Set<QuestionOption> getQuestionOptions() {
+        return this.questionOptions;
     }
 
-    public void setPossibleValues(Set<QuestionPossibleValue> questionPossibleValues) {
-        if (this.possibleValues != null) {
-            this.possibleValues.forEach(i -> i.setQuestion(null));
+    public void setQuestionOptions(Set<QuestionOption> questionOptions) {
+        if (this.questionOptions != null) {
+            this.questionOptions.forEach(i -> i.setQuestion(null));
         }
-        if (questionPossibleValues != null) {
-            questionPossibleValues.forEach(i -> i.setQuestion(this));
+        if (questionOptions != null) {
+            questionOptions.forEach(i -> i.setQuestion(this));
         }
-        this.possibleValues = questionPossibleValues;
+        this.questionOptions = questionOptions;
     }
 
-    public Question possibleValues(Set<QuestionPossibleValue> questionPossibleValues) {
-        this.setPossibleValues(questionPossibleValues);
+    public Question questionOptions(Set<QuestionOption> questionOptions) {
+        this.setQuestionOptions(questionOptions);
         return this;
     }
 
-    public Question addPossibleValues(QuestionPossibleValue questionPossibleValue) {
-        this.possibleValues.add(questionPossibleValue);
-        questionPossibleValue.setQuestion(this);
+    public Question addQuestionOption(QuestionOption questionOption) {
+        this.questionOptions.add(questionOption);
+        questionOption.setQuestion(this);
         return this;
     }
 
-    public Question removePossibleValues(QuestionPossibleValue questionPossibleValue) {
-        this.possibleValues.remove(questionPossibleValue);
-        questionPossibleValue.setQuestion(null);
+    public Question removeQuestionOption(QuestionOption questionOption) {
+        this.questionOptions.remove(questionOption);
+        questionOption.setQuestion(null);
         return this;
     }
 
@@ -221,7 +207,6 @@ public class Question implements Serializable {
             "id=" + getId() +
             ", question='" + getQuestion() + "'" +
             ", description='" + getDescription() + "'" +
-            ", order=" + getOrder() +
             ", koboXPath='" + getKoboXPath() + "'" +
             ", koboName='" + getKoboName() + "'" +
             "}";

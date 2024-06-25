@@ -131,9 +131,6 @@ public class QuestionResource {
                 if (question.getDescription() != null) {
                     existingQuestion.setDescription(question.getDescription());
                 }
-                if (question.getOrder() != null) {
-                    existingQuestion.setOrder(question.getOrder());
-                }
                 if (question.getKoboXPath() != null) {
                     existingQuestion.setKoboXPath(question.getKoboXPath());
                 }

@@ -1,0 +1,19 @@
+{
+  "irexForsahApp": {
+    "syncConfiguration": {
+      "title": "Synchronization status",
+      "sub-title": {
+        "surveys": "Surveys Synchronization",
+        "replies": "Replies Synchronization"
+      },
+      "status": {
+        "running": "Running",
+        "paused": "Paused"
+      },
+      "buttons": {
+        "turn-on": "Turn On",
+        "turn-off": "Turn Off"
+      }
+    }
+  }
+}

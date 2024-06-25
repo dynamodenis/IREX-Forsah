@@ -4,18 +4,28 @@
     "browsehappy": "أنت تستخدم متصفح <strong>قديم</strong> . من فضلك <a href=\"http://browsehappy.com/?locale=en\">قم بتحديث متصفحك</a> لتحسين تجربتك.",
     "menu": {
       "home": "الصفحة الرئيسية",
+      "usersHome": "رئيسي",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
+      "datavisualization": "تصوّر البيانات",
+      "datacollection": "جمع البيانات",
+      "usermanagement": "إدارة المستخدمين",
+      "institutionmanagement": "إدارة المؤسسات",
+      "formmanagement": "إدارة النماذج",
+      "platformmenu": "قائمة المنصة",
       "entities": {
         "main": "الكيانات",
         "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)",
-        "replyState": "Reply State",
-        "questionReplyType": "Question Reply Type",
         "survey": "Survey",
         "question": "Question",
-        "questionPossibleValue": "Question Possible Value",
         "reply": "Reply",
         "replyDetails": "Reply Details",
-        "applicationUser": "Application User"
+        "institution": "Institution",
+        "institutionManag": "إدارة المؤسسات",
+        "surveyVersion": "Survey Version",
+        "indicator": "Indicator",
+        "replyAttachment": "Reply Attachment",
+        "questionOption": "Question Option",
+        "surveyToDo": "Survey To Do"
       },
       "account": {
         "main": "الحساب",
@@ -150,5 +160,5 @@
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
     }
   },
-  "footer": "هنا يضع الفووتر"
+  "footer": "© 2024 آيريكس"
 }

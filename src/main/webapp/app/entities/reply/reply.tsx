@@ -73,11 +73,11 @@ export const Reply = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.reply.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/reply/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+          {/* <Link to="/reply/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
             &nbsp;
             <Translate contentKey="irexForsahApp.reply.home.createLabel">Create new Reply</Translate>
-          </Link>
+          </Link> */}
         </div>
       </h2>
       <div className="table-responsive">
@@ -100,17 +100,24 @@ export const Reply = () => {
                   <Translate contentKey="irexForsahApp.reply.reviewComment">Review Comment</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('reviewComment')} />
                 </th>
+                <th className="hand" onClick={sort('locatorId')}>
+                  <Translate contentKey="irexForsahApp.reply.locatorId">Locator Id</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('locatorId')} />
+                </th>
                 <th>
                   <Translate contentKey="irexForsahApp.reply.survey">Survey</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
-                <th>
-                  <Translate contentKey="irexForsahApp.reply.state">State</Translate> <FontAwesomeIcon icon="sort" />
-                </th>
-                <th>
+                {/* <th>
                   <Translate contentKey="irexForsahApp.reply.authorUser">Author User</Translate> <FontAwesomeIcon icon="sort" />
-                </th>
+                </th> */}
                 <th>
                   <Translate contentKey="irexForsahApp.reply.reviewUser">Review User</Translate> <FontAwesomeIcon icon="sort" />
+                </th>
+                <th>
+                  <Translate contentKey="irexForsahApp.reply.submitterUser">Submitter User</Translate> <FontAwesomeIcon icon="sort" />
+                </th>
+                <th>
+                  <Translate contentKey="irexForsahApp.reply.institution">Institution</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th />
               </tr>
@@ -126,10 +133,12 @@ export const Reply = () => {
                   <td>{reply.date ? <TextFormat type="date" value={reply.date} format={APP_LOCAL_DATE_FORMAT} /> : null}</td>
                   <td>{reply.reviewDate ? <TextFormat type="date" value={reply.reviewDate} format={APP_LOCAL_DATE_FORMAT} /> : null}</td>
                   <td>{reply.reviewComment}</td>
-                  <td>{reply.survey ? <Link to={`/survey/${reply.survey.id}`}>{reply.survey.id}</Link> : ''}</td>
-                  <td>{reply.state ? <Link to={`/reply-state/${reply.state.id}`}>{reply.state.id}</Link> : ''}</td>
-                  <td>{reply.authorUser ? <Link to={`/application-user/${reply.authorUser.id}`}>{reply.authorUser.id}</Link> : ''}</td>
-                  <td>{reply.reviewUser ? <Link to={`/application-user/${reply.reviewUser.id}`}>{reply.reviewUser.id}</Link> : ''}</td>
+                  <td>{reply.locatorId}</td>
+                  <td>{reply.survey ? <Link to={`/survey/${reply.survey.id}`}>{reply.survey.name}</Link> : ''}</td>
+                  {/* <td>{reply.authorUser ? reply.authorUser : ''}</td> */}
+                  <td>{reply.reviewUser ? reply.reviewUser.firstName + ' ' + reply.reviewUser.lastName : ''}</td>
+                  <td>{reply.submitterUser ? reply.submitterUser.firstName + ' ' + reply.submitterUser.lastName : ''}</td>
+                  <td>{reply.institution ? <Link to={`/institution/${reply.institution.id}`}>{reply.institution.name}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/reply/${reply.id}`} color="info" size="sm" data-cy="entityDetailsButton">
@@ -138,13 +147,13 @@ export const Reply = () => {
                           <Translate contentKey="entity.action.view">View</Translate>
                         </span>
                       </Button>
-                      <Button tag={Link} to={`/reply/${reply.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
+                      {/* <Button tag={Link} to={`/reply/${reply.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
                         <FontAwesomeIcon icon="pencil-alt" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.edit">Edit</Translate>
                         </span>
-                      </Button>
-                      <Button
+                      </Button> */}
+                      {/* <Button
                         onClick={() => (window.location.href = `/reply/${reply.id}/delete`)}
                         color="danger"
                         size="sm"
@@ -154,7 +163,7 @@ export const Reply = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
-                      </Button>
+                      </Button> */}
                     </div>
                   </td>
                 </tr>

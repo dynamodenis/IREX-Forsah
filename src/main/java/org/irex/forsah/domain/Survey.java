@@ -1,10 +1,12 @@
 package org.irex.forsah.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
 import java.io.Serializable;
-import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 import org.hibernate.annotations.Cache;
 import org.hibernate.annotations.CacheConcurrencyStrategy;
 
@@ -26,23 +28,37 @@ public class Survey implements Serializable {
     private Long id;
 
     /**
-     * 'code' is the unique identifier of the survey
-     * we can have multiple versions of the same survey
+     * 'IdCode' is the unique identifier of the survey in KoboToolbox
      */
-    @Schema(
-        description = "'code' is the unique identifier of the survey\nwe can have multiple versions of the same survey",
-        required = true
+    @Schema(description = "'IdCode' is the unique identifier of the survey in KoboToolbox", required = true)
+    @NotNull
+    @Column(name = "id_code", nullable = false)
+    private String idCode;
+
+    @Column(name = "public_link")
+    private String publicLink;
+
+    @Column(name = "name")
+    private String name;
+
+    @Column(name = "type")
+    private String type;
+    
+    @Column(name = "activated")
+    private boolean activated;
+    
+    @Column(name = "section_number")
+    private Integer sectionNumber;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "rel_surveys__institution",
+        joinColumns = @JoinColumn(name = "surveys_id"),
+        inverseJoinColumns = @JoinColumn(name = "institution_id")
     )
-    @NotNull
-    @Column(name = "code", nullable = false)
-    private String code;
-
-    @NotNull
-    @Column(name = "version", nullable = false)
-    private String version;
-
-    @Column(name = "version_date")
-    private LocalDate versionDate;
+    @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+    @JsonIgnoreProperties(value = { "users", "surveys" }, allowSetters = true)
+    private Set<Institution> institutions = new HashSet<>();
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
 
@@ -59,43 +75,105 @@ public class Survey implements Serializable {
         this.id = id;
     }
 
-    public String getCode() {
-        return this.code;
+    public String getIdCode() {
+        return this.idCode;
     }
 
-    public Survey code(String code) {
-        this.setCode(code);
+    public Survey idCode(String idCode) {
+        this.setIdCode(idCode);
         return this;
     }
 
-    public void setCode(String code) {
-        this.code = code;
+    public void setIdCode(String idCode) {
+        this.idCode = idCode;
     }
 
-    public String getVersion() {
-        return this.version;
+    public String getPublicLink() {
+        return this.publicLink;
     }
 
-    public Survey version(String version) {
-        this.setVersion(version);
+    public Survey publicLink(String publicLink) {
+        this.setPublicLink(publicLink);
         return this;
     }
 
-    public void setVersion(String version) {
-        this.version = version;
+    public void setPublicLink(String publicLink) {
+        this.publicLink = publicLink;
     }
 
-    public LocalDate getVersionDate() {
-        return this.versionDate;
+    public String getName() {
+        return this.name;
     }
 
-    public Survey versionDate(LocalDate versionDate) {
-        this.setVersionDate(versionDate);
+    public Survey name(String name) {
+        this.setName(name);
         return this;
     }
 
-    public void setVersionDate(LocalDate versionDate) {
-        this.versionDate = versionDate;
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getType() {
+        return this.type;
+    }
+
+    public Survey type(String type) {
+        this.setType(type);
+        return this;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public boolean isActivated() {
+        return this.activated;
+    }
+
+    public Survey activated(boolean activated) {
+        this.setActivated(activated);
+        return this;
+    }
+
+    public void setActivated(boolean activated) {
+        this.activated = activated;
+    }
+
+    public Integer getSectionNumber() {
+        return this.sectionNumber;
+    }
+
+    public Survey sectionNumber(Integer sectionNumber) {
+        this.setSectionNumber(sectionNumber);
+        return this;
+    }
+
+    public void setSectionNumber(Integer sectionNumber) {
+        this.sectionNumber = sectionNumber;
+    }
+
+    public Set<Institution> getInstitutions() {
+        return this.institutions;
+    }
+
+    public void setInstitutions(Set<Institution> institutions) {
+        this.institutions = institutions;
+    }
+
+    public Survey institutions(Set<Institution> institutions) {
+        this.setInstitutions(institutions);
+        return this;
+    }
+
+    public Survey addInstitution(Institution institution) {
+        this.institutions.add(institution);
+        return this;
+    }
+
+    public Survey removeInstitution(Institution institution) {
+        this.institutions.remove(institution);
+        return this;
     }
 
     // jhipster-needle-entity-add-getters-setters - JHipster will add getters and setters here
@@ -122,9 +200,9 @@ public class Survey implements Serializable {
     public String toString() {
         return "Survey{" +
             "id=" + getId() +
-            ", code='" + getCode() + "'" +
-            ", version='" + getVersion() + "'" +
-            ", versionDate='" + getVersionDate() + "'" +
+            ", idCode='" + getIdCode() + "'" +
+            ", publicLink='" + getPublicLink() + "'" +
+            ", name='" + getName() + "'" +
             "}";
     }
 }

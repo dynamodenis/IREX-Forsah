@@ -271,6 +271,16 @@
             <artifactId>postgresql</artifactId>
             <scope>test</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webflux</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.gaul</groupId>
+            <artifactId>modernizer-maven-annotations</artifactId>
+            <version>2.7.0</version>
+        </dependency>
+
     </dependencies>
 
     <build>
@@ -406,7 +416,7 @@
                             </platforms>
                         </from>
                         <to>
-                            <image>irexforsah:latest</image>
+                            <image>registry.hub.docker.com/ddimunziodg/irex_forsah:latest</image>
                         </to>
                         <container>
                             <entrypoint>
@@ -530,7 +540,7 @@
                     <version>${maven-eclipse-plugin.version}</version>
                     <configuration>
                         <downloadSources>true</downloadSources>
-                        <downloadJavadocs>true</downloadJavadocs>
+                        <!--downloadJavadocs>true</downloadJavadocs-->
                     </configuration>
                 </plugin>
                 <plugin>
@@ -832,9 +842,10 @@
                 <!-- default Spring profiles -->
                 <spring.profiles.active>dev${profile.tls}${profile.no-liquibase}</spring.profiles.active>
                 <profile.test>testdev</profile.test>
-                <liquibase-plugin.url>jdbc:postgresql://localhost:5432/irexForsah</liquibase-plugin.url>
-                <liquibase-plugin.username>irexForsah</liquibase-plugin.username>
+                <liquibase-plugin.url>jdbc:postgresql://localhost:5433/irex_forsah</liquibase-plugin.url>
+                <liquibase-plugin.username>forsah</liquibase-plugin.username>
                 <liquibase-plugin.password/>
+                <kobo.url>https://kf.forsah-stg.dgstg.org</kobo.url>
             </properties>
             <dependencies>
                 <dependency>
@@ -864,6 +875,16 @@
                                     </goals>
                                 </execution>
                             </executions>
+                        </plugin>
+                        <plugin>
+                            <groupId>com.google.cloud.tools</groupId>
+                            <artifactId>jib-maven-plugin</artifactId>
+                            <configuration>
+                                <to>
+                                    <image>registry.hub.docker.com/ddimunziodg/irex_forsah:staging</image>
+                                </to>
+                                <!-- rest of your configuration -->
+                            </configuration>
                         </plugin>
                     </plugins>
                 </pluginManagement>
@@ -965,9 +986,10 @@
                 <!-- default Spring profiles -->
                 <spring.profiles.active>prod${profile.api-docs}${profile.tls}${profile.e2e}${profile.no-liquibase}</spring.profiles.active>
                 <profile.test>testprod</profile.test>
-                <liquibase-plugin.url>jdbc:postgresql://localhost:5432/irexForsah</liquibase-plugin.url>
-                <liquibase-plugin.username>irexForsah</liquibase-plugin.username>
+                <liquibase-plugin.url>jdbc:postgresql://localhost:5433/irex_forsah</liquibase-plugin.url>
+                <liquibase-plugin.username>forsah</liquibase-plugin.username>
                 <liquibase-plugin.password/>
+                <kobo.url>https://kf.forsah.dgpreprod.org</kobo.url>
             </properties>
             <build>
                 <plugins>
@@ -1039,6 +1061,16 @@
                     <plugin>
                         <groupId>io.github.git-commit-id</groupId>
                         <artifactId>git-commit-id-maven-plugin</artifactId>
+                    </plugin>
+                    <plugin>
+                        <groupId>com.google.cloud.tools</groupId>
+                        <artifactId>jib-maven-plugin</artifactId>
+                        <configuration>
+                            <to>
+                                <image>registry.hub.docker.com/ddimunziodg/irex_forsah:prod</image>
+                            </to>
+                            <!-- rest of your configuration -->
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>

@@ -1,15 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Table } from 'reactstrap';
-import { Translate, TextFormat, getSortState } from 'react-jhipster';
+import { Badge, Button, Table, Tooltip } from 'reactstrap';
+import { Translate, getSortState } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
-import { APP_DATE_FORMAT, APP_LOCAL_DATE_FORMAT } from 'app/config/constants';
+import { faSort, faSortUp, faSortDown, faCheck, faBan } from '@fortawesome/free-solid-svg-icons';
 import { ASC, DESC, SORT } from 'app/shared/util/pagination.constants';
 import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntities } from './survey.reducer';
+import { SURVEY_TYPE_DISPLAY } from 'app/config/constants';
 
 export const Survey = () => {
   const dispatch = useAppDispatch();
@@ -18,16 +18,21 @@ export const Survey = () => {
   const navigate = useNavigate();
 
   const [sortState, setSortState] = useState(overrideSortStateWithQueryParams(getSortState(pageLocation, 'id'), pageLocation.search));
+  const [tooltipInstitutionOpen, setTooltipInstitutionOpen] = useState('');
+
+  const toggleTooltipInstitution = (name) => {
+    if (tooltipInstitutionOpen === name) {
+      setTooltipInstitutionOpen('');
+    } else {
+      setTooltipInstitutionOpen(name);
+    }
+  };
 
   const surveyList = useAppSelector(state => state.survey.entities);
   const loading = useAppSelector(state => state.survey.loading);
 
   const getAllEntities = () => {
-    dispatch(
-      getEntities({
-        sort: `${sortState.sort},${sortState.order}`,
-      }),
-    );
+    dispatch(getEntities());
   };
 
   const sortEntities = () => {
@@ -66,39 +71,34 @@ export const Survey = () => {
 
   return (
     <div>
-      <h2 id="survey-heading" data-cy="SurveyHeading">
+      <h1 className="bordered" id="survey-heading" data-cy="SurveyHeading">
         <Translate contentKey="irexForsahApp.survey.home.title">Surveys</Translate>
+      </h1>
+      <div className="spacer20"/>
         <div className="d-flex justify-content-end">
           <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.survey.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/survey/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
-            <FontAwesomeIcon icon="plus" />
-            &nbsp;
-            <Translate contentKey="irexForsahApp.survey.home.createLabel">Create new Survey</Translate>
-          </Link>
         </div>
-      </h2>
+
       <div className="table-responsive">
         {surveyList && surveyList.length > 0 ? (
           <Table responsive>
             <thead>
               <tr>
-                <th className="hand" onClick={sort('id')}>
-                  <Translate contentKey="irexForsahApp.survey.id">ID</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('id')} />
+                <th className="hand" onClick={sort('name')}>
+                  <Translate contentKey="irexForsahApp.survey.name">Name</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
                 </th>
-                <th className="hand" onClick={sort('code')}>
-                  <Translate contentKey="irexForsahApp.survey.code">Code</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('code')} />
+                <th onClick={sort('type')}>
+                  <Translate contentKey="irexForsahApp.survey.type">Type</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
-                <th className="hand" onClick={sort('version')}>
-                  <Translate contentKey="irexForsahApp.survey.version">Version</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('version')} />
+                <th onClick={sort('activated')}>
+                  <Translate contentKey="irexForsahApp.survey.activated">Activated</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
-                <th className="hand" onClick={sort('versionDate')}>
-                  <Translate contentKey="irexForsahApp.survey.versionDate">Version Date</Translate>{' '}
-                  <FontAwesomeIcon icon={getSortIconByFieldName('versionDate')} />
+                <th>
+                  <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th />
               </tr>
@@ -106,31 +106,45 @@ export const Survey = () => {
             <tbody>
               {surveyList.map((survey, i) => (
                 <tr key={`entity-${i}`} data-cy="entityTable">
-                  <td>
-                    <Button tag={Link} to={`/survey/${survey.id}`} color="link" size="sm">
-                      {survey.id}
-                    </Button>
+                  <td>{survey.name}</td>
+                  <td><Badge color="info">{SURVEY_TYPE_DISPLAY[survey.type]} </Badge></td>
+                  <td style={{minWidth: '120px'}}>
+                    { survey.activated ?
+                      <Badge color="success"><FontAwesomeIcon icon={faCheck} /></Badge> :
+                      <Badge color="secondary"><FontAwesomeIcon icon={faBan} /></Badge>
+                    }
                   </td>
-                  <td>{survey.code}</td>
-                  <td>{survey.version}</td>
                   <td>
-                    {survey.versionDate ? <TextFormat type="date" value={survey.versionDate} format={APP_LOCAL_DATE_FORMAT} /> : null}
+                    {survey.institutions
+                      ? survey.institutions.map((val, j) => (
+                          <span key={j}>
+                            <Link to={`/institution/${val.id}`} id={`srv-${survey.id}-insti-${val.id}`} > {val.acronym} </Link>
+                            {j === survey.institutions.length - 1 ? '' : ', '}
+
+                            <Tooltip target={`srv-${survey.id}-insti-${val.id}`} placement="top"
+                              autohide={true} flip={true} toggle={() => toggleTooltipInstitution(`srv-${survey.id}-insti-${val.id}`)}
+                              isOpen={tooltipInstitutionOpen === `srv-${survey.id}-insti-${val.id}`}>
+                              {val.name}
+                            </Tooltip>
+                          </span>
+                        ))
+                      : null}
                   </td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
-                      <Button tag={Link} to={`/survey/${survey.id}`} color="info" size="sm" data-cy="entityDetailsButton">
+                      <Button tag={Link} to={`/usersHome/survey/${survey.id}`} color="info" size="sm" data-cy="entityDetailsButton">
                         <FontAwesomeIcon icon="eye" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.view">View</Translate>
                         </span>
                       </Button>
-                      <Button tag={Link} to={`/survey/${survey.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
+                      <Button tag={Link} to={`/usersHome/survey/${survey.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
                         <FontAwesomeIcon icon="pencil-alt" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.edit">Edit</Translate>
                         </span>
                       </Button>
-                      <Button
+                      {/* <Button
                         onClick={() => (window.location.href = `/survey/${survey.id}/delete`)}
                         color="danger"
                         size="sm"
@@ -140,7 +154,7 @@ export const Survey = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
-                      </Button>
+                      </Button> */}
                     </div>
                   </td>
                 </tr>

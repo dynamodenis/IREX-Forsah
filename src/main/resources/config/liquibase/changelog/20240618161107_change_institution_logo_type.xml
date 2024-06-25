@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet id="20240618161107" author="drossi">
+        <preConditions onFail="CONTINUE">
+            <tableExists tableName="institutions"/>
+            <columnExists tableName="institutions" columnName="logo"/>
+        </preConditions>
+
+        <sql>UPDATE institutions SET logo = NULL;</sql>
+        <sql>
+            ALTER TABLE institutions 
+            ALTER COLUMN logo 
+            SET DATA TYPE bytea
+            USING logo::bytea;
+        </sql>
+    </changeSet>
+
+</databaseChangeLog>

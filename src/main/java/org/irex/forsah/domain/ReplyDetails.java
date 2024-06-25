@@ -26,12 +26,18 @@ public class ReplyDetails implements Serializable {
     @Column(name = "reply_txt")
     private String replyTxt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "survey", "state", "authorUser", "reviewUser", "replyDetails" }, allowSetters = true)
-    private Reply reply;
+    @Column(name = "question_x_path")
+    private String questionXPath;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JsonIgnoreProperties(value = { "survey", "questionReplyType", "possibleValues" }, allowSetters = true)
+    @JsonIgnoreProperties(
+        value = { "survey", "reviewUser", "submitterUser", "institution", "replyDetails", "replyAttachments" },
+        allowSetters = true
+    )
+    private Reply reply;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JsonIgnoreProperties(value = { "survey", "indicator", "questionOptions" }, allowSetters = true)
     private Question question;
 
     // jhipster-needle-entity-add-field - JHipster will add fields here
@@ -60,6 +66,19 @@ public class ReplyDetails implements Serializable {
 
     public void setReplyTxt(String replyTxt) {
         this.replyTxt = replyTxt;
+    }
+
+    public String getQuestionXPath() {
+        return this.questionXPath;
+    }
+
+    public ReplyDetails questionXPath(String questionXPath) {
+        this.setQuestionXPath(questionXPath);
+        return this;
+    }
+
+    public void setQuestionXPath(String questionXPath) {
+        this.questionXPath = questionXPath;
     }
 
     public Reply getReply() {
@@ -113,6 +132,7 @@ public class ReplyDetails implements Serializable {
         return "ReplyDetails{" +
             "id=" + getId() +
             ", replyTxt='" + getReplyTxt() + "'" +
+            ", questionXPath='" + getQuestionXPath() + "'" +
             "}";
     }
 }

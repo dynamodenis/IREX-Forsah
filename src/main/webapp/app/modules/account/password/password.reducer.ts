@@ -42,11 +42,13 @@ export const PasswordSlice = createSlice({
         state.errorMessage = null;
         state.updateSuccess = false;
         state.loading = true;
+        state.successMessage = null;
       })
       .addCase(savePassword.rejected, state => {
         state.loading = false;
         state.updateSuccess = false;
         state.updateFailure = true;
+        state.successMessage = null;
         state.errorMessage = 'password.messages.error';
       })
       .addCase(savePassword.fulfilled, state => {

@@ -32,6 +32,9 @@ class ReplyDetailsResourceIT {
     private static final String DEFAULT_REPLY_TXT = "AAAAAAAAAA";
     private static final String UPDATED_REPLY_TXT = "BBBBBBBBBB";
 
+    private static final String DEFAULT_QUESTION_X_PATH = "AAAAAAAAAA";
+    private static final String UPDATED_QUESTION_X_PATH = "BBBBBBBBBB";
+
     private static final String ENTITY_API_URL = "/api/reply-details";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
 
@@ -56,7 +59,7 @@ class ReplyDetailsResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static ReplyDetails createEntity(EntityManager em) {
-        ReplyDetails replyDetails = new ReplyDetails().replyTxt(DEFAULT_REPLY_TXT);
+        ReplyDetails replyDetails = new ReplyDetails().replyTxt(DEFAULT_REPLY_TXT).questionXPath(DEFAULT_QUESTION_X_PATH);
         return replyDetails;
     }
 
@@ -67,7 +70,7 @@ class ReplyDetailsResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static ReplyDetails createUpdatedEntity(EntityManager em) {
-        ReplyDetails replyDetails = new ReplyDetails().replyTxt(UPDATED_REPLY_TXT);
+        ReplyDetails replyDetails = new ReplyDetails().replyTxt(UPDATED_REPLY_TXT).questionXPath(UPDATED_QUESTION_X_PATH);
         return replyDetails;
     }
 
@@ -90,6 +93,7 @@ class ReplyDetailsResourceIT {
         assertThat(replyDetailsList).hasSize(databaseSizeBeforeCreate + 1);
         ReplyDetails testReplyDetails = replyDetailsList.get(replyDetailsList.size() - 1);
         assertThat(testReplyDetails.getReplyTxt()).isEqualTo(DEFAULT_REPLY_TXT);
+        assertThat(testReplyDetails.getQuestionXPath()).isEqualTo(DEFAULT_QUESTION_X_PATH);
     }
 
     @Test
@@ -122,7 +126,8 @@ class ReplyDetailsResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(replyDetails.getId().intValue())))
-            .andExpect(jsonPath("$.[*].replyTxt").value(hasItem(DEFAULT_REPLY_TXT)));
+            .andExpect(jsonPath("$.[*].replyTxt").value(hasItem(DEFAULT_REPLY_TXT)))
+            .andExpect(jsonPath("$.[*].questionXPath").value(hasItem(DEFAULT_QUESTION_X_PATH)));
     }
 
     @Test
@@ -137,7 +142,8 @@ class ReplyDetailsResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(replyDetails.getId().intValue()))
-            .andExpect(jsonPath("$.replyTxt").value(DEFAULT_REPLY_TXT));
+            .andExpect(jsonPath("$.replyTxt").value(DEFAULT_REPLY_TXT))
+            .andExpect(jsonPath("$.questionXPath").value(DEFAULT_QUESTION_X_PATH));
     }
 
     @Test
@@ -159,7 +165,7 @@ class ReplyDetailsResourceIT {
         ReplyDetails updatedReplyDetails = replyDetailsRepository.findById(replyDetails.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedReplyDetails are not directly saved in db
         em.detach(updatedReplyDetails);
-        updatedReplyDetails.replyTxt(UPDATED_REPLY_TXT);
+        updatedReplyDetails.replyTxt(UPDATED_REPLY_TXT).questionXPath(UPDATED_QUESTION_X_PATH);
 
         restReplyDetailsMockMvc
             .perform(
@@ -174,6 +180,7 @@ class ReplyDetailsResourceIT {
         assertThat(replyDetailsList).hasSize(databaseSizeBeforeUpdate);
         ReplyDetails testReplyDetails = replyDetailsList.get(replyDetailsList.size() - 1);
         assertThat(testReplyDetails.getReplyTxt()).isEqualTo(UPDATED_REPLY_TXT);
+        assertThat(testReplyDetails.getQuestionXPath()).isEqualTo(UPDATED_QUESTION_X_PATH);
     }
 
     @Test
@@ -244,7 +251,7 @@ class ReplyDetailsResourceIT {
         ReplyDetails partialUpdatedReplyDetails = new ReplyDetails();
         partialUpdatedReplyDetails.setId(replyDetails.getId());
 
-        partialUpdatedReplyDetails.replyTxt(UPDATED_REPLY_TXT);
+        partialUpdatedReplyDetails.questionXPath(UPDATED_QUESTION_X_PATH);
 
         restReplyDetailsMockMvc
             .perform(
@@ -258,7 +265,8 @@ class ReplyDetailsResourceIT {
         List<ReplyDetails> replyDetailsList = replyDetailsRepository.findAll();
         assertThat(replyDetailsList).hasSize(databaseSizeBeforeUpdate);
         ReplyDetails testReplyDetails = replyDetailsList.get(replyDetailsList.size() - 1);
-        assertThat(testReplyDetails.getReplyTxt()).isEqualTo(UPDATED_REPLY_TXT);
+        assertThat(testReplyDetails.getReplyTxt()).isEqualTo(DEFAULT_REPLY_TXT);
+        assertThat(testReplyDetails.getQuestionXPath()).isEqualTo(UPDATED_QUESTION_X_PATH);
     }
 
     @Test
@@ -273,7 +281,7 @@ class ReplyDetailsResourceIT {
         ReplyDetails partialUpdatedReplyDetails = new ReplyDetails();
         partialUpdatedReplyDetails.setId(replyDetails.getId());
 
-        partialUpdatedReplyDetails.replyTxt(UPDATED_REPLY_TXT);
+        partialUpdatedReplyDetails.replyTxt(UPDATED_REPLY_TXT).questionXPath(UPDATED_QUESTION_X_PATH);
 
         restReplyDetailsMockMvc
             .perform(
@@ -288,6 +296,7 @@ class ReplyDetailsResourceIT {
         assertThat(replyDetailsList).hasSize(databaseSizeBeforeUpdate);
         ReplyDetails testReplyDetails = replyDetailsList.get(replyDetailsList.size() - 1);
         assertThat(testReplyDetails.getReplyTxt()).isEqualTo(UPDATED_REPLY_TXT);
+        assertThat(testReplyDetails.getQuestionXPath()).isEqualTo(UPDATED_QUESTION_X_PATH);
     }
 
     @Test

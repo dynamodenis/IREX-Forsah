@@ -10,10 +10,10 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { ISurvey } from 'app/shared/model/survey.model';
 import { getEntities as getSurveys } from 'app/entities/survey/survey.reducer';
-import { IReplyState } from 'app/shared/model/reply-state.model';
-import { getEntities as getReplyStates } from 'app/entities/reply-state/reply-state.reducer';
-import { IApplicationUser } from 'app/shared/model/application-user.model';
-import { getEntities as getApplicationUsers } from 'app/entities/application-user/application-user.reducer';
+import { IUser } from 'app/shared/model/user.model';
+import { getUsers } from 'app/modules/administration/user-management/user-management.reducer';
+import { IInstitution } from 'app/shared/model/institution.model';
+import { getEntities as getInstitutions } from 'app/entities/institution/institution.reducer';
 import { IReply } from 'app/shared/model/reply.model';
 import { getEntity, updateEntity, createEntity, reset } from './reply.reducer';
 
@@ -26,12 +26,13 @@ export const ReplyUpdate = () => {
   const isNew = id === undefined;
 
   const surveys = useAppSelector(state => state.survey.entities);
-  const replyStates = useAppSelector(state => state.replyState.entities);
-  const applicationUsers = useAppSelector(state => state.applicationUser.entities);
+  const users = useAppSelector(state => state.userManagement.users);
+  const institutions = useAppSelector(state => state.institution.entities);
   const replyEntity = useAppSelector(state => state.reply.entity);
   const loading = useAppSelector(state => state.reply.loading);
   const updating = useAppSelector(state => state.reply.updating);
   const updateSuccess = useAppSelector(state => state.reply.updateSuccess);
+  const account = useAppSelector(state => state.authentication.account);
 
   const handleClose = () => {
     navigate('/reply');
@@ -44,9 +45,9 @@ export const ReplyUpdate = () => {
       dispatch(getEntity(id));
     }
 
-    dispatch(getSurveys({}));
-    dispatch(getReplyStates({}));
-    dispatch(getApplicationUsers({}));
+    dispatch(getSurveys());
+    dispatch(getUsers({}));
+    dispatch(getInstitutions(account.login)); 
   }, []);
 
   useEffect(() => {
@@ -60,14 +61,18 @@ export const ReplyUpdate = () => {
     if (values.id !== undefined && typeof values.id !== 'number') {
       values.id = Number(values.id);
     }
+    if (values.locatorId !== undefined && typeof values.locatorId !== 'number') {
+      values.locatorId = Number(values.locatorId);
+    }
 
     const entity = {
       ...replyEntity,
       ...values,
       survey: surveys.find(it => it.id.toString() === values.survey.toString()),
-      state: replyStates.find(it => it.id.toString() === values.state.toString()),
-      authorUser: applicationUsers.find(it => it.id.toString() === values.authorUser.toString()),
-      reviewUser: applicationUsers.find(it => it.id.toString() === values.reviewUser.toString()),
+      authorUser: users.find(it => it.id.toString() === values.authorUser.toString()),
+      reviewUser: users.find(it => it.id.toString() === values.reviewUser.toString()),
+      submitterUser: users.find(it => it.id.toString() === values.submitterUser.toString()),
+      institution: institutions.find(it => it.id.toString() === values.institution.toString()),
     };
 
     if (isNew) {
@@ -83,9 +88,10 @@ export const ReplyUpdate = () => {
       : {
           ...replyEntity,
           survey: replyEntity?.survey?.id,
-          state: replyEntity?.state?.id,
           authorUser: replyEntity?.authorUser?.id,
           reviewUser: replyEntity?.reviewUser?.id,
+          submitterUser: replyEntity?.submitterUser?.id,
+          institution: replyEntity?.institution?.id,
         };
 
   return (
@@ -138,31 +144,31 @@ export const ReplyUpdate = () => {
                 type="text"
               />
               <ValidatedField
+                label={translate('irexForsahApp.reply.locatorId')}
+                id="reply-locatorId"
+                name="locatorId"
+                data-cy="locatorId"
+                type="text"
+              />
+              <ValidatedField
                 id="reply-survey"
                 name="survey"
                 data-cy="survey"
                 label={translate('irexForsahApp.reply.survey')}
                 type="select"
+                required
               >
-                <option value="" key="0" />
                 {surveys
                   ? surveys.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.name}
                       </option>
                     ))
                   : null}
               </ValidatedField>
-              <ValidatedField id="reply-state" name="state" data-cy="state" label={translate('irexForsahApp.reply.state')} type="select">
-                <option value="" key="0" />
-                {replyStates
-                  ? replyStates.map(otherEntity => (
-                      <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
-                      </option>
-                    ))
-                  : null}
-              </ValidatedField>
+              <FormText>
+                <Translate contentKey="entity.validation.required">This field is required.</Translate>
+              </FormText>
               <ValidatedField
                 id="reply-authorUser"
                 name="authorUser"
@@ -170,9 +176,8 @@ export const ReplyUpdate = () => {
                 label={translate('irexForsahApp.reply.authorUser')}
                 type="select"
               >
-                <option value="" key="0" />
-                {applicationUsers
-                  ? applicationUsers.map(otherEntity => (
+                {users
+                  ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
                         {otherEntity.id}
                       </option>
@@ -186,11 +191,40 @@ export const ReplyUpdate = () => {
                 label={translate('irexForsahApp.reply.reviewUser')}
                 type="select"
               >
-                <option value="" key="0" />
-                {applicationUsers
-                  ? applicationUsers.map(otherEntity => (
+                {users
+                  ? users.map(otherEntity => (
                       <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
+                        {otherEntity.firstName + ' ' + otherEntity.lastName}
+                      </option>
+                    ))
+                  : null}
+              </ValidatedField>
+              <ValidatedField
+                id="reply-submitterUser"
+                name="submitterUser"
+                data-cy="submitterUser"
+                label={translate('irexForsahApp.reply.submitterUser')}
+                type="select"
+              >
+                {users
+                  ? users.map(otherEntity => (
+                      <option value={otherEntity.id} key={otherEntity.id}>
+                        {otherEntity.firstName + ' ' + otherEntity.lastName}
+                      </option>
+                    ))
+                  : null}
+              </ValidatedField>
+              <ValidatedField
+                id="reply-institution"
+                name="institution"
+                data-cy="institution"
+                label={translate('irexForsahApp.reply.institution')}
+                type="select"
+              >
+                {institutions
+                  ? institutions.map(otherEntity => (
+                      <option value={otherEntity.id} key={otherEntity.id}>
+                        {otherEntity.name}
                       </option>
                     ))
                   : null}

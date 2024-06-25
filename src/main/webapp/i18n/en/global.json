@@ -1,21 +1,36 @@
 {
   "global": {
-    "title": "IrexForsah",
+    "title": "Forsah Technical and Vocational Education Training (Forsah TVET)",
     "browsehappy": "You are using an <strong>outdated</strong> browser. Please <a href=\"http://browsehappy.com/?locale=en\">upgrade your browser</a> to improve your experience.",
     "menu": {
       "home": "Home",
+      "usersHome": "Main",
+      "datavisualization": "Data Visualization",
+      "datavalidation": "Data Validation",
+      "datacollection": "Data Collection",
+      "institutionvalidation": "Institution Validation",
+      "usermanagement": "User Management",
+      "institutionmanagement": "Institution Management",
+      "formmanagement": "Form Management",
+      "syncConfiguration": "Sync Configuration",
+      "platformmenu": "Platform Menu",
       "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
       "entities": {
         "main": "Entities",
         "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)",
-        "replyState": "Reply State",
-        "questionReplyType": "Question Reply Type",
-        "survey": "Survey",
+        "survey": "Surveys",
         "question": "Question",
-        "questionPossibleValue": "Question Possible Value",
         "reply": "Reply",
         "replyDetails": "Reply Details",
-        "applicationUser": "Application User"
+        "institution": "Institutions",
+        "institutionManag": "Institution Management",
+        "surveyVersion": "Survey Version",
+        "indicator": "Indicator",
+        "replyAttachment": "Reply Attachment",
+        "questionOption": "Question Option",
+        "surveyToDo": "Survey To Do",
+        "charts": "Charts",
+        "tables": "Tables"
       },
       "account": {
         "main": "Account",
@@ -50,7 +65,10 @@
       "confirmpassword.label": "New password confirmation",
       "confirmpassword.placeholder": "Confirm the new password",
       "email.label": "Email",
-      "email.placeholder": "Your email"
+      "email.placeholder": "Your email",
+      "dataCollection": {
+        "title": "Data Collection & Analysis"
+      }
     },
     "messages": {
       "info": {
@@ -65,7 +83,8 @@
         }
       },
       "error": {
-        "dontmatch": "The password and its confirmation do not match!"
+        "dontmatch": "The password and its confirmation do not match!",
+        "empty": "The password cannot be empty to perform the change!"
       },
       "validate": {
         "newpassword": {
@@ -134,6 +153,12 @@
       "clearAll": "Clear all filters"
     }
   },
+  "visualisation": {
+    "charts": {
+      "sectionComparison": "Section Comparison",
+      "subSectionComparison": "Sub-Section Comparison"
+    }
+  },
   "error": {
     "internalServerError": "Internal server error",
     "server.not.reachable": "Server not reachable",
@@ -145,11 +170,23 @@
     "idexists": "A new {{ entityName }} cannot already have an ID",
     "idnull": "Invalid ID",
     "idinvalid": "Invalid ID",
+    "type.null": "'Type' cannot be null or empty",
+    "type.invalid": "'Type' value is invalid",
     "idnotfound": "ID cannot be found",
     "file": {
       "could.not.extract": "Could not extract file",
       "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
+    },
+    "surveyToDo": {
+      "existsWithInstitutionSurveyAndYear": "Survey To Do already exists with the same Institution, Survey and Year",
+      "locatorId.required": "Locator ID is required",
+      "incorrectLocatorId.linked": "Incorrect Locator ID linked to this <em>Data Analysis and Scoring</em> survey. <br> Please check <strong>Year</strong> and <strong>Survey Section</strong>"
+    },
+    "institutions": {
+      "file.exceedsSize": "File size exceeds the maximum limit of 1.5MB",
+      "file.invalidType": "Invalid file type. Only JPEG, PNG, and GIF are allowed."
     }
+    
   },
-  "footer": "This is your footer"
+  "footer": "© 2024 IREX"
 }

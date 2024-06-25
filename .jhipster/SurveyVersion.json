@@ -1,0 +1,29 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191524"
+  },
+  "applications": "*",
+  "entityTableName": "survey_versions",
+  "fields": [
+    {
+      "fieldName": "version",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    },
+    {
+      "fieldName": "versionDate",
+      "fieldType": "LocalDate"
+    }
+  ],
+  "name": "SurveyVersion",
+  "relationships": [
+    {
+      "otherEntityName": "survey",
+      "relationshipName": "survey",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
+    }
+  ],
+  "searchEngine": "no"
+}

@@ -17,6 +17,15 @@
     {
       "fieldName": "reviewComment",
       "fieldType": "String"
+    },
+    {
+      "fieldName": "locatorId",
+      "fieldType": "Integer"
+    },
+    {
+      "fieldName": "koboIdResponse",
+      "fieldType": "Long",
+      "fieldValidateRules": ["required"]
     }
   ],
   "name": "Reply",
@@ -25,23 +34,26 @@
       "otherEntityName": "survey",
       "relationshipName": "survey",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
     },
     {
-      "otherEntityName": "replyState",
-      "relationshipName": "state",
-      "relationshipSide": "left",
-      "relationshipType": "many-to-one"
-    },
-    {
-      "otherEntityName": "applicationUser",
-      "relationshipName": "authorUser",
-      "relationshipSide": "left",
-      "relationshipType": "many-to-one"
-    },
-    {
-      "otherEntityName": "applicationUser",
+      "otherEntityName": "user",
       "relationshipName": "reviewUser",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "user",
+      "relationshipName": "submitterUser",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one",
+      "relationshipWithBuiltInEntity": true
+    },
+    {
+      "otherEntityName": "institution",
+      "relationshipName": "institution",
       "relationshipSide": "left",
       "relationshipType": "many-to-one"
     },
@@ -49,6 +61,13 @@
       "otherEntityName": "replyDetails",
       "otherEntityRelationshipName": "reply",
       "relationshipName": "replyDetails",
+      "relationshipSide": "right",
+      "relationshipType": "one-to-many"
+    },
+    {
+      "otherEntityName": "replyAttachment",
+      "otherEntityRelationshipName": "reply",
+      "relationshipName": "replyAttachment",
       "relationshipSide": "right",
       "relationshipType": "one-to-many"
     }

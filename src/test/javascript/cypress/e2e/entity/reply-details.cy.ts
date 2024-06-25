@@ -159,8 +159,11 @@ describe('ReplyDetails e2e test', () => {
     });
 
     it('should create an instance of ReplyDetails', () => {
-      cy.get(`[data-cy="replyTxt"]`).type('before hourly into');
-      cy.get(`[data-cy="replyTxt"]`).should('have.value', 'before hourly into');
+      cy.get(`[data-cy="replyTxt"]`).type('firm heater reluctantly');
+      cy.get(`[data-cy="replyTxt"]`).should('have.value', 'firm heater reluctantly');
+
+      cy.get(`[data-cy="questionXPath"]`).type('barring tightly tremendous');
+      cy.get(`[data-cy="questionXPath"]`).should('have.value', 'barring tightly tremendous');
 
       cy.get(entityCreateSaveButtonSelector).click();
 

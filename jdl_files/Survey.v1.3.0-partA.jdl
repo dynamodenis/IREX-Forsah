@@ -1,0 +1,28 @@
+entity Region (Regions) {
+    name String required
+}
+
+entity Governorate (Governorates) {
+    name String required
+}
+
+entity AvailableFacilitie (AvailableFacilities) {
+    name String required
+}
+
+entity AccreditationBody (AccreditationBodies) {
+    name String required
+}
+
+entity ProgramLevel (ProgramsLevel) {
+    name String required
+}
+
+entity TrainingProgramEconomicSector (TrainingProgramsEconomicSector) {
+    name String required
+}
+
+
+relationship ManyToOne {
+    Governorate{region} to Region 
+}

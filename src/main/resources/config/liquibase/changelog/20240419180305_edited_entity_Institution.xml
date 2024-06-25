@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+  
+
+    <changeSet id="20240419180305-1" author="drossi">
+        <addColumn tableName="institutions">
+            <column name="logo" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="address" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="other_locations" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="focal_point_name" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="email" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="mobile_phone" type="varchar(10)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="telephone" type="varchar(9)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="year_establishment" type="integer">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="total_surface_area" type="double">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="number_programs" type="integer">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="number_full_time_students" type="integer">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="number_part_time_students" type="integer">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="age_groups" type="varchar(255)">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="region_id" type="bigint">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="governorate_id" type="bigint">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="accreditation_body_id" type="bigint">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+
+        <addColumn tableName="institutions">
+            <column name="program_level_id" type="bigint">
+                <constraints nullable="true" />
+            </column>
+        </addColumn>
+    </changeSet>
+
+    <changeSet id="20240419180305-2-relations" author="drossi">
+        <createTable tableName="rel_institutions__available_facilitie">
+            <column name="available_facilitie_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="institutions_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey columnNames="institutions_id, available_facilitie_id" tableName="rel_institutions__available_facilitie"/>
+
+        <createTable tableName="rel_institutions__training_program_economic_sector">
+            <column name="training_program_economic_sector_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="institutions_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey columnNames="institutions_id, training_program_economic_sector_id" tableName="rel_institutions__training_program_economic_sector"/>
+    </changeSet>
+
+    <changeSet id="20240419180305-3-constraints" author="drossi">
+    <addForeignKeyConstraint baseColumnNames="region_id"
+                                 baseTableName="institutions"
+                                 constraintName="fk_institutions__region_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="regions"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="governorate_id"
+                                 baseTableName="institutions"
+                                 constraintName="fk_institutions__governorate_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="governorates"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="accreditation_body_id"
+                                 baseTableName="institutions"
+                                 constraintName="fk_institutions__accreditation_body_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="accreditation_bodies"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="program_level_id"
+                                 baseTableName="institutions"
+                                 constraintName="fk_institutions__program_level_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="programs_level"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="institutions_id"
+                                 baseTableName="rel_institutions__available_facilitie"
+                                 constraintName="fk_rel_institutions__available_facilitie__institutions_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="institutions"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="available_facilitie_id"
+                                 baseTableName="rel_institutions__available_facilitie"
+                                 constraintName="fk_rel_institutions__available___available_facilitie_17_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="available_facilities"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="institutions_id"
+                                 baseTableName="rel_institutions__training_program_economic_sector"
+                                 constraintName="fk_rel_institutions__training_p__institutions_f6_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="institutions"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="training_program_economic_sector_id"
+                                 baseTableName="rel_institutions__training_program_economic_sector"
+                                 constraintName="fk_rel_institutions__training_p__training_program_economi_14_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="training_programs_economic_sector"
+                                 />
+    </changeSet>
+        
+
+    
+
+</databaseChangeLog>

@@ -15,10 +15,6 @@
       "fieldType": "String"
     },
     {
-      "fieldName": "order",
-      "fieldType": "Integer"
-    },
-    {
       "documentation": "'koboXPath' is the unique identifier of the question in KoboToolbox",
       "fieldName": "koboXPath",
       "fieldType": "String"
@@ -34,18 +30,19 @@
       "otherEntityName": "survey",
       "relationshipName": "survey",
       "relationshipSide": "left",
-      "relationshipType": "many-to-one"
+      "relationshipType": "many-to-one",
+      "relationshipValidateRules": "required"
     },
     {
-      "otherEntityName": "questionReplyType",
-      "relationshipName": "questionReplyType",
+      "otherEntityName": "indicator",
+      "relationshipName": "indicator",
       "relationshipSide": "left",
       "relationshipType": "many-to-one"
     },
     {
-      "otherEntityName": "questionPossibleValue",
+      "otherEntityName": "questionOption",
       "otherEntityRelationshipName": "question",
-      "relationshipName": "possibleValues",
+      "relationshipName": "questionOption",
       "relationshipSide": "right",
       "relationshipType": "one-to-many"
     }

@@ -1,6 +1,5 @@
 import axios from 'axios';
 import { createAsyncThunk, createSlice, isFulfilled, isPending, isRejected } from '@reduxjs/toolkit';
-
 import { IUser, defaultValue } from 'app/shared/model/user.model';
 import { IQueryParams, serializeAxiosError } from 'app/shared/reducers/reducer.utils';
 
@@ -13,6 +12,7 @@ const initialState = {
   updating: false,
   updateSuccess: false,
   totalItems: 0,
+  resetPasswordSuccess: false,
 };
 
 const apiUrl = 'api/users';
@@ -74,6 +74,16 @@ export const deleteUser = createAsyncThunk(
   { serializeError: serializeAxiosError },
 );
 
+export const resetPassword = createAsyncThunk(
+  'userManagement/resetPassword',
+  async (pMail: string, thunkAPI) => {
+    const result = await axios.post('api/account/reset-password/init', pMail, { headers: { ['Content-Type']: 'text/plain' } });
+    thunkAPI.dispatch(getUsersAsAdmin({}));
+    return result;
+  },
+  { serializeError: serializeAxiosError },
+);
+
 export type UserManagementState = Readonly<typeof initialState>;
 
 export const UserManagementSlice = createSlice({
@@ -109,21 +119,36 @@ export const UserManagementSlice = createSlice({
         state.updateSuccess = true;
         state.user = action.payload.data;
       })
+      .addMatcher(isFulfilled(resetPassword), state => {
+        state.updating = false;
+        state.loading = false;
+        state.updateSuccess = true;
+        state.resetPasswordSuccess = true;
+      })
       .addMatcher(isPending(getUsers, getUsersAsAdmin, getUser), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.loading = true;
+        state.resetPasswordSuccess = false;
       })
       .addMatcher(isPending(createUser, updateUser, deleteUser), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.updating = true;
+        state.resetPasswordSuccess = false;
       })
-      .addMatcher(isRejected(getUsers, getUsersAsAdmin, getUser, getRoles, createUser, updateUser, deleteUser), (state, action) => {
+      .addMatcher(isPending(resetPassword), state => {
+        state.errorMessage = null;
+        state.updateSuccess = false;
+        state.updating = true;
+        state.resetPasswordSuccess = false;
+      })
+      .addMatcher(isRejected(getUsers, getUsersAsAdmin, getUser, getRoles, createUser, updateUser, deleteUser, resetPassword), (state, action) => {
         state.loading = false;
         state.updating = false;
         state.updateSuccess = false;
         state.errorMessage = action.error.message;
+        state.resetPasswordSuccess = false;
       });
   },
 });

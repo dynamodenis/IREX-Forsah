@@ -1,0 +1,17 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191524"
+  },
+  "applications": "*",
+  "entityTableName": "regions",
+  "fields": [
+    {
+      "fieldName": "name",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "Region",
+  "relationships": [],
+  "searchEngine": "no"
+}

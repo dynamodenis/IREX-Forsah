@@ -1,8 +1,8 @@
 package org.irex.forsah.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.irex.forsah.domain.QuestionPossibleValueTestSamples.*;
-import static org.irex.forsah.domain.QuestionReplyTypeTestSamples.*;
+import static org.irex.forsah.domain.IndicatorTestSamples.*;
+import static org.irex.forsah.domain.QuestionOptionTestSamples.*;
 import static org.irex.forsah.domain.QuestionTestSamples.*;
 import static org.irex.forsah.domain.SurveyTestSamples.*;
 
@@ -40,36 +40,36 @@ class QuestionTest {
     }
 
     @Test
-    void questionReplyTypeTest() throws Exception {
+    void indicatorTest() throws Exception {
         Question question = getQuestionRandomSampleGenerator();
-        QuestionReplyType questionReplyTypeBack = getQuestionReplyTypeRandomSampleGenerator();
+        Indicator indicatorBack = getIndicatorRandomSampleGenerator();
 
-        question.setQuestionReplyType(questionReplyTypeBack);
-        assertThat(question.getQuestionReplyType()).isEqualTo(questionReplyTypeBack);
+        question.setIndicator(indicatorBack);
+        assertThat(question.getIndicator()).isEqualTo(indicatorBack);
 
-        question.questionReplyType(null);
-        assertThat(question.getQuestionReplyType()).isNull();
+        question.indicator(null);
+        assertThat(question.getIndicator()).isNull();
     }
 
     @Test
-    void possibleValuesTest() throws Exception {
+    void questionOptionTest() throws Exception {
         Question question = getQuestionRandomSampleGenerator();
-        QuestionPossibleValue questionPossibleValueBack = getQuestionPossibleValueRandomSampleGenerator();
+        QuestionOption questionOptionBack = getQuestionOptionRandomSampleGenerator();
 
-        question.addPossibleValues(questionPossibleValueBack);
-        assertThat(question.getPossibleValues()).containsOnly(questionPossibleValueBack);
-        assertThat(questionPossibleValueBack.getQuestion()).isEqualTo(question);
+        question.addQuestionOption(questionOptionBack);
+        assertThat(question.getQuestionOptions()).containsOnly(questionOptionBack);
+        assertThat(questionOptionBack.getQuestion()).isEqualTo(question);
 
-        question.removePossibleValues(questionPossibleValueBack);
-        assertThat(question.getPossibleValues()).doesNotContain(questionPossibleValueBack);
-        assertThat(questionPossibleValueBack.getQuestion()).isNull();
+        question.removeQuestionOption(questionOptionBack);
+        assertThat(question.getQuestionOptions()).doesNotContain(questionOptionBack);
+        assertThat(questionOptionBack.getQuestion()).isNull();
 
-        question.possibleValues(new HashSet<>(Set.of(questionPossibleValueBack)));
-        assertThat(question.getPossibleValues()).containsOnly(questionPossibleValueBack);
-        assertThat(questionPossibleValueBack.getQuestion()).isEqualTo(question);
+        question.questionOptions(new HashSet<>(Set.of(questionOptionBack)));
+        assertThat(question.getQuestionOptions()).containsOnly(questionOptionBack);
+        assertThat(questionOptionBack.getQuestion()).isEqualTo(question);
 
-        question.setPossibleValues(new HashSet<>());
-        assertThat(question.getPossibleValues()).doesNotContain(questionPossibleValueBack);
-        assertThat(questionPossibleValueBack.getQuestion()).isNull();
+        question.setQuestionOptions(new HashSet<>());
+        assertThat(question.getQuestionOptions()).doesNotContain(questionOptionBack);
+        assertThat(questionOptionBack.getQuestion()).isNull();
     }
 }

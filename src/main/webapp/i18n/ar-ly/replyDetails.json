@@ -19,6 +19,7 @@
       },
       "id": "ID",
       "replyTxt": "Reply Txt",
+      "questionXPath": "Question X Path",
       "reply": "Reply",
       "question": "Question"
     }

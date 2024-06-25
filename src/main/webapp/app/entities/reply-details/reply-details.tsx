@@ -72,11 +72,11 @@ export const ReplyDetails = () => {
             <FontAwesomeIcon icon="sync" spin={loading} />{' '}
             <Translate contentKey="irexForsahApp.replyDetails.home.refreshListLabel">Refresh List</Translate>
           </Button>
-          <Link to="/reply-details/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
+          {/* <Link to="/reply-details/new" className="btn btn-primary jh-create-entity" id="jh-create-entity" data-cy="entityCreateButton">
             <FontAwesomeIcon icon="plus" />
             &nbsp;
             <Translate contentKey="irexForsahApp.replyDetails.home.createLabel">Create new Reply Details</Translate>
-          </Link>
+          </Link> */}
         </div>
       </h2>
       <div className="table-responsive">
@@ -91,6 +91,10 @@ export const ReplyDetails = () => {
                 <th className="hand" onClick={sort('replyTxt')}>
                   <Translate contentKey="irexForsahApp.replyDetails.replyTxt">Reply Txt</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('replyTxt')} />
+                </th>
+                <th className="hand" onClick={sort('questionXPath')}>
+                  <Translate contentKey="irexForsahApp.replyDetails.questionXPath">Question X Path</Translate>{' '}
+                  <FontAwesomeIcon icon={getSortIconByFieldName('questionXPath')} />
                 </th>
                 <th>
                   <Translate contentKey="irexForsahApp.replyDetails.reply">Reply</Translate> <FontAwesomeIcon icon="sort" />
@@ -110,9 +114,10 @@ export const ReplyDetails = () => {
                     </Button>
                   </td>
                   <td>{replyDetails.replyTxt}</td>
+                  <td>{replyDetails.questionXPath}</td>
                   <td>{replyDetails.reply ? <Link to={`/reply/${replyDetails.reply.id}`}>{replyDetails.reply.id}</Link> : ''}</td>
                   <td>
-                    {replyDetails.question ? <Link to={`/question/${replyDetails.question.id}`}>{replyDetails.question.id}</Link> : ''}
+                    {replyDetails.question ? <Link to={`/question/${replyDetails.question.id}`}>{replyDetails.question.question}</Link> : ''}
                   </td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
@@ -122,7 +127,7 @@ export const ReplyDetails = () => {
                           <Translate contentKey="entity.action.view">View</Translate>
                         </span>
                       </Button>
-                      <Button tag={Link} to={`/reply-details/${replyDetails.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
+                      {/* <Button tag={Link} to={`/reply-details/${replyDetails.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
                         <FontAwesomeIcon icon="pencil-alt" />{' '}
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.edit">Edit</Translate>
@@ -138,7 +143,7 @@ export const ReplyDetails = () => {
                         <span className="d-none d-md-inline">
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
-                      </Button>
+                      </Button> */}
                     </div>
                   </td>
                 </tr>

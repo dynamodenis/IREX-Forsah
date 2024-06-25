@@ -2,13 +2,18 @@ package org.irex.forsah.web.rest;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import org.irex.forsah.constants.ReplyTypeTempLinkConstants;
 import org.irex.forsah.domain.Reply;
 import org.irex.forsah.repository.ReplyRepository;
+import org.irex.forsah.service.ReplyService;
+import org.irex.forsah.service.ServerSentEventService;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,6 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
 import tech.jhipster.web.util.ResponseUtil;
+
+import org.irex.forsah.service.dto.KoboReplyTempLinkDTO;
+import org.irex.forsah.service.dto.ResponseDTO;
 
 /**
  * REST controller for managing {@link org.irex.forsah.domain.Reply}.
@@ -35,9 +43,11 @@ public class ReplyResource {
     private String applicationName;
 
     private final ReplyRepository replyRepository;
+    private final ReplyService replyService;
 
-    public ReplyResource(ReplyRepository replyRepository) {
+    public ReplyResource(ReplyRepository replyRepository, ReplyService replyService) {
         this.replyRepository = replyRepository;
+        this.replyService = replyService;
     }
 
     /**
@@ -58,6 +68,21 @@ public class ReplyResource {
             .created(new URI("/api/replies/" + result.getId()))
             .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
             .body(result);
+    }
+
+    @PostMapping(value = "/new-reply-from-kobo", consumes = { "application/json", "application/merge-patch+json" })
+    public ResponseEntity<ResponseDTO> saveReplyFromKobo(@Valid @RequestBody Map<String, Object> jsonRequest) throws URISyntaxException {
+        ResponseDTO response = replyService.saveNewReplyFromKobo(jsonRequest);
+        
+        if (response.getIsError()) {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, response.getMessage()))
+                .body(response);
+        } else {
+            ServerSentEventService.sendKoboResponseReceived(response.getMessage());
+            return ResponseEntity.ok(response);
+        }
     }
 
     /**
@@ -132,6 +157,15 @@ public class ReplyResource {
                 if (reply.getReviewComment() != null) {
                     existingReply.setReviewComment(reply.getReviewComment());
                 }
+                if (reply.getLocatorId() != null) {
+                    existingReply.setLocatorId(reply.getLocatorId());
+                }
+                if (reply.getKoboIdResponse() != null) {
+                    existingReply.setKoboIdResponse(reply.getKoboIdResponse());
+                }
+                if (reply.getKoboIdStrResponse() != null) {
+                    existingReply.setKoboIdStrResponse(reply.getKoboIdStrResponse());
+                }
 
                 return existingReply;
             })
@@ -182,4 +216,60 @@ public class ReplyResource {
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
     }
+
+    /**
+     * Get the temporary view link for a reply
+     * @param idResponseKobo (Long)
+     * @param idCodeSurveyKobo (String)
+     * @return
+     */
+    @GetMapping("/temp-view-link/{idResponseKobo}/{idCodeSurveyKobo}")
+    public ResponseEntity<String> getTempViewLink(@PathVariable("idResponseKobo") Long idResponseKobo,
+                                                  @PathVariable("idCodeSurveyKobo") String idCodeSurveyKobo) {        
+        KoboReplyTempLinkDTO result = getTempLink(idCodeSurveyKobo, idResponseKobo, ReplyTypeTempLinkConstants.READ_ONLY);
+        if (result.getUrl() != null) {
+            return ResponseEntity.ok(result.getUrl());
+        } else if (result.getErrorMessage() != null) {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, result.getErrorMessage()))
+                .body(null);
+        } else {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, "Error getting the temporary view link"))
+                .body(null);
+        }
+    }
+
+    /**
+     * Get the temporary edit link for a reply
+     * @param idResponseKobo (Long)
+     * @param idCodeSurveyKobo (String)
+     * @return
+     */
+    @GetMapping("/temp-edit-link/{idResponseKobo}/{idCodeSurveyKobo}")
+    public ResponseEntity<String> getTempEditLink(@PathVariable("idResponseKobo") Long idResponseKobo,
+                                                                @PathVariable("idCodeSurveyKobo") String idCodeSurveyKobo) {        
+        KoboReplyTempLinkDTO result = getTempLink(idCodeSurveyKobo, idResponseKobo, ReplyTypeTempLinkConstants.EDIT);
+        if (result.getUrl() != null) {
+            return ResponseEntity.ok(result.getUrl());
+        } else if (result.getErrorMessage() != null) {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, result.getErrorMessage()))
+                .body(null);
+        } else {
+            return ResponseEntity
+                .badRequest()
+                .headers(HeaderUtil.createFailureAlert(applicationName, false, ENTITY_NAME, applicationName, "Error getting the temporary edit link"))
+                .body(null);
+        }
+    }
+
+    private KoboReplyTempLinkDTO getTempLink(String pIdCodeSurveyKobo, Long pIdResponseKobo, String pType) {
+        return replyService.getTempLink(pIdCodeSurveyKobo, pIdResponseKobo, pType);
+    }
+
+    
 }

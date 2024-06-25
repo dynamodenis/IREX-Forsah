@@ -1,0 +1,93 @@
+
+/**
+* Represents the state of a user's Reply
+*/
+entity ReplyState (ReplyStates) {
+    name String required
+    active Boolean required
+}
+
+entity Survey (Surveys) {
+    /**
+     * 'IdCode' is the unique identifier of the survey in KoboToolbox
+     */
+    IdCode String required
+}
+
+entity SurveyVersion (SurveyVersions) {
+    version String required
+    versionDate LocalDate
+}
+
+entity Question (Questions) {
+    question String required
+    description String
+
+    /**
+     * 'koboXPath' is the unique identifier of the question in KoboToolbox
+     */
+    koboXPath String
+    koboName String
+}
+
+entity QuestionOption(QuestionOptions) {
+    name String required
+    value String required
+}
+
+entity Reply (Replies) {
+    date LocalDate required
+    reviewDate LocalDate
+    reviewComment String
+}
+
+entity ReplyDetails {
+    replyTxt String
+    questionXPath String
+}
+
+entity ReplyAttachment (ReplyAttachments) {
+    fileName String
+    url String
+}
+
+entity ApplicationUser {
+    token String
+    koboValidated Boolean
+    emailValidated Boolean
+}
+
+entity Institution (Institutions) {
+    name String required
+    comment String
+}
+
+entity Indicator (Indicators) {
+    name String required
+    code String
+    description String
+}
+
+relationship OneToOne {
+    ApplicationUser{internalUser} to User with builtInEntity
+}
+
+relationship ManyToOne {
+    Question{survey required} to Survey
+    Question{indicator} to Indicator
+    Reply{survey required} to Survey
+    Reply{state} to ReplyState
+    ReplyDetails to Reply
+    ReplyAttachment to Reply
+    ReplyDetails{question} to Question
+
+    Reply{authorUser} to ApplicationUser
+    Reply{reviewUser} to ApplicationUser
+
+    Institution{responsibleUser} to ApplicationUser
+    Survey{institution} to Institution
+
+    SurveyVersion{survey required} to Survey
+
+    QuestionOption to Question
+}

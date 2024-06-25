@@ -44,12 +44,6 @@ export const QuestionDetail = () => {
           </dt>
           <dd>{questionEntity.description}</dd>
           <dt>
-            <span id="order">
-              <Translate contentKey="irexForsahApp.question.order">Order</Translate>
-            </span>
-          </dt>
-          <dd>{questionEntity.order}</dd>
-          <dt>
             <span id="koboXPath">
               <Translate contentKey="irexForsahApp.question.koboXPath">Kobo X Path</Translate>
             </span>
@@ -67,11 +61,11 @@ export const QuestionDetail = () => {
           <dt>
             <Translate contentKey="irexForsahApp.question.survey">Survey</Translate>
           </dt>
-          <dd>{questionEntity.survey ? questionEntity.survey.id : ''}</dd>
+          <dd>{questionEntity.survey ? questionEntity.survey.name : ''}</dd>
           <dt>
-            <Translate contentKey="irexForsahApp.question.questionReplyType">Question Reply Type</Translate>
+            <Translate contentKey="irexForsahApp.question.indicator">Indicator</Translate>
           </dt>
-          <dd>{questionEntity.questionReplyType ? questionEntity.questionReplyType.id : ''}</dd>
+          <dd>{questionEntity.indicator ? questionEntity.indicator.id : ''}</dd>
         </dl>
         <Button tag={Link} to="/question" replace color="info" data-cy="entityDetailsBackButton">
           <FontAwesomeIcon icon="arrow-left" />{' '}

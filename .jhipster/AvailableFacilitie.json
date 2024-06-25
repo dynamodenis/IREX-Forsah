@@ -1,0 +1,17 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191724"
+  },
+  "applications": "*",
+  "entityTableName": "available_facilities",
+  "fields": [
+    {
+      "fieldName": "name",
+      "fieldType": "String",
+      "fieldValidateRules": ["required"]
+    }
+  ],
+  "name": "AvailableFacilitie",
+  "relationships": [],
+  "searchEngine": "no"
+}

@@ -2,12 +2,13 @@ package org.irex.forsah.web.rest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.hasItem;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 import jakarta.persistence.EntityManager;
-import java.time.LocalDate;
-import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicLong;
@@ -16,8 +17,13 @@ import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.SurveyRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
@@ -27,18 +33,22 @@ import org.springframework.transaction.annotation.Transactional;
  * Integration tests for the {@link SurveyResource} REST controller.
  */
 @IntegrationTest
+@ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
 @WithMockUser
 class SurveyResourceIT {
 
-    private static final String DEFAULT_CODE = "AAAAAAAAAA";
-    private static final String UPDATED_CODE = "BBBBBBBBBB";
+    private static final String DEFAULT_ID_CODE = "AAAAAAAAAA";
+    private static final String UPDATED_ID_CODE = "BBBBBBBBBB";
 
-    private static final String DEFAULT_VERSION = "AAAAAAAAAA";
-    private static final String UPDATED_VERSION = "BBBBBBBBBB";
+    private static final String DEFAULT_PUBLIC_LINK = "AAAAAAAAAA";
+    private static final String UPDATED_PUBLIC_LINK = "BBBBBBBBBB";
 
-    private static final LocalDate DEFAULT_VERSION_DATE = LocalDate.ofEpochDay(0L);
-    private static final LocalDate UPDATED_VERSION_DATE = LocalDate.now(ZoneId.systemDefault());
+    private static final String DEFAULT_NAME = "AAAAAAAAAA";
+    private static final String UPDATED_NAME = "BBBBBBBBBB";
+
+    private static final String DEFAULT_TYPE = "data_collection";
+    private static final String UPDATED_TYPE = "data_analysis";
 
     private static final String ENTITY_API_URL = "/api/surveys";
     private static final String ENTITY_API_URL_ID = ENTITY_API_URL + "/{id}";
@@ -48,6 +58,9 @@ class SurveyResourceIT {
 
     @Autowired
     private SurveyRepository surveyRepository;
+
+    @Mock
+    private SurveyRepository surveyRepositoryMock;
 
     @Autowired
     private EntityManager em;
@@ -64,7 +77,12 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createEntity(EntityManager em) {
-        Survey survey = new Survey().code(DEFAULT_CODE).version(DEFAULT_VERSION).versionDate(DEFAULT_VERSION_DATE);
+        Survey survey = new Survey()
+            .idCode(DEFAULT_ID_CODE)
+            .publicLink(DEFAULT_PUBLIC_LINK)
+            .name(DEFAULT_NAME)
+            .activated(true)
+            .type(DEFAULT_TYPE);
         return survey;
     }
 
@@ -75,7 +93,7 @@ class SurveyResourceIT {
      * if they test an entity which requires the current entity.
      */
     public static Survey createUpdatedEntity(EntityManager em) {
-        Survey survey = new Survey().code(UPDATED_CODE).version(UPDATED_VERSION).versionDate(UPDATED_VERSION_DATE);
+        Survey survey = new Survey().idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME).activated(true).type(UPDATED_TYPE);
         return survey;
     }
 
@@ -97,9 +115,9 @@ class SurveyResourceIT {
         List<Survey> surveyList = surveyRepository.findAll();
         assertThat(surveyList).hasSize(databaseSizeBeforeCreate + 1);
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getCode()).isEqualTo(DEFAULT_CODE);
-        assertThat(testSurvey.getVersion()).isEqualTo(DEFAULT_VERSION);
-        assertThat(testSurvey.getVersionDate()).isEqualTo(DEFAULT_VERSION_DATE);
+        assertThat(testSurvey.getIdCode()).isEqualTo(DEFAULT_ID_CODE);
+        assertThat(testSurvey.getPublicLink()).isEqualTo(DEFAULT_PUBLIC_LINK);
+        assertThat(testSurvey.getName()).isEqualTo(DEFAULT_NAME);
     }
 
     @Test
@@ -122,27 +140,10 @@ class SurveyResourceIT {
 
     @Test
     @Transactional
-    void checkCodeIsRequired() throws Exception {
+    void checkIdCodeIsRequired() throws Exception {
         int databaseSizeBeforeTest = surveyRepository.findAll().size();
         // set the field null
-        survey.setCode(null);
-
-        // Create the Survey, which fails.
-
-        restSurveyMockMvc
-            .perform(post(ENTITY_API_URL).contentType(MediaType.APPLICATION_JSON).content(TestUtil.convertObjectToJsonBytes(survey)))
-            .andExpect(status().isBadRequest());
-
-        List<Survey> surveyList = surveyRepository.findAll();
-        assertThat(surveyList).hasSize(databaseSizeBeforeTest);
-    }
-
-    @Test
-    @Transactional
-    void checkVersionIsRequired() throws Exception {
-        int databaseSizeBeforeTest = surveyRepository.findAll().size();
-        // set the field null
-        survey.setVersion(null);
+        survey.setIdCode(null);
 
         // Create the Survey, which fails.
 
@@ -166,9 +167,26 @@ class SurveyResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.[*].id").value(hasItem(survey.getId().intValue())))
-            .andExpect(jsonPath("$.[*].code").value(hasItem(DEFAULT_CODE)))
-            .andExpect(jsonPath("$.[*].version").value(hasItem(DEFAULT_VERSION)))
-            .andExpect(jsonPath("$.[*].versionDate").value(hasItem(DEFAULT_VERSION_DATE.toString())));
+            .andExpect(jsonPath("$.[*].idCode").value(hasItem(DEFAULT_ID_CODE)))
+            .andExpect(jsonPath("$.[*].publicLink").value(hasItem(DEFAULT_PUBLIC_LINK)))
+            .andExpect(jsonPath("$.[*].name").value(hasItem(DEFAULT_NAME)));
+    }
+
+    @SuppressWarnings({ "unchecked" })
+    void getAllSurveysWithEagerRelationshipsIsEnabled() throws Exception {
+        when(surveyRepositoryMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
+
+        restSurveyMockMvc.perform(get(ENTITY_API_URL + "?eagerload=true")).andExpect(status().isOk());
+
+        verify(surveyRepositoryMock, times(1)).findAllWithEagerRelationships(any());
+    }
+
+    @SuppressWarnings({ "unchecked" })
+    void getAllSurveysWithEagerRelationshipsIsNotEnabled() throws Exception {
+        when(surveyRepositoryMock.findAllWithEagerRelationships(any())).thenReturn(new PageImpl(new ArrayList<>()));
+
+        restSurveyMockMvc.perform(get(ENTITY_API_URL + "?eagerload=false")).andExpect(status().isOk());
+        verify(surveyRepositoryMock, times(1)).findAll(any(Pageable.class));
     }
 
     @Test
@@ -183,9 +201,9 @@ class SurveyResourceIT {
             .andExpect(status().isOk())
             .andExpect(content().contentType(MediaType.APPLICATION_JSON_VALUE))
             .andExpect(jsonPath("$.id").value(survey.getId().intValue()))
-            .andExpect(jsonPath("$.code").value(DEFAULT_CODE))
-            .andExpect(jsonPath("$.version").value(DEFAULT_VERSION))
-            .andExpect(jsonPath("$.versionDate").value(DEFAULT_VERSION_DATE.toString()));
+            .andExpect(jsonPath("$.idCode").value(DEFAULT_ID_CODE))
+            .andExpect(jsonPath("$.publicLink").value(DEFAULT_PUBLIC_LINK))
+            .andExpect(jsonPath("$.name").value(DEFAULT_NAME));
     }
 
     @Test
@@ -207,7 +225,7 @@ class SurveyResourceIT {
         Survey updatedSurvey = surveyRepository.findById(survey.getId()).orElseThrow();
         // Disconnect from session so that the updates on updatedSurvey are not directly saved in db
         em.detach(updatedSurvey);
-        updatedSurvey.code(UPDATED_CODE).version(UPDATED_VERSION).versionDate(UPDATED_VERSION_DATE);
+        updatedSurvey.idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME);
 
         restSurveyMockMvc
             .perform(
@@ -221,9 +239,9 @@ class SurveyResourceIT {
         List<Survey> surveyList = surveyRepository.findAll();
         assertThat(surveyList).hasSize(databaseSizeBeforeUpdate);
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getCode()).isEqualTo(UPDATED_CODE);
-        assertThat(testSurvey.getVersion()).isEqualTo(UPDATED_VERSION);
-        assertThat(testSurvey.getVersionDate()).isEqualTo(UPDATED_VERSION_DATE);
+        assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
+        assertThat(testSurvey.getPublicLink()).isEqualTo(UPDATED_PUBLIC_LINK);
+        assertThat(testSurvey.getName()).isEqualTo(UPDATED_NAME);
     }
 
     @Test
@@ -294,7 +312,7 @@ class SurveyResourceIT {
         Survey partialUpdatedSurvey = new Survey();
         partialUpdatedSurvey.setId(survey.getId());
 
-        partialUpdatedSurvey.code(UPDATED_CODE);
+        partialUpdatedSurvey.idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME);
 
         restSurveyMockMvc
             .perform(
@@ -308,9 +326,9 @@ class SurveyResourceIT {
         List<Survey> surveyList = surveyRepository.findAll();
         assertThat(surveyList).hasSize(databaseSizeBeforeUpdate);
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getCode()).isEqualTo(UPDATED_CODE);
-        assertThat(testSurvey.getVersion()).isEqualTo(DEFAULT_VERSION);
-        assertThat(testSurvey.getVersionDate()).isEqualTo(DEFAULT_VERSION_DATE);
+        assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
+        assertThat(testSurvey.getPublicLink()).isEqualTo(UPDATED_PUBLIC_LINK);
+        assertThat(testSurvey.getName()).isEqualTo(UPDATED_NAME);
     }
 
     @Test
@@ -325,7 +343,7 @@ class SurveyResourceIT {
         Survey partialUpdatedSurvey = new Survey();
         partialUpdatedSurvey.setId(survey.getId());
 
-        partialUpdatedSurvey.code(UPDATED_CODE).version(UPDATED_VERSION).versionDate(UPDATED_VERSION_DATE);
+        partialUpdatedSurvey.idCode(UPDATED_ID_CODE).publicLink(UPDATED_PUBLIC_LINK).name(UPDATED_NAME);
 
         restSurveyMockMvc
             .perform(
@@ -339,9 +357,9 @@ class SurveyResourceIT {
         List<Survey> surveyList = surveyRepository.findAll();
         assertThat(surveyList).hasSize(databaseSizeBeforeUpdate);
         Survey testSurvey = surveyList.get(surveyList.size() - 1);
-        assertThat(testSurvey.getCode()).isEqualTo(UPDATED_CODE);
-        assertThat(testSurvey.getVersion()).isEqualTo(UPDATED_VERSION);
-        assertThat(testSurvey.getVersionDate()).isEqualTo(UPDATED_VERSION_DATE);
+        assertThat(testSurvey.getIdCode()).isEqualTo(UPDATED_ID_CODE);
+        assertThat(testSurvey.getPublicLink()).isEqualTo(UPDATED_PUBLIC_LINK);
+        assertThat(testSurvey.getName()).isEqualTo(UPDATED_NAME);
     }
 
     @Test

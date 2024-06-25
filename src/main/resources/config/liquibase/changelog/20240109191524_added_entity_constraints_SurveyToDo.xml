@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--
+        Added the constraints for entity SurveyToDo.
+    -->
+    <changeSet id="20240109191524-2" author="jhipster">
+
+        <addForeignKeyConstraint baseColumnNames="survey_id"
+                                 baseTableName="survey_to_dos"
+                                 constraintName="fk_survey_to_dos__survey_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="surveys"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="institution_id"
+                                 baseTableName="survey_to_dos"
+                                 constraintName="fk_survey_to_dos__institution_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="institutions"
+                                 />
+
+        <addForeignKeyConstraint baseColumnNames="reply_id"
+                                 baseTableName="survey_to_dos"
+                                 constraintName="fk_survey_to_dos__reply_id"
+                                 referencedColumnNames="id"
+                                 referencedTableName="replies"
+                                 />
+    </changeSet>
+</databaseChangeLog>

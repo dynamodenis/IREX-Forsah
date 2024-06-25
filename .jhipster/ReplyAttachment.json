@@ -1,0 +1,28 @@
+{
+  "annotations": {
+    "changelogDate": "20240109191524"
+  },
+  "applications": "*",
+  "entityTableName": "reply_attachments",
+  "fields": [
+    {
+      "fieldName": "fileName",
+      "fieldType": "String"
+    },
+    {
+      "fieldName": "url",
+      "fieldType": "String"
+    }
+  ],
+  "name": "ReplyAttachment",
+  "relationships": [
+    {
+      "otherEntityName": "reply",
+      "otherEntityRelationshipName": "replyAttachment",
+      "relationshipName": "reply",
+      "relationshipSide": "left",
+      "relationshipType": "many-to-one"
+    }
+  ],
+  "searchEngine": "no"
+}

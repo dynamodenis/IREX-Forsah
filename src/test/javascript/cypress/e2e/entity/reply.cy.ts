@@ -18,15 +18,55 @@ describe('Reply e2e test', () => {
   const replySample = { date: '2024-01-09' };
 
   let reply;
+  let survey;
 
   beforeEach(() => {
     cy.login(username, password);
   });
 
   beforeEach(() => {
+    // create an instance at the required relationship entity:
+    cy.authenticatedRequest({
+      method: 'POST',
+      url: '/api/surveys',
+      body: { idCode: 'rarely ack', publicLink: 'offensively' },
+    }).then(({ body }) => {
+      survey = body;
+    });
+  });
+
+  beforeEach(() => {
     cy.intercept('GET', '/api/replies+(?*|)').as('entitiesRequest');
     cy.intercept('POST', '/api/replies').as('postEntityRequest');
     cy.intercept('DELETE', '/api/replies/*').as('deleteEntityRequest');
+  });
+
+  beforeEach(() => {
+    // Simulate relationships api for better performance and reproducibility.
+    cy.intercept('GET', '/api/surveys', {
+      statusCode: 200,
+      body: [survey],
+    });
+
+    cy.intercept('GET', '/api/users', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/institutions', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/reply-details', {
+      statusCode: 200,
+      body: [],
+    });
+
+    cy.intercept('GET', '/api/reply-attachments', {
+      statusCode: 200,
+      body: [],
+    });
   });
 
   afterEach(() => {
@@ -36,6 +76,17 @@ describe('Reply e2e test', () => {
         url: `/api/replies/${reply.id}`,
       }).then(() => {
         reply = undefined;
+      });
+    }
+  });
+
+  afterEach(() => {
+    if (survey) {
+      cy.authenticatedRequest({
+        method: 'DELETE',
+        url: `/api/surveys/${survey.id}`,
+      }).then(() => {
+        survey = undefined;
       });
     }
   });
@@ -79,7 +130,10 @@ describe('Reply e2e test', () => {
         cy.authenticatedRequest({
           method: 'POST',
           url: '/api/replies',
-          body: replySample,
+          body: {
+            ...replySample,
+            survey: survey,
+          },
         }).then(({ body }) => {
           reply = body;
 
@@ -159,16 +213,21 @@ describe('Reply e2e test', () => {
     });
 
     it('should create an instance of Reply', () => {
-      cy.get(`[data-cy="date"]`).type('2024-01-09');
+      cy.get(`[data-cy="date"]`).type('2024-01-08');
       cy.get(`[data-cy="date"]`).blur();
-      cy.get(`[data-cy="date"]`).should('have.value', '2024-01-09');
+      cy.get(`[data-cy="date"]`).should('have.value', '2024-01-08');
 
       cy.get(`[data-cy="reviewDate"]`).type('2024-01-09');
       cy.get(`[data-cy="reviewDate"]`).blur();
       cy.get(`[data-cy="reviewDate"]`).should('have.value', '2024-01-09');
 
-      cy.get(`[data-cy="reviewComment"]`).type('knobby pish grip');
-      cy.get(`[data-cy="reviewComment"]`).should('have.value', 'knobby pish grip');
+      cy.get(`[data-cy="reviewComment"]`).type('through inasmuch');
+      cy.get(`[data-cy="reviewComment"]`).should('have.value', 'through inasmuch');
+
+      cy.get(`[data-cy="locatorId"]`).type('5192');
+      cy.get(`[data-cy="locatorId"]`).should('have.value', '5192');
+
+      cy.get(`[data-cy="survey"]`).select(1);
 
       cy.get(entityCreateSaveButtonSelector).click();
 
