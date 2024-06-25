@@ -42,7 +42,7 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
     default List<Survey> findAllByInstitutionIdAndType(int pInstitutionId, String pType) {        
         List<Survey> list = this.fetchBagRelationships(pInstitutionId);
         if (pType != null && !pType.isEmpty()) {
-            list.removeIf(s -> !s.getType().equals(pType));
+            list.removeIf(s -> s.getType() == null || !s.getType().equals(pType));
         }
         list.sort((s1, s2) -> s1.getName().compareTo(s2.getName()));
         return list;
