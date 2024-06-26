@@ -146,7 +146,7 @@ export const Institution = () => {
                           <img src={`data:image/png;base64,${institution.logo}`} alt={translate('irexForsahApp.institution.logo')}/>
                       ) : (
                           <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
-                      )} 
+                      )}
                     </div>
                   </td>
                   <td className='background-f5'>{institution.name}</td>
@@ -155,28 +155,31 @@ export const Institution = () => {
                   <td>{institution.comment}</td>
 
                   <td className="table-buttons-column background-f2">
-                    
-                    <span className='pointer view' onClick={() => navigateTo(`/usersHome/institution/${institution.id}`)}> 
-                      <img src="/content/images/icons/eye-icon.svg" alt="view icon"/> 
+
+                    <div className="table-buttons-wrapper">
+                    <span className='pointer view' onClick={() => navigateTo(`/usersHome/institution/${institution.id}`)}>
+                      <img src="/content/images/icons/eye-icon.svg" alt="view icon"/>
                       <Translate contentKey="entity.action.view">View</Translate>
                     </span>
 
-                    <span className='pointer edit' onClick={() => navigateTo(`/institution/${institution.id}/edit`)}> 
-                      <img src="/content/images/icons/pencil-icon.svg" alt="edit icon"/> 
+                    <span className='pointer edit' onClick={() => navigateTo(`/institution/${institution.id}/edit`)}>
+                      <img src="/content/images/icons/pencil-icon.svg" alt="edit icon"/>
                       <Translate contentKey="entity.action.edit">Edit</Translate>
                     </span>
 
-                    <span className='pointer todo' onClick={() => navigateTo(`/usersHome/institution/${institution.id}/survey-to-dos`)}> 
-                      <img src="/content/images/icons/list-icon.svg" alt="SurveysToDo icon"/> 
+                    <span className='pointer todo' onClick={() => navigateTo(`/usersHome/institution/${institution.id}/survey-to-dos`)}>
+                      <img src="/content/images/icons/list-icon.svg" alt="SurveysToDo icon"/>
                       <Translate contentKey="irexForsahApp.institution.buttonSurveyToDo">Survey ToDos</Translate>
                     </span>
 
                     {isAdmin &&
-                      <span className='pointer delete' onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}> 
-                        <img src="/content/images/icons/times-circle-icon.svg" alt="delete icon"/> 
+                      <span className='pointer delete' onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}>
+                        <img src="/content/images/icons/times-circle-icon.svg" alt="delete icon"/>
                         <Translate contentKey="entity.action.delete">Delete</Translate>
                       </span>
                     }
+
+                    </div>
                   </td>
                 </tr>
               ))}

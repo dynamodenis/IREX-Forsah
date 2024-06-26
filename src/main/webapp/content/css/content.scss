@@ -507,7 +507,11 @@ h1 {
 }
 
 .table-responsive{
+  table{
+    height: $extend;
+  }
   td{
+    height: $extend;
     vertical-align: middle;
   }
 }
@@ -639,7 +643,7 @@ h3{
     width: 100%;
     cursor: not-allowed;
   }
-  
+
 }
 
 
@@ -669,15 +673,16 @@ h3{
 }
 
 .table-buttons-column {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important; 
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  flex-shrink: 0;
-  text-align: center;
-  min-height: 77px;
-  height: 100% !important;
+  padding: 0 !important;
+  position: relative;
+  height: $extend;
+  .table-buttons-wrapper{
+    display: flex;
+    height: $extend;
+    align-items: center;
+    background-color: #f2f2f2!important;
+    width: $extend;
+  }
 }
 
 .table-buttons-column span {
@@ -730,4 +735,3 @@ h3{
 .background-f2 {
   background: #f2f2f2 !important;
 }
-
