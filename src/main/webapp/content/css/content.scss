@@ -657,8 +657,6 @@ h3{
 
 .table-principal-text {
   color: #000;
-
-  /* Body/regular */
   font-family: Roboto;
   font-size: 14px;
   font-style: normal;
@@ -671,21 +669,65 @@ h3{
 }
 
 .table-buttons-column {
-  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
-  background: #F2F2F2 !important;
-  color: rgba(7, 82, 84, 1) !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important; 
   display: flex;
-  min-height: 108px;
-  padding: 16px 9px;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 7px;
   flex-shrink: 0;
   text-align: center;
+  min-height: 77px;
+  height: 100% !important;
 }
 
+.table-buttons-column span {
+  position: relative;
+  color: inherit;
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.table-buttons-column span:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 60%;
+  border-right: 1px solid #ccc;
+}
+
+.table-buttons-column .view {
+  color: rgba(7, 82, 84, 1) !important;
+}
+
+.table-buttons-column .edit {
+  color: rgba(9, 139, 142, 1) !important;
+}
+
+.table-buttons-column .delete {
+  color: rgba(215, 100, 39, 1) !important;
+}
+
+.table-buttons-column .todo {
+  color: rgba(97, 97, 97, 1) !important;
+}
 
 .pointer {
   cursor: pointer !important;
+}
+
+.form-control, .form-select {
+  border-radius: 3px !important;
+  font-size: 0.85rem  !important;
+}
+
+.background-f5 {
+  background: #f5f5f5 !important;
+}
+
+.background-f2 {
+  background: #f2f2f2 !important;
 }
 

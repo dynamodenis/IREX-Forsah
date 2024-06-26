@@ -135,16 +135,16 @@ export const Survey = () => {
                         ))
                       : null}
                   </td>
-                  <td className="text-end table-buttons-column">
+                  <td className="table-buttons-column background-f2">
                     
-                    <span className='pointer' onClick={() => navigateTo(`/usersHome/survey/${survey.id}`)}> 
+                    <span className='pointer view' onClick={() => navigateTo(`/usersHome/survey/${survey.id}`)}> 
                       <img src="/content/images/icons/eye-icon.svg" alt="view icon"/> 
-                      View
+                      <Translate contentKey="entity.action.view">View</Translate>
                     </span>
 
-                    <span className='pointer' onClick={() => navigateTo(`/usersHome/survey/${survey.id}/edit`)}> 
-                      <img src="/content/images/icons/edit-icon.svg" alt="edit icon"/> 
-                      Edit
+                    <span className='pointer edit' onClick={() => navigateTo(`/usersHome/survey/${survey.id}/edit`)}> 
+                      <img src="/content/images/icons/pencil-icon.svg" alt="edit icon"/> 
+                      <Translate contentKey="entity.action.edit">Edit</Translate>
                     </span>
                     
                       {/* <Button

@@ -13,6 +13,7 @@ import DualListbox from 'app/shared/components/DualListbox';
 import { ListboxItem, transformToListboxItems, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
 import { set } from 'lodash';
 import { SURVEY_TYPE_DISPLAY } from 'app/config/constants';
+import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 
 export const SurveyUpdate = () => {
   const dispatch = useAppDispatch();
@@ -95,7 +96,7 @@ export const SurveyUpdate = () => {
       <Row className="justify-content-center">
         <Col md="8">
           {loading ? (
-            <p>Loading...</p>
+            <LoadingSpinner />
           ) : (            
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity}>
 
