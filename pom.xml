@@ -416,7 +416,7 @@
                             </platforms>
                         </from>
                         <to>
-                            <image>registry.hub.docker.com/ddimunziodg/irex_forsah:latest</image>
+                            <image>forsah-registry.dgstg.org/forsah/latest</image>
                         </to>
                         <container>
                             <entrypoint>
@@ -881,7 +881,7 @@
                             <artifactId>jib-maven-plugin</artifactId>
                             <configuration>
                                 <to>
-                                    <image>registry.hub.docker.com/ddimunziodg/irex_forsah:staging</image>
+                                    <image>docker push forsah-registry.dgstg.org/forsah/latest</image>
                                 </to>
                                 <!-- rest of your configuration -->
                             </configuration>
@@ -1067,7 +1067,7 @@
                         <artifactId>jib-maven-plugin</artifactId>
                         <configuration>
                             <to>
-                                <image>registry.hub.docker.com/ddimunziodg/irex_forsah:prod</image>
+                                <image>forsah-registry.dgstg.org/forsah/prod</image>
                             </to>
                             <!-- rest of your configuration -->
                         </configuration>

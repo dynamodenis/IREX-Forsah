@@ -2,7 +2,8 @@
 name: irexforsah
 services:
   app:
-    image: ddimunziodg/irex_forsah:prod
+    image: forsah-registry.dgstg.org/forsah/prod
+    entrypoint: ./entrypoint.sh
     environment:
       - _JAVA_OPTIONS=-Xmx1024m -Xms512m
       - SPRING_PROFILES_ACTIVE=prod,api-docs
