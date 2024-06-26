@@ -1,4 +1,3 @@
-# This configuration is intended for development purpose, it's **your** responsibility to harden it for production
 name: irexforsah
 services:
   app:
@@ -27,6 +26,7 @@ services:
         condition: service_healthy
     networks:
       forsah-net:
+      kobofe_kobo-fe-network:
   postgresql:
     extends:
       file: ./postgresql.yml
@@ -35,7 +35,7 @@ services:
       forsah-net:
 
 networks:
-    forsah-net:
-        driver: bridge
-    kobofe_kobo-fe-network:
-      external: true
+  forsah-net:
+    driver: bridge
+  kobofe_kobo-fe-network:
+    external: true
