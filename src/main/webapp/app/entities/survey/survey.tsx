@@ -69,6 +69,10 @@ export const Survey = () => {
     }
   };
 
+  const navigateTo = (value) => {
+    navigate(value);
+  };
+
   return (
     <div>
       <h1 className="bordered" id="survey-heading" data-cy="SurveyHeading">
@@ -91,7 +95,7 @@ export const Survey = () => {
                   <Translate contentKey="irexForsahApp.survey.name">Name</Translate>{' '}
                   <FontAwesomeIcon icon={getSortIconByFieldName('name')} />
                 </th>
-                <th onClick={sort('type')}>
+                <th onClick={sort('type')}  style={{minWidth: '170px'}}>
                   <Translate contentKey="irexForsahApp.survey.type">Type</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
                 <th onClick={sort('activated')}>
@@ -106,21 +110,22 @@ export const Survey = () => {
             <tbody>
               {surveyList.map((survey, i) => (
                 <tr key={`entity-${i}`} data-cy="entityTable">
-                  <td>{survey.name}</td>
-                  <td><Badge color="info">{SURVEY_TYPE_DISPLAY[survey.type]} </Badge></td>
-                  <td style={{minWidth: '120px'}}>
+                  <td className='table-principal-text'>{survey.name}</td>
+                  <td><span className={`table-badge ${survey.type == 'data_collection' ? 'color-1' : 'color-2'}`}>{SURVEY_TYPE_DISPLAY[survey.type]} </span></td>
+
+                  <td style={{minWidth: '120px'}} className='table-column-tags'>
                     { survey.activated ?
-                      <Badge color="success"><FontAwesomeIcon icon={faCheck} /></Badge> :
-                      <Badge color="secondary"><FontAwesomeIcon icon={faBan} /></Badge>
+                      <span className='table-tag active'><FontAwesomeIcon icon={faCheck} /></span> :
+                      <span className='table-tag deactivated'><FontAwesomeIcon icon={faBan} /></span>
                     }
                   </td>
-                  <td>
+
+                  <td className='table-column-tags'>
                     {survey.institutions
                       ? survey.institutions.map((val, j) => (
-                          <span key={j}>
-                            <Link to={`/institution/${val.id}`} id={`srv-${survey.id}-insti-${val.id}`} > {val.acronym} </Link>
-                            {j === survey.institutions.length - 1 ? '' : ', '}
 
+                          <span key={j} className='table-tag' onClick={() => navigateTo(`/institution/${val.id}`)} id={`srv-${survey.id}-insti-${val.id}`}>
+                            {val.acronym}
                             <Tooltip target={`srv-${survey.id}-insti-${val.id}`} placement="top"
                               autohide={true} flip={true} toggle={() => toggleTooltipInstitution(`srv-${survey.id}-insti-${val.id}`)}
                               isOpen={tooltipInstitutionOpen === `srv-${survey.id}-insti-${val.id}`}>
@@ -130,20 +135,18 @@ export const Survey = () => {
                         ))
                       : null}
                   </td>
-                  <td className="text-end">
-                    <div className="btn-group flex-btn-group-container">
-                      <Button tag={Link} to={`/usersHome/survey/${survey.id}`} color="info" size="sm" data-cy="entityDetailsButton">
-                        <FontAwesomeIcon icon="eye" />{' '}
-                        <span className="d-none d-md-inline">
-                          <Translate contentKey="entity.action.view">View</Translate>
-                        </span>
-                      </Button>
-                      <Button tag={Link} to={`/usersHome/survey/${survey.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
-                        <FontAwesomeIcon icon="pencil-alt" />{' '}
-                        <span className="d-none d-md-inline">
-                          <Translate contentKey="entity.action.edit">Edit</Translate>
-                        </span>
-                      </Button>
+                  <td className="text-end table-buttons-column">
+                    
+                    <span className='pointer' onClick={() => navigateTo(`/usersHome/survey/${survey.id}`)}> 
+                      <img src="/content/images/icons/eye-icon.svg" alt="view icon"/> 
+                      View
+                    </span>
+
+                    <span className='pointer' onClick={() => navigateTo(`/usersHome/survey/${survey.id}/edit`)}> 
+                      <img src="/content/images/icons/edit-icon.svg" alt="edit icon"/> 
+                      Edit
+                    </span>
+                    
                       {/* <Button
                         onClick={() => (window.location.href = `/survey/${survey.id}/delete`)}
                         color="danger"
@@ -155,7 +158,8 @@ export const Survey = () => {
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
                       </Button> */}
-                    </div>
+
+
                   </td>
                 </tr>
               ))}
