@@ -2,6 +2,7 @@
 name: irexforsah
 services:
   postgresql:
+    container_name: forsah-postgresql
     image: postgres:16.1
     volumes:
      - ./db_init.sql:/docker-entrypoint-initdb.d/db_init.sql
@@ -18,3 +19,7 @@ services:
     # remove the "127.0.0.1:" prefix
     ports:
       - 127.0.0.1:5433:5432
+    networks:
+      forsah-net:
+
+

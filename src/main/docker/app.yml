@@ -2,8 +2,9 @@
 name: irexforsah
 services:
   app:
+    hostname: forsah
+    container_name: forsah-app
     image: forsah-registry.dgstg.org/forsah/prod
-    entrypoint: ./entrypoint.sh
     environment:
       - _JAVA_OPTIONS=-Xmx1024m -Xms512m
       - SPRING_PROFILES_ACTIVE=prod,api-docs
@@ -24,7 +25,17 @@ services:
     depends_on:
       postgresql:
         condition: service_healthy
+    networks:
+      forsah-net:
   postgresql:
     extends:
       file: ./postgresql.yml
       service: postgresql
+      networks:
+      forsah-net:
+
+networks:
+    forsah-net:
+        driver: bridge
+    kobofe_kobo-fe-network:
+      external: true
