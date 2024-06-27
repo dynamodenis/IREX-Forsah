@@ -81,7 +81,7 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
 
   return (
     <div className="mb-3rem">
-      <Label for={id} id={`${id}Label`} className="form-label">{label}</Label>
+      <Label for={id} id={`${id}Label`} className="form-label f-weight-500">{label}</Label>
 
       <div className="d-flex justify-content-center align-items-center">
         <Row>

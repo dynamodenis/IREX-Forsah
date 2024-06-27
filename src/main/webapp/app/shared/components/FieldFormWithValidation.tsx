@@ -13,8 +13,9 @@ interface ValidatedFieldProps {
       min?: { value: number; message: string };
     };
     value: string;
-    onChange: (value: string) => void;
+    onChange?: (value: string) => void;
     onError?: (name: string, error: boolean) => void;
+    labelWidth?: number;
   }
   
 
@@ -26,13 +27,20 @@ const FieldFormWithValidation: React.FC<ValidatedFieldProps> = ({
   validate,
   value,
   onChange,
-  onError
+  onError,
+  labelWidth
 }) => {
   const [error, setError] = useState('');
+  const [labelCols, setLabelCols] = useState(() => {
+    return (labelWidth !== undefined && labelWidth >= 1 && labelWidth <= 8) ? labelWidth : 3;
+  });
+
 
   useEffect(() => {
-    const hasError = validateInput(value);
-    onError(name, hasError);
+    if (onError !== undefined) {
+      const hasError = validateInput(value);
+      onError(name, hasError);
+    }
   }, [value]);
 
   const validateInput = (inputValue: string): boolean => {
@@ -68,21 +76,25 @@ const FieldFormWithValidation: React.FC<ValidatedFieldProps> = ({
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange(e.target.value);
+    if (onChange !== undefined) {
+      onChange(e.target.value);
+    }    
   };
 
   return (
-    <div className="mb-3">
-      <label htmlFor={id} className="form-label">{label}</label>
-      <input
-        name={name}
-        id={id}
-        type={type}
-        className={`form-control ${error ? 'is-invalid' : ''}`}
-        value={value}
-        onChange={handleChange}
-        aria-invalid={!!error}
-      />
+    <div className="form-group row align-items-center mb-3">
+      <label htmlFor={id} className={`col-sm-${labelCols} col-form-label`}>{label}</label>
+      <div className={`col-sm-${12-labelCols} pad-left-0`}>
+        <input
+          name={name}
+          id={id}
+          type={type}
+          className={`form-control ${error ? 'is-invalid' : ''}`}
+          value={value}
+          onChange={handleChange}
+          aria-invalid={!!error}
+        />
+      </div>
       {error && (
         <div className="invalid-feedback">{error}</div>
       )}

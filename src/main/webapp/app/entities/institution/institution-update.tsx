@@ -95,9 +95,9 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     if (institutionEntity && loading === false) {
       setName(institutionEntity.name);
       setAcronym(institutionEntity.acronym);
-      setAddress(institutionEntity.address);
-      setOtherLocations(institutionEntity.otherLocations);
-      setFocalPointName(institutionEntity.focalPointName);
+      setAddress(institutionEntity.address ? institutionEntity.address : '');
+      setOtherLocations(institutionEntity.otherLocations ? institutionEntity.otherLocations : '');
+      setFocalPointName(institutionEntity.focalPointName ? institutionEntity.focalPointName : '');
       setEmail(institutionEntity.email ? institutionEntity.email : '');
       setMobilePhone(institutionEntity.mobilePhone ? institutionEntity.mobilePhone : '');
       setTelephone(institutionEntity.telephone ? institutionEntity.telephone : '');
@@ -346,7 +346,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
     <div key="div-institution-update">
       <Row className="justify-content-center">
         <Col md="8">
-          <h2 id="irexForsahApp.institution.home.createOrEditLabel" data-cy="InstitutionCreateUpdateHeading">
+          <h2 className='mt-15' id="irexForsahApp.institution.home.createOrEditLabel" data-cy="InstitutionCreateUpdateHeading">
             <Translate contentKey="irexForsahApp.institution.home.createOrEditLabel">Create or edit a Institution</Translate>
           </h2>
         </Col>
@@ -357,17 +357,19 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
             <LoadingSpinner />
           ) : (
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity} key="form-institution-update">
-              <Row>
+              
+              <Row className='mt-30'>
                 <Col md="8">
                   {!isNew ? (
-                    <ValidatedField
-                      name="id"
-                      required
-                      readOnly
-                      id="institution-id"
+                    <FieldFormWithValidation
                       label={translate('global.field.id')}
-                      validate={{ required: true }}
-                      value={id}
+                      id="institution-id"
+                      name="id"
+                      type="text"
+                      value={id}                     
+                      validate={{
+                        required: { value: true, message: translate('entity.validation.required') },
+                      }}
                     />
                   ) : null}
 
@@ -401,117 +403,115 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                 </Col>
 
                 <Col md="4">
-                    <Card>
-                      <CardHeader>
-                        {
-                          changeLogo ? (
-                             <label><Translate contentKey="irexForsahApp.institution.changeLogo">ChangeLogo</Translate></label>
+                  <Card className='b-radius-1'>
+                    <CardHeader>
+                      {
+                        changeLogo ? (
+                            <label><Translate contentKey="irexForsahApp.institution.changeLogo">ChangeLogo</Translate></label>
+                        ) : (
+                          <>
+                          {institutionEntity.logo ? (
+                              <Translate contentKey="irexForsahApp.institution.logo">Logo</Translate>
                           ) : (
-                            <>
-                            {institutionEntity.logo ? (
-                                <Translate contentKey="irexForsahApp.institution.logo">Logo</Translate>
-                            ) : (
-                                <label><Translate contentKey="irexForsahApp.institution.addLogo">addLogo</Translate></label>
-                            )}
-                            </>
-                          )
-                        }
-                      </CardHeader>
+                              <label><Translate contentKey="irexForsahApp.institution.addLogo">addLogo</Translate></label>
+                          )}
+                          </>
+                        )
+                      }
+                    </CardHeader>
 
-                      <div className='image-container'>
-                        {
-                          (changeLogo || isNew || (!isNew && !institutionEntity.logo)) ? (
-                            <>
-                              {filePreview && filePreview !== "" ? (
-                                <img src={filePreview} alt={translate('irexForsahApp.institution.logoPreview')} />
-                                ) : (
-                                <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
-                                )
-                              }
-                            </>
-                          ) : (
-                            <>
-                              {institutionEntity.logo ? (
-                                  <img src={`data:image/png;base64,${institutionEntity.logo}`} alt={translate('irexForsahApp.institution.logo')}/>
+                    <div className='image-container'>
+                      {
+                        (changeLogo || isNew || (!isNew && !institutionEntity.logo)) ? (
+                          <>
+                            {filePreview && filePreview !== "" ? (
+                              <img src={filePreview} alt={translate('irexForsahApp.institution.logoPreview')} />
                               ) : (
-                                  <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
-                              )}
-                            </>
-                          )
-                        }
-                      </div>
+                              <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
+                              )
+                            }
+                          </>
+                        ) : (
+                          <>
+                            {institutionEntity.logo ? (
+                                <img src={`data:image/png;base64,${institutionEntity.logo}`} alt={translate('irexForsahApp.institution.logo')}/>
+                            ) : (
+                                <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
+                            )}
+                          </>
+                        )
+                      }
+                    </div>
 
-                      <CardBody>
-                        {
-                          changeLogo || isNew || (!isNew && !institutionEntity.logo) ? (
-                            <>
-                              <div className="justify-content-between modal-footer">
-                                <Input type="file" name="logo" id="institution-logo" style={{visibility:"hidden", padding: "0px", height: "0px"}}
-                                    onChange={handleLogoChange} accept="image/jpeg, image/png, image/gif"  />
-                                <label htmlFor="institution-logo" className={`btn btn-primary ${!(changeLogo && !isNew) && !filePreview ? 'width-100' : ''}`} >
-                                  <FontAwesomeIcon icon={faHandPointer} /> &nbsp;
-                                  <Translate contentKey="irexForsahApp.institution.chooseLogo">chooseLogo</Translate>
-                                </label>
+                    <CardBody>
+                      {
+                        changeLogo || isNew || (!isNew && !institutionEntity.logo) ? (
+                          <>
+                            <div className="justify-content-between modal-footer">
+                              <Input type="file" name="logo" id="institution-logo" style={{visibility:"hidden", padding: "0px", height: "0px"}}
+                                  onChange={handleLogoChange} accept="image/jpeg, image/png, image/gif"  />
+                              <label htmlFor="institution-logo" className={`btn btn-primary ${!(changeLogo && !isNew) && !filePreview ? 'width-100' : ''}`} >
+                                <FontAwesomeIcon icon={faHandPointer} /> &nbsp;
+                                <Translate contentKey="irexForsahApp.institution.chooseLogo">chooseLogo</Translate>
+                              </label>
 
-                                {changeLogo && !isNew &&
-                                  <Button onClick={handleCancelChangeLogo} color="secondary">
-                                    <FontAwesomeIcon icon={faTimes} /> &nbsp;
-                                    <Translate contentKey="irexForsahApp.institution.cancel">cancel</Translate>
-                                  </Button>
-                                }
+                              {changeLogo && !isNew &&
+                                <Button onClick={handleCancelChangeLogo} color="secondary">
+                                  <FontAwesomeIcon icon={faTimes} /> &nbsp;
+                                  <Translate contentKey="irexForsahApp.institution.cancel">cancel</Translate>
+                                </Button>
+                              }
 
-                                { !institutionEntity.logo && filePreview &&
-                                  <Button onClick={handleClearLogoSelected} color="secondary">
-                                    <FontAwesomeIcon icon={faTrash} /> &nbsp;
-                                    <Translate contentKey="irexForsahApp.institution.clear">clear</Translate>
-                                  </Button>
-                                }
-                              </div>
-                            </>
-                          ) : (
-                            <Button onClick={() => setChangeLogo(true)} color="primary" className='mt-15' block>
-                              <FontAwesomeIcon icon={faSync} /> &nbsp;
-                              <Translate contentKey="irexForsahApp.institution.change">change</Translate>
-                            </Button>
-                          )
-                        }
+                              { !institutionEntity.logo && filePreview &&
+                                <Button onClick={handleClearLogoSelected} color="secondary">
+                                  <FontAwesomeIcon icon={faTrash} /> &nbsp;
+                                  <Translate contentKey="irexForsahApp.institution.clear">clear</Translate>
+                                </Button>
+                              }
+                            </div>
+                          </>
+                        ) : (
+                          <Button onClick={() => setChangeLogo(true)} color="primary" className='mt-15' block>
+                            <FontAwesomeIcon icon={faSync} /> &nbsp;
+                            <Translate contentKey="irexForsahApp.institution.change">change</Translate>
+                          </Button>
+                        )
+                      }
 
-                      </CardBody>
-                    </Card>
+                    </CardBody>
+                  </Card>
 
-                    { errorLogo !== '' && (
-                      <Alert color="danger">
-                        <Translate contentKey={`${errorLogo}`}>Error</Translate>
-                      </Alert>
-                    )}
+                  { errorLogo !== '' && (
+                    <Alert color="danger">
+                      <Translate contentKey={`${errorLogo}`}>Error</Translate>
+                    </Alert>
+                  )}
 
                 </Col>
               </Row>
 
-              <div className="card survey-card my-3 mb-5">
-                <div className="card-header">
-                  <h3 className="pt-2">
-                    <Translate contentKey="irexForsahApp.institution.locationTitle">Locations</Translate>
-                  </h3>
-                </div>
-                <div className="card-body pb-1 pt-4 border-0">
 
-                    <ValidatedField
+              <Card className='b-radius-1 mt-15'>
+                <CardHeader>
+                  <label className="col-3 col-form-label f-weight-500">
+                    <Translate contentKey="irexForsahApp.institution.locationTitle">Locations</Translate>
+                  </label>
+                </CardHeader>
+                <CardBody>
+                  <FieldFormWithValidation
                       label={translate('irexForsahApp.institution.address')}
                       id="institution-address"
                       name="address"
                       data-cy="address"
                       type="text"
                       value={address}
-                      onChange={(e) => setAddress(e.target.value)}
+                      onChange={setAddress}
                     />
 
-                    <div className="row mb-3 mt-5">
-                      <p>
-                        <label className="col-3 col-form-label" htmlFor="region">
-                          <Translate contentKey="irexForsahApp.institution.region">Region</Translate>
-                        </label>
-                      </p>
+                    <div className="row mb-3 align-items-center">
+                      <label className="col-3 col-form-label f-weight-500" htmlFor="region">
+                        <Translate contentKey="irexForsahApp.institution.region">Region</Translate>
+                      </label>
 
                       {regions
                         ? regions.map(otherEntity => (
@@ -523,302 +523,357 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                                   checked={selectedRegionOption === otherEntity.id}
                                   onChange={handleRegionChange}
                                 />
-                                {' '}{otherEntity.name}
+                                <span className='f-size-085'>{' '}{otherEntity.name}</span>
                               </label>
                             </div>
                           ))
                         : null}
-
                     </div>
 
                     { governorates && governorates.length > 0 &&
-                      <div className="row mb-3 mt-5">
-                        <label className="col-3 col-form-label" htmlFor="governorate">
+                      <div className="row mb-3">
+                        <label className="col-3 col-form-label f-weight-500" htmlFor="governorate">
                           <Translate contentKey="irexForsahApp.institution.governorate">Governorate</Translate>
                         </label>
 
-                        {governorates.map(otherEntity => (
-                              <label key={otherEntity.id}>
-                                <input
-                                  type="radio"
-                                  value={otherEntity.id}
-                                  checked={selectedGovernorateOption === otherEntity.id}
-                                  onChange={handleGovernorateChange}
-                                />
-                                {' '}{otherEntity.name}
-                              </label>
-                          ))}
+
+                          <div className="row-institution-container">
+                            {governorates.map(otherEntity => (
+                                <div className="col-institution-4-items" key={otherEntity.id}>
+                                  <label>
+                                  <input
+                                    type="radio"
+                                    value={otherEntity.id}
+                                    checked={selectedGovernorateOption === otherEntity.id}
+                                    onChange={handleGovernorateChange}
+                                  />
+                                  <span className='f-size-085'>{' '}{otherEntity.name}</span>
+                                </label>
+                                </div>
+                              ))}
+                          </div>
 
                       </div>
                     }
 
-                    <ValidatedField
+                    <div className='mt-30'></div>
+
+                    <FieldFormWithValidation
                       label={translate('irexForsahApp.institution.otherLocations')}
                       id="institution-otherLocations"
                       name="otherLocations"
                       data-cy="otherLocations"
                       type="text"
                       value={otherLocations}
-                      onChange={(e) => setOtherLocations(e.target.value)}
+                      onChange={setOtherLocations}
                     />
+                </CardBody>
+              </Card>
 
-                </div>
-              </div>
+              <Card className='b-radius-1 mt-15'>
+                <CardHeader>
+                  <label className="col-3 col-form-label f-weight-500">
+                    <Translate contentKey="irexForsahApp.institution.contactInfoTitle">Contact Information</Translate>
+                  </label>
+                </CardHeader>
+                <CardBody>
+                  <Row>                    
+                    <Col md="6">
+                      <FieldFormWithValidation
+                        label={translate('irexForsahApp.institution.email')}
+                        id="institution-email"
+                        name="email"
+                        data-cy="email"
+                        type="email"
+                        value={email}
+                        onChange={setEmail}
+                        onError={handleFieldErrorChange}
+                        validate={{
+                          emailPattern: { value: email, message: translate('irexForsahApp.institution.validations.email') },
+                        }}
+                      />
+                    </Col>
 
-              <div className="card survey-card my-3 mb-5">
-                <div className="card-header">
-                  <h3 className="pt-2">
-                  <Translate contentKey="irexForsahApp.institution.contactInfoTitle">Contact Information</Translate>
-                  </h3>
-                </div>
+                    <Col md="6">
+                      <FieldFormWithValidation
+                        label={translate('irexForsahApp.institution.focalPointName')}
+                        id="institution-focalPointName"
+                        name="focalPointName"
+                        data-cy="focalPointName"
+                        type="text"
+                        value={focalPointName}
+                        onChange={setFocalPointName}
+                        labelWidth={4}
+                      />
+                    </Col>
+                  </Row>
 
-                <div className="card-body pb-1 pt-4 border-0">
+                  <Row>
+                    <Col md="6">
+                      <FieldFormWithValidation
+                        label={translate('irexForsahApp.institution.telephone')}
+                        id="institution-telephone"
+                        name="telephone"
+                        type="text"
+                        value={telephone}
+                        onChange={setTelephone}
+                        onError={handleFieldErrorChange}
+                        validate={{
+                          pattern: { value: new RegExp('^0[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.telephone') }
+                        }}
+                      />
+                    </Col>
 
-                  <ValidatedField
-                      label={translate('irexForsahApp.institution.focalPointName')}
-                      id="institution-focalPointName"
-                      name="focalPointName"
-                      data-cy="focalPointName"
-                      type="text"
-                      value={focalPointName}
-                      onChange={(e) => setFocalPointName(e.target.value)}
-                    />
+                    <Col md="6">
+                        <FieldFormWithValidation
+                          label={translate('irexForsahApp.institution.mobilePhone')}
+                          id="institution-mobilePhone"
+                          name="mobilePhone"
+                          data-cy="mobilePhone"
+                          type="text"
+                          value={mobilePhone}
+                          onChange={setMobilePhone}
+                          onError={handleFieldErrorChange}
+                          validate={{
+                            pattern: { value: new RegExp('^05[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.mobilephone') }
+                          }}
+                          labelWidth={4}
+                        />
+                    </Col>
 
+                  </Row>
+                </CardBody>
+              </Card>
+
+              <Row className='mt-15'>
+                <Col md="6">
                   <FieldFormWithValidation
-                    label={translate('irexForsahApp.institution.email')}
-                    id="institution-email"
-                    name="email"
-                    data-cy="email"
-                    type="email"
-                    value={email}
-                    onChange={setEmail}
+                    label={translate('irexForsahApp.institution.yearOfEstablishment')}
+                    id="institution-yearEstablishment"
+                    name="yearEstablishment"
+                    type="number"
+                    value={yearEstablishment}
+                    onChange={setYearEstablishment}
                     onError={handleFieldErrorChange}
                     validate={{
-                      emailPattern: { value: email, message: translate('irexForsahApp.institution.validations.email') },
+                      min: { value: 1900, message: translate('irexForsahApp.institution.validations.year') },
+                      max: { value: new Date().getFullYear(), message: translate('irexForsahApp.institution.validations.year') },
+                      pattern: { value: new RegExp('^[0-9]{4}$'), message: translate('irexForsahApp.institution.validations.year') }
                     }}
+                    labelWidth={5}
                   />
+                </Col>
 
+                <Col md="6">
                   <FieldFormWithValidation
-                    label={translate('irexForsahApp.institution.mobilePhone')}
-                    id="institution-mobilePhone"
-                    name="mobilePhone"
-                    data-cy="mobilePhone"
-                    type="text"
-                    value={mobilePhone}
-                    onChange={setMobilePhone}
+                    label={translate('irexForsahApp.institution.totalSurfaceArea')}
+                    id="institution-totalSurfaceArea"
+                    name="totalSurfaceArea"
+                    type="number"
+                    value={totalSurfaceArea}
+                    onChange={setTotalSurfaceArea}
                     onError={handleFieldErrorChange}
                     validate={{
-                      pattern: { value: new RegExp('^05[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.mobilephone') }
+                      pattern: { value: new RegExp('^[0-9]+([0-9])?$'), message: translate('irexForsahApp.institution.validations.totalSurfaceArea') }
                     }}
+                    labelWidth={5}
                   />
-
-                  <FieldFormWithValidation
-                    label={translate('irexForsahApp.institution.telephone')}
-                    id="institution-telephone"
-                    name="telephone"
-                    type="text"
-                    value={telephone}
-                    onChange={setTelephone}
-                    onError={handleFieldErrorChange}
-                    validate={{
-                      pattern: { value: new RegExp('^0[0-9]{8}$'), message: translate('irexForsahApp.institution.validations.telephone') }
-                    }}
-                  />
-
-                </div>
-
-              </div>
-
-              <FieldFormWithValidation
-                label={translate('irexForsahApp.institution.yearOfEstablishment')}
-                id="institution-yearEstablishment"
-                name="yearEstablishment"
-                type="number"
-                value={yearEstablishment}
-                onChange={setYearEstablishment}
-                onError={handleFieldErrorChange}
-                validate={{
-                  min: { value: 1900, message: translate('irexForsahApp.institution.validations.year') },
-                  max: { value: new Date().getFullYear(), message: translate('irexForsahApp.institution.validations.year') },
-                  pattern: { value: new RegExp('^[0-9]{4}$'), message: translate('irexForsahApp.institution.validations.year') }
-                }}
-              />
-
-              <FieldFormWithValidation
-                label={translate('irexForsahApp.institution.totalSurfaceArea')}
-                id="institution-totalSurfaceArea"
-                name="totalSurfaceArea"
-                type="number"
-                value={totalSurfaceArea}
-                onChange={setTotalSurfaceArea}
-                onError={handleFieldErrorChange}
-                validate={{
-                  pattern: { value: new RegExp('^[0-9]+([0-9])?$'), message: translate('irexForsahApp.institution.validations.totalSurfaceArea') }
-                }}
-              />
+                </Col>
+              </Row>
 
 
-              <div className="row mb-3 mt-5">
-                <p>
-                  <label className="col-3 col-form-label" htmlFor="availableFacilities">
+              <Card className='b-radius-1 mt-15'>
+                <CardHeader>
+                  <label className="col-3 col-form-label f-weight-500">
                     <Translate contentKey="irexForsahApp.institution.availableFacilities">Available Facilities</Translate>
                   </label>
-                </p>
+                </CardHeader>
+                <CardBody>
+                  <div className="row-institution-container">
+                    {availableFacilities
+                      ? availableFacilities.map(otherEntity => (
+                          <div className="col-institution-4-items" key={otherEntity.id}>
+                            <label>
+                              <input
+                                type="checkbox"
+                                value={otherEntity.id}
+                                checked={selectedAvailableFacilitiesOptions.includes(otherEntity.id)}
+                                onChange={handleAvailableFacilitiesChange}
+                              />
+                              <span className="f-size-085">{' '}{otherEntity.name}</span>
+                            </label>
+                          </div>
+                        ))
+                      : null}
+                  </div>
+                </CardBody>
+              </Card>
 
-                {availableFacilities
-                  ? availableFacilities.map(otherEntity => (
-                      <div className="col" key={otherEntity.id}>
-                        <label>
-                          <input
-                            type="checkbox"
-                            value={otherEntity.id}
-                            checked={selectedAvailableFacilitiesOptions.includes(otherEntity.id)}
-                            onChange={handleAvailableFacilitiesChange}
-                          />
-                          {' '}{otherEntity.name}
-                        </label>
-                      </div>
-                    ))
-                  : null}
 
-              </div>
-
-              <div className="row mb-3 mt-5">
-                <p>
-                  <label className="col-3 col-form-label" htmlFor="accreditationBody">
+              <Card className='b-radius-1 mt-15'>
+                <CardHeader>
+                  <label className="col-3 col-form-label f-weight-500" htmlFor="accreditationBody">
                     <Translate contentKey="irexForsahApp.institution.accreditationBody">Accreditation Body</Translate>
                   </label>
-                </p>
+                </CardHeader>
+                <CardBody>
+                  <Row>
+                    {accreditationBodies
+                      ? accreditationBodies.map(otherEntity => (
+                          <div className="col" key={otherEntity.id}>
+                            <label>
+                              <input
+                                type="radio"
+                                value={otherEntity.id}
+                                checked={selectedAccreditationBodyOption === otherEntity.id}
+                                onChange={handleAccreditationBodyChange}
+                              />
+                              <span className='f-size-085'>{' '}{otherEntity.name}</span>
+                            </label>
+                          </div>
+                        ))
+                      : null}
+                  </Row>
+                </CardBody>
+              </Card>
 
-                {accreditationBodies
-                  ? accreditationBodies.map(otherEntity => (
-                      <div className="col" key={otherEntity.id}>
-                        <label>
-                          <input
-                            type="radio"
-                            value={otherEntity.id}
-                            checked={selectedAccreditationBodyOption === otherEntity.id}
-                            onChange={handleAccreditationBodyChange}
-                          />
-                          {' '}{otherEntity.name}
-                        </label>
-                      </div>
-                    ))
-                  : null}
-              </div>
 
-              <div className="row my-3 mb-5">
-                <p>
-                  <label className="col-3 col-form-label" htmlFor="programLevel">
-                    <Translate contentKey="irexForsahApp.institution.programLevel">Program Level</Translate>
+              <Card className='b-radius-1 mt-15'>
+                <CardHeader>
+                  <label className="col-3 col-form-label f-weight-500">
+                  <Translate contentKey="irexForsahApp.institution.programLevel">Program Level</Translate>
                   </label>
-                </p>
+                </CardHeader>
+                <CardBody>
+                  <Row>
+                    {programLevels
+                      ? programLevels.map(otherEntity => (
+                        <div className="col" key={otherEntity.id}>
+                            <label key={otherEntity.id}>
+                              <input
+                                type="radio"
+                                value={otherEntity.id}
+                                checked={selectedProgramLevelOption === otherEntity.id}
+                                onChange={handleProgramLevelChange}
+                              />
+                              <span className='f-size-085'>{' '}{otherEntity.name}</span>
+                            </label>
+                          </div>
+                        ))
+                      : null}
+                  </Row>
+                </CardBody>
+              </Card>
 
-                {programLevels
-                  ? programLevels.map(otherEntity => (
-                        <label key={otherEntity.id}>
-                          <input
-                            type="radio"
-                            value={otherEntity.id}
-                            checked={selectedProgramLevelOption === otherEntity.id}
-                            onChange={handleProgramLevelChange}
-                          />
-                          {' '}{otherEntity.name}
-                        </label>
-                    ))
-                  : null}
-              </div>
 
-
-              <FieldFormWithValidation
-                label={translate('irexForsahApp.institution.numberPrograms')}
-                id="institution-numberPrograms"
-                name="numberPrograms"
-                type="number"
-                value={numberPrograms}
-                onChange={setNumberPrograms}
-                onError={handleFieldErrorChange}
-                validate={{
-                  min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
-                }}
-              />
-
-              <div className="row mb-3 mt-5">
-                <p>
-                  <label className="col-3 col-form-label" htmlFor="trainingPrograms">
-                    <Translate contentKey="irexForsahApp.institution.trainingPrograms">Training Programs</Translate>
+              <Card className='b-radius-1 mt-15'>
+                <CardHeader>
+                  <label className="col-3 col-form-label f-weight-500">
+                  <Translate contentKey="irexForsahApp.institution.trainingPrograms">Training Programs</Translate>
                   </label>
-                </p>
+                </CardHeader>
+                <CardBody>
+                  <Row>
+                    {trainingPrograms
+                      ? trainingPrograms.map(otherEntity => (
+                          <div className="col" key={otherEntity.id}>
+                            <label>
+                              <input
+                                type="checkbox"
+                                value={otherEntity.id}
+                                checked={selectedTrainingProgramOptions.includes(otherEntity.id)}
+                                onChange={handleTrainingProgramChange}
+                              />
+                              <span className='f-size-085'>{' '}{otherEntity.name}</span>
+                            </label>
+                          </div>
+                        ))
+                      : null}
+                  </Row>
+                </CardBody>
+              </Card>
 
-                {trainingPrograms
-                  ? trainingPrograms.map(otherEntity => (
-                      <div className="col" key={otherEntity.id}>
+
+              <Row className='mt-15'>
+                <Col>
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.institution.numberPrograms')}
+                    id="institution-numberPrograms"
+                    name="numberPrograms"
+                    type="number"
+                    value={numberPrograms}
+                    onChange={setNumberPrograms}
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
+                    }}
+                    labelWidth={8}
+                  />
+                </Col>
+
+                <Col>
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.institution.numberFullTimeStudents')}
+                    id="institution-numberFullTimeStudents"
+                    name="numberFullTimeStudents"
+                    type="number"
+                    value={numberFullTimeStudents}
+                    onChange={setNumberFullTimeStudents}
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
+                    }}
+                    labelWidth={8}
+                  />
+                </Col>
+
+                <Col>
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.institution.numberPartTimeStudents')}
+                    id="institution-numberPartTimeStudents"
+                    name="numberPartTimeStudents"
+                    data-cy="numberPartTimeStudents"
+                    type="number"
+                    value={numberPartTimeStudents}
+                    onChange={setNumberPartTimeStudents}
+                    onError={handleFieldErrorChange}
+                    validate={{
+                      min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
+                    }}
+                    labelWidth={8}
+                  />
+                </Col>
+              </Row>
+
+
+              <Card className='b-radius-1 mt-15'>
+                <CardHeader>
+                  <label className="col-3 col-form-label f-weight-500">
+                    <Translate contentKey="irexForsahApp.institution.ageGroupOfStudents">Age group of students trained</Translate>
+                  </label>
+                </CardHeader>
+                <CardBody>
+                  <Row>
+                    {ageGroups.map(ageGroup => (
+                      <div className="col" key={ageGroup}>
                         <label>
                           <input
                             type="checkbox"
-                            value={otherEntity.id}
-                            checked={selectedTrainingProgramOptions.includes(otherEntity.id)}
-                            onChange={handleTrainingProgramChange}
+                            value={ageGroup}
+                            checked={selectedAgeGroupOptions.includes(ageGroup)}
+                            onChange={handleAgeGroupChange}
                           />
-                          {' '}{otherEntity.name}
+                          <span className='f-size-085'>{' '}{ageGroup}</span>
                         </label>
                       </div>
-                    ))
-                  : null}
-              </div>
+                    ))}
+                  </Row>
+                </CardBody>
+              </Card>
+              
 
-
-              <FieldFormWithValidation
-                label={translate('irexForsahApp.institution.numberFullTimeStudents')}
-                id="institution-numberFullTimeStudents"
-                name="numberFullTimeStudents"
-                type="number"
-                value={numberFullTimeStudents}
-                onChange={setNumberFullTimeStudents}
-                onError={handleFieldErrorChange}
-                validate={{
-                  min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
-                }}
-              />
-
-              <FieldFormWithValidation
-                label={translate('irexForsahApp.institution.numberPartTimeStudents')}
-                id="institution-numberPartTimeStudents"
-                name="numberPartTimeStudents"
-                data-cy="numberPartTimeStudents"
-                type="number"
-                value={numberPartTimeStudents}
-                onChange={setNumberPartTimeStudents}
-                onError={handleFieldErrorChange}
-                validate={{
-                  min: { value: 0, message: translate('irexForsahApp.institution.validations.min-0') }
-                }}
-              />
-
-              <div className="row mb-3 mt-5">
-                <p>
-                  <label className="col-3 col-form-label" htmlFor="ageGroupOfStudents">
-                    <Translate contentKey="irexForsahApp.institution.ageGroupOfStudents">Age group of students trained</Translate>
-                  </label>
-                </p>
-
-                {ageGroups.map(ageGroup => (
-                  <div className="col" key={ageGroup}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        value={ageGroup}
-                        checked={selectedAgeGroupOptions.includes(ageGroup)}
-                        onChange={handleAgeGroupChange}
-                      />
-                      {' '}{ageGroup}
-                    </label>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mb-3">
-                <label htmlFor="institution-comment" id="commentLabel" className="form-label">
+              <div className="mb-3 mt-15">
+                <label htmlFor="institution-comment" id="commentLabel" className="form-label f-weight-500">
                   <Translate contentKey="irexForsahApp.institution.comment">Any other relevant background information</Translate>
                 </label>
                 <textarea
@@ -828,6 +883,7 @@ export const InstitutionUpdate = ({ isIrexAdmin = false }) => {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)} />
               </div>
+
 
               {
                 isIrexAdmin && entityUsers &&

@@ -14,6 +14,7 @@ import { getEntitiesByInstitutionAndType as getSurveys } from 'app/entities/surv
 import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidation';
 import { SURVEYTODO_STATUS, SURVEY_TYPE, SURVEY_TYPE_DISPLAY } from 'app/config/constants';
 import { ISurvey } from 'app/shared/model/survey.model';
+import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 
 export const InstitutionSurveyToDoEdit = () => {
   const dispatch = useAppDispatch();
@@ -270,7 +271,7 @@ useEffect(() => {
       <Row className="justify-content-center" style={{marginTop: 10}}>
         <Col md="8">
         {(loading || institutionLoading || surveysLoading) ? (
-            <p>Loading... <FontAwesomeIcon icon={faSpinner} spin={true}/></p>
+            <LoadingSpinner />
           ) : (
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity}>
               <Row>
@@ -330,7 +331,7 @@ useEffect(() => {
               </Row>
 
               <Row>
-                <Col md="2">
+                <Col md="3">
                   <FieldFormWithValidation
                     label={translate('irexForsahApp.surveyToDos.editView.year')}
                     id="surveyToDo-year"
@@ -346,7 +347,7 @@ useEffect(() => {
                   />
                 </Col>
 
-                <Col md="10">
+                <Col md="9">
                   <ValidatedField label={translate('irexForsahApp.surveyToDos.editView.comment')}
                     id="surveyToDo-comment" name="comment" data-cy="comment" type="text"
                     value={comment} onChange={(event) => setComment(event.target.value)} />
