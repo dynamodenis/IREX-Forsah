@@ -136,6 +136,8 @@ export const Survey = () => {
                       : null}
                   </td>
                   <td className="table-buttons-column background-f2">
+
+                  <div className="table-buttons-wrapper">
                     
                     <span className='pointer view' onClick={() => navigateTo(`/usersHome/survey/${survey.id}`)}> 
                       <img src="/content/images/icons/eye-icon.svg" alt="view icon"/> 
@@ -158,7 +160,7 @@ export const Survey = () => {
                           <Translate contentKey="entity.action.delete">Delete</Translate>
                         </span>
                       </Button> */}
-
+                    </div>
 
                   </td>
                 </tr>
