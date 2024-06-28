@@ -135,6 +135,7 @@ export const Survey = () => {
                         ))
                       : null}
                   </td>
+                  
                   <td className="table-buttons-column background-f2">
 
                   <div className="table-buttons-wrapper">

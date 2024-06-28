@@ -11,11 +11,14 @@ interface ValidatedFieldProps {
       emailPattern?: { value: string; message: string };
       max?: { value: number; message: string };
       min?: { value: number; message: string };
+      maxLength?: { value: number; message: string };
+      minLength?: { value: number; message: string };
     };
     value: string;
     onChange?: (value: string) => void;
     onError?: (name: string, error: boolean) => void;
     labelWidth?: number;
+    isReadOnly?: boolean;
   }
   
 
@@ -28,7 +31,8 @@ const FieldFormWithValidation: React.FC<ValidatedFieldProps> = ({
   value,
   onChange,
   onError,
-  labelWidth
+  labelWidth,
+  isReadOnly
 }) => {
   const [error, setError] = useState('');
   const [labelCols, setLabelCols] = useState(() => {
@@ -56,6 +60,12 @@ const FieldFormWithValidation: React.FC<ValidatedFieldProps> = ({
     } else if (validate.emailPattern?.value && !emailRegex.test(inputValue)) {
       setError(validate.emailPattern.message);
       errorMessage = validate.emailPattern.message;
+    } else if (validate.maxLength?.value !== undefined && inputValue.length > validate.maxLength.value) {
+      setError(validate.maxLength.message);
+      errorMessage = validate.maxLength.message;
+    } else if (validate.minLength?.value !== undefined && inputValue.length < validate.minLength.value) {
+      setError(validate.minLength.message);
+      errorMessage = validate.minLength.message;
     }
 
     if (type !== 'number') {
@@ -89,7 +99,7 @@ const FieldFormWithValidation: React.FC<ValidatedFieldProps> = ({
           name={name}
           id={id}
           type={type}
-          className={`form-control ${error ? 'is-invalid' : ''}`}
+          className={`form-control ${error ? 'is-invalid' : ''} ${isReadOnly ? 'read-only' : ''}`}
           value={value}
           onChange={handleChange}
           aria-invalid={!!error}

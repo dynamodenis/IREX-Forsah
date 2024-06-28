@@ -35,6 +35,8 @@
     "lastModifyData": "By <em>{{ lastModifiedBy }}</em> on <em>{{ lastModifiedDate }}</em>",
     "resetPassword": "Reset password",
     "institutions": "Institutions",
-    "noInstitutions": "No institutions"
+    "noInstitutions": "No institutions",
+    "maxNamesChars": "Names cannot be longer than 50 characters.",
+    "profiles.required": "At least one profile is required."
   }
 }

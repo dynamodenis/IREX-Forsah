@@ -361,9 +361,6 @@ http://stackoverflow.com/questions/23436430/bootstrap-3-input-group-100-width */
 .mg-t-25 {
   margin-top: 25px;
 }
-.mb-3rem {
-  margin-bottom: 3rem !important;
-}
 
 .dual-listbox-column {
   height: 150px;
@@ -380,46 +377,6 @@ http://stackoverflow.com/questions/23436430/bootstrap-3-input-group-100-width */
   justify-content: center;
   height: 100%; /* Make sure that the parent container has a defined height. */
 }
-
-/* ==========================================================================
-Read only styles - Start
-========================================================================== */
-
-.is-read-only {
-  position: relative;
-  border-color: #6c757d;
-  color: #075254 !important;
-  padding-right: calc(1.5em + .75rem);
-  background-image: url('/content/images/icons/eye-icon.svg');
-  background-repeat: no-repeat;
-  background-position: right calc(.375em + .1875rem) center;
-  background-size: calc(.75em + .375rem) calc(.75em + .375rem);
-  cursor: pointer;
-}
-
-.is-read-only:hover {
-  cursor: not-allowed;
-}
-
-.is-read-only::after {
-  content: attr(title);
-  visibility: hidden;
-  opacity: 0.5;
-  transition: opacity 0.1s;
-  position: absolute;
-  right: 10px;
-  white-space: nowrap;
-}
-
-.is-read-only:hover::after {
-  visibility: visible;
-  opacity: 1;
-}
-
-/* ==========================================================================
-Read only styles - End
-========================================================================== */
-
 
 /* ==========================================================================
 Loading spinner styles - Start

@@ -14,6 +14,7 @@ import { ListboxItem, transformToListboxItems, transformUserListToListboxItems }
 import { set } from 'lodash';
 import { SURVEY_TYPE_DISPLAY } from 'app/config/constants';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
+import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidation';
 
 export const SurveyUpdate = () => {
   const dispatch = useAppDispatch();
@@ -100,47 +101,54 @@ export const SurveyUpdate = () => {
           ) : (            
             <ValidatedForm defaultValues={defaultValues()} onSubmit={saveEntity}>
 
-              <Row>
-                <Col md="10">
-                  <div className="mb-3">
-                    <label htmlFor="survey-name" id="nameLabel" className="form-label">
-                      <Translate contentKey="irexForsahApp.survey.name">Name</Translate>
-                    </label>
-                    <input name="name" id="survey-name" readOnly data-cy="name" value={surveyEntity.name} 
-                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
-                  </div>
+              <Row className='mt-15'>
+                <Col md="8">
+                  <FieldFormWithValidation
+                      label={translate('irexForsahApp.survey.name')}
+                      id="survey-name"
+                      name="name"
+                      type="text"
+                      value={surveyEntity.name}
+                      labelWidth={2}
+                      isReadOnly
+                    />
                 </Col>
-                <Col md="2">
-                  <div className="mb-3">
-                    <label htmlFor="survey-name" id="nameLabel" className="form-label">
-                      <Translate contentKey="irexForsahApp.survey.section">Section</Translate>
-                    </label>
-                    <input name="sectionNumber" id="survey-sectionNumber" readOnly data-cy="section" value={surveyEntity.sectionNumber} 
-                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
-                  </div>
+                <Col md="4">
+                  <FieldFormWithValidation
+                      label={translate('irexForsahApp.survey.section')}
+                      id="survey-sectionNumber"
+                      name="sectionNumber"
+                      type="text"
+                      value={surveyEntity.sectionNumber}
+                      labelWidth={4}
+                      isReadOnly
+                    />
                 </Col>
-              </Row>
-              
+              </Row>              
 
               <Row>
-                <Col md="4">
-                  <div className="mb-3">
-                    <label htmlFor="survey-idCode" id="idCodeLabel" className="form-label">
-                      <Translate contentKey="irexForsahApp.survey.idCode">Id Code</Translate>
-                    </label>
-                    <input name="idCode" id="survey-idCode" readOnly data-cy="idCode" value={surveyEntity.idCode} 
-                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" title="Read only field" />
-                  </div>
+                <Col md="5">
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.survey.idCode')}
+                    id="survey-idCode"
+                    name="idCode"
+                    type="text"
+                    value={surveyEntity.idCode}
+                    labelWidth={3}
+                    isReadOnly
+                  />
                 </Col>
 
                 <Col>
-                  <div className="mb-3">
-                    <label htmlFor="survey-publicLink" id="publicLinkLabel" className="form-label">
-                      <Translate contentKey="irexForsahApp.survey.publicLink">Public Link</Translate>
-                    </label>
-                    <input name="publicLink" id="survey-publicLink" readOnly data-cy="publicLink" value={surveyEntity.publicLink} 
-                      type="text" className=" is-touched is-read-only form-control" aria-invalid="false" />
-                  </div>
+                  <FieldFormWithValidation
+                    label={translate('irexForsahApp.survey.publicLink')}
+                    id="survey-publicLink"
+                    name="publicLink"
+                    type="text"
+                    value={surveyEntity.publicLink}
+                    labelWidth={3}
+                    isReadOnly
+                  />
                 </Col>
               </Row>
 

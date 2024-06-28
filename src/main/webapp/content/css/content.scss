@@ -33,6 +33,28 @@ h1 {
     border: 1px solid $dark-green;
   }
 }
+
+
+.btn-outline-success-listbox {
+  border: 1px solid $dark-vivid-green !important;
+  color: $dark-vivid-green !important;
+  &:hover{
+    background-color: $dark-vivid-green !important;
+    border: 1px solid $dark-vivid-green !important;
+    color: #fff !important;
+  }
+}
+
+.btn-outline-danger-listbox {
+  border: 1px solid $rejected !important;
+  color: $rejected !important;
+  &:hover{
+    background-color: $rejected !important;
+    border: 1px solid $rejected !important;
+    color: #fff !important;
+  }
+}
+
 // Login form
 #login-form-wrapper {
   padding: 0;
@@ -414,7 +436,7 @@ h1 {
     margin-right: $base-unit;
   }
   &.rejected{
-    background-image: url('data:image/svg+xml,<%3Fxml version="1.0" encoding="UTF-8"%3F><svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 512 512"><defs><style> .rejected { fill: %23dc3545; stroke-width: 0px; } </style></defs><path class="rejected" d="M256,32c123.7,0,224,100.3,224,224s-100.3,224-224,224S32,379.7,32,256,132.3,32,256,32ZM256,512c141.4,0,256-114.6,256-256S397.4,0,256,0,0,114.6,0,256s114.6,256,256,256ZM180.7,180.7c-6.2,6.2-6.2,16.4,0,22.6l52.7,52.7-52.7,52.7c-6.2,6.2-6.2,16.4,0,22.6s16.4,6.2,22.6,0l52.7-52.7,52.7,52.7c6.2,6.2,16.4,6.2,22.6,0s6.2-16.4,0-22.6l-52.7-52.7,52.7-52.7c6.2-6.2,6.2-16.4,0-22.6s-16.4-6.2-22.6,0l-52.7,52.7-52.7-52.7c-6.2-6.2-16.4-6.2-22.6,0Z"/></svg>');
+    background-image: url('data:image/svg+xml,<%3Fxml version="1.0" encoding="UTF-8"%3F><svg id="Layer_1" data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 512 512"><defs><style> .rejected { fill: %23d76427; stroke-width: 0px; } </style></defs><path class="rejected" d="M256,32c123.7,0,224,100.3,224,224s-100.3,224-224,224S32,379.7,32,256,132.3,32,256,32ZM256,512c141.4,0,256-114.6,256-256S397.4,0,256,0,0,114.6,0,256s114.6,256,256,256ZM180.7,180.7c-6.2,6.2-6.2,16.4,0,22.6l52.7,52.7-52.7,52.7c-6.2,6.2-6.2,16.4,0,22.6s16.4,6.2,22.6,0l52.7-52.7,52.7,52.7c6.2,6.2,16.4,6.2,22.6,0s6.2-16.4,0-22.6l-52.7-52.7,52.7-52.7c6.2-6.2,6.2-16.4,0-22.6s-16.4-6.2-22.6,0l-52.7,52.7-52.7-52.7c-6.2-6.2-16.4-6.2-22.6,0Z"/></svg>');
   }
 }
 
@@ -503,7 +525,13 @@ h1 {
     font-size: 0.9rem !important;
   }
 }
-
+.btn-danger{
+  background-color: $rejected !important;
+  border: 1px solid $rejected !important;
+  &:hover{
+    @include btn-hover();
+  }
+}
 .link{
   &.survey-title{
     font-size: 0.9rem !important;
@@ -621,6 +649,14 @@ h3{
   &.color-2 {
     background: rgba(153, 184, 60, 0.20) !important;
   }
+
+  &.color-3 {
+    background: rgba(7, 82, 84, 0.20) !important;
+  }
+
+  &.color-4 {
+    background: rgba(215, 100, 39, 0.3) !important;
+  }
 }
 
 .table-tag {
@@ -728,10 +764,6 @@ h3{
   color: rgba(97, 97, 97, 1) !important;
 }
 
-.pointer {
-  cursor: pointer !important;
-}
-
 .form-control, .form-select {
   border-radius: 3px !important;
   font-size: 0.85rem  !important;
@@ -802,10 +834,80 @@ h3{
 }
 
 
+/* ==========================================================================
+Read only styles - Start
+========================================================================== */
 
+.read-only {
+  position: relative;
+  border-color: #6c757d;
+  color: #075254 !important;
+  padding-right: calc(1.5em + .75rem);
+  background-image: url('/content/images/icons/eye-icon.svg');
+  background-repeat: no-repeat;
+  background-position: right calc(.375em + .1875rem) center;
+  background-size: calc(.75em + .375rem) calc(.75em + .375rem);
+  cursor: pointer;
+}
+
+.read-only:hover {
+  cursor: not-allowed;
+}
+
+.read-only::after {
+  content: attr(title);
+  visibility: hidden;
+  opacity: 0.5;
+  transition: opacity 0.1s;
+  position: absolute;
+  right: 10px;
+  white-space: nowrap;
+}
+
+.read-only:hover::after {
+  visibility: visible;
+  opacity: 1;
+}
+
+/* ==========================================================================
+Read only styles - End
+========================================================================== */
+
+
+.table-status {
+  display: flex;
+  align-items: center;
+}
+
+.status-circle {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+  flex-shrink: 0;
+}
+
+.activated .status-circle {
+  background-color: $dark-vivid-green;
+}
+
+.deactivated .status-circle {
+  background-color: #7c7c7c;
+}
+
+
+
+
+.pointer {
+  cursor: pointer !important;
+}
 
 .mb-3 {
-  margin-bottom: 1rem;
+  margin-bottom: 3rem !important;
+}
+
+.mb-5rem {
+  margin-bottom: 5rem !important;
 }
 
 .pad-left-0 {
@@ -823,4 +925,6 @@ h3{
 .f-weight-500 {
   font-weight: 500 !important;
 }
+
+
 
