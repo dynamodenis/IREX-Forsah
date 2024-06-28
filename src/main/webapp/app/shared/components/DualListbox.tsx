@@ -80,8 +80,8 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
 
 
   return (
-    <div className="mb-3rem">
-      <Label for={id} id={`${id}Label`} className="form-label">{label}</Label>
+    <div className="mb-5rem">
+      <Label for={id} id={`${id}Label`} className="form-label f-weight-500">{label}</Label>
 
       <div className="d-flex justify-content-center align-items-center">
         <Row>
@@ -98,27 +98,27 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
 
           <Col className='dual-listbox-column'>
             <ButtonGroup vertical className='align-center-vertical mg-t-25'>
-              <Button outline onClick={() => moveSelected(false)} color='success'>
+              <Button outline onClick={() => moveSelected(false)} color='success' className='btn-outline-success-listbox'>
                 Add Selected &nbsp;
                 <FontAwesomeIcon icon={faChevronRight} />
               </Button>
 
               {
                 showMoveAllButtons &&
-                  <Button outline onClick={() => moveAll(false)} color='success'>
+                  <Button outline onClick={() => moveAll(false)} color='success' className='btn-outline-success-listbox'>
                   Add All &nbsp;
                   <FontAwesomeIcon icon={faAnglesRight} />
                 </Button>
               }
 
-              <Button outline onClick={() => moveSelected(true)} color='danger'>
+              <Button outline onClick={() => moveSelected(true)} color='danger' className='btn-outline-danger-listbox'>
                 <FontAwesomeIcon icon={faChevronLeft} /> &nbsp;
                 Remove Selected
               </Button>
 
               {
                 showMoveAllButtons &&
-                  <Button outline onClick={() => moveAll(true)} color='danger'>
+                  <Button outline onClick={() => moveAll(true)} color='danger' className='btn-outline-danger-listbox'>
                     <FontAwesomeIcon icon={faAnglesLeft} /> &nbsp;
                     Remove All
                   </Button>

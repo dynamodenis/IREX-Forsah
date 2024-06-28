@@ -1,10 +1,10 @@
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import React, { useEffect, useState } from 'react';
 import {Translate, translate} from 'react-jhipster';
-import { Row, Collapse, Table, Button, Badge, Tooltip, Modal, ModalHeader, ModalBody, Input, ModalFooter, Label, Alert} from 'reactstrap';
+import { Collapse, Table, Button, Badge, Tooltip, Modal, ModalHeader, ModalBody, Input, ModalFooter, Label, Alert} from 'reactstrap';
 import { getRepliesToReview, getTempViewLink, approveReply, rejectReply, setTempViewLink} from 'app/modules/usersHome/data-validation.reducer';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
-import { SURVEYTODO_STATUS_DISPLAY_VALIDATION, SURVEY_TYPE } from 'app/config/constants';
+import { SURVEYTODO_STATUS_DISPLAY_VALIDATION, SURVEY_STATUS_COLORS } from 'app/config/constants';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faBan, faWarning, faComment } from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
@@ -237,7 +237,7 @@ export const Validation = () => {
                             }
                           </td>
                           <td>
-                            <Badge color='info'>
+                            <Badge color={SURVEY_STATUS_COLORS.pending}>
                               {SURVEYTODO_STATUS_DISPLAY_VALIDATION[detail.todoStatus]}
                             </Badge>
                           </td>

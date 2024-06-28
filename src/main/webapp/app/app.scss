@@ -282,6 +282,10 @@ Generic styles
   margin-top: 10px !important;
 }
 
+.mt-30 {
+  margin-top: 30px !important;
+}
+
 .basic-multi-select {
   z-index: 5;
 }
@@ -357,9 +361,6 @@ http://stackoverflow.com/questions/23436430/bootstrap-3-input-group-100-width */
 .mg-t-25 {
   margin-top: 25px;
 }
-.mb-3rem {
-  margin-bottom: 3rem !important;
-}
 
 .dual-listbox-column {
   height: 150px;
@@ -376,45 +377,6 @@ http://stackoverflow.com/questions/23436430/bootstrap-3-input-group-100-width */
   justify-content: center;
   height: 100%; /* Make sure that the parent container has a defined height. */
 }
-
-/* ==========================================================================
-Read only styles - Start
-========================================================================== */
-
-.is-read-only {
-  position: relative;
-  border-color: #6c757d;
-  padding-right: calc(1.5em + .75rem);
-  background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" fill="%236c757d" viewBox="0 0 16 16"><path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.583 3.5 8 3.5c2.416 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.482-.87 1.16-1.645 1.924C11.879 11.832 10.416 13 8 13c-2.416 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.173 8zM8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zm0 1a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z"/></svg>');
-  background-repeat: no-repeat;
-  background-position: right calc(.375em + .1875rem) center;
-  background-size: calc(.75em + .375rem) calc(.75em + .375rem);
-  cursor: pointer;
-}
-
-.is-read-only:hover {
-  cursor: not-allowed;
-}
-
-.is-read-only::after {
-  content: attr(title);
-  visibility: hidden;
-  opacity: 0.5;
-  transition: opacity 0.1s;
-  position: absolute;
-  right: 10px;
-  white-space: nowrap;
-}
-
-.is-read-only:hover::after {
-  visibility: visible;
-  opacity: 1;
-}
-
-/* ==========================================================================
-Read only styles - End
-========================================================================== */
-
 
 /* ==========================================================================
 Loading spinner styles - Start

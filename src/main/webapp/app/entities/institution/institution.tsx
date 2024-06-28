@@ -82,6 +82,10 @@ export const Institution = () => {
     }
   };
 
+  const navigateTo = (value) => {
+    navigate(value);
+  };
+
   return (
     <div>
       <h1 className="bordered" id="institution-heading" data-cy="InstitutionHeading">
@@ -136,64 +140,44 @@ export const Institution = () => {
             <tbody>
             {institutionList.map((institution, i) => (
               <tr key={`entity-${i}`} data-cy="entityTable">
-                {/* <td>
-                    <Button tag={Link} to={`/institution/${institution.id}`} color="link" size="sm">
-                      {institution.id}
-                    </Button>
-                  </td> */}
                   <td className="image-cell">
                     <div className="table-image-container">
                       {institution.logo ? (
                           <img src={`data:image/png;base64,${institution.logo}`} alt={translate('irexForsahApp.institution.logo')}/>
                       ) : (
                           <img src='/content/images/NoImage.webp' alt={translate('irexForsahApp.institution.noImage')}/>
-                      )} 
+                      )}
                     </div>
                   </td>
-                  <td>{institution.name}</td>
+                  <td className='background-f5'>{institution.name}</td>
                   <td>{institution.acronym}</td>
-                  <td>{institution.region?.name} {institution.governorate ? ' | ' + institution.governorate.name : ''}</td>
+                  <td className='background-f5'>{institution.region?.name} {institution.governorate ? ' | ' + institution.governorate.name : ''}</td>
                   <td>{institution.comment}</td>
-                  <td className="text-end">
-                    <div className="btn-group flex-btn-group-container">
-                      <Button tag={Link} to={`/usersHome/institution/${institution.id}`} color="info" size="sm" data-cy="entityDetailsButton">
-                        <FontAwesomeIcon icon="eye" />{' '}
-                        <span className="d-none d-md-inline">
-                          <Translate contentKey="entity.action.view">View</Translate>
-                        </span>
-                      </Button>
-                      <Button tag={Link} to={`/institution/${institution.id}/edit`} color="primary" size="sm" data-cy="entityEditButton">
-                        <FontAwesomeIcon icon="pencil-alt" />{' '}
-                        <span className="d-none d-md-inline">
-                          <Translate contentKey="entity.action.edit">Edit</Translate>
-                        </span>
-                      </Button>
 
-                      <Button
-                        onClick={() => navigate(`/usersHome/institution/${institution.id}/survey-to-dos`)}
-                        color="secondary"
-                        size="sm"
-                        data-cy="entitySurveyToDosButton"
-                      >
-                        <FontAwesomeIcon icon={faCheckSquare} /> {' '}
-                        <span className="d-none d-md-inline">
-                          <Translate contentKey="irexForsahApp.institution.buttonSurveyToDo">Survey ToDos</Translate>
-                        </span>
-                      </Button>
+                  <td className="table-buttons-column background-f2">
 
-                      {isAdmin &&
-                          <Button
-                            onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}
-                            color="danger"
-                            size="sm"
-                            data-cy="entityDeleteButton"
-                          >
-                            <FontAwesomeIcon icon="trash" />{' '}
-                            <span className="d-none d-md-inline">
-                              <Translate contentKey="entity.action.delete">Delete</Translate>
-                            </span>
-                          </Button>
-                      }
+                    <div className="table-buttons-wrapper">
+                    <span className='pointer view' onClick={() => navigateTo(`/usersHome/institution/${institution.id}`)}>
+                      <img src="/content/images/icons/eye-icon.svg" alt="view icon"/>
+                      <Translate contentKey="entity.action.view">View</Translate>
+                    </span>
+
+                    <span className='pointer edit' onClick={() => navigateTo(`/institution/${institution.id}/edit`)}>
+                      <img src="/content/images/icons/pencil-icon.svg" alt="edit icon"/>
+                      <Translate contentKey="entity.action.edit">Edit</Translate>
+                    </span>
+
+                    <span className='pointer todo' onClick={() => navigateTo(`/usersHome/institution/${institution.id}/survey-to-dos`)}>
+                      <img src="/content/images/icons/list-icon.svg" alt="SurveysToDo icon"/>
+                      <Translate contentKey="irexForsahApp.institution.buttonSurveyToDo">Survey ToDos</Translate>
+                    </span>
+
+                    {isAdmin &&
+                      <span className='pointer delete' onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}>
+                        <img src="/content/images/icons/times-circle-icon.svg" alt="delete icon"/>
+                        <Translate contentKey="entity.action.delete">Delete</Translate>
+                      </span>
+                    }
 
                     </div>
                   </td>

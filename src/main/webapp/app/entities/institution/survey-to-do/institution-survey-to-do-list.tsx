@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Link, useParams} from 'react-router-dom';
+import {Link, useNavigate, useParams} from 'react-router-dom';
 import {
   Button,
   Row,
@@ -27,9 +27,11 @@ import {setInstitutionId, getEntitiesByInstitutionWithFilters, getAllStates} fro
 import {getEntitiesByInstitution as getSurveys} from 'app/entities/survey/survey.reducer';
 import {getAvailableYearsByInstitution} from 'app/shared/filter/filter-component-reducer';
 import {SURVEY_STATUS_COLORS, SURVEY_TYPE} from 'app/config/constants';
+import { Height } from '@mui/icons-material';
 
 export const InstitutionSurveyToDoList = () => {
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const {id} = useParams<'id'>();
 
   const institutionEntity = useAppSelector(state => state.institution.entity);
@@ -79,6 +81,10 @@ export const InstitutionSurveyToDoList = () => {
     setFilterYear(selectedOption);
   };
 
+  const navigateTo = (value) => {
+    navigate(value);
+  };
+
   return (
     <Row>
       <Col>
@@ -94,9 +100,9 @@ export const InstitutionSurveyToDoList = () => {
               <Translate contentKey="irexForsahApp.surveyToDos.buttons.createNew">Create new Survey ToDo</Translate>
             </button>
 
-            <Link to={`/usersHome/institution/${institutionEntity.id}`} className="btn btn-secondary pad-t-15 me-2"
+            <Link to={`/usersHome/institution/${institutionEntity.id}`} className="btn btn-ligth-blue pad-t-15 me-2"
                   id="jh-create-entity" data-cy="entityCreateButton">
-              <FontAwesomeIcon icon="arrow-left"/>{' '}
+              <img src="/content/images/icons/tree-icon.svg" alt="tree icon"/>{' '}
               <Translate contentKey="irexForsahApp.surveyToDos.buttons.backInstitution">Back to Institution</Translate>
             </Link>
             <Link to='/usersHome/institution' className="btn btn-secondary pad-t-15"
@@ -187,9 +193,9 @@ export const InstitutionSurveyToDoList = () => {
           {surveyToDoList && surveyToDoList.length > 0 ? (
             <Col>
               {[...surveyToDoList].sort((a, b) => a.year - b.year).map((surveyToDo, i) => (
-                <Alert key={i} color={i % 2 === 0 ? "dark" : "secondary"}>
-                  <Row>
-                    <Col md="9">
+                <Alert key={i} color={i % 2 === 0 ? "dark" : "secondary"} style={{padding: 0, height: 100}}>
+                  <Row style={{paddingLeft: 10}}>
+                    <Col md="10" style={{padding: 10}}>
                       <div>
                         <Badge color={SURVEY_STATUS_COLORS[surveyToDo.status] || "default"}>
                           {surveyToDo.status}
@@ -203,26 +209,23 @@ export const InstitutionSurveyToDoList = () => {
                         <em>{surveyToDo.comment}</em>
                       </div>
                     </Col>
-                    <Col md="3" className="text-end">
-                      <ButtonGroup>
-                        <Button tag={Link}
-                                to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}`}
-                                color="info" size="sm" data-cy="entityEditButton">
-                          <FontAwesomeIcon icon="eye"/>{' '}
-                          <span className="d-none d-md-inline">
-                          <Translate contentKey="entity.action.view">View</Translate>
-                        </span>
-                        </Button>
+                    <Col md="2">
 
-                        <Button tag={Link}
-                                to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}/edit?surveyType=${surveyToDo.survey.type}`}
-                                color="info" size="sm" data-cy="entityEditButton">
-                          <FontAwesomeIcon icon="pencil-alt"/>{' '}
-                          <span className="d-none d-md-inline">
-                          <Translate contentKey="entity.action.edit">Edit</Translate>
-                        </span>
-                        </Button>
-                      </ButtonGroup>
+                      <div className="table-buttons-column background-f2">
+                        <div className="table-buttons-wrapper">
+                      
+                          <span className='pointer view' onClick={() => navigateTo(`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}`)}> 
+                            <img src="/content/images/icons/eye-icon.svg" alt="view icon"/> 
+                            <Translate contentKey="entity.action.view">View</Translate>
+                          </span>
+
+                          <span className='pointer edit' onClick={() => navigateTo(`/usersHome/institution/${institutionEntity.id}/survey-to-dos/${surveyToDo.id}/edit?surveyType=${surveyToDo.survey.type}`)}> 
+                            <img src="/content/images/icons/pencil-icon.svg" alt="edit icon"/> 
+                            <Translate contentKey="entity.action.edit">Edit</Translate>
+                          </span> 
+                                                
+                        </div>
+                      </div>
 
                     </Col>
                   </Row>
