@@ -33,11 +33,8 @@ export const UsersHome = () => {
   const toggleVisualization = () => setIsOpenVisualization(!isOpenVisualization);
 
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState('welcome');
-
-  const toggle = tab => {
-    if (activeTab !== tab) setActiveTab(tab);
-  }
+  
+  
   const handleClose = () => {
     setShowModal(false);
     navigate('/');
@@ -54,10 +51,6 @@ export const UsersHome = () => {
     navigate('/logout');
   }
 
-  const handleTabClick = (tab) => {
-    setActiveTab(tab);
-  }
-
   return (
     <div className="container-fluid user-home">
       <Container fluid={true}>
@@ -65,8 +58,8 @@ export const UsersHome = () => {
           {/* Sidebar */}
           <Col md="2" className="sidebar">
             <div className="menu-label"><Translate contentKey="global.menu.platformmenu"/></div>
-            <NavItem className={activeTab === 'welcome' ? 'active' : ''}>
-              <NavLink to="welcome" onClick={() => handleTabClick('welcome')}>
+            <NavItem className={pageLocation.pathname.indexOf('welcome') > 0 ? 'active' : ''}>
+              <NavLink to="welcome">
                 <span className="icon home-icon"/>
                 <img src="/content/images/icons/home-icon.svg" alt="home icon"/>
                 <Translate contentKey="global.menu.home"/>
@@ -74,8 +67,8 @@ export const UsersHome = () => {
             </NavItem>
 
             {(!isUser && !isValidator && !isTVETAdmin) &&
-              <NavItem className={activeTab === 'data-collection' ? 'active' : ''}>
-              <NavLink to="data-collection" onClick={() => handleTabClick('data-collection')}>
+              <NavItem className={pageLocation.pathname.indexOf('data-collection') > 0 ? 'active' : ''}>
+              <NavLink to="data-collection">
                 <span className="icon dc-icon"/>
                 <img src="/content/images/icons/data-collection-icon.svg" alt="data collection icon"/>
                 <Translate contentKey="global.menu.datacollection"/>
@@ -91,13 +84,13 @@ export const UsersHome = () => {
               </NavLink>
               <Collapse isOpen={isOpenVisualization}>
                 <Nav vertical>
-                  <NavItem className={activeTab === 'visualizations/charts' ? 'active' : ''}>
-                    <NavLink to="visualizations/charts" onClick={() => handleTabClick('visualizations/charts')}>
+                  <NavItem className={pageLocation.pathname.indexOf('visualizations/charts') > 0 ? 'active' : ''}>
+                    <NavLink to="visualizations/charts">
                       <Translate contentKey="global.menu.entities.charts"/>
                     </NavLink>
                   </NavItem>
-                  <NavItem className={activeTab === 'visualizations/tables' ? 'active' : ''}>
-                    <NavLink to="visualizations/tables" onClick={() => handleTabClick('visualizations/tables')}>
+                  <NavItem className={pageLocation.pathname.indexOf('visualizations/tables') > 0 ? 'active' : ''}>
+                    <NavLink to="visualizations/tables">
                       <Translate contentKey="global.menu.entities.tables"/>
                     </NavLink>
                   </NavItem>
@@ -107,8 +100,8 @@ export const UsersHome = () => {
             }
 
             {(isSuperAdmin || isValidator ) &&
-              <NavItem className={activeTab === 'validation' ? 'active' : ''}>
-                <NavLink to="validation" onClick={() => handleTabClick('validation')}>
+              <NavItem className={pageLocation.pathname.indexOf('validation') > 0 ? 'active' : ''}>
+                <NavLink to="validation">
                 <span className="icon dv-icon"/>
                 <img src="/content/images/icons/data-validation-icon.svg" alt="data validation icon"/>
                 <Translate contentKey="global.menu.datavalidation"/>
@@ -117,8 +110,8 @@ export const UsersHome = () => {
             }
 
             {(isAdmin || isTVETAdmin) &&
-              <NavItem className={activeTab === 'user-management' ? 'active' : ''}>
-                <NavLink to="user-management" onClick={() => handleTabClick('user-management')}>
+              <NavItem className={pageLocation.pathname.indexOf('user-management') > 0 ? 'active' : ''}>
+                <NavLink to="user-management">
                   <span className="icon dc-icon"/>
                   <img src="/content/images/icons/user-management-icon.svg" alt="user icon"/>
                   <Translate contentKey="global.menu.usermanagement"/>
@@ -127,8 +120,8 @@ export const UsersHome = () => {
             }
 
             {(isAdmin || isTVETAdmin) &&
-              <NavItem className={activeTab === 'institution' ? 'active' : ''}>
-                <NavLink to="institution" onClick={() => handleTabClick('institution')}>
+              <NavItem className={pageLocation.pathname.indexOf('institution') > 0 ? 'active' : ''}>
+                <NavLink to="institution">
                   <span className="icon dc-icon"/>
                   <img src="/content/images/icons/institution-icon.svg" alt="institution icon"/>
                   <Translate contentKey="global.menu.institutionmanagement"/>
@@ -137,8 +130,8 @@ export const UsersHome = () => {
             }
 
             {(isAdmin || isTVETAdmin) &&
-              <NavItem className={activeTab === 'survey' ? 'active' : ''}>
-                <NavLink to="survey" onClick={() => handleTabClick('survey')}>
+              <NavItem className={pageLocation.pathname.indexOf('survey') > 0 && pageLocation.pathname.indexOf('survey-to-do') == 0 ? 'active' : ''}>
+                <NavLink to="survey">
                   <span className="icon dc-icon"/>
                   <img src="/content/images/icons/form-management-icon.svg" alt="form management icon"/>
                   <Translate contentKey="global.menu.formmanagement"/>
@@ -146,16 +139,16 @@ export const UsersHome = () => {
               </NavItem>
             }
 
-            <NavItem className={activeTab === 'account' ? 'active' : ''}>
-              <NavLink to="account" onClick={() => handleTabClick('account')}>
+            <NavItem className={pageLocation.pathname.indexOf('account') > 0 ? 'active' : ''}>
+              <NavLink to="account">
                 <img src="/content/images/icons/settings-icon.svg" alt="settings icon"/>
                 <Translate contentKey="global.menu.account.settings"/>
               </NavLink>
             </NavItem>
 
             {isSuperAdmin  &&
-              <NavItem className={activeTab === 'syncConfiguration' ? 'active' : ''}>
-                <NavLink to="syncConfiguration" onClick={() => handleTabClick('syncConfiguration')}>
+              <NavItem className={pageLocation.pathname.indexOf('syncConfiguration') > 0 ? 'active' : ''}>
+                <NavLink to="syncConfiguration">
                 <span className="icon dv-icon"/>
                 <img src="/content/images/icons/sync-icon.svg" alt="data validation icon"/>
                 <Translate contentKey="global.menu.syncConfiguration"/>
