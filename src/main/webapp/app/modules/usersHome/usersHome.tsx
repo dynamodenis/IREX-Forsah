@@ -130,7 +130,7 @@ export const UsersHome = () => {
             }
 
             {(isAdmin || isTVETAdmin) &&
-              <NavItem className={pageLocation.pathname.indexOf('survey') > 0 && pageLocation.pathname.indexOf('survey-to-do') == 0 ? 'active' : ''}>
+              <NavItem className={pageLocation.pathname.indexOf('survey') > 0 && pageLocation.pathname.indexOf('survey-to-do') == -1 ? 'active' : ''}>
                 <NavLink to="survey">
                   <span className="icon dc-icon"/>
                   <img src="/content/images/icons/form-management-icon.svg" alt="form management icon"/>

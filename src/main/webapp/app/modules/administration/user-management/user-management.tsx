@@ -175,7 +175,7 @@ export const UserManagement = () => {
               <Translate contentKey="userManagement.profiles">Profiles</Translate>
             </th>
 
-            <th style={{maxWidth: 100}} />
+            <th style={{width: 200}} />
           </tr>
         </thead>
         <tbody>
@@ -204,9 +204,9 @@ export const UserManagement = () => {
                   : null}
               </td>
 
-              <td className="table-buttons-column background-f2" style={{maxWidth: 200}}>
+              <td className="table-buttons-column background-f2" style={{width: 200}}>
                 <div className="table-buttons-wrapper">
-                
+                                  
                   <span className='pointer view' onClick={() => navigateTo(`${user.login}`)}> 
                     <img src="/content/images/icons/eye-icon.svg" alt="view icon"/> 
                     <Translate contentKey="entity.action.view">View</Translate>
