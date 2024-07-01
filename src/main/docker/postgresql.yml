@@ -19,7 +19,5 @@ services:
     # remove the "127.0.0.1:" prefix
     ports:
       - 127.0.0.1:5433:5432
-    networks:
-      forsah-net:
 
 

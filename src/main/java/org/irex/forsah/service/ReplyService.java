@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -134,7 +135,7 @@ public class ReplyService {
 
                     KoboAttachmentDTO attachmentDTO = new KoboAttachmentDTO(filename, downloadUrl);
                     attachmentDTOs.add(attachmentDTO);
-                }  
+                }
             }
             //#endregion
 
@@ -155,7 +156,7 @@ public class ReplyService {
                 } else if (SurveyToDoService.KOBO_PARAM_TODO_ID.equals(key)) { // <-- SurveyToDo Id
                     replyFromKoboDto.setTodoId(Long.parseLong((String) value));
                 } else if (SurveyToDoService.KOBO_PARAM_USER.equals(key)) { // <-- Application user
-                    replyFromKoboDto.setUserId(Long.parseLong((String) value));                
+                    replyFromKoboDto.setUserId(Long.parseLong((String) value));
                 } else {
                     //region Calculated fields
                     matcher = patternCalculatedFields.matcher(key);
@@ -178,7 +179,7 @@ public class ReplyService {
                                     for (Map.Entry<String, Object> subEntry : subMap.entrySet()) {
                                         String subKey = subEntry.getKey();
                                         Object subValue = subEntry.getValue();
-                                        
+
                                         if (subKey.indexOf("evidences") > 0 && subValue instanceof String) {
                                             String filenameAux = (String) subValue;
                                             filenameAux = filenameAux.replace("_", " ");
@@ -191,7 +192,7 @@ public class ReplyService {
                                             }
                                         }
                                     }
-                                }   
+                                }
                             }
                         }
                     }
@@ -220,7 +221,7 @@ public class ReplyService {
 
     @Scheduled(initialDelay = 15 * 1000, fixedRate = 2 * 60 * 1000)
     public void syncAllReplies() {
-        
+
         // Check if the process is running
         if (!syncConfigurationService.isRunning_RepliesSyncStatus()) {
             System.out.println("");
@@ -328,7 +329,7 @@ public class ReplyService {
         if (pJsonReplies.containsKey("count")) {
             long repliesInKobo = ((Integer) pJsonReplies.get("count")).longValue();
             totalRepliesFromKobo += repliesInKobo;
-            
+
             List<Reply> repliesDB = replyRepository.allBySurveyId(pSurveyId);
 
             Object resultsObj = pJsonReplies.get("results");
@@ -337,7 +338,7 @@ public class ReplyService {
             Set<Long> koboReplyIdsDB = repliesDB.stream()
                                 .map(Reply::getKoboIdResponse)
                                 .collect(Collectors.toSet());
-            
+
             Set<String> koboReplyIdsStrDB = repliesDB.stream()
                                 .map(Reply::getKoboIdStrResponse)
                                 .collect(Collectors.toSet());
@@ -347,15 +348,15 @@ public class ReplyService {
 
                 System.out.println("");
                 System.out.println("Kobo Reply ID: #" + koboReplyId);
-                
+
                 if (koboReplyIdsDB.contains(koboReplyId) == false) {
-                    Integer locatorId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_LOCATOR_ID)) ? 
+                    Integer locatorId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_LOCATOR_ID)) ?
                         Integer.parseInt((String) koboReply.get(SurveyToDoService.KOBO_PARAM_LOCATOR_ID)) : null;
 
-                    Long todoId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_TODO_ID)) ? 
+                    Long todoId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_TODO_ID)) ?
                         Long.parseLong((String) koboReply.get(SurveyToDoService.KOBO_PARAM_TODO_ID)) : null;
 
-                    Long userId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_USER)) ? 
+                    Long userId = (koboReply.containsKey(SurveyToDoService.KOBO_PARAM_USER)) ?
                         Long.parseLong((String) koboReply.get(SurveyToDoService.KOBO_PARAM_USER)) : null;
 
                     if (locatorId != null && todoId != null && userId != null) {
@@ -375,8 +376,8 @@ public class ReplyService {
                     totalRepliesAlreadyExists++;
 
                     String koboIdString = koboReply.get("_uuid").toString();
-                    if (koboReplyIdsStrDB.contains(koboIdString) == false) {   
-                        // If the _uuid of the response has changed, it means that it has been updated and we must fetch and save that update.                    
+                    if (koboReplyIdsStrDB.contains(koboIdString) == false) {
+                        // If the _uuid of the response has changed, it means that it has been updated and we must fetch and save that update.
                         response = saveReplyFromKobo(koboReply, false);
                         if (response.getIsError() == false) {
                             System.out.println("Reply updated successfully!");
@@ -385,7 +386,7 @@ public class ReplyService {
                     }
                 }
             }
-            
+
         }
     }
 
@@ -415,7 +416,7 @@ public class ReplyService {
             totalRepliesWithError++;
             response = new ResponseDTO("SurveyToDo ID is required", null, true);
             return response;
-        }        
+        }
 
         //region Survey
         if (optionalSurvey.isEmpty()) {
@@ -555,7 +556,7 @@ public class ReplyService {
                 response = new ResponseDTO("An error has occurred: " + e.toString(), null, true);
                 return response;
             }
-        }        
+        }
         //endregion
 
 
@@ -563,7 +564,7 @@ public class ReplyService {
         if (surveyToDo.getStatus().equals(SurveyToDoStatusConstants.REJECTED) && pIsNew == false) {
             surveyToDo.setStatus(SurveyToDoStatusConstants.RE_ANSWERED);
         } else surveyToDo.setStatus(SurveyToDoStatusConstants.ANSWERED);
-        
+
         surveyToDo.setReply(reply);
 
         try {
@@ -584,9 +585,10 @@ public class ReplyService {
      * Get the temporary link to edit or view a reply in Kobo.
      */
     public KoboReplyTempLinkDTO getTempLink(String pIdCodeSurveyKobo, Long pIdResponseKobo, String pType) {
+        System.out.println("URL= " + koboBaseUrl);
         KoboReplyTempLinkDTO result = new KoboReplyTempLinkDTO();
         String path = "assets/" + pIdCodeSurveyKobo + "/data/" + pIdResponseKobo;
-        path += (pType == ReplyTypeTempLinkConstants.EDIT) ? "/enketo/edit/?return_url=false" : "/enketo/view/?return_url=false";
+        path += (Objects.equals(pType, ReplyTypeTempLinkConstants.EDIT)) ? "/enketo/edit/?return_url=false" : "/enketo/view/?return_url=false";
 
         try {
             String url = koboBaseUrl + path;
