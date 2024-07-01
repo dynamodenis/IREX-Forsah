@@ -58,7 +58,7 @@ export const UsersHome = () => {
           {/* Sidebar */}
           <Col md="2" className="sidebar">
             <div className="menu-label"><Translate contentKey="global.menu.platformmenu"/></div>
-            <NavItem className={pageLocation.pathname.indexOf('welcome') > 0 ? 'active' : ''}>
+            <NavItem className={(pageLocation.pathname.indexOf('welcome') > 0 || pageLocation.pathname == '/usersHome') ? 'active' : ''}>
               <NavLink to="welcome">
                 <span className="icon home-icon"/>
                 <img src="/content/images/icons/home-icon.svg" alt="home icon"/>
