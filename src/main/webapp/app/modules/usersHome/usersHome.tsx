@@ -58,7 +58,7 @@ export const UsersHome = () => {
           {/* Sidebar */}
           <Col md="2" className="sidebar">
             <div className="menu-label"><Translate contentKey="global.menu.platformmenu"/></div>
-            <NavItem className={pageLocation.pathname.indexOf('welcome') > 0 ? 'active' : ''}>
+            <NavItem className={(pageLocation.pathname.indexOf('welcome') > 0 || pageLocation.pathname == '/usersHome') ? 'active' : ''}>
               <NavLink to="welcome">
                 <span className="icon home-icon"/>
                 <img src="/content/images/icons/home-icon.svg" alt="home icon"/>
@@ -130,7 +130,7 @@ export const UsersHome = () => {
             }
 
             {(isAdmin || isTVETAdmin) &&
-              <NavItem className={pageLocation.pathname.indexOf('survey') > 0 && pageLocation.pathname.indexOf('survey-to-do') == 0 ? 'active' : ''}>
+              <NavItem className={pageLocation.pathname.indexOf('survey') > 0 && pageLocation.pathname.indexOf('survey-to-do') == -1 ? 'active' : ''}>
                 <NavLink to="survey">
                   <span className="icon dc-icon"/>
                   <img src="/content/images/icons/form-management-icon.svg" alt="form management icon"/>
