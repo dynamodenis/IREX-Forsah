@@ -130,7 +130,11 @@ h1 {
 }
 
 // Homepage banner
-
+.banner{
+  &.row{
+    padding-right: 0;
+  }
+}
 
 // User homepage
 .user-home{
@@ -144,12 +148,23 @@ h1 {
   .banner{
     margin: $base-unit $base-unit + 5 3px $base-unit;
     padding: $base-unit * 2 $base-unit * 4;
+    &.row{
+      padding: 0;
+    }
     p{
       padding-top: $base-unit * 2;
     }
   }
   h2{
     color: $dark-green;
+  }
+
+  .home-content{
+    .banner{
+      &.row{
+        padding: $base-unit * 2;
+      }
+    }
   }
 
   // User home sidebar menu
@@ -933,6 +948,3 @@ Read only styles - End
 .text-rejected {
   color: $rejected !important;
 }
-
-
-
