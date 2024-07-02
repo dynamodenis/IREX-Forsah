@@ -4,9 +4,11 @@ import { ASC } from 'app/shared/util/pagination.constants';
 import { cleanEntity } from 'app/shared/util/entity-utils';
 import { IQueryParams, createEntitySlice, EntityState, serializeAxiosError } from 'app/shared/reducers/reducer.utils';
 import { ISurvey, defaultValue } from 'app/shared/model/survey.model';
+import { ISurveyDeleteableResponse } from 'app/shared/model/survey-deleteable-response.model';
 
 interface ExtendedEntityState<T> extends EntityState<T> {
   types?: ReadonlyArray<any>;
+  isDeleteableResponse?: ISurveyDeleteableResponse;
 }
 
 const initialState: ExtendedEntityState<ISurvey> = {
@@ -90,6 +92,15 @@ export const partialUpdateEntity = createAsyncThunk(
   { serializeError: serializeAxiosError },
 );
 
+export const checkIsDeleatable = createAsyncThunk(
+  'survey/check_is_deletable',
+  async (id: string | number) => {
+    const requestUrl = `${apiUrl}/is-deleteable/${id}`;
+    return axios.get<ISurveyDeleteableResponse>(requestUrl);
+  },
+  { serializeError: serializeAxiosError },
+);
+
 export const deleteEntity = createAsyncThunk(
   'survey/delete_entity',
   async (id: string | number, thunkAPI) => {
@@ -149,9 +160,14 @@ export const SurveySlice = createEntitySlice({
       .addMatcher(isFulfilled(getAllTypes), (state, action) => {
         state.loading = false;
         state.types = action.payload.data;
-    });
-  },
-});
+      }).addMatcher(isPending(checkIsDeleatable), state => {
+        state.isDeleteableResponse = null;
+      })
+      .addMatcher(isFulfilled(checkIsDeleatable), (state, action) => {
+        state.isDeleteableResponse = action.payload.data;
+      });
+    },
+  });
 
 export const { reset } = SurveySlice.actions;
 

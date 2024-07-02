@@ -12,6 +12,8 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import jakarta.transaction.Transactional;
+
 /**
  * Spring Data JPA repository for the SurveyToDo entity.
  */
@@ -69,4 +71,14 @@ public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long>, J
                                       @Param("pSurveyType") String pSurveyType, 
                                       @Param("pSurveySection") Integer pSurveySection, 
                                       Pageable pageable);
+
+
+    @Query("SELECT s FROM SurveyToDo s WHERE s.survey.id = :pSurveyId")
+    List<SurveyToDo> findAllBySurvey(@Param("pSurveyId") Long pSurveyId);
+    
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM SurveyToDo s WHERE s.survey.id = :pSurveyId AND s.status = 'pending'")
+    void deleteAllBySurvey(@Param("pSurveyId") Long pSurveyId);
+
 }
