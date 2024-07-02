@@ -13,6 +13,10 @@ import { faDownload } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { ITableBandingCriteria } from "app/shared/model/tables_visualization/table-banding-criteria.model";
 
+import pdfMake from 'pdfmake/build/pdfmake';
+import pdfFonts from 'pdfmake/build/vfs_fonts';
+pdfMake.vfs = pdfFonts.pdfMake.vfs;
+
 
 export const BandingCriteria = () => {
   const dispatch = useAppDispatch();
@@ -88,7 +92,8 @@ export const BandingCriteria = () => {
         <Button
           disabled={tbl.getPrePaginationRowModel().rows.length === 0}
           // export all rows, including from the next page, (still respects filtering and sorting)
-          onClick={() => handleExportRows(tbl.getPrePaginationRowModel().rows) }
+          //onClick={() => handleExportRows(tbl.getPrePaginationRowModel().rows) }
+          onClick={exportGroupedRows}
         >
           <FontAwesomeIcon icon={faDownload} />{' '}
           <Translate contentKey="irexForsahApp.tables.buttons.exportAllRows" />
@@ -106,29 +111,188 @@ export const BandingCriteria = () => {
     )
   });
 
+  const exportGroupedRows = () => {
+    const data = [
+      { category: 'Cat 1', sector: 'Sector 1', value: 1111 },
+      { category: 'Cat 1', sector: 'Sector 1', value: 1112 },
+      { category: 'Cat 1', sector: 'Sector 1', value: 1112 },
+      { category: 'Cat 1', sector: 'Sector 2', value: 1121 },
+      { category: 'Cat 1', sector: 'Sector 2', value: 1122 },
+      { category: 'Cat 2', sector: 'Sector 1', value: 2111 },
+      { category: 'Cat 2', sector: 'Sector 1', value: 2112 },
+      { category: 'Cat 2', sector: 'Sector 2', value: 2121 },
+      { category: 'Cat 2', sector: 'Sector 2', value: 2122 }
+    ];
+    
+    const groupedData = [];
+    let currentCategory = '';
+    let currentSector = '';
+    
+    data.forEach((item, index) => {
+        if (item.category !== currentCategory) {
+            currentCategory = item.category;
+            currentSector = item.sector;
+            groupedData.push([
+              { 
+                text: item.category, 
+                rowSpan: data.filter(d => d.category === currentCategory).length,
+                style: [ 'header', 'anotherStyle' ]
+              }, 
+              { 
+                text: currentSector, 
+                rowSpan: data.filter(d => d.category === currentCategory && d.sector === currentSector).length,
+                style: 'anotherStyle'
+              }, 
+              item.value
+            ]
+          );
+        } else if (item.sector !== currentSector) {
+          currentSector = item.sector;
+          groupedData.push([
+            '', 
+            { 
+              text: item.sector, 
+              rowSpan: data.filter(d => d.category === currentCategory && d.sector === currentSector).length,
+              style: 'anotherStyle'
+            }, 
+            item.value]
+          );
+        } else {
+            groupedData.push(['', '', {text: item.value, style: 'anotherStyle'}]);
+        }
+    });
+    
+
+    
+
+    const docDefinition = {
+      header: 'This is the Header',
+      footer: {
+        columns: [
+          'Left part',
+          { text: 'Right part', alignment: 'right' }
+        ]
+      },
+      content: [
+          {            
+            layout: 'lightHorizontalLines',
+            table: {
+                headerRows: 1,
+                widths: ['*', '*', '*'],
+                body: [
+                    [
+                      { 
+                        text: 'Category', 
+                        style: 'header'
+                      },
+                      { 
+                        text: 'Sector', 
+                        style: 'header'
+                      },
+                      { 
+                        text: 'Value', 
+                        style: 'header'
+                      }],
+                    ...groupedData
+                ]
+            }
+          }
+      ],
+      styles: {
+        header: {
+          fontSize: 22,
+          bold: true
+        },
+        anotherStyle: {
+          italics: true
+        }
+      }
+    };
+    
+    pdfMake.createPdf(docDefinition).download('table.pdf');
+  }
+
+  // const handleExportRows = (rows: MRT_Row<ITableBandingCriteria>[]) => {
+  //   const doc = new jsPDF('l');
+
+  //   const tableData = rows.map((row) => [
+  //     row.original.section,
+  //     row.original.subSection,
+  //     row.original.criteria,
+  //     row.original.fledgling,
+  //     row.original.emerging,
+  //     row.original.consolidating,
+  //     row.original.sustaining
+  //   ]);
+
+  //   const tableHeaders = columns.map((c) => c.header);
+
+  //   autoTable(doc, {
+  //     head: [tableHeaders],
+  //     body: tableData,
+  //   });
+
+  //   const today = new Date();
+  //   const formattedDate = today.toISOString().split('T')[0]; // YYYY-MM-DD
+  //   doc.save(`ReviewTemplateTable-${formattedDate}.pdf`);
+  // };
+
   const handleExportRows = (rows: MRT_Row<ITableBandingCriteria>[]) => {
-    const doc = new jsPDF('l');
+    const doc = new jsPDF();
 
-    const tableData = rows.map((row) => [
-      row.original.section,
-      row.original.subSection,
-      row.original.criteria,
-      row.original.fledgling,
-      row.original.emerging,
-      row.original.consolidating,
-      row.original.sustaining
-    ]);
+    const data = [
+      { category: 'Cat 1', sector: 'Sector 1', value: 1111 },
+      { category: 'Cat 1', sector: 'Sector 1', value: 1112 },
+      { category: 'Cat 1', sector: 'Sector 1', value: 1112 },
+      { category: 'Cat 1', sector: 'Sector 2', value: 1121 },
+      { category: 'Cat 1', sector: 'Sector 2', value: 1122 },
+      { category: 'Cat 2', sector: 'Sector 1', value: 2111 },
+      { category: 'Cat 2', sector: 'Sector 1', value: 2112 },
+      { category: 'Cat 2', sector: 'Sector 2', value: 2121 },
+      { category: 'Cat 2', sector: 'Sector 2', value: 2122 }
+    ];
 
-    const tableHeaders = columns.map((c) => c.header);
+    const grouped = data.reduce((acc, item) => {
+      acc[item.category] = acc[item.category] || {};
+      acc[item.category][item.sector] = acc[item.category][item.sector] || [];
+      acc[item.category][item.sector].push(item.value);
+      return acc;
+    }, {});
 
-    autoTable(doc, {
-      head: [tableHeaders],
-      body: tableData,
+    const rowsAux = [];
+    Object.entries(grouped).forEach(([category, sectors]) => {
+        Object.entries(sectors).forEach(([sector, values], index) => {
+            values.forEach((value, valueIndex) => {
+              rowsAux.push({
+                    category: index === 0 && valueIndex === 0 ? category : '',
+                    sector: valueIndex === 0 ? sector : '',
+                    value: value
+                });
+            });
+        });
     });
 
-    const today = new Date();
-    const formattedDate = today.toISOString().split('T')[0]; // YYYY-MM-DD
-    doc.save(`ReviewTemplateTable-${formattedDate}.pdf`);
+    const tableRows = rowsAux;
+
+// Añadir tabla al documento
+  autoTable(doc, {
+      head: [['Category', 'Sector', 'Value']],
+      body: tableRows.map(row => [row.category, row.sector, row.value]),
+      theme: 'grid',
+      styles: { overflow: 'linebreak' },
+      bodyStyles: { valign: 'top' },
+      columnStyles: { text: { cellWidth: 'auto' } },
+      didDrawCell: (data) => {
+          console.log(data.column.index);
+      },
+  });
+
+
+
+  // Guardar el PDF
+  doc.save('table.pdf');
+
+
   };
 
 
