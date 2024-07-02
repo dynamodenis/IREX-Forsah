@@ -356,4 +356,8 @@ public class SurveyToDoService {
     public List<SurveyToDo> findOpenByInstitutionIdAndSurveyType(Long pInstitutionId, Integer pSurveySection, String pSurveyType) {
         return surveyToDoRepository.findOpenByInstitutionIdAndSurveyTypeAndSection(pInstitutionId, pSurveySection, pSurveyType, SurveyToDoStatusConstants.OPEN);
     }
+
+    public List<SurveyToDo> findAllBySurvey(Long pSurveyId) {
+        return surveyToDoRepository.findAllBySurvey(pSurveyId);
+    }
 }

@@ -27,6 +27,16 @@
       "section": "Section",
       "help": {
         "idCode": "&#39;IdCode&#39; is the unique identifier of the survey in KoboToolbox"
+      },
+      "close": "Close",
+      "deleteModal": {
+        "title": "Delete Survey",
+        "areYouSure.deactivated": "Are you sure you want to delete the '<strong>{{ surveyName }}</strong>' survey which is <em>deactivated</em>?",
+        "areYouSure.activated": "Are you sure you want to delete the '<strong>{{ surveyName }}</strong>' survey which is <em>activated</em>?",
+        "wantDelete": "Yes, I want to delete",
+        "havePendingToDos": "This survey has <em><strong>pending ToDos</strong></em> linked with next institution/s: {{ institutions }} <br /> Do you want to delete the survey and ToDos?",
+        "cannotDelete": "This survey cannot be deleted because it already has <em><strong>REPLIES</strong></em> linked.",
+        "koboDeletionReminder": "Remember that if you do not delete the form in Kobo first, the system will synchronize again and re-record it."
       }
     }
   }

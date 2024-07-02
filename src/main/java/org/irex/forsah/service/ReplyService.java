@@ -613,5 +613,8 @@ public class ReplyService {
         return result;
     }
 
+    public List<Reply> getAllRepliesBySurvey(long pSurveyId) {
+        return replyRepository.allBySurveyId(pSurveyId);
+    }
 
 }

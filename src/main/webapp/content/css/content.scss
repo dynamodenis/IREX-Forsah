@@ -922,8 +922,16 @@ Read only styles - End
   font-size: 0.85rem !important;
 }
 
+.f-size-08 {
+  font-size: 0.8rem !important;
+}
+
 .f-weight-500 {
   font-weight: 500 !important;
+}
+
+.text-rejected {
+  color: $rejected !important;
 }
 
 

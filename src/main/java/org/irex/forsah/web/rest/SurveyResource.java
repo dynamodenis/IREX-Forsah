@@ -10,18 +10,22 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.irex.forsah.constants.SurveyIsNotDeleteableConstants;
 import org.irex.forsah.constants.SurveyTypeConstants;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.repository.SurveyRepository;
 import org.irex.forsah.repository.UserRepository;
+import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.SurveyService;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.SurveyDeleteableResponseDTO;
 import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import tech.jhipster.web.util.HeaderUtil;
@@ -222,13 +226,24 @@ public class SurveyResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteSurvey(@PathVariable("id") Long id) {
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ADMIN + "', '" + AuthoritiesConstants.IREX_ADMIN + "')")
+    public ResponseEntity<SurveyDeleteableResponseDTO> deleteSurvey(@PathVariable("id") Long id) {
         log.debug("REST request to delete Survey : {}", id);
-        surveyRepository.deleteById(id);
-        return ResponseEntity
-            .noContent()
-            .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
-            .build();
+        SurveyDeleteableResponseDTO checkIsDeleteable = surveyService.isDeletable(id);
+        Boolean isDeletable = checkIsDeleteable.getIsDeleteable();
+        if (isDeletable || checkIsDeleteable.getReasonCode() == SurveyIsNotDeleteableConstants.HAVE_TODOS_PENDING) {
+            try {
+                surveyService.deleteSurvey(id);
+            } catch (Exception e) {
+                throw e;
+            }
+            return ResponseEntity
+                .noContent()
+                .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
+                .build();
+        } else {
+            return ResponseEntity.badRequest().body(surveyService.isDeletable(id));
+        }        
     }
 
 
@@ -265,5 +280,15 @@ public class SurveyResource {
     @GetMapping("/all-types")
     public List<String> getAllTypes() {
         return surveyService.getAllTypes();
+    }
+
+    @GetMapping("/is-deleteable/{id}")
+    public ResponseEntity<SurveyDeleteableResponseDTO> checkSurveyDeleteable(@PathVariable("id") Long id) {
+        Optional<Survey> survey = surveyRepository.findById(id);
+        if (survey.isPresent()) {
+            return ResponseEntity.ok().body(surveyService.isDeletable(id));
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }

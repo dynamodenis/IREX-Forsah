@@ -65,3 +65,10 @@ export const SYNC_CONFIG_TYPE = {
   SURVEYS_SYNC_PROCESS: "surveys-sync-process",
   REPLIES_SYNC_PROCESS: "replies-sync-process"
 };
+
+
+export const SURVEY_ISNOT_DELETEABLE_REASON = {
+  HAVE_REPLIES: 1,
+  HAVE_TODOS_NOT_PENDING: 2,
+  HAVE_TODOS_PENDING: 3
+};
