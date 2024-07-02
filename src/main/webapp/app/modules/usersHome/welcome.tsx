@@ -25,7 +25,7 @@ const Welcome = () => {
       <Row className="banner">
         <Col md="5" className="col">
           <h1 className="px-3"><Translate contentKey="home.pagetitle">Forsah Technical and Vocational Education Training
-            (Forsah TVET) in the West Bank and Gaza</Translate></h1>
+            (Forsah TVET) in the West Bank and Gaza</Translate>TEst</h1>
         </Col>
         <Col md="7" className="col banner-img">
         </Col>
