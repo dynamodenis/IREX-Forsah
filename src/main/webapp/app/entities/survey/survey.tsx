@@ -254,7 +254,7 @@ export const Survey = () => {
             </Alert>
           }
 
-          <Alert color='info' className='f-size-08' style={{marginBottom: 0}}>
+          <Alert color='pending' className='f-size-08' style={{marginBottom: 0}}>
             <FontAwesomeIcon icon={faLightbulb} />{' '}
             <Translate contentKey="irexForsahApp.survey.deleteModal.koboDeletionReminder"/>
           </Alert>
