@@ -144,11 +144,11 @@ useEffect(() => {
     return listNewObjects;
   }
 
-  const formatOptionLabel = ({ value, label, st, y }) => (
+  const formatOptionLabel = ({ value, label, status, year }) => (
     <div style={{ display: "flex" }}>
-      <Badge color="secondary">{`${st}`}</Badge> &nbsp;
+      <Badge color="secondary">{`${status}`}</Badge> &nbsp;
       <span className='badge bg-info'>LocID # {`${value}`}</span> &nbsp;
-      <em>{` (${y}) ${label}`}</em>
+      <em>{` (${year}) ${label}`}</em>
     </div>
   );
 
@@ -199,7 +199,7 @@ useEffect(() => {
 
   const handleSurveyChange = event => {
     const surveyId = event.target.value;
-    const survey = surveys.find(s => s.id === surveyId);
+    const survey = surveys.find(s => s.id === Number(surveyId));
     setSurveySelected(survey);
 
     if (surveyType === SURVEY_TYPE.DATA_ANALYSIS_SCORING &&

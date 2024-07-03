@@ -910,6 +910,14 @@ Read only styles - End
   background-color: #7c7c7c;
 }
 
+.alert{
+  &.alert-pending{
+    border-color: $pending;
+    background-color: rgba(9, 139, 142, 0.20) !important;
+    color: $dark-green;
+  }
+}
+
 
 
 
