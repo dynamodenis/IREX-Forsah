@@ -21,20 +21,27 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import org.irex.forsah.domain.Survey;
+import org.irex.forsah.domain.SurveyToDo;
 import org.irex.forsah.domain.SurveyVersion;
 import org.gaul.modernizer_maven_annotations.SuppressModernizer;
+import org.irex.forsah.constants.SurveyIsNotDeleteableConstants;
+import org.irex.forsah.constants.SurveyToDoStatusConstants;
 import org.irex.forsah.constants.SurveyTypeConstants;
 import org.irex.forsah.domain.Question;
 import org.irex.forsah.domain.QuestionOption;
+import org.irex.forsah.domain.Reply;
 import org.irex.forsah.repository.SurveyRepository;
+import org.irex.forsah.repository.SurveyToDoRepository;
 import org.irex.forsah.repository.SurveyVersionRepository;
 import org.irex.forsah.repository.QuestionOptionRepository;
 import org.irex.forsah.repository.QuestionRepository;
+import org.irex.forsah.repository.ReplyRepository;
 import org.irex.forsah.service.dto.KoboQuestionChoiceDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
 import org.irex.forsah.service.dto.KoboSurveyDeploymentDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
+import org.irex.forsah.service.dto.SurveyDeleteableResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
 import org.irex.forsah.service.utils.StringUtil;
 import org.springframework.stereotype.Service;
@@ -59,6 +66,8 @@ public class SurveyService {
     private final String koboToken;
     private final UserService userService;
     private final SurveyToDoService surveyToDoService;
+    private final ReplyRepository replyRepository;
+    private final SurveyToDoRepository surveyToDoRepository;
 
     public SurveyService(SurveyRepository surveyRepository,
                          SurveyVersionRepository surveyVersionRepository,
@@ -68,7 +77,9 @@ public class SurveyService {
                          @Value("${kobo.token-super-admin}") String pKoboToken,
                          UserService userService,
                          SurveyToDoService surveyToDoService,
-                         SyncConfigurationService syncConfigurationService) {
+                         SyncConfigurationService syncConfigurationService,
+                         ReplyRepository replyRepository,
+                         SurveyToDoRepository surveyToDoRepository) {
         this.surveyRepository = surveyRepository;
         this.surveyVersionRepository = surveyVersionRepository;
         this.questionRepository = questionRepository;
@@ -78,6 +89,8 @@ public class SurveyService {
         this.userService = userService;
         this.surveyToDoService = surveyToDoService;
         this.syncConfigurationService = syncConfigurationService;
+        this.replyRepository = replyRepository;
+        this.surveyToDoRepository = surveyToDoRepository;
     }
 
     public Optional<Survey> getByIdCode(String pIdCode) {
@@ -853,5 +866,45 @@ public class SurveyService {
 
     public List<String> getAllTypes() {
         return SurveyTypeConstants.ALL_TYPES;
+    }
+
+    public SurveyDeleteableResponseDTO isDeletable(long pSurveyId) {
+        SurveyDeleteableResponseDTO response = new SurveyDeleteableResponseDTO(false);
+        List<Reply> replies = replyRepository.allBySurveyId(pSurveyId);
+        if (replies.size() > 0) {
+            response.setReasonCode(SurveyIsNotDeleteableConstants.HAVE_REPLIES);
+            return response;
+        }
+
+        List<SurveyToDo> surveyToDos = surveyToDoService.findAllBySurvey(pSurveyId);
+        if (surveyToDos.size() > 0) {
+            boolean allPending = surveyToDos.stream()
+                                .allMatch(survey -> SurveyToDoStatusConstants.PENDING.equals(survey.getStatus()));
+
+            if (allPending) {
+                response.setReasonCode(SurveyIsNotDeleteableConstants.HAVE_TODOS_PENDING);
+            } else {
+                response.setReasonCode(SurveyIsNotDeleteableConstants.HAVE_TODOS_NOT_PENDING);
+            }
+            for (SurveyToDo surveyToDo : surveyToDos) {
+                response.addInstitution(surveyToDo.getInstitution().getName());
+            }
+            return response;
+        }
+
+        return new SurveyDeleteableResponseDTO(true);
+    }
+
+    @Transactional
+    public void deleteSurvey(long pSurveyId) {
+        try {
+            surveyToDoRepository.deleteAllBySurvey(pSurveyId);
+            surveyVersionRepository.deleteAllBySurvey(pSurveyId);
+            questionOptionRepository.deleteAllBySurvey(pSurveyId);
+            questionRepository.deleteAllBySurvey(pSurveyId);
+            surveyRepository.deleteById(pSurveyId);
+        } catch (Exception e) {
+            throw new RuntimeException("Error occurred while deleting the survey", e);
+        }
     }
 }

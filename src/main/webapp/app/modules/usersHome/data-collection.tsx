@@ -206,13 +206,13 @@ export const DataCollection = () => {
                             <>
                               <Badge color="info">{survey.todoYear}</Badge>{' '}
                               {survey.status === SURVEYTODO_STATUS.PENDING ? (
-                                <span className="link survey-title"
+                                <span className="link survey-title pointer"
                                       onClick={() => openSurvey(survey.todoId, survey.link)}>
                                 {survey.surveyName}
                               </span>
                               ) : (
                                 survey.status === SURVEYTODO_STATUS.REJECTED ? (
-                                  <span className="link"
+                                  <span className="link pointer"
                                         onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
                                   {survey.surveyName}
                                 </span>

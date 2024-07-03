@@ -7,7 +7,7 @@ services:
     image: forsah-registry.dgstg.org/forsah/latest
     environment:
       - _JAVA_OPTIONS=-Xmx1024m -Xms512m
-      - SPRING_PROFILES_ACTIVE=prod,api-docs
+      - SPRING_PROFILES_ACTIVE=dev,api-docs
       - MANAGEMENT_PROMETHEUS_METRICS_EXPORT_ENABLED=true
       - SPRING_DATASOURCE_URL=jdbc:postgresql://postgresql:5432/irex_forsah
       - SPRING_LIQUIBASE_URL=jdbc:postgresql://postgresql:5432/irex_forsah
