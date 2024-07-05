@@ -3,6 +3,7 @@ package org.irex.forsah.repository;
 import java.util.List;
 import java.util.Optional;
 
+import org.irex.forsah.constants.SurveyToDoStatusConstants;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.Survey;
 import org.irex.forsah.domain.SurveyToDo;
@@ -80,5 +81,36 @@ public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long>, J
     @Transactional
     @Query("DELETE FROM SurveyToDo s WHERE s.survey.id = :pSurveyId AND s.status = 'pending'")
     void deleteAllBySurvey(@Param("pSurveyId") Long pSurveyId);
+
+
+
+    @Query("SELECT std " +
+    " FROM SurveyToDo std " +
+    " INNER JOIN Survey srv ON std.survey.id = srv.id " +
+    " WHERE std.institution.id = :pInstitutionId " +
+    "   AND std.year = :pYear " + 
+    "   AND std.locatorId = :pLocatorId " + 
+    "   AND srv.type = :pSurveyType " + 
+    "   AND srv.sectionNumber = :pSurveySection " + 
+    "   AND std.status <> '" + SurveyToDoStatusConstants.PENDING + "'" )
+    List<SurveyToDo> findNotPendingByInstitutionIdAndYearAndSurveyTypeAndSectionAndLocatorId(@Param("pInstitutionId") Long pInstitutionId, 
+                                                                    @Param("pYear") Integer pYear,
+                                                                    @Param("pSurveySection") Integer pSurveySection,
+                                                                    @Param("pSurveyType") String pSurveyType, 
+                                                                    @Param("pLocatorId") Integer pLocatorId);
+                                
+
+       @Query("SELECT std " +
+       " FROM SurveyToDo std " +
+       " INNER JOIN Survey srv ON std.survey.id = srv.id " +
+       " WHERE std.institution.id = :pInstitutionId " +
+       "   AND std.year = :pYear " +  
+       "   AND srv.type = :pSurveyType " + 
+       "   AND srv.sectionNumber = :pSurveySection " + 
+       "   AND std.status <> '" + SurveyToDoStatusConstants.PENDING + "' ")
+       List<SurveyToDo> findNotPendingByInstitutionIdAndYearAndSurveyTypeAndSection(@Param("pInstitutionId") Long pInstitutionId, 
+                                                                      @Param("pYear") Integer pYear,
+                                                                      @Param("pSurveySection") Integer pSurveySection,
+                                                                      @Param("pSurveyType") String pSurveyType);
 
 }

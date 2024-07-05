@@ -83,8 +83,10 @@ export interface UserHomeState<T> {
   errorMessage: string | null;
   surveys: Array<T>;
   tempEditLink: string;
+  tempViewLink: string;
   loadingLink: boolean;
   linkSuccess: boolean;
+  isAvailableToBeAnswered: boolean;
 }
 
 
