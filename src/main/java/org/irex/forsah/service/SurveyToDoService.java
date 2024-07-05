@@ -360,4 +360,65 @@ public class SurveyToDoService {
     public List<SurveyToDo> findAllBySurvey(Long pSurveyId) {
         return surveyToDoRepository.findAllBySurvey(pSurveyId);
     }
+
+    /**
+     * Check if a SurveyToDo is available to be answered.
+     * Rules:
+     * - SurveyToDo must be in status PENDING
+     * - If it is a DataCollection survey and Section 1, is available
+     * - If it is a DataAnalysis survey, it must have a DataCollection survey linked and answered
+     * - If it is a DataCollection survey and Section n > 1 , there must be a DataAnalysis survey with Section n-1 and answered, for same Institution and Year
+     * @param pSurveyToDoId
+     * @return
+     * - 0: OK
+     * - 1: DataCollection survey not found
+     * - 2: DataAnalysis survey for previous section not found
+     * - 404: Not Found
+     * - 400: Bad Request: SurveyToDo is not in PENDING status
+     */
+    public int checkIsAvailableToBeAnswered(Long pSurveyToDoId) {
+        SurveyToDo surveyToDo = surveyToDoRepository.findById(pSurveyToDoId).orElse(null);
+
+        if (surveyToDo == null) {
+            return 404; // Not Found
+        } else if (!SurveyToDoStatusConstants.PENDING.equals(surveyToDo.getStatus())) {
+            return 400; // Bad Request: SurveyToDo is not in PENDING status
+        } else {
+            if (surveyToDo.getSurvey().getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
+                // Check if there is a DataCollection survey linked and answered
+                List<SurveyToDo> surveyDC = surveyToDoRepository.findNotPendingByInstitutionIdAndYearAndSurveyTypeAndSectionAndLocatorId(
+                    surveyToDo.getInstitution().getId(), 
+                    surveyToDo.getYear(),
+                    surveyToDo.getSurvey().getSectionNumber(), 
+                    SurveyTypeConstants.DATA_COLLECTION,
+                    surveyToDo.getLocatorId());
+
+                if (surveyDC == null || surveyDC.isEmpty()) {
+                    return 1; // DataCollection survey not found
+                } else {
+                    return 0; // OK
+                }
+            } else {
+                // Is a DataCollection survey
+                if (surveyToDo.getSurvey().getSectionNumber() == 1) {
+                    return 0; // OK
+                } else { 
+                    // Is a survey section > 1
+    
+                    // Check if there is a DataAnalysis survey with Section n-1 and answered
+                    List<SurveyToDo> surveyDA = surveyToDoRepository.findNotPendingByInstitutionIdAndYearAndSurveyTypeAndSection(
+                        surveyToDo.getInstitution().getId(), 
+                        surveyToDo.getYear(),
+                        surveyToDo.getSurvey().getSectionNumber() - 1, 
+                        SurveyTypeConstants.DATA_ANALYSIS_SCORING);
+
+                    if (surveyDA == null || surveyDA.isEmpty()) {
+                        return 2; // DataAnalysis survey for before section not found
+                    } else {
+                        return 0; // OK
+                    }
+                }
+            }
+        }
+    }
 }

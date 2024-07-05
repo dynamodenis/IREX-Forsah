@@ -8,15 +8,23 @@
         "survey": "Survey",
         "status": "Status",
         "description": "Desc.",
-        "reviewComment": "Review Comments"
+        "reviewComment": "Review Comments",
+        "locatorId": "Locator Id"
       },
       "messages":{
         "loadingTempLink": "Preparing form in Kobo...",
-        "noComments": "No comments"
+        "noComments": "No comments",
+        "openSurveyErrors": {
+          "404": "SurveyToDo Not Found",
+          "400": " SurveyToDo must have 'Pending' status to be answered.",
+          "1": "To answer this <em>'Data Analysis and Scoring'</em> survey, it is necessary that the Survey with the same <strong>LocatorId, Year</strong> and <strong>Section number</strong> but of type <strong>'Data Collection'</strong> exists and is not <em>'Pending'</em>.",
+          "2": "To answer this <em>'Data Collection'</em> survey, it is necessary that the Survey with the same <strong>Year</strong> but with <strong><em>previous</em> Section number</strong> and of type <strong>'Data Analysis and Scoring'</strong> exists and is not <em>'Pending'</em>."
+        }
       },
       "modal": {
         "subtitle": "Review comments of survey <strong> <em>{{surveyYear}}</em> | {{ surveyName }} </strong>",
-        "close": "Close"
+        "close": "Close",
+        "openSurvey.title": "You cannot open this survey"
       }
     }
   }

@@ -336,6 +336,13 @@ public class SurveyToDoResource {
         return surveyToDoService.changeSurveyToDoStatus(id, replyWithComment.getReviewComment(), userLogged , SurveyToDoStatusConstants.REJECTED);
     }
 
+    @GetMapping("/check-is-available-to-be-answered/{id}")
+    public ResponseEntity<ResponseDTO> checkIsAvailableToBeAnswered(@PathVariable("id") Long id) {
+        int result = surveyToDoService.checkIsAvailableToBeAnswered(id);
+        return ResponseEntity.ok().body(new ResponseDTO("", result, (result > 0)));
+    }
+
+
     public boolean isUnderTesting() {
         if (underTest == null) {
             return false;

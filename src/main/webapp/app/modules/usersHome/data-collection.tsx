@@ -4,11 +4,12 @@ import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
 import {Row, Collapse, Button, Badge, Modal, ModalHeader, ModalBody, Label, Alert, ModalFooter, Col} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import {getUserSurveys, userHomeSlice, getTempEditLink} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
+import {getUserSurveys, userHomeSlice, getTempEditLink, getTempViewLink, checkIsAvailableToBeAnswered} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
 import {SURVEYTODO_STATUS, SURVEY_STATUS_COLORS} from 'app/config/constants';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
-import {faComment} from '@fortawesome/free-solid-svg-icons';
+import {faComment, faCircleXmark} from '@fortawesome/free-solid-svg-icons';
+import { toast } from 'react-toastify';
 
 export const DataCollection = () => {
   const dispatch = useAppDispatch();
@@ -20,15 +21,24 @@ export const DataCollection = () => {
   const loadingLink = useAppSelector(state => state.userHomeSlice.loadingLink);
   const linkSuccess = useAppSelector(state => state.userHomeSlice.linkSuccess);
   const tempEditLink = useAppSelector(state => state.userHomeSlice.tempEditLink);
+  const tempViewLink = useAppSelector(state => state.userHomeSlice.tempViewLink);
+  const isAvailableToBeAnswered = useAppSelector(state => state.userHomeSlice.isAvailableToBeAnswered);
+  const errorMessage = useAppSelector(state => state.userHomeSlice.errorMessage);
 
   const [tempLinkRequested, setTempLinkRequested] = useState(false);
+  const [tempViewLinkRequested, setTempViewLinkRequested] = useState(false);
 
   const [collapseIsOpen, setCollapseIsOpen] = useState([]);
   const [surveyOpened, setSurveyOpened] = useState([]);
+  const [todoIdSelected, setTodoIdSelected] = useState(0);
+  const [todoUrlSelected, setTodoUrlSelected] = useState("");
 
   const [modalCommentIsOpen, setModalCommentIsOpen] = useState(false);
   const [modalDataSelected, setModalDataSelected] = useState("");
   const [modalReviewComentText, setModalReviewComentText] = useState("");
+  const [modalErrorMessage, setModalErrorMessage] = useState("");
+
+  const [modalErrorMessageIsOpen, setModalErrorMessageIsOpen] = useState(false);
 
   const [connectToSSE, setConnectToSSE] = useState(true);
   const [messageFromBE, setMessageFromBE] = useState('');
@@ -104,14 +114,36 @@ export const DataCollection = () => {
     return acc;
   }, {} as { [key: string]: Survey[] });
 
-  const openSurvey = (todoId, url) => {
-    setSurveyOpened([...surveyOpened, todoId]);
-    window.open(url, '_blank');
+  const checkTodoIsAvailableToBeAnswered = (surveyToDoId, url) => {
+    dispatch(checkIsAvailableToBeAnswered(surveyToDoId));
+    setTodoUrlSelected(String(url));
+    setTodoIdSelected(Number(surveyToDoId));
+  };
+
+  useEffect(() => {
+    if (isAvailableToBeAnswered != null && loading === false) {
+      if (isAvailableToBeAnswered) openSurvey();
+      else {
+        const errMessage = translate(`irexForsahApp.dataCollection.messages.openSurveyErrors.${errorMessage}`);
+        setModalErrorMessage(errMessage.props.dangerouslySetInnerHTML.__html);
+        setModalErrorMessageIsOpen(true);
+      }
+    }
+  }, [isAvailableToBeAnswered, loading]);
+  
+  const openSurvey = () => {
+    setSurveyOpened([...surveyOpened, todoIdSelected]);
+    window.open(todoUrlSelected, '_blank');
   }
 
-  const getTempLinkEdit = (surveyKoboId, replyKoboId) => {
+  const callGetTempLinkEdit = (surveyKoboId, replyKoboId) => {
     setTempLinkRequested(true);
     dispatch(getTempEditLink({surveyKoboId, replyKoboId}));
+  }
+
+  const callGetTempViewLink = (surveyKoboId, replyKoboId) => {
+    setTempViewLinkRequested(true);
+    dispatch(getTempViewLink({surveyKoboId, replyKoboId}));
   }
 
   useEffect(() => {
@@ -123,6 +155,16 @@ export const DataCollection = () => {
     }
   }, [tempEditLink]);
 
+  useEffect(() => {
+    if (tempViewLinkRequested) {
+      if (loadingLink === false && linkSuccess && tempViewLink) {
+        setTempViewLinkRequested(false);
+        window.open(tempViewLink, '_blank');
+      }
+    }
+  }, [tempViewLink]);
+
+
   /* eslint-disable object-shorthand */
   const openCommentModal = (surveyName, surveyYear, reviewComment) => {
     const subtitle = translate('irexForsahApp.dataCollection.modal.subtitle', {
@@ -133,6 +175,33 @@ export const DataCollection = () => {
     setModalReviewComentText(reviewComment);
     setModalCommentIsOpen(true);
   }
+
+
+  const renderSurveyName = (survey) => {
+    switch (survey.status) {
+      case SURVEYTODO_STATUS.PENDING:
+        return (
+          <span className="link survey-title pointer" onClick={() => checkTodoIsAvailableToBeAnswered(survey.todoId, survey.link)}>
+            {survey.surveyName}
+          </span>
+        );
+      case SURVEYTODO_STATUS.REJECTED:
+        return (
+          <span className="link pointer" onClick={() => callGetTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
+            {survey.surveyName}
+          </span>
+        );
+      case SURVEYTODO_STATUS.ANSWERED:
+      case SURVEYTODO_STATUS.RE_ANSWERED:
+        return (
+          <span className="link pointer" onClick={() => callGetTempViewLink(survey.surveyKoboIdStr, survey.replyKoboId)}>
+            {survey.surveyName}
+          </span>
+        );
+      default:
+        return <span>{survey.surveyName}</span>;
+    }
+  };
 
   return (
     <div>
@@ -171,7 +240,10 @@ export const DataCollection = () => {
           {Object.entries(surveysByInstitution).map(([institution, surveys], index) => (
             <div key={institution} className="card survey-card my-3 mb-2">
               <div className="card-header" onClick={() => toggleCollapse(index)}>
-                <h3 className="pt-2"><span className="heading-label">Institution /</span> {institution}</h3>
+                <h3 className="pt-2">
+                  <span className="heading-label">Institution /</span> {institution}
+                  <Badge color="secondary" pill className="badge-custom">{(surveys as Survey[]).length}</Badge>
+                </h3>
               </div>
 
               <Collapse isOpen={collapseIsOpen[index]}>
@@ -179,9 +251,13 @@ export const DataCollection = () => {
                   <Row>
                     <Col md={5}><Translate
                       contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></Col>
-                    <Col md={1}><Translate
-                      contentKey="irexForsahApp.dataCollection.table.status">status</Translate></Col>
-                    <Col md={4}><Translate
+                    <Col md={1}>
+                      <Translate contentKey="irexForsahApp.dataCollection.table.status">status</Translate>
+                    </Col>
+                    <Col md={1}>
+                      <Translate contentKey="irexForsahApp.dataCollection.table.locatorId">locatorId</Translate>
+                    </Col>
+                    <Col md={3}><Translate
                       contentKey="irexForsahApp.dataCollection.table.description">description</Translate></Col>
                     <Col md={2}><Translate
                       contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate></Col>
@@ -194,35 +270,17 @@ export const DataCollection = () => {
                       <Col md={5}>
                         <h5>
                           {surveyOpened.includes(survey.todoId) ? (
-                            <>
                             <span>
-                              <FontAwesomeIcon icon="ban" className='orange-text'/>
-                              {' '}
+                              <FontAwesomeIcon icon="ban" className='orange-text' style={{marginRight: 10}}/>{' '}
                               <Badge color="info" pill>{survey.todoYear}</Badge>{' '}
                               {survey.surveyName}
                             </span>
-                            </>
                           ) : (
                             <>
                               <Badge color="info">{survey.todoYear}</Badge>{' '}
-                              {survey.status === SURVEYTODO_STATUS.PENDING ? (
-                                <span className="link survey-title pointer"
-                                      onClick={() => openSurvey(survey.todoId, survey.link)}>
-                                {survey.surveyName}
-                              </span>
-                              ) : (
-                                survey.status === SURVEYTODO_STATUS.REJECTED ? (
-                                  <span className="link pointer"
-                                        onClick={() => getTempLinkEdit(survey.surveyKoboIdStr, survey.replyKoboId)}>
-                                  {survey.surveyName}
-                                </span>
-                                ) : (
-                                  <span>{survey.surveyName}</span>
-                                )
-                              )}
+                              {renderSurveyName(survey)}
                             </>
                           )}
-
                         </h5>
                       </Col>
 
@@ -232,7 +290,11 @@ export const DataCollection = () => {
                         </Badge>
                       </Col>
 
-                      <Col md={4}>
+                      <Col md={1}>
+                        <Badge color="info" style={{marginLeft: 5}}> {survey.locatorId || ''} </Badge>
+                      </Col>
+
+                      <Col md={3}>
                         <p className="comment">{survey.comment}</p>
                       </Col>
 
@@ -282,6 +344,24 @@ export const DataCollection = () => {
         </ModalFooter>
       </Modal>
 
+      <Modal isOpen={modalErrorMessageIsOpen} backdrop={true}>
+        <ModalHeader>
+          <FontAwesomeIcon icon={faCircleXmark}/> {' '} <Translate
+          contentKey="irexForsahApp.dataCollection.modal.openSurvey.title">openSurvey.title</Translate>
+        </ModalHeader>
+        <ModalBody>
+          <Label dangerouslySetInnerHTML={{__html: modalErrorMessage}}/>
+        </ModalBody>
+
+        <ModalFooter>
+          <Button color="secondary" onClick={() => setModalErrorMessageIsOpen(false)}>
+            <Translate contentKey="irexForsahApp.dataCollection.modal.close"/>
+          </Button>
+        </ModalFooter>
+      </Modal>
+
+
+      
 
     </div>
   )
