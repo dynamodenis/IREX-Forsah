@@ -76,6 +76,15 @@ const RadarChart: React.FC = () => {
       orient: 'vertical',
       left: 'right',
       top: 'center',
+      borderWidth:2,
+      borderColor: "#19494b",
+      backgroundColor: "#19494b34",
+      borderCap: 'round',
+      borderJoin: 'round',
+      iconStyle: {
+        color: "#fafafa",
+        borderColor: "#19494b"
+      },
       feature: {
         mark: {show: true},
         dataView: {show: true, readOnly: false},
