@@ -2,26 +2,127 @@
   "irexForsahApp": {
     "institution": {
       "home": {
-        "title": "Institutions",
-        "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Institution",
-        "createOrEditLabel": "Create or edit a Institution",
-        "notFound": "No Institutions found"
+        "title": "إدارة المؤسسة",
+        "refreshListLabel": "تحديث القائمة",
+        "createLabel": "إنشاء مؤسسة جديدة",
+        "createOrEditLabel": "إنشاء أو تعديل مؤسسة",
+        "notFound": "لم يتم العثور على مؤسسات"
       },
-      "created": "A new Institution is created with identifier {{ param }}",
-      "updated": "A Institution is updated with identifier {{ param }}",
-      "deleted": "A Institution is deleted with identifier {{ param }}",
+      "created": "تم إنشاء مؤسسة جديدة باسم '{{ param }}'",
+      "updated": "تم تحديث المؤسسة '{{ param }}' بنجاح",
+      "deleted": "تم حذف مؤسسة بالمعرف {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Institution {{ id }}?"
+        "question": "هل أنت متأكد أنك تريد حذف المؤسسة {{ id }}؟"
       },
       "detail": {
-        "title": "Institution"
+        "title": "المؤسسة"
       },
-      "id": "ID",
-      "name": "Name",
-      "comment": "Comment",
-      "user": "User",
-      "survey": "Survey"
+      "id": "المعرف",
+      "name": "الاسم",
+      "acronym": "الاختصار",
+      "logo": "الشعار",
+      "locationTitle": "الموقع الرئيسي",
+      "address": "العنوان",
+      "region": "المنطقة",
+      "governorate": "المحافظة",
+      "otherLocations": "مواقع أخرى",
+      "contactInfoTitle": "معلومات الاتصال",
+      "focalPointName": "اسم جهة الاتصال",
+      "email": "البريد الإلكتروني",
+      "mobilePhone": "الهاتف المحمول",
+      "telephone": "الهاتف",
+      "yearOfEstablishment": "سنة التأسيس",
+      "totalSurfaceArea": "المساحة الإجمالية (م2)",
+      "availableFacilities": "المرافق المتاحة",
+      "accreditationBody": "جهة الاعتماد",
+      "programLevel": "مستوى البرنامج",
+      "numberPrograms": "عدد البرامج",
+      "trainingPrograms": "برامج التدريب",
+      "numberFullTimeStudents": "عدد الطلاب بدوام كامل",
+      "numberPartTimeStudents": "عدد الطلاب بدوام جزئي",
+      "ageGroupOfStudents": "الفئة العمرية للطلاب المتدربين",
+      "comment": "أي معلومات خلفية ذات صلة أخرى",
+      "commentTable": "التعليقات",
+      "user": "المستخدم",
+      "survey": "الاستبيان",
+      "buttonSurveyToDo": "الاستبيانات الواجب إجراؤها",
+      "changeLogo": "تغيير الشعار",
+      "addLogo": "إضافة شعار",
+      "logoPreview": "عرض الشعار",
+      "noImage": "لا توجد صورة",
+      "chooseLogo": "اختر الشعار",
+      "cancel": "إلغاء",
+      "clear": "مسح",
+      "change": "تغيير",
+      "validations": {
+        "haveErrors": "يرجى تصحيح الحقول التي تحتوي على أخطاء",
+        "required": "هذا الحقل مطلوب",
+        "email": "يرجى إدخال عنوان بريد إلكتروني صالح",
+        "minlength": "يجب أن يكون هذا الحقل على الأقل {{ param }} أحرف",
+        "maxlength": "لا يمكن أن يكون هذا الحقل أطول من {{ param }} أحرف",
+        "year": "يجب أن تكون السنة رقمًا مكونًا من 4 أرقام تتراوح قيمته بين 1900 والسنة الحالية.",
+        "telephone": "يجب أن يبدأ رقم الهاتف بـ 0 ويتكون من 9 أرقام.",
+        "mobilephone": "يجب أن يبدأ رقم الهاتف المحمول بـ 05 ويتكون من 10 أرقام.",
+        "totalSurfaceArea": "يجب أن تكون المساحة الإجمالية رقمًا أكبر من 0 ويمكن أن تحتوي على ما يصل إلى 1 منزلة عشرية.",
+        "min-0": "يجب أن تكون القيمة أكبر من أو تساوي 0",
+        "file": {
+          "exceedsSize": "يتجاوز حجم الملف الحد الأقصى المسموح به وهو 1.5 ميغابايت",
+          "invalidType": "نوع ملف غير صالح. يُسمح فقط بـ JPEG وPNG وGIF."
+        }
+      }
+    },
+    "surveyToDos": {
+      "listView": {
+        "title": "الاستبيانات الواجب إجراؤها للمؤسسة",
+        "notFound": "لم يتم العثور على استبيانات واجب إجراؤها",
+        "status": "الحالة",
+        "locatorId": "معرف المحدد",
+        "survey": "الاستبيان",
+        "year": "السنة",
+        "search": "بحث",
+        "chooseSurveyType": "يرجى اختيار نوع الاستبيان الذي تريد إنشاؤه:",
+        "dataCollection": "جمع البيانات",
+        "dataAnalysis": "تحليل البيانات"
+      },
+      "detailsView": {
+        "title": "تفاصيل الاستبيان الواجب إجراؤه",
+        "notFound": "لم يتم العثور على استبيان واجب إجراؤه",
+        "locatorId": "معرف المحدد",
+        "status": "الحالة",
+        "survey": "الاستبيان",
+        "institution": "المؤسسة",
+        "link": "الرابط"
+      },
+      "editView": {
+        "titleEdit": "تعديل الاستبيان الواجب إجراؤه",
+        "titleNew": "إنشاء استبيان واجب إجراؤه جديد",
+        "save": "حفظ",
+        "cancel": "إلغاء",
+        "locatorId": "معرف المحدد",
+        "status": "الحالة",
+        "survey": "الاستبيان",
+        "institution": "المؤسسة",
+        "comment": "التعليق",
+        "link": "الرابط",
+        "noSurveyFound": "لم يتم العثور على استبيانات مرتبطة بهذه المؤسسة",
+        "noSurveyFoundMessage": "يرجى ربط استبيان بهذه المؤسسة أولاً",
+        "selectPreviousLocatorIdTile": "اختر معرف محدد سابق",
+        "bntNewLocatorId": "إنشاء معرف محدد جديد",
+        "btnGetLocatorFromPrevious": "احصل على معرف المحدد من الواجب السابق",
+        "noPreviousSurveyToDoFound": "لم يتم العثور على استبيان واجب سابق",
+        "btnEdit": "تعديل معرف المحدد",
+        "year": "السنة",
+        "surveyType": "نوع الاستبيان: "
+      },
+      "buttons": {
+        "goToSurvey": "اذهب إلى الاستبيان",
+        "edit": "تعديل",
+        "view": "عرض",
+        "createNew": "استبيان واجب جديد",
+        "backInstitution": "عرض صفحة المؤسسة",
+        "backList": "العودة إلى القائمة",
+        "back": "العودة"
+      }
     }
   }
 }

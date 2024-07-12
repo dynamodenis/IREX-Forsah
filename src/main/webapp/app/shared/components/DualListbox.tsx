@@ -3,6 +3,7 @@ import { Button, ButtonGroup, Col, Label, Row } from 'reactstrap';
 import { ListboxItem } from '../util/ListboxItem';
 import { faChevronLeft, faChevronRight, faAnglesLeft, faAnglesRight } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Translate } from 'react-jhipster';
 
 interface DualListboxProps {
   items: ListboxItem[];               // All possible items
@@ -86,7 +87,7 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
       <div className="d-flex justify-content-center align-items-center">
         <Row>
           <Col className='dual-listbox-column'>
-            <label>Available</label>
+            <label> <Translate contentKey='global.dualListBox.available' /> </label>
             <select multiple value={selectedAvailable.map(item => item.id.toString())}
               onChange={handleSelectAvailable} id={id+'_0'} name={name+'_0'}
               className='form-control dual-listbox-select'>
@@ -99,35 +100,35 @@ const DualListbox: React.FC<DualListboxProps> = ({ items, selectedItems: initial
           <Col className='dual-listbox-column'>
             <ButtonGroup vertical className='align-center-vertical mg-t-25'>
               <Button outline onClick={() => moveSelected(false)} color='success' className='btn-outline-success-listbox'>
-                Add Selected &nbsp;
+                <Translate contentKey='global.dualListBox.addSelected' /> &nbsp;
                 <FontAwesomeIcon icon={faChevronRight} />
               </Button>
 
               {
                 showMoveAllButtons &&
                   <Button outline onClick={() => moveAll(false)} color='success' className='btn-outline-success-listbox'>
-                  Add All &nbsp;
+                  <Translate contentKey='global.dualListBox.addAll' /> &nbsp;
                   <FontAwesomeIcon icon={faAnglesRight} />
                 </Button>
               }
 
               <Button outline onClick={() => moveSelected(true)} color='danger' className='btn-outline-danger-listbox'>
                 <FontAwesomeIcon icon={faChevronLeft} /> &nbsp;
-                Remove Selected
+                <Translate contentKey='global.dualListBox.removeSelected' />
               </Button>
 
               {
                 showMoveAllButtons &&
                   <Button outline onClick={() => moveAll(true)} color='danger' className='btn-outline-danger-listbox'>
                     <FontAwesomeIcon icon={faAnglesLeft} /> &nbsp;
-                    Remove All
+                    <Translate contentKey='global.dualListBox.removeAll' />
                   </Button>
               }
             </ButtonGroup>
           </Col>
 
           <Col className='dual-listbox-column'>
-            <label>Selected</label>
+            <label><Translate contentKey='global.dualListBox.selected' /></label>
             <select multiple value={selectedSelected.map(item => item.id.toString())}
               onChange={handleSelectSelected} id={id} name={name}
               className='form-control dual-listbox-select'>

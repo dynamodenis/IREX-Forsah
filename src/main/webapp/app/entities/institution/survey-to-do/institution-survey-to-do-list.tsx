@@ -26,8 +26,9 @@ import {getEntity as getInstitutionEntity} from '../institution.reducer';
 import {setInstitutionId, getEntitiesByInstitutionWithFilters, getAllStates} from './surveyToDo.reducer';
 import {getEntitiesByInstitution as getSurveys} from 'app/entities/survey/survey.reducer';
 import {getAvailableYearsByInstitution} from 'app/shared/filter/filter-component-reducer';
-import {SURVEY_STATUS_COLORS, SURVEY_TYPE} from 'app/config/constants';
-import { Height } from '@mui/icons-material';
+import {SURVEY_STATUS_COLORS, SURVEY_TYPE, SURVEYTODO_STATUS} from 'app/config/constants';
+import { getSurveyTodoStatusDisplay } from 'app/shared/util/display-constants';
+
 
 export const InstitutionSurveyToDoList = () => {
   const dispatch = useAppDispatch();
@@ -42,7 +43,7 @@ export const InstitutionSurveyToDoList = () => {
   const years = useAppSelector(state => state.filterSlice.years);
 
   const objAll = {value: '', label: translate('global.selectAll')};
-  const [filterStatus, setFilterStatus] = useState({value: 'pending', label: 'pending'});
+  const [filterStatus, setFilterStatus] = useState({value: SURVEYTODO_STATUS.PENDING, label: getSurveyTodoStatusDisplay(SURVEYTODO_STATUS.PENDING)});
   const [filterSurvey, setFilterSurvey] = useState(objAll);
   const [filterYear, setFilterYear] = useState(objAll);
   const [filterLocatorId, setFilterLocatorId] = useState('');
@@ -114,10 +115,6 @@ export const InstitutionSurveyToDoList = () => {
         </h2>
 
         <Card className="my-2" style={{width: '100%'}}>
-          {/* <CardHeader>
-            Filters
-          </CardHeader> */}
-
           <CardBody>
             <Row>
               <Col md="2">
@@ -128,7 +125,7 @@ export const InstitutionSurveyToDoList = () => {
                   name="status"
                   options={[
                     objAll,
-                    ...states.map(state => ({value: state, label: state}))
+                    ...states.map(state => ({value: state, label: getSurveyTodoStatusDisplay(state)}))
                   ]}
                   value={filterStatus}
                   classNamePrefix="select"
@@ -198,14 +195,14 @@ export const InstitutionSurveyToDoList = () => {
                     <Col md="10" style={{padding: 10}}>
                       <div>
                         <Badge color={SURVEY_STATUS_COLORS[surveyToDo.status] || "default"}>
-                          {surveyToDo.status}
+                          {getSurveyTodoStatusDisplay(surveyToDo.status)}
                         </Badge> &nbsp;
                         <strong><em>{surveyToDo.year}</em>{' | ' + surveyToDo.survey.name}</strong>
                       </div>
                       <br/>
 
                       <div>
-                        <Badge color="secondary" pill> Locator: {surveyToDo.locatorId} </Badge> &nbsp;
+                        <Badge color="secondary" pill> {translate('irexForsahApp.surveyToDo.locator')} {surveyToDo.locatorId} </Badge> &nbsp;
                         <em>{surveyToDo.comment}</em>
                       </div>
                     </Col>
@@ -234,7 +231,7 @@ export const InstitutionSurveyToDoList = () => {
             </Col>
           ) : (
             <div className="alert alert-warning">
-              <Translate contentKey="irexForsahApp.surveyToDos.listView.notFound">No Survey To Dos found</Translate>
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.notFound" />
             </div>
           )}
 
@@ -244,19 +241,19 @@ export const InstitutionSurveyToDoList = () => {
       <Modal isOpen={modalNewToDoIsOpen} backdrop={true}>
         <ModalHeader>
           <FontAwesomeIcon icon="plus"/> &nbsp;
-          <Translate contentKey="irexForsahApp.surveyToDos.buttons.createNew">Create new Survey ToDo</Translate>
+          <Translate contentKey="irexForsahApp.surveyToDos.buttons.createNew" />
         </ModalHeader>
         <ModalBody>
-          <p><Translate contentKey="irexForsahApp.surveyToDos.listView.chooseSurveyType">Choose type</Translate></p>
+          <p><Translate contentKey="irexForsahApp.surveyToDos.listView.chooseSurveyType" /></p>
 
           <ButtonGroup style={{width: '100%'}}>
             <Button outline tag={Link} color="secondary" block
                     to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new?surveyType=${SURVEY_TYPE.DATA_COLLECTION}`}>
-              <Translate contentKey="irexForsahApp.surveyToDos.listView.dataCollection">Data collection</Translate>
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.dataCollection" />
             </Button>
             <Button outline tag={Link} color="secondary" block
                     to={`/usersHome/institution/${institutionEntity.id}/survey-to-dos/new?surveyType=${SURVEY_TYPE.DATA_ANALYSIS_SCORING}`}>
-              <Translate contentKey="irexForsahApp.surveyToDos.listView.dataAnalysis">dataAnalysis</Translate>
+              <Translate contentKey="irexForsahApp.surveyToDos.listView.dataAnalysis" />
             </Button>
           </ButtonGroup>
         </ModalBody>

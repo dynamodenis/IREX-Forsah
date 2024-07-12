@@ -1,0 +1,34 @@
+{
+    "irexForsahApp": {
+      "dataCollection": {
+        "home": {
+          "title": "جمع البيانات",
+          "institution": "المؤسسة"
+        },
+        "table": {
+          "survey": "الاستبيان",
+          "status": "الحالة",
+          "description": "الوصف",
+          "reviewComment": "تعليقات المراجعة",
+          "locatorId": "معرف المحدد"
+        },
+        "messages": {
+          "loadingTempLink": "جارٍ تحضير النموذج في Kobo...",
+          "noComments": "لا توجد تعليقات",
+          "itemBlocked": "تم فتح العنصر وحظره لتجنب الردود المكررة. لإلغاء الحظر، يرجى تحديث القائمة.",
+          "openSurveyErrors": {
+            "404": "لم يتم العثور على SurveyToDo",
+            "400": "يجب أن تكون حالة SurveyToDo 'معلق' ليتم الرد عليها.",
+            "1": "للإجابة على هذا الاستبيان <em>'تحليل وتقييم البيانات'</em>، من الضروري أن يوجد الاستبيان بنفس <strong>معرف المحدد، السنة</strong> و<strong>رقم القسم</strong> ولكن من نوع <strong>'جمع البيانات'</strong> وليس <em>'معلق'</em>.",
+            "2": "للإجابة على هذا الاستبيان <em>'جمع البيانات'</em>، من الضروري أن يوجد الاستبيان بنفس <strong>السنة</strong> ولكن برقم <strong><em>القسم السابق</em></strong> ومن نوع <strong>'تحليل وتقييم البيانات'</strong> وليس <em>'معلق'</em>."
+          }
+        },
+        "modal": {
+          "subtitle": "مراجعة تعليقات الاستبيان <strong> <em>{{surveyYear}}</em> | {{ surveyName }} </strong>",
+          "close": "إغلاق",
+          "openSurvey.title": "لا يمكنك فتح هذا الاستبيان"
+        }
+      }
+    }
+  }
+  

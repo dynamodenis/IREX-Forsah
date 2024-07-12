@@ -2,7 +2,8 @@
   "irexForsahApp": {
     "dataCollection": {
       "home": {
-        "title": "Data Collection"
+        "title": "Data Collection",
+        "institution": "Institution"
       },
       "table": {
         "survey": "Survey",
@@ -14,6 +15,7 @@
       "messages":{
         "loadingTempLink": "Preparing form in Kobo...",
         "noComments": "No comments",
+        "itemBlocked": "Item opened and blocked to avoid duplicates responses. To unblock, please refresh the list.",
         "openSurveyErrors": {
           "404": "SurveyToDo Not Found",
           "400": " SurveyToDo must have 'Pending' status to be answered.",

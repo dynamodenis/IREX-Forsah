@@ -1,0 +1,45 @@
+{
+    "irexForsahApp": {
+      "tables": {
+        "columns": {
+          "section": "القسم",
+          "subsection": "القسم الفرعي",
+          "criteria": "المعايير",
+          "objective": "الهدف"
+        },
+        "buttons": {
+          "exportAllRows": "تصدير جميع الصفوف",
+          "exportSelectedRows": "تصدير الصفوف المحددة",
+          "exportPageRows": "تصدير صفوف الصفحة"
+        },
+        "scoringMatrix": {
+          "title": "مصفوفة التقييم",
+          "columns": {
+            "score": "الدرجة",
+            "capacityBuilding": "بناء القدرات",
+            "facilitatorComments": "تعليقات الميسر"
+          },
+          "noResponses": "لم يتم العثور على ردود لهذه الصف."
+        },
+        "bandingCriteria": {
+          "title": "معايير التصنيف",
+          "columns": {
+            "fledgling": "ناشئ",
+            "emerging": "ناشئ",
+            "consolidating": "ترسيخ",
+            "sustaining": "استدامة"
+          }
+        },
+        "reviewTemplate": {
+          "title": "قالب المراجعة",
+          "columns": {
+            "recommendedEvidence": "مصادر الأدلة الموصى بها",
+            "quantifiableData": "البيانات الكمية",
+            "recommendedStakeholders": "أصحاب المصلحة الموصى بالتشاور معهم",
+            "recommendedDocumentation": "الوثائق الموصى بها"
+          }
+        }
+      }
+    }
+  }
+  
