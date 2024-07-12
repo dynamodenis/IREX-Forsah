@@ -1,3 +1,4 @@
+
 export const AUTHORITIES = {
   ADMIN: 'ROLE_ADMIN',
   USER: 'ROLE_USER',
@@ -6,16 +7,6 @@ export const AUTHORITIES = {
   IREX_USER: 'ROLE_IREX_USER',
   IREX_ADMIN: 'ROLE_IREX_ADMIN',
   VALIDATOR: 'ROLE_VALIDATOR'
-};
-
-export const ROLE_DISPLAY_NAMES: { [key: string]: string } = {
-  'ROLE_ADMIN': 'Administrator',
-  'ROLE_USER': 'Standard User',
-  'ROLE_TVET_USER': 'TVET Data Collector',
-  'ROLE_TVET_ADMIN': 'TVET Administrator',
-  'ROLE_IREX_USER': 'IREX Data Collector',
-  'ROLE_IREX_ADMIN': 'IREX Administrator',
-  'ROLE_VALIDATOR': 'Validator'
 };
 
 export const SURVEYTODO_STATUS = {
@@ -34,19 +25,17 @@ export const SURVEY_STATUS_COLORS = {
   rejected: "rejected"
 };
 
-export const SURVEYTODO_STATUS_DISPLAY_VALIDATION: { [key: string]: string } = {
-  'answered': 'Pending',
-  'reAnswered': 'Re-Opened'
+
+export const SURVEY_STATUS_COLORS_VALIDATION = {
+  answered: "pending",
+  reAnswered: "pending",
+  approved: "approved",
+  rejected: "rejected"
 };
 
 export const SURVEY_TYPE = {
   DATA_COLLECTION: 'data_collection',
   DATA_ANALYSIS_SCORING: 'data_analysis'
-};
-
-export const SURVEY_TYPE_DISPLAY: { [key: string]: string } = {
-  'data_collection': 'Data Collection',
-  'data_analysis': 'Data Analysis and Scoring'
 };
 
 export const messages = {

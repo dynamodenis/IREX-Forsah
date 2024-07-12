@@ -12,9 +12,10 @@ import { updateEntity, createEntity, getEntity, reset, getAllStates, getNewLocat
 
 import { getEntitiesByInstitutionAndType as getSurveys } from 'app/entities/survey/survey.reducer';
 import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidation';
-import { SURVEYTODO_STATUS, SURVEY_TYPE, SURVEY_TYPE_DISPLAY } from 'app/config/constants';
+import { SURVEYTODO_STATUS, SURVEY_TYPE } from 'app/config/constants';
 import { ISurvey } from 'app/shared/model/survey.model';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
+import { getSurveyTypeDisplay } from 'app/shared/util/display-constants';
 
 export const InstitutionSurveyToDoEdit = () => {
   const dispatch = useAppDispatch();
@@ -259,7 +260,7 @@ useEffect(() => {
                   </h5>
                   <h5>
                     <Translate contentKey="irexForsahApp.surveyToDos.editView.surveyType">Type</Translate>
-                    <em className='font-w-400'>{SURVEY_TYPE_DISPLAY[surveyType]}</em>
+                    <em className='font-w-400'>{getSurveyTypeDisplay(surveyType)}</em>
                   </h5>
                 </p>
               )

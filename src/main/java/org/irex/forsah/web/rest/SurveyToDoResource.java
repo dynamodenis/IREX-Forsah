@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -24,6 +25,7 @@ import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -304,16 +306,22 @@ public class SurveyToDoResource {
 
     /**
      * Get all the surveyToDos ready to be reviewed filtering by user logged with his institutions linked.
+     * @param todoYear: Integer
+     * @param replyDate: LocalDate with format MM-dd-yyyy
      * @return List<ReviewHeaderObjectDTO>
      */
     @GetMapping("/all-to-review")
-    public List<ReviewHeaderObjectDTO> getAllToReview(HttpServletRequest request) {
+    public List<ReviewHeaderObjectDTO> getAllToReview(
+        @RequestParam(required = false) Integer todoYear,
+        @RequestParam(required = false) @DateTimeFormat(pattern = "MM-dd-yyyy") LocalDate replyDateFrom,
+        @RequestParam(required = false) String states,
+        HttpServletRequest request) {
         String userLogged = request.getRemoteUser();
         User user = userRepository.findOneByLogin(userLogged).orElse(null);
         if (user == null) {
             return new ArrayList<>();
         }
-        return surveyToDoService.getSurveyToDoForReview(user.getId());
+        return surveyToDoService.getSurveyToDoForReview(user.getId(), replyDateFrom, todoYear, states);
     }
 
     @PatchMapping(value = "/approve/{id}")

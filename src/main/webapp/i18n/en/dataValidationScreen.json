@@ -2,7 +2,11 @@
   "irexForsahApp": {
     "dataValidation": {
       "home": {
-        "title": "Data Validation"
+        "title": "Data Validation",
+        "filter": {
+          "year": "ToDo Year",
+          "dateFrom": "Submission Date From"
+        }
       },
       "infoTitles": {
         "contactName": "Contact Name",
@@ -15,7 +19,9 @@
         "comment": "Comment",
         "status": "Status",
         "dcForm": "D. Collection Form",
-        "actions": "Actions"
+        "actions": "Actions",
+        "approve": "Approve this submission",
+        "reject": "Reject this submission"
       },
       "messages":{
         "loadingTempLink": "Preparing form in Kobo..."

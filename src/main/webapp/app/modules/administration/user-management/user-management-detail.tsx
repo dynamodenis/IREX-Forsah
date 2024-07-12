@@ -4,10 +4,11 @@ import { Button, Row, Badge, Col, Card, CardHeader, ListGroup, ListGroupItem, Ca
 import { Translate, translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { APP_DATE_FORMAT, ROLE_DISPLAY_NAMES } from 'app/config/constants';
+import { APP_DATE_FORMAT } from 'app/config/constants';
 import { languages } from 'app/config/translation';
 import { getUser } from './user-management.reducer';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
+import { getRoleDisplayName } from 'app/shared/util/display-constants';
 
 export const UserManagementDetail = () => {
   const dispatch = useAppDispatch();
@@ -85,7 +86,7 @@ export const UserManagementDetail = () => {
                     {user.authorities
                       ? user.authorities.map((authority, i) => (
                           <li key={`user-auth-${i}`}>
-                            <Badge color="info">{ROLE_DISPLAY_NAMES[authority]}</Badge>
+                            <Badge color="info">{getRoleDisplayName(authority)}</Badge>
                           </li>
                         ))
                       : null}

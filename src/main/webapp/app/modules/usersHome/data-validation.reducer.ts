@@ -28,15 +28,29 @@ const initialStateDataValidation: ExtendedEntityState<IDataValidation> = {
 const apiSToDoUrl = 'api/survey-to-dos';
 const apiRepliesUrl = 'api/replies';
 
-export const getRepliesToReview = createAsyncThunk<IDataValidation[]>(
+export const getRepliesToReview = createAsyncThunk<IDataValidation[], { pYearTodo?: number | null, pDateFrom?: string | null, pStates?: string | null }>(
   'dataValidation/fetchRepliesToReview',
-  async () => {
-    const requestUrl = `${apiSToDoUrl}/all-to-review`;
+  async ({ pYearTodo = null, pDateFrom, pStates = '' }) => {
+    let requestUrl = `${apiSToDoUrl}/all-to-review?`;
+
+    if (pYearTodo !== null) {
+      requestUrl += `todoYear=${pYearTodo}&`;
+    }
+    if (pDateFrom !== null) {
+      requestUrl += `replyDateFrom=${pDateFrom}&`;
+    }
+    if (pStates !== null) {
+      requestUrl += `states=${pStates}&`;
+    }
+
+    // Remove trailing '&' or '?' if no parameters were added
+    requestUrl = requestUrl.endsWith('&') || requestUrl.endsWith('?') ? requestUrl.slice(0, -1) : requestUrl;
+
     const response = await axios.get<IDataValidation[]>(requestUrl);
     return response.data;
   },
-  {serializeError: serializeAxiosError},
-);
+  { serializeError: serializeAxiosError },
+)
 
 export const getTempViewLink = createAsyncThunk<string, {surveyKoboId: string, replyKoboId: number}>(
   'dataValidation/fetchTempViewLink',

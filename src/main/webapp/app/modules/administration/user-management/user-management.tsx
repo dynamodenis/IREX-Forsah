@@ -5,12 +5,13 @@ import { Translate, TextFormat, JhiPagination, JhiItemCount, getPaginationState 
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
 
-import { APP_DATE_FORMAT, AUTHORITIES, ROLE_DISPLAY_NAMES } from 'app/config/constants';
+import { APP_DATE_FORMAT, AUTHORITIES } from 'app/config/constants';
 import { ASC, DESC, ITEMS_PER_PAGE, SORT } from 'app/shared/util/pagination.constants';
 import { overridePaginationStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { getUsersAsAdmin, updateUser } from './user-management.reducer';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { toast } from 'react-toastify';
+import { getRoleDisplayName } from 'app/shared/util/display-constants';
 
 
 export const UserManagement = () => {
@@ -197,7 +198,7 @@ export const UserManagement = () => {
                   ? user.authorities.map((authority, j) => (
                       <div key={`user-auth-${i}-${j}`}>
                         <span className={`table-badge ${getBadgeColor(authority)}`}>
-                          {ROLE_DISPLAY_NAMES[authority]}
+                          {getRoleDisplayName(authority)}
                         </span>
                       </div>
                     ))

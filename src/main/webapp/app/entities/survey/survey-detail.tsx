@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntity } from './survey.reducer';
-import { SURVEY_TYPE_DISPLAY } from 'app/config/constants';
+import { getSurveyTypeDisplay } from 'app/shared/util/display-constants';
 
 export const SurveyDetail = () => {
   const dispatch = useAppDispatch();
@@ -74,7 +74,7 @@ export const SurveyDetail = () => {
               <Translate contentKey="irexForsahApp.survey.type">Type</Translate>
             </span>
           </dt>
-          <dd>{SURVEY_TYPE_DISPLAY[surveyEntity.type]}</dd>
+          <dd>{getSurveyTypeDisplay(surveyEntity.type)}</dd>
           <dt>
             <Translate contentKey="irexForsahApp.survey.institution">Institution</Translate>
           </dt>

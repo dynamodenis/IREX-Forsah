@@ -16,7 +16,7 @@ import {
   ModalBody,
   ModalFooter
 } from 'reactstrap';
-import {Translate} from 'react-jhipster';
+import {translate, Translate} from 'react-jhipster';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faFilter} from '@fortawesome/free-solid-svg-icons';
 import {useAppDispatch, useAppSelector} from 'app/config/store';
@@ -41,7 +41,7 @@ export const InstitutionSurveyToDoList = () => {
   const surveys = useAppSelector(state => state.survey.entities);
   const years = useAppSelector(state => state.filterSlice.years);
 
-  const objAll = {value: '', label: 'Select All'};
+  const objAll = {value: '', label: translate('global.selectAll')};
   const [filterStatus, setFilterStatus] = useState({value: 'pending', label: 'pending'});
   const [filterSurvey, setFilterSurvey] = useState(objAll);
   const [filterYear, setFilterYear] = useState(objAll);

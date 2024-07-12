@@ -10,11 +10,10 @@ import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { getEntities as getInstitutions } from 'app/entities/institution/institution.reducer';
 import { getEntity, updateEntity, getAllTypes } from './survey.reducer';
 import DualListbox from 'app/shared/components/DualListbox';
-import { ListboxItem, transformToListboxItems, transformUserListToListboxItems } from 'app/shared/util/ListboxItem';
-import { set } from 'lodash';
-import { SURVEY_TYPE_DISPLAY } from 'app/config/constants';
+import { ListboxItem, transformToListboxItems } from 'app/shared/util/ListboxItem';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 import FieldFormWithValidation from 'app/shared/components/FieldFormWithValidation';
+import { getSurveyTypeDisplay } from 'app/shared/util/display-constants';
 
 export const SurveyUpdate = () => {
   const dispatch = useAppDispatch();
@@ -166,7 +165,7 @@ export const SurveyUpdate = () => {
                       {surveyTypes
                       ? surveyTypes.map(typeItem => (
                           <option value={typeItem} key={typeItem}>
-                            {SURVEY_TYPE_DISPLAY[typeItem]}
+                            {getSurveyTypeDisplay(typeItem)}
                           </option>
                         ))
                       : null}

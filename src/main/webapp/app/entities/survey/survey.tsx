@@ -9,9 +9,10 @@ import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { getEntities, checkIsDeleatable, deleteEntity } from './survey.reducer';
-import { AUTHORITIES, SURVEY_ISNOT_DELETEABLE_REASON, SURVEY_TYPE_DISPLAY } from 'app/config/constants';
+import { AUTHORITIES, SURVEY_ISNOT_DELETEABLE_REASON } from 'app/config/constants';
 import { hasAnyAuthority } from 'app/shared/auth/private-route';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
+import { getSurveyTypeDisplay } from 'app/shared/util/display-constants';
 
 export const Survey = () => {
   const dispatch = useAppDispatch();
@@ -177,7 +178,7 @@ export const Survey = () => {
                 {surveyList.map((survey, i) => (
                   <tr key={`entity-${i}`} data-cy="entityTable">
                     <td className='table-principal-text'>{survey.name}</td>
-                    <td><span className={`table-badge ${survey.type == 'data_collection' ? 'color-1' : 'color-2'}`}>{SURVEY_TYPE_DISPLAY[survey.type]} </span></td>
+                    <td><span className={`table-badge ${survey.type == 'data_collection' ? 'color-1' : 'color-2'}`}>{getSurveyTypeDisplay(survey.type)}</span></td>
   
                     <td style={{minWidth: '120px'}} className='table-column-tags'>
                       { survey.activated ?

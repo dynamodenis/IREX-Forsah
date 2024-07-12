@@ -1,13 +1,24 @@
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import React, { useEffect, useState } from 'react';
 import {Translate, translate} from 'react-jhipster';
-import { Collapse, Table, Button, Badge, Tooltip, Modal, ModalHeader, ModalBody, Input, ModalFooter, Label, Alert} from 'reactstrap';
+import { Collapse, Table, Button, Badge, Tooltip, Modal, ModalHeader, ModalBody, Input, ModalFooter, Label, Alert, Card, CardBody, Row, Col} from 'reactstrap';
+import Select from 'react-select';
 import { getRepliesToReview, getTempViewLink, approveReply, rejectReply, setTempViewLink} from 'app/modules/usersHome/data-validation.reducer';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
-import { SURVEYTODO_STATUS_DISPLAY_VALIDATION, SURVEY_STATUS_COLORS } from 'app/config/constants';
+import { SURVEYTODO_STATUS, SURVEY_STATUS_COLORS_VALIDATION } from 'app/config/constants';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faBan, faWarning, faComment } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faBan, faWarning, faComment, faFilter } from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
+import { getSurveyTodoStatusDisplayValidation } from 'app/shared/util/display-constants';
+
+
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+// import { registerLocale } from 'react-datepicker';
+// import en from 'date-fns/locale/en-US';
+import { format, subMonths  } from 'date-fns';
+
+// registerLocale('en', en);
 
 
 export const Validation = () => {
@@ -22,6 +33,25 @@ export const Validation = () => {
   const [modalActionComments, setModalActionComments] = useState("");
   const [todoIdSelected, setTodoIdSelected] = useState(0);
   const [showAlertComentInModal, setShowAlertComentInModal] = useState(false);
+
+  const years = [];
+  for (let i = 2023; i <= new Date().getFullYear(); i++) {
+    years.push(i.toString());
+  }
+
+  const states = [
+    {value: SURVEYTODO_STATUS.ANSWERED, label: getSurveyTodoStatusDisplayValidation(SURVEYTODO_STATUS.ANSWERED)},
+    {value: SURVEYTODO_STATUS.RE_ANSWERED, label: getSurveyTodoStatusDisplayValidation(SURVEYTODO_STATUS.RE_ANSWERED)},
+    {value: SURVEYTODO_STATUS.APPROVED, label: getSurveyTodoStatusDisplayValidation(SURVEYTODO_STATUS.APPROVED)},
+    {value: SURVEYTODO_STATUS.REJECTED, label: getSurveyTodoStatusDisplayValidation(SURVEYTODO_STATUS.REJECTED)}
+  ];
+
+  const twoMonthsAgo = subMonths(new Date(), 2);
+
+  const objAll = {value: '', label: translate('global.selectAll')};
+  const [filterYearTodos, setFilterYearTodos] = useState(objAll);
+  const [filterDateFrom, setFilterDateFrom] = useState(twoMonthsAgo);
+  const [filterStatus, setFilterStatus] = useState([states[0], states[1]]);
 
   const [modalCommentIsOpen, setModalCommentIsOpen] = useState(false);
   const [modalReviewComentText, setModalReviewComentText] = useState("");
@@ -47,7 +77,7 @@ export const Validation = () => {
 
   useEffect(() => {
     if (account && account.login) {
-      handleSyncList();
+      handleSearch();
     }
   }, [account]);
 
@@ -89,10 +119,6 @@ export const Validation = () => {
       dispatch(setTempViewLink(''));
     }
   }, [tempViewLink]);
-
-  const handleSyncList = () => {
-    dispatch(getRepliesToReview());
-  }
   // const calculateFilesCount = (attachments) => {
   //   let count = 0;
   //   attachments.forEach(attachment => {
@@ -100,7 +126,6 @@ export const Validation = () => {
   //   });
   //   return count;
   // }
-
   const openModal = (action, todoId, surveyName, replyDate, replySubmmitter) => {
     setModalActionComments("");
     setShowAlertComentInModal(false);
@@ -135,7 +160,7 @@ export const Validation = () => {
       setUpdateDispached(false);
       setModalIsOpen(false);
       toast.success(message);
-      handleSyncList();
+      handleSearch();
     }
 
 
@@ -148,6 +173,27 @@ export const Validation = () => {
     setModalCommentIsOpen(true);
   }
 
+  const handleFilterYearChange = (selectedOption: any) => {
+    setFilterYearTodos(selectedOption);
+  };
+
+  const handleFilterStatusChange = (selectedOption: any) => {
+    setFilterStatus(selectedOption);
+  };
+
+  const handleFilterDateChange = (date) => {
+    setFilterDateFrom(date);
+  };
+
+  const handleSearch = () => {
+    const entityFilters = {
+      pYearTodo: filterYearTodos.value == '' ? null : Number(filterYearTodos.value),
+      pDateFrom: filterDateFrom ? format(filterDateFrom, 'MM-dd-yyyy') : null,
+      pStates: filterStatus.map(status => status.value).join(',')
+    };
+    
+    dispatch(getRepliesToReview(entityFilters));
+  }
 
   return (
     <div className="validation-wrapper">
@@ -155,15 +201,84 @@ export const Validation = () => {
       <h1 className="bordered">
         <Translate contentKey="irexForsahApp.dataValidation.home.title"/>
       </h1>
-      <div className="d-flex justify-content-end">
-        <Button className="me-2" color="info" onClick={handleSyncList} disabled={loading}>
-          <FontAwesomeIcon icon="sync" spin={loading} />{' '}
-          <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
-        </Button>
-      </div>
+
+      <Card className="my-2" style={{width: '100%'}}>
+          <CardBody>
+            <Row>
+              <Col md="2">
+                <div className="filter-header">
+                <Translate contentKey="irexForsahApp.dataValidation.home.filter.year"/> 
+                </div>
+                <Select
+                  name="year"
+                  options={[
+                    objAll,
+                    ...years.map(year => ({value: year, label: year}))
+                  ]}
+                  value={filterYearTodos}
+                  classNamePrefix="select"
+                  onChange={handleFilterYearChange}
+                />
+              </Col>
+
+              <Col md="2">
+                <div className="filter-header">
+                <Translate contentKey="irexForsahApp.dataValidation.home.filter.dateFrom"/>                  
+                </div>
+
+                <DatePicker
+                  showIcon
+                  isClearable
+                  showWeekNumbers
+                  showMonthDropdown
+                  todayButton={translate('global.today')}
+                  showYearDropdown
+                  dateFormatCalendar="MMMM"
+                  yearDropdownItemNumber={15}
+                  scrollableYearDropdown
+                  selected={filterDateFrom}
+                  onChange={handleFilterDateChange}
+                  dateFormat="MM-dd-yyyy"
+                  minDate={new Date('2023-01-01')}
+                  placeholderText={translate('global.selectDate')}
+                  customInput={
+                    <Input
+                      style={{ height: 38, borderRadius: 4 }}
+                      placeholder="MM-dd-yyyy"
+                      className="custom-input"
+                    />
+                  }
+                />
+              </Col>
+
+              <Col md="6">
+                <div className="filter-header">
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.status" />
+                </div>
+                <Select
+                  name="status"
+                  options={states}
+                  value={filterStatus}
+                  classNamePrefix="select"
+                  onChange={handleFilterStatusChange}
+                  isMulti={true}
+                />
+              </Col>
+
+              <Col md="2" className='d-flex justify-content-end'>
+                <Button color="secondary" onClick={handleSearch} outline style={{height: 38, marginTop: 26}}>
+                  <FontAwesomeIcon icon={faFilter}/>{' '}
+                  <Translate contentKey="irexForsahApp.surveyToDos.listView.search" />
+                </Button>
+              </Col>
+            </Row>
+
+          </CardBody>
+        </Card>
       <div className="spacer20"/>
 
       { loadingLink && <LoadingSpinner message={translate('irexForsahApp.dataValidation.messages.loadingTempLink') } /> }
+      { loading && <LoadingSpinner /> }
 
       { itemsToReview.map((item, index) => (
             <React.Fragment key={index}>
@@ -177,7 +292,7 @@ export const Validation = () => {
                 </div>
               </div>
 
-              <Collapse isOpen={collapseIsOpen[index]}>
+              <Collapse isOpen={collapseIsOpen[index]} className='validation-item-border'>
                 {/* Institution info */}
                 <div className="card-body pb-1 pt-4 border-0">
                   <div className="row mb-3">
@@ -233,12 +348,12 @@ export const Validation = () => {
                                     onClick={() => openCommentModal(detail.surveyName, detail.replyDate, detail.replySubmmitter, detail.replyReviewComment)}/>
                                 </>
                               ) : (
-                                <p className="small-text">No comment</p> )
+                                <p className="small-text">{translate('global.noComments')}</p> )
                             }
                           </td>
                           <td>
-                            <Badge color={SURVEY_STATUS_COLORS.pending}>
-                              {SURVEYTODO_STATUS_DISPLAY_VALIDATION[detail.todoStatus]}
+                            <Badge color={SURVEY_STATUS_COLORS_VALIDATION[detail.todoStatus]}>
+                              {getSurveyTodoStatusDisplayValidation(detail.todoStatus)}
                             </Badge>
                           </td>
                           <td>
@@ -252,24 +367,32 @@ export const Validation = () => {
                             }
                           </td>
                           <td>
-                            <span className="status approved hand" id={'approveButton-' + detail.todoReplyId}
-                              onClick={() => openModal(REVIEW_ACTIONS.APPROVE, detail.todoId, detail.surveyName, detail.replyDate, detail.replySubmmitter)}/>
 
-                            <Tooltip autohide={true} flip={true} target={'approveButton-' + detail.todoReplyId}
-                              isOpen={tooltipIsOpen.find(t => t.id === 'app-' + detail.todoReplyId && t.status) }
-                              toggle={() => toggleTooltip('app-' + detail.todoReplyId)} >
-                              Approve this submission
-                            </Tooltip>
+                            {
+                              (detail.todoStatus == SURVEYTODO_STATUS.ANSWERED || detail.todoStatus == SURVEYTODO_STATUS.RE_ANSWERED) && (
+                                <>
+                                  <span className="status approved hand" id={'approveButton-' + detail.todoReplyId}
+                                    onClick={() => openModal(REVIEW_ACTIONS.APPROVE, detail.todoId, detail.surveyName, detail.replyDate, detail.replySubmmitter)}/>
+
+                                  <Tooltip autohide={true} flip={true} target={'approveButton-' + detail.todoReplyId}
+                                    isOpen={tooltipIsOpen.find(t => t.id === 'app-' + detail.todoReplyId && t.status) }
+                                    toggle={() => toggleTooltip('app-' + detail.todoReplyId)} >
+                                    <Translate contentKey="irexForsahApp.dataValidation.table.approve"/>
+                                  </Tooltip>
 
 
-                            <span className="status rejected hand" id={'rejectButton-' + detail.todoReplyId}
-                              onClick={() => openModal(REVIEW_ACTIONS.REJECT, detail.todoId, detail.surveyName, detail.replyDate, detail.replySubmmitter)}/>
+                                  <span className="status rejected hand" id={'rejectButton-' + detail.todoReplyId}
+                                    onClick={() => openModal(REVIEW_ACTIONS.REJECT, detail.todoId, detail.surveyName, detail.replyDate, detail.replySubmmitter)}/>
 
-                            <Tooltip autohide={true} flip={true} target={'rejectButton-' + detail.todoReplyId}
-                              isOpen={tooltipIsOpen.find(t => t.id === 'rej-' + detail.todoReplyId && t.status) }
-                              toggle={() => toggleTooltip('rej-' + detail.todoReplyId)} >
-                              Reject this submission
-                            </Tooltip>
+                                  <Tooltip autohide={true} flip={true} target={'rejectButton-' + detail.todoReplyId}
+                                    isOpen={tooltipIsOpen.find(t => t.id === 'rej-' + detail.todoReplyId && t.status) }
+                                    toggle={() => toggleTooltip('rej-' + detail.todoReplyId)} >
+                                    <Translate contentKey="irexForsahApp.dataValidation.table.reject"/>
+                                  </Tooltip>
+                            </>
+                              )
+                            }
+                            
                           </td>
                         </tr>
                       ))
