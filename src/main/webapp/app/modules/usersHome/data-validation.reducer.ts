@@ -28,9 +28,9 @@ const initialStateDataValidation: ExtendedEntityState<IDataValidation> = {
 const apiSToDoUrl = 'api/survey-to-dos';
 const apiRepliesUrl = 'api/replies';
 
-export const getRepliesToReview = createAsyncThunk<IDataValidation[], { pYearTodo?: number | null, pDateFrom?: string | null, pStates?: string | null }>(
+export const getRepliesToReview = createAsyncThunk<IDataValidation[], { pYearTodo?: number | null, pDateFrom?: string | null, pDateTo?: string | null, pStates?: string | null }>(
   'dataValidation/fetchRepliesToReview',
-  async ({ pYearTodo = null, pDateFrom, pStates = '' }) => {
+  async ({ pYearTodo = null, pDateFrom, pDateTo, pStates = '' }) => {
     let requestUrl = `${apiSToDoUrl}/all-to-review?`;
 
     if (pYearTodo !== null) {
@@ -38,6 +38,9 @@ export const getRepliesToReview = createAsyncThunk<IDataValidation[], { pYearTod
     }
     if (pDateFrom !== null) {
       requestUrl += `replyDateFrom=${pDateFrom}&`;
+    }
+    if (pDateTo !== null) {
+      requestUrl += `replyDateTo=${pDateTo}&`;
     }
     if (pStates !== null) {
       requestUrl += `states=${pStates}&`;

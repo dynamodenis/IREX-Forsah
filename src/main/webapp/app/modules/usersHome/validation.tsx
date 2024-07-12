@@ -51,6 +51,7 @@ export const Validation = () => {
   const objAll = {value: '', label: translate('global.selectAll')};
   const [filterYearTodos, setFilterYearTodos] = useState(objAll);
   const [filterDateFrom, setFilterDateFrom] = useState(twoMonthsAgo);
+  const [filterDateTo, setFilterDateTo] = useState(null);
   const [filterStatus, setFilterStatus] = useState([states[0], states[1]]);
 
   const [modalCommentIsOpen, setModalCommentIsOpen] = useState(false);
@@ -181,14 +182,19 @@ export const Validation = () => {
     setFilterStatus(selectedOption);
   };
 
-  const handleFilterDateChange = (date) => {
+  const handleFilterDateFromChange = (date) => {
     setFilterDateFrom(date);
+  };
+
+  const handleFilterDateToChange = (date) => {
+    setFilterDateTo(date);
   };
 
   const handleSearch = () => {
     const entityFilters = {
       pYearTodo: filterYearTodos.value == '' ? null : Number(filterYearTodos.value),
       pDateFrom: filterDateFrom ? format(filterDateFrom, 'MM-dd-yyyy') : null,
+      pDateTo: filterDateTo ? format(filterDateTo, 'MM-dd-yyyy') : null,
       pStates: filterStatus.map(status => status.value).join(',')
     };
     
@@ -237,7 +243,7 @@ export const Validation = () => {
                   yearDropdownItemNumber={15}
                   scrollableYearDropdown
                   selected={filterDateFrom}
-                  onChange={handleFilterDateChange}
+                  onChange={handleFilterDateFromChange}
                   dateFormat="MM-dd-yyyy"
                   minDate={new Date('2023-01-01')}
                   placeholderText={translate('global.selectDate')}
@@ -251,7 +257,37 @@ export const Validation = () => {
                 />
               </Col>
 
-              <Col md="6">
+              <Col md="2">
+                <div className="filter-header">
+                <Translate contentKey="irexForsahApp.dataValidation.home.filter.dateTo"/>                  
+                </div>
+
+                <DatePicker
+                  showIcon
+                  isClearable
+                  showWeekNumbers
+                  showMonthDropdown
+                  todayButton={translate('global.today')}
+                  showYearDropdown
+                  dateFormatCalendar="MMMM"
+                  yearDropdownItemNumber={15}
+                  scrollableYearDropdown
+                  selected={filterDateTo}
+                  onChange={handleFilterDateToChange}
+                  dateFormat="MM-dd-yyyy"
+                  maxDate={new Date()}
+                  placeholderText={translate('global.selectDate')}
+                  customInput={
+                    <Input
+                      style={{ height: 38, borderRadius: 4 }}
+                      placeholder="MM-dd-yyyy"
+                      className="custom-input"
+                    />
+                  }
+                />
+              </Col>
+
+              <Col md="5">
                 <div className="filter-header">
                   <Translate contentKey="irexForsahApp.surveyToDos.listView.status" />
                 </div>
@@ -265,9 +301,8 @@ export const Validation = () => {
                 />
               </Col>
 
-              <Col md="2" className='d-flex justify-content-end'>
+              <Col md="1" className='d-flex justify-content-end'>
                 <Button color="secondary" onClick={handleSearch} outline style={{height: 38, marginTop: 26}}>
-                  <FontAwesomeIcon icon={faFilter}/>{' '}
                   <Translate contentKey="irexForsahApp.surveyToDos.listView.search" />
                 </Button>
               </Col>

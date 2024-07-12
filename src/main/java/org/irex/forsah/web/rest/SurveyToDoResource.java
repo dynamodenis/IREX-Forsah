@@ -314,6 +314,7 @@ public class SurveyToDoResource {
     public List<ReviewHeaderObjectDTO> getAllToReview(
         @RequestParam(required = false) Integer todoYear,
         @RequestParam(required = false) @DateTimeFormat(pattern = "MM-dd-yyyy") LocalDate replyDateFrom,
+        @RequestParam(required = false) @DateTimeFormat(pattern = "MM-dd-yyyy") LocalDate replyDateTo,
         @RequestParam(required = false) String states,
         HttpServletRequest request) {
         String userLogged = request.getRemoteUser();
@@ -321,7 +322,7 @@ public class SurveyToDoResource {
         if (user == null) {
             return new ArrayList<>();
         }
-        return surveyToDoService.getSurveyToDoForReview(user.getId(), replyDateFrom, todoYear, states);
+        return surveyToDoService.getSurveyToDoForReview(user.getId(), replyDateFrom, replyDateTo, todoYear, states);
     }
 
     @PatchMapping(value = "/approve/{id}")

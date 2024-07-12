@@ -98,7 +98,7 @@ public class SurveyToDoService {
         return pLink + "&d[" + KOBO_PARAM_USER + "]=" + pIdUser;
     }
 
-    public List<ReviewHeaderObjectDTO> getSurveyToDoForReview(Long pUserId, LocalDate pFilterDateSubmitted, Integer pFilterYear, String pFilterStates) {
+    public List<ReviewHeaderObjectDTO> getSurveyToDoForReview(Long pUserId, LocalDate pFilterDateSubmittedFrom, LocalDate pFilterDateSubmittedTo, Integer pFilterYear, String pFilterStates) {
         List<ReviewHeaderObjectDTO> resultList = new ArrayList<ReviewHeaderObjectDTO>();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM-dd-yyyy");
 
@@ -135,7 +135,8 @@ public class SurveyToDoService {
 
                 if (survey != null) {
                     if (pFilterYear != null && !pFilterYear.equals(surveyToDo.getYear())) continue;
-                    if (pFilterDateSubmitted != null && surveyToDo.getReply().getDate().isBefore(pFilterDateSubmitted)) continue;
+                    if (pFilterDateSubmittedFrom != null && surveyToDo.getReply().getDate().isBefore(pFilterDateSubmittedFrom)) continue;
+                    if (pFilterDateSubmittedTo != null && surveyToDo.getReply().getDate().isAfter(pFilterDateSubmittedTo)) continue;
 
                     if (survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
 
