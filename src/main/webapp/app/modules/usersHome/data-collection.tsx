@@ -10,6 +10,7 @@ import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faComment, faCircleXmark} from '@fortawesome/free-solid-svg-icons';
 import { toast } from 'react-toastify';
+import { getSurveyTodoStatusDisplay } from 'app/shared/util/display-constants';
 
 export const DataCollection = () => {
   const dispatch = useAppDispatch();
@@ -215,7 +216,7 @@ export const DataCollection = () => {
           <div className="d-flex justify-content-end">
             <Button className="me-2" color="info" onClick={searchSurveys} disabled={loading}>
               <FontAwesomeIcon icon="sync" spin={loading}/>{' '}
-              <Translate contentKey="irexForsahApp.institution.home.refreshListLabel">Refresh List</Translate>
+              <Translate contentKey="irexForsahApp.institution.home.refreshListLabel" />
             </Button>
           </div>
 
@@ -226,13 +227,7 @@ export const DataCollection = () => {
           <Row>
             <input type='hidden' value={`BE message: ${messageFromBE}`}/>
             <div className="col banner">
-              <p><span><Translate contentKey="main.welcome" interpolate={{login: account.login}}>Welcome !
-                  Below are the survey forms assigned to you.
-                  Forms marked as &apos;pending&apos; are awaiting your input. Remember, when you complete a form, its status will change to
-                  &apos;answered&apos;.
-                  When you fill out the &quot;Step 1&quot; form of a section, the information submitted will be automatically retrieved
-                  and populated into the corresponding &quot;Step 2&quot; form of the same section.
-                  This means that you don&apos;t need to re-enter the same information when progressing to the next step</Translate></span>
+              <p><span><Translate contentKey="main.welcome" interpolate={{login: account.login}} /></span>
               </p>
             </div>
           </Row>
@@ -241,7 +236,7 @@ export const DataCollection = () => {
             <div key={institution} className="card survey-card my-3 mb-2">
               <div className="card-header" onClick={() => toggleCollapse(index)}>
                 <h3 className="pt-2">
-                  <span className="heading-label">Institution /</span> {institution}
+                  <span className="heading-label"><Translate contentKey="irexForsahApp.dataCollection.home.institution" /> /</span> {institution}
                   <Badge color="secondary" pill className="badge-custom">{(surveys as Survey[]).length}</Badge>
                 </h3>
               </div>
@@ -250,17 +245,17 @@ export const DataCollection = () => {
                 <div className="card-body sub-heading pb-2 pt-2">
                   <Row>
                     <Col md={5}><Translate
-                      contentKey="irexForsahApp.dataCollection.table.survey">Survey</Translate></Col>
+                      contentKey="irexForsahApp.dataCollection.table.survey" /></Col>
                     <Col md={1}>
-                      <Translate contentKey="irexForsahApp.dataCollection.table.status">status</Translate>
+                      <Translate contentKey="irexForsahApp.dataCollection.table.status" />
                     </Col>
                     <Col md={1}>
-                      <Translate contentKey="irexForsahApp.dataCollection.table.locatorId">locatorId</Translate>
+                      <Translate contentKey="irexForsahApp.dataCollection.table.locatorId" />
                     </Col>
                     <Col md={3}><Translate
-                      contentKey="irexForsahApp.dataCollection.table.description">description</Translate></Col>
+                      contentKey="irexForsahApp.dataCollection.table.description" /></Col>
                     <Col md={2}><Translate
-                      contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate></Col>
+                      contentKey="irexForsahApp.dataCollection.table.reviewComment" /></Col>
                   </Row>
                 </div>
                 <div className="card-body pb-2 pt-3 border-0">
@@ -286,7 +281,7 @@ export const DataCollection = () => {
 
                       <Col md={1}>
                         <Badge color={SURVEY_STATUS_COLORS[survey.status] || "default"}>
-                          {survey.status}
+                          {getSurveyTodoStatusDisplay(survey.status)}
                         </Badge>
                       </Col>
 
@@ -306,13 +301,14 @@ export const DataCollection = () => {
                                                onClick={() => openCommentModal(survey.surveyName, survey.todoYear, survey.reviewComment)}/>
                             </>
                           ) : (
-                            <p className="small-text"><Translate
-                              contentKey="irexForsahApp.dataCollection.messages.noComments">noComments</Translate></p>)
+                            <p className="small-text">
+                              <Translate contentKey="irexForsahApp.dataCollection.messages.noComments" />
+                            </p>
+                          )
                         }
                       </Col>
                       {surveyOpened.includes(survey.todoId) && (
-                        <p className='small-text orange-text'><em>Item opened and blocked to avoid duplicates responses.
-                          To unblock, please refresh the list.</em></p>
+                        <p className='small-text orange-text'><em> <Translate contentKey="irexForsahApp.dataCollection.messages.itemBlocked" /></em></p>
                       )}
                     </Row>
                   ))}
@@ -326,8 +322,8 @@ export const DataCollection = () => {
 
       <Modal isOpen={modalCommentIsOpen} backdrop={true} size='lg'>
         <ModalHeader>
-          <FontAwesomeIcon icon={faComment}/> {' '} <Translate
-          contentKey="irexForsahApp.dataCollection.table.reviewComment">reviewComment</Translate>
+          <FontAwesomeIcon icon={faComment}/> {' '} 
+          <Translate contentKey="irexForsahApp.dataCollection.table.reviewComment" />
         </ModalHeader>
         <ModalBody>
           <Label dangerouslySetInnerHTML={{__html: modalDataSelected}}/>
@@ -347,7 +343,7 @@ export const DataCollection = () => {
       <Modal isOpen={modalErrorMessageIsOpen} backdrop={true}>
         <ModalHeader>
           <FontAwesomeIcon icon={faCircleXmark}/> {' '} <Translate
-          contentKey="irexForsahApp.dataCollection.modal.openSurvey.title">openSurvey.title</Translate>
+          contentKey="irexForsahApp.dataCollection.modal.openSurvey.title" />
         </ModalHeader>
         <ModalBody>
           <Label dangerouslySetInnerHTML={{__html: modalErrorMessage}}/>

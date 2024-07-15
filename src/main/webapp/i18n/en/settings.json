@@ -8,6 +8,7 @@
       "lastname.placeholder": "Your last name",
       "language": "Language",
       "languageSelect": "Select your default language",
+      "userDetails": "User Details",
       "button": "Save"
     },
     "messages": {

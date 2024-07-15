@@ -918,6 +918,29 @@ Read only styles - End
   }
 }
 
+.validation-item-border {
+  border: 2px solid $bg-grey;
+  margin-bottom: 15px;
+  padding-right: 15px;
+}
+
+/* -----------------------------------------------------
+                    Date Picker - START
+ ----------------------------------------------------- */
+
+.react-datepicker__calendar-icon {
+  margin-top: 3px !important;
+}
+
+.react-datepicker__close-icon::after {
+  background-color: $dark-green !important;
+  font-size: 11px !important;
+}
+
+/* -----------------------------------------------------
+                    Date Picker - END
+ ----------------------------------------------------- */
+
 
 
 

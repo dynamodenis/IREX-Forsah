@@ -1,0 +1,20 @@
+{
+    "irexForsahApp": {
+      "syncConfiguration": {
+        "title": "حالة المزامنة",
+        "sub-title": {
+          "surveys": "مزامنة الاستبيانات",
+          "replies": "مزامنة الردود"
+        },
+        "status": {
+          "running": "قيد التشغيل",
+          "paused": "متوقف"
+        },
+        "buttons": {
+          "turn-on": "تشغيل",
+          "turn-off": "إيقاف"
+        }
+      }
+    }
+  }
+  

@@ -112,7 +112,47 @@
     "ribbon": {
       "dev": "Development"
     },
-    "item-count": "Showing {{first}} - {{second}} of {{total}} items."
+    "selectAll": "Select All",
+    "today": "Today",
+    "selectDate": "Select date",
+    "noComments": "No comments",
+    "item-count": "Showing {{first}} - {{second}} of {{total}} items.",
+    "constants":{
+      "SURVEYTODO_STATUS_DISPLAY": {
+        "pending": "Pending",
+        "answered": "Answered",
+        "reAnswered": "Re-Answered",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "SURVEYTODO_STATUS_DISPLAY_VALIDATION": {
+        "answered": "Pending",
+        "reAnswered": "Re-Opened",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "ROLE_DISPLAY_NAMES": {
+        "ROLE_ADMIN": "Administrator",
+        "ROLE_USER": "Standard User",
+        "ROLE_TVET_USER": "TVET Data Collector",
+        "ROLE_TVET_ADMIN": "TVET Administrator",
+        "ROLE_IREX_USER": "IREX Data Collector",
+        "ROLE_IREX_ADMIN": "IREX Administrator",
+        "ROLE_VALIDATOR": "Validator"
+      },
+      "SURVEY_TYPE_DISPLAY": {
+        "data_collection": "Data Collection",
+        "data_analysis": "Data Analysis and Scoring"
+      }      
+    },
+    "dualListBox": {
+      "available": "Available",
+      "selected": "Selected",
+      "addSelected": "Add Selected",
+      "removeSelected": "Remove Selected",
+      "addAll": "Add All",
+      "removeAll": "Remove All"
+    }
   },
   "entity": {
     "action": {
@@ -150,7 +190,10 @@
     "filters": {
       "set": "Following filters are set",
       "clear": "Clear filter",
-      "clearAll": "Clear all filters"
+      "clearAll": "Clear all filters",
+      "institutions": "Institutions",
+      "years": "Years",
+      "apply": "Apply"
     }
   },
   "visualisation": {

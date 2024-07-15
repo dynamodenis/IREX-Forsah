@@ -1,5 +1,5 @@
-import { ROLE_DISPLAY_NAMES } from "app/config/constants";
 import { IUser } from "../model/user.model";
+import { getRoleDisplayName } from "./display-constants";
 
 export interface ListboxItem {
     id: number | string;
@@ -36,7 +36,7 @@ export function transformAuthoritiesListToListboxItems(input: any[]): ListboxIte
   
   for (const item of input) {
     if (item !== undefined) {
-      listboxItems.push({ id: item, name: ROLE_DISPLAY_NAMES[item] });
+      listboxItems.push({ id: item, name: getRoleDisplayName(item) });
     }
   }
   

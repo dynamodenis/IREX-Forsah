@@ -1,0 +1,52 @@
+{
+    "irexForsahApp": {
+      "dataValidation": {
+        "home": {
+          "title": "التحقق من البيانات",
+          "filter": {
+            "year": "سنة التقييم",
+            "dateFrom": "تاريخ التقديم من",
+            "dateTo": "تاريخ التقديم إلى"
+          }
+        },
+        "infoTitles": {
+          "contactName": "اسم جهة الاتصال",
+          "contactNumber": "رقم الاتصال / البريد الإلكتروني"
+        },
+        "table": {
+          "submittedSurvey": "الاستبيان المقدم",
+          "dataCollector": "جامع البيانات",
+          "dateSubmitted": "تاريخ التقديم",
+          "comment": "التعليق",
+          "status": "الحالة",
+          "dcForm": "نموذج جمع البيانات",
+          "actions": "الإجراءات",
+          "approve": "الموافقة على هذا التقديم",
+          "reject": "رفض هذا التقديم"
+        },
+        "messages": {
+          "loadingTempLink": "جارٍ تحضير النموذج في Kobo..."
+        },
+        "modal": {
+          "approve": {
+            "title": "هل أنت متأكد من الموافقة على هذا الرد؟",
+            "placeholder": "يمكنك إضافة تعليقات إلى الموافقة",
+            "button": "الموافقة"
+          },
+          "reject": {
+            "title": "هل أنت متأكد من رفض هذا الرد؟",
+            "placeholder": "يجب عليك كتابة أسباب الرفض",
+            "alert": "لـ <strong>رفض</strong> هذا الرد، يجب عليك كتابة أسباب الرفض",
+            "button": "رفض"
+          },
+          "comments": {
+            "title": "مراجعة التعليقات"
+          },
+          "subtitle": "مراجعة تعليقات الاستبيان <strong> {{ surveyName }} </strong> المقدم بواسطة <em> {{ replySubmmitter }} </em> في <em> {{ replyDate }} </em>",
+          "commentsTitle": "التعليقات",
+          "close": "إغلاق"
+        }
+      }
+    }
+  }
+  

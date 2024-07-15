@@ -3,6 +3,7 @@ import Select from 'react-select';
 import {getFilter} from './filter-component-reducer';
 import './filter.css';
 import {useAppDispatch, useAppSelector} from "app/config/store";
+import { translate } from 'react-jhipster';
 
 interface FilterComponentProps {
   filterState: { selectedInstitutions: number[]; selectedYears: number[]; institutions: any[]; years: any[] };
@@ -102,7 +103,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
     <div>
       <div className="filter-container">
         <div className="filter-select">
-          <div className="filter-header">Institutions</div>
+          <div className="filter-header">{translate('entity.filters.institutions')}</div>
           <Select
             key={pendingInstitutions.join(',')}
             isMulti
@@ -110,13 +111,13 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
             options={[
               {
                 value: {id: 'all'},
-                label: 'Select All'
+                label: translate('global.selectAll')
               },
               ...institutions.map(institution => ({value: institution, label: institution.name}))
             ]}
             value={pendingInstitutions.includes('all') ? [{
               value: {id: 'all'},
-              label: 'Select All'
+              label: translate('global.selectAll')
             },
               ...institutions.map(institution => ({
                 value: institution,
@@ -138,17 +139,17 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
         </div>
 
         <div className="filter-select filter-select-small">
-          <div className="filter-header">Years</div>
+          <div className="filter-header">{translate('entity.filters.years')}</div>
           <Select
             isMulti
             name="years"
-            options={[{value: 'all', label: 'Select All'}, ...years.map(year => ({
+            options={[{value: 'all', label: translate('global.selectAll')}, ...years.map(year => ({
               value: year,
               label: year.toString()
             }))]}
             value={pendingYears.includes('all') ? [{
               value: 'all',
-              label: 'Select All'
+              label: translate('global.selectAll')
             }, ...years.map(year => ({value: year, label: year.toString()}))] : pendingYears.map(year => ({
               value: year,
               label: year.toString()
@@ -159,7 +160,7 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
           />
         </div>
         <div className="filter-button">
-          <button className='btn btn-primary' onClick={handleApply}>Apply</button>
+          <button className='btn btn-primary' onClick={handleApply}>{translate('entity.filters.apply')}</button>
         </div>
       </div>
     </div>

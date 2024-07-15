@@ -118,7 +118,9 @@ export const SettingsPage = () => {
 
             <div className="divider with-space"/>
 
-            <h3 className="arrow">User Details</h3>
+            <h3 className="arrow">
+              <Translate contentKey="settings.form.userDetails" />
+            </h3>
             <Row>
               <Col md="3">
                 <ValidatedField

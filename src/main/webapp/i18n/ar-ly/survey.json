@@ -2,28 +2,41 @@
   "irexForsahApp": {
     "survey": {
       "home": {
-        "title": "Surveys",
-        "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Survey",
-        "createOrEditLabel": "Create or edit a Survey",
-        "notFound": "No Surveys found"
+        "title": "الاستبيانات",
+        "refreshListLabel": "تحديث القائمة",
+        "createLabel": "إنشاء استبيان جديد",
+        "createOrEditLabel": "إنشاء أو تعديل استبيان",
+        "notFound": "لم يتم العثور على استبيانات"
       },
-      "created": "A new Survey is created with identifier {{ param }}",
-      "updated": "A Survey is updated with identifier {{ param }}",
-      "deleted": "A Survey is deleted with identifier {{ param }}",
+      "created": "تم إنشاء استبيان جديد بالمعرف {{ param }}",
+      "updated": "تم تحديث الاستبيان '{{ param }}' بنجاح",
+      "deleted": "تم حذف استبيان بالمعرف {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Survey {{ id }}?"
+        "question": "هل أنت متأكد أنك تريد حذف الاستبيان {{ id }}؟"
       },
       "detail": {
-        "title": "Survey"
+        "title": "الاستبيان"
       },
-      "id": "ID",
-      "idCode": "Id Code",
-      "publicLink": "Public Link",
-      "name": "Name",
-      "institution": "Institution",
+      "id": "المعرف",
+      "idCode": "رمز المعرف",
+      "publicLink": "الرابط العام",
+      "name": "الاسم",
+      "institution": "المؤسسة",
+      "type": "النوع",
+      "activated": "مفعل",
+      "section": "القسم",
       "help": {
-        "idCode": "&#39;IdCode&#39; is the unique identifier of the survey in KoboToolbox"
+        "idCode": "&#39;IdCode&#39; هو المعرف الفريد للاستبيان في كوبوتولبوكس"
+      },
+      "close": "إغلاق",
+      "deleteModal": {
+        "title": "حذف الاستبيان",
+        "areYouSure.deactivated": "هل أنت متأكد أنك تريد حذف الاستبيان '<strong>{{ surveyName }}</strong>' الذي هو <em>غير مفعل</em>؟",
+        "areYouSure.activated": "هل أنت متأكد أنك تريد حذف الاستبيان '<strong>{{ surveyName }}</strong>' الذي هو <em>مفعل</em>؟",
+        "wantDelete": "نعم، أريد الحذف",
+        "havePendingToDos": "هذا الاستبيان لديه <em><strong>مهام معلقة</strong></em> مرتبطة بالمؤسسات التالية: {{ institutions }} <br /> هل تريد حذف الاستبيان والمهام المعلقة؟",
+        "cannotDelete": "لا يمكن حذف هذا الاستبيان لأنه يحتوي بالفعل على <em><strong>ردود</strong></em> مرتبطة.",
+        "koboDeletionReminder": "تذكر أنه إذا لم تقم بحذف النموذج في كوبو أولاً، فإن النظام سيقوم بالمزامنة مرة أخرى وإعادة تسجيله."
       }
     }
   }

@@ -2,29 +2,34 @@
   "irexForsahApp": {
     "surveyToDo": {
       "home": {
-        "title": "Survey To Dos",
-        "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Survey To Do",
-        "createOrEditLabel": "Create or edit a Survey To Do",
-        "notFound": "No Survey To Dos found"
+        "title": "الاستبيانات الواجب إجراؤها",
+        "refreshListLabel": "تحديث القائمة",
+        "createLabel": "إنشاء استبيان واجب جديد",
+        "createOrEditLabel": "إنشاء أو تعديل استبيان واجب",
+        "notFound": "لم يتم العثور على استبيانات واجب إجراؤها"
       },
-      "created": "A new Survey To Do is created with identifier {{ param }}",
-      "updated": "A Survey To Do is updated with identifier {{ param }}",
-      "deleted": "A Survey To Do is deleted with identifier {{ param }}",
+      "created": "تم إنشاء استبيان واجب جديد بالمعرف {{ param }}",
+      "updated": "تم تحديث استبيان واجب بالمعرف {{ param }}",
+      "deleted": "تم حذف استبيان واجب بالمعرف {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Survey To Do {{ id }}?"
+        "question": "هل أنت متأكد أنك تريد حذف الاستبيان الواجب {{ id }}؟"
       },
       "detail": {
-        "title": "Survey To Do"
+        "title": "استبيان واجب"
       },
-      "id": "ID",
-      "status": "Status",
-      "survey": "Survey",
-      "institution": "Institution",
-      "reply": "Reply",
-      "link": "Link",
-      "locatorId": "Locator Id",
-      "comment": "Comment"
+      "id": "المعرف",
+      "status": "الحالة",
+      "survey": "الاستبيان",
+      "institution": "المؤسسة",
+      "reply": "الرد",
+      "link": "الرابط",
+      "locatorId": "معرف المحدد",
+      "locator": "المحدد",
+      "comment": "التعليق",
+      "comments": "التعليقات",
+      "year": "السنة",
+      "yearError": "يجب أن تكون السنة رقمًا مكونًا من 4 أرقام",
+      "forInstitution": "للمؤسسة: "
     }
   }
 }

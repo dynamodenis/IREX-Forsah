@@ -2,31 +2,31 @@
   "irexForsahApp": {
     "question": {
       "home": {
-        "title": "Questions",
-        "refreshListLabel": "Refresh list",
-        "createLabel": "Create a new Question",
-        "createOrEditLabel": "Create or edit a Question",
-        "notFound": "No Questions found"
+        "title": "الأسئلة",
+        "refreshListLabel": "تحديث القائمة",
+        "createLabel": "إنشاء سؤال جديد",
+        "createOrEditLabel": "إنشاء أو تعديل سؤال",
+        "notFound": "لم يتم العثور على أسئلة"
       },
-      "created": "A new Question is created with identifier {{ param }}",
-      "updated": "A Question is updated with identifier {{ param }}",
-      "deleted": "A Question is deleted with identifier {{ param }}",
+      "created": "تم إنشاء سؤال جديد بالمعرف {{ param }}",
+      "updated": "تم تحديث سؤال بالمعرف {{ param }}",
+      "deleted": "تم حذف سؤال بالمعرف {{ param }}",
       "delete": {
-        "question": "Are you sure you want to delete Question {{ id }}?"
+        "question": "هل أنت متأكد أنك تريد حذف السؤال {{ id }}؟"
       },
       "detail": {
-        "title": "Question"
+        "title": "السؤال"
       },
-      "id": "ID",
-      "question": "Question",
-      "description": "Description",
-      "koboXPath": "Kobo X Path",
-      "koboName": "Kobo Name",
-      "survey": "Survey",
-      "indicator": "Indicator",
-      "questionOption": "Question Option",
+      "id": "المعرف",
+      "question": "السؤال",
+      "description": "الوصف",
+      "koboXPath": "مسار كوبو",
+      "koboName": "اسم كوبو",
+      "survey": "الاستبيان",
+      "indicator": "المؤشر",
+      "questionOption": "خيار السؤال",
       "help": {
-        "koboXPath": "&#39;koboXPath&#39; is the unique identifier of the question in KoboToolbox"
+        "koboXPath": "&#39;koboXPath&#39; هو المعرف الفريد للسؤال في كوبوتولبوكس"
       }
     }
   }

@@ -98,10 +98,12 @@ public class SurveyToDoService {
         return pLink + "&d[" + KOBO_PARAM_USER + "]=" + pIdUser;
     }
 
-    public List<ReviewHeaderObjectDTO> getSurveyToDoForReview(Long pUserId) {
-        List<ReviewHeaderObjectDTO> resultList = new ArrayList();
+    public List<ReviewHeaderObjectDTO> getSurveyToDoForReview(Long pUserId, LocalDate pFilterDateSubmittedFrom, LocalDate pFilterDateSubmittedTo, Integer pFilterYear, String pFilterStates) {
+        List<ReviewHeaderObjectDTO> resultList = new ArrayList<ReviewHeaderObjectDTO>();
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MM-dd-yyyy");
-        List<String> states = Arrays.asList(SurveyToDoStatusConstants.ANSWERED, SurveyToDoStatusConstants.RE_ANSWERED);
+
+        List<String> states = pFilterStates != null ? Arrays.asList(pFilterStates.split(",")) : new ArrayList<String>();
+        if (states.isEmpty()) states = SurveyToDoStatusConstants.WITHOUT_PENDING;
 
         // Step 1: Get all institutions linked to the user
         List<Institution> institutions = institutionRepository.findByUser(pUserId);
@@ -132,6 +134,9 @@ public class SurveyToDoService {
                 Survey survey = surveyToDo.getSurvey();
 
                 if (survey != null) {
+                    if (pFilterYear != null && !pFilterYear.equals(surveyToDo.getYear())) continue;
+                    if (pFilterDateSubmittedFrom != null && surveyToDo.getReply().getDate().isBefore(pFilterDateSubmittedFrom)) continue;
+                    if (pFilterDateSubmittedTo != null && surveyToDo.getReply().getDate().isAfter(pFilterDateSubmittedTo)) continue;
 
                     if (survey.getType().equals(SurveyTypeConstants.DATA_ANALYSIS_SCORING)) {
 

@@ -1,23 +1,22 @@
 {
   "home": {
-    "title": "أهلا وسهلا بك، جافا هبستر!",
-    "subtitle": "هذه صفحتك الرئيسية",
+    "title": "مرحبًا بك في تطبيق Forsah!",
+    "subtitle": "هذه هي صفحتك الرئيسية",
     "logged": {
-      "message": "قمت بتسجيل الدخول كمستخدم \"{{username}}\"."
+      "message": "لقد قمت بتسجيل الدخول كمستخدم \"{{username}}\"."
     },
     "question": "إذا كان لديك أي سؤال حول JHipster:",
-    "pagetitle": "Arabic Forsah Technical and Vocational Education Training (Forsah TVET) in the West Bank and Gaza",
-    "greeting": "أهلاً وسهلاً بك",
-    "introtitle": "Arabic Overview",
-    "intro": "Arabic intro paragraph",
+    "pagetitle": "التعليم الفني والتدريب المهني (Forsah TVET) في الضفة الغربية وغزة",
+    "introtitle": "نظرة عامة",
+    "intro": "يهدف برنامج التعليم الفني والتدريب المهني (TVET)، وهو مشروع مدته خمس سنوات، إلى تمكين مؤسسات TVET من تلبية متطلبات سوق العمل وتوفير فرص عمل مجزية ومولدة للدخل للفلسطينيين. سيدعم البرنامج تطوير التدريب الفني الجديد وتحسين جودة وملاءمة البرامج الفنية الحالية، مع التركيز بشكل خاص على تحسين وصول الشباب. ستساعد هذه البرامج الفلسطينيين على أن يصبحوا أكثر قابلية للتوظيف والعثور على فرص عمل، أو بدء أعمالهم الخاصة في القطاعات الفنية التي تزداد الطلب عليها.",
     "link": {
-      "homepage": "JHipster homepage",
-      "stackoverflow": "JHipster on Stack Overflow",
-      "bugtracker": "JHipster bug tracker",
-      "chat": "JHipster public chat room",
-      "follow": "follow @jhipster on Twitter"
+      "homepage": "الصفحة الرئيسية لـ JHipster",
+      "stackoverflow": "JHipster على Stack Overflow",
+      "bugtracker": "متعقب الأخطاء لـ JHipster",
+      "chat": "غرفة الدردشة العامة لـ JHipster",
+      "follow": "تابع @jhipster على تويتر"
     },
-    "like": "إذا كنت تحب JHipster، لا تنسى أن تعطي لنا نجم على",
+    "like": "إذا أعجبك JHipster، لا تنسَ إعطائنا نجمة على",
     "github": "GitHub"
   }
 }

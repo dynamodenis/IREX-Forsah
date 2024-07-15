@@ -1,164 +1,234 @@
 {
   "global": {
-    "title": "IrexForsah",
-    "browsehappy": "أنت تستخدم متصفح <strong>قديم</strong> . من فضلك <a href=\"http://browsehappy.com/?locale=en\">قم بتحديث متصفحك</a> لتحسين تجربتك.",
+    "title": "التعليم الفني والتدريب المهني (Forsah TVET)",
+    "browsehappy": "أنت تستخدم متصفح <strong>قديم</strong>. الرجاء <a href=\"http://browsehappy.com/?locale=en\">ترقية متصفحك</a> لتحسين تجربتك.",
     "menu": {
       "home": "الصفحة الرئيسية",
-      "usersHome": "رئيسي",
-      "jhipster-needle-menu-add-element": "JHipster will add additional menu entries here (do not translate!)",
-      "datavisualization": "تصوّر البيانات",
+      "usersHome": "الرئيسية",
+      "datavisualization": "عرض البيانات",
+      "datavalidation": "التحقق من البيانات",
       "datacollection": "جمع البيانات",
+      "institutionvalidation": "التحقق من المؤسسة",
       "usermanagement": "إدارة المستخدمين",
-      "institutionmanagement": "إدارة المؤسسات",
+      "institutionmanagement": "إدارة المؤسسة",
       "formmanagement": "إدارة النماذج",
+      "syncConfiguration": "تكوين المزامنة",
       "platformmenu": "قائمة المنصة",
+      "jhipster-needle-menu-add-element": "سيضيف JHipster إدخالات القائمة الإضافية هنا (لا تترجم!)",
       "entities": {
         "main": "الكيانات",
-        "jhipster-needle-menu-add-entry": "JHipster will add additional entities here (do not translate!)",
-        "survey": "Survey",
-        "question": "Question",
-        "reply": "Reply",
-        "replyDetails": "Reply Details",
-        "institution": "Institution",
-        "institutionManag": "إدارة المؤسسات",
-        "surveyVersion": "Survey Version",
-        "indicator": "Indicator",
-        "replyAttachment": "Reply Attachment",
-        "questionOption": "Question Option",
-        "surveyToDo": "Survey To Do"
+        "jhipster-needle-menu-add-entry": "سيضيف JHipster الكيانات الإضافية هنا (لا تترجم!)",
+        "survey": "الاستبيانات",
+        "question": "السؤال",
+        "reply": "الرد",
+        "replyDetails": "تفاصيل الرد",
+        "institution": "المؤسسات",
+        "institutionManag": "إدارة المؤسسة",
+        "surveyVersion": "إصدار الاستبيان",
+        "indicator": "المؤشر",
+        "replyAttachment": "مرفق الرد",
+        "questionOption": "خيار السؤال",
+        "surveyToDo": "الاستبيانات الواجب إجراؤها",
+        "charts": "الرسوم البيانية",
+        "tables": "الجداول"
       },
       "account": {
         "main": "الحساب",
         "settings": "الإعدادات",
-        "password": "كلمه السر",
-        "sessions": "جلسات",
+        "password": "كلمة المرور",
+        "sessions": "الجلسات",
         "login": "تسجيل الدخول",
         "logout": "تسجيل الخروج",
-        "register": "التسجيل"
+        "register": "تسجيل"
       },
       "admin": {
-        "main": "الادارة",
-        "userManagement": "إدارة المستخدم",
-        "tracker": "تعقب المستخدمين",
-        "metrics": "مقاييس",
+        "main": "الإدارة",
+        "userManagement": "إدارة المستخدمين",
+        "tracker": "متتبع المستخدمين",
+        "metrics": "الإحصائيات",
         "health": "الصحة",
-        "configuration": "الإعدادات",
+        "configuration": "التكوين",
         "logs": "السجلات",
         "apidocs": "API",
         "database": "قاعدة البيانات",
-        "jhipster-needle-menu-add-admin-element": "JHipster will add additional menu entries here (do not translate!)"
+        "jhipster-needle-menu-add-admin-element": "سيضيف JHipster إدخالات القائمة الإضافية هنا (لا تترجم!)"
       },
       "language": "اللغة"
     },
     "form": {
       "username.label": "اسم المستخدم",
-      "username.placeholder": "إسم المستخدم الخاص بك",
-      "currentpassword.label": "Current password",
-      "currentpassword.placeholder": "Current password",
-      "newpassword.label": "كلمة السر الجديدة",
-      "newpassword.placeholder": "كلمة السر الجديدة",
-      "confirmpassword.label": "تأكيد كلمة السر الجديدة",
-      "confirmpassword.placeholder": "تأكيد كلمة السر الجديدة",
+      "username.placeholder": "اسم المستخدم الخاص بك",
+      "currentpassword.label": "كلمة المرور الحالية",
+      "currentpassword.placeholder": "كلمة المرور الحالية",
+      "newpassword.label": "كلمة المرور الجديدة",
+      "newpassword.placeholder": "كلمة المرور الجديدة",
+      "confirmpassword.label": "تأكيد كلمة المرور الجديدة",
+      "confirmpassword.placeholder": "تأكيد كلمة المرور الجديدة",
       "email.label": "البريد الإلكتروني",
-      "email.placeholder": "بريدك الالكتروني"
+      "email.placeholder": "بريدك الإلكتروني",
+      "dataCollection": {
+        "title": "جمع وتحليل البيانات"
+      }
     },
     "messages": {
       "info": {
         "authenticated": {
-          "prefix": "إذا اردت أن ",
-          "link": "تسجل دخولك",
-          "suffix": ", يمكنك تجربة الحسابات التجريبية:<br/>- المدير (login=\"admin\" و كلمة المرور=\"admin\") <br/>- المستخدم (login=\"user\" و كلمة المرور=\"user\")."
+          "prefix": "إذا كنت تريد ",
+          "link": "تسجيل الدخول",
+          "suffix": "، يمكنك تجربة الحسابات الافتراضية:<br/>- المدير (تسجيل الدخول=\"admin\" وكلمة المرور=\"admin\") <br/>- المستخدم (تسجيل الدخول=\"user\" وكلمة المرور=\"user\")."
         },
         "register": {
-          "noaccount": "لا تملك حسابا حتى الآن؟",
+          "noaccount": "ليس لديك حساب بعد؟",
           "link": "تسجيل حساب جديد"
         }
       },
       "error": {
-        "dontmatch": "كلمة السر وتأكيدها لا تتطابق!"
+        "dontmatch": "كلمة المرور وتأكيدها غير متطابقين!",
+        "empty": "لا يمكن أن تكون كلمة المرور فارغة لإجراء التغيير!"
       },
       "validate": {
         "newpassword": {
           "required": "كلمة المرور الخاصة بك مطلوبة.",
-          "minlength": "كلمة السر لا يمكن أن تكون اقل 4 احرف.",
-          "maxlength": "كلمة السر لا يمكن أن تكون اكثر من 50 حرفا.",
+          "minlength": "يجب أن تكون كلمة المرور الخاصة بك مكونة من 4 أحرف على الأقل.",
+          "maxlength": "لا يمكن أن تتجاوز كلمة المرور الخاصة بك 50 حرفًا.",
           "strength": "قوة كلمة المرور:"
         },
         "confirmpassword": {
-          "required": "تأكيد كلمة المرور الخاصة بك مطلوب.",
-          "minlength": "تأكيد كلمة السر لا يمكن أن يكون اقل 4 احرف.",
-          "maxlength": "تأكيد كلمة السر لا يمكن أن يكون اكثر من 50 حرفا."
+          "required": "تأكيد كلمة المرور مطلوب.",
+          "minlength": "يجب أن يكون تأكيد كلمة المرور مكونًا من 4 أحرف على الأقل.",
+          "maxlength": "لا يمكن أن يتجاوز تأكيد كلمة المرور 50 حرفًا."
         },
         "email": {
-          "required": "البريد الإلكتروني الخاصة بك مطلوب.",
-          "invalid": "بريدك الالكتروني خاطئ.",
-          "minlength": "البريد اﻹلكتروني لا يمكن أن يكون اقل 4 احرف.",
-          "maxlength": "البريد اﻹلكتروني لا يمكن أن يكون اكثر من 50 حرفا."
+          "required": "البريد الإلكتروني الخاص بك مطلوب.",
+          "invalid": "بريدك الإلكتروني غير صالح.",
+          "minlength": "يجب أن يكون بريدك الإلكتروني مكونًا من 5 أحرف على الأقل.",
+          "maxlength": "لا يمكن أن يتجاوز بريدك الإلكتروني 50 حرفًا."
         }
       }
     },
     "field": {
-      "id": "ID"
+      "id": "المعرف"
     },
     "ribbon": {
-      "dev": "تطوير"
+      "dev": "التطوير"
     },
-    "item-count": "يعرض {{first}} - {{second}} من {{total}} البيانات."
+    "selectAll": "تحديد الكل",
+    "today": "اليوم",
+    "selectDate": "اختر التاريخ",
+    "noComments": "لا توجد تعليقات",
+    "item-count": "عرض {{first}} - {{second}} من {{total}} عناصر.",
+    "constants": {
+      "SURVEYTODO_STATUS_DISPLAY": {
+        "pending": "معلق",
+        "answered": "تمت الإجابة",
+        "reAnswered": "تمت إعادة الإجابة",
+        "approved": "موافق عليه",
+        "rejected": "مرفوض"
+      },
+      "SURVEYTODO_STATUS_DISPLAY_VALIDATION": {
+        "answered": "معلق",
+        "reAnswered": "أعيد فتحه",
+        "approved": "موافق عليه",
+        "rejected": "مرفوض"
+      },
+      "ROLE_DISPLAY_NAMES": {
+        "ROLE_ADMIN": "مدير",
+        "ROLE_USER": "مستخدم عادي",
+        "ROLE_TVET_USER": "جامع بيانات TVET",
+        "ROLE_TVET_ADMIN": "مدير TVET",
+        "ROLE_IREX_USER": "جامع بيانات IREX",
+        "ROLE_IREX_ADMIN": "مدير IREX",
+        "ROLE_VALIDATOR": "مدقق"
+      },
+      "SURVEY_TYPE_DISPLAY": {
+        "data_collection": "جمع البيانات",
+        "data_analysis": "تحليل وتقييم البيانات"
+      }
+    },
+    "dualListBox": {
+      "available": "المتاح",
+      "selected": "المحدد",
+      "addSelected": "إضافة المحدد",
+      "removeSelected": "إزالة المحدد",
+      "addAll": "إضافة الكل",
+      "removeAll": "إزالة الكل"
+    }
   },
   "entity": {
     "action": {
-      "addblob": "اضف ملف",
-      "addimage": "اضف صورة",
-      "back": "رجوع",
-      "cancel": "الغاء",
+      "addblob": "إضافة blob",
+      "addimage": "إضافة صورة",
+      "back": "العودة",
+      "cancel": "إلغاء",
       "delete": "حذف",
       "edit": "تعديل",
       "open": "فتح",
       "save": "حفظ",
       "view": "عرض",
-      "show": "Show {{otherEntity}}"
+      "show": "عرض {{otherEntity}}"
     },
     "detail": {
-      "field": "حقل",
-      "value": "قيمة"
+      "field": "الحقل",
+      "value": "القيمة"
     },
     "delete": {
       "title": "تأكيد عملية الحذف"
     },
     "validation": {
       "required": "هذا الحقل مطلوب.",
-      "minlength": "هذا الحقل مطلوب أن يكون على الأقل {{ min }} احرف.",
-      "maxlength": "هذا الحقل لا يمكن أن يكون أطول من {{ max }} احرف.",
-      "min": "هذا الحقل ينبغي أن يكون اقل من {{ min }}.",
-      "max": "هذا الحقل لا يمكن أن يكون أكثر من {{ max }}.",
-      "minbytes": "هذا الحقل ينبغي أن يكون اقل من {{ min }} بايت.",
-      "maxbytes": "هذا الحقل لا يمكن أن يكون أكثر من {{ max }} بايت.",
-      "pattern": "هذا الحقل يجب أن يتبع نمط {{ pattern }}.",
-      "number": "هذا الحقل يجب أن يكون رقم.",
-      "datetimelocal": "هذا الحقل يجب أن يكون تاريخ ووقت."
+      "minlength": "يجب أن يكون هذا الحقل مكونًا من {{min}} أحرف على الأقل.",
+      "maxlength": "لا يمكن أن يكون هذا الحقل أطول من {{max}} أحرف.",
+      "min": "يجب أن يكون هذا الحقل على الأقل {{min}}.",
+      "max": "لا يمكن أن يكون هذا الحقل أكثر من {{max}}.",
+      "minbytes": "يجب أن يكون هذا الحقل على الأقل {{min}} بايت.",
+      "maxbytes": "لا يمكن أن يكون هذا الحقل أكثر من {{max}} بايت.",
+      "pattern": "يجب أن يتبع هذا الحقل النمط {{pattern}}.",
+      "number": "يجب أن يكون هذا الحقل رقمًا.",
+      "datetimelocal": "يجب أن يكون هذا الحقل تاريخًا ووقتًا.",
+      "patternLogin": "يمكن أن يحتوي هذا الحقل فقط على الحروف والأرقام وعناوين البريد الإلكتروني."
     },
     "filters": {
-      "set": "Following filters are set",
-      "clear": "Clear filter",
-      "clearAll": "Clear all filters"
+      "set": "تم تعيين الفلاتر التالية",
+      "clear": "مسح الفلتر",
+      "clearAll": "مسح جميع الفلاتر",
+      "institutions": "المؤسسات",
+      "years": "السنوات",
+      "apply": "تطبيق"
+    }
+  },
+  "visualisation": {
+    "charts": {
+      "sectionComparison": "مقارنة القسم",
+      "subSectionComparison": "مقارنة القسم الفرعي"
     }
   },
   "error": {
-    "internalServerError": "حدث خطأ في الخادم",
-    "server.not.reachable": "الخادم لا يمكن الوصول إليه",
+    "internalServerError": "خطأ في الخادم الداخلي",
+    "server.not.reachable": "الخادم غير متاح",
     "url.not.found": "غير موجود",
-    "NotNull": "الحقل {{ fieldName }} لا يمكن ان يكون فارغ",
-    "Size": "الحقل {{ fieldName }} لا يلبي  متطلبات الحد الأدنى / الحد الأقصى!",
-    "userexists": "اسم الدخول سبق استخدامه!",
-    "emailexists": "البريد الالكتروني قيد الاستخدام بالفعل!",
-    "idexists": "{{ entityName }} جديد لا يمكن أن يكون له معرف بالفعل",
-    "idnull": "Invalid ID",
-    "idinvalid": "Invalid Id",
-    "idnotfound": "ID cannot be found",
+    "NotNull": "لا يمكن أن يكون الحقل {{fieldName}} فارغًا!",
+    "Size": "لا يفي الحقل {{fieldName}} بمتطلبات الحجم الأدنى/الأقصى!",
+    "userexists": "اسم تسجيل الدخول مستخدم بالفعل!",
+    "emailexists": "البريد الإلكتروني مستخدم بالفعل!",
+    "idexists": "لا يمكن أن يكون للـ {{entityName}} الجديد معرف مسبق",
+    "idnull": "معرف غير صالح",
+    "idinvalid": "معرف غير صالح",
+    "type.null": "'النوع' لا يمكن أن يكون فارغًا أو غير صالح",
+    "type.invalid": "'قيمة النوع' غير صالحة",
+    "idnotfound": "لا يمكن العثور على المعرف",
     "file": {
-      "could.not.extract": "Could not extract file",
-      "not.image": "File was expected to be an image but was found to be \"{{ fileType }}\""
+      "could.not.extract": "لم يتمكن من استخراج الملف",
+      "not.image": "كان من المتوقع أن يكون الملف صورة ولكن تم العثور على \"{{fileType}}\""
+    },
+    "surveyToDo": {
+      "existsWithInstitutionSurveyAndYear": "الاستبيان الواجب إجراؤه موجود بالفعل بنفس المؤسسة والاستبيان والسنة",
+      "locatorId.required": "معرف المحدد مطلوب",
+      "incorrectLocatorId.linked": "معرف محدد غير صحيح مرتبط بهذا الاستبيان <em>تحليل وتقييم البيانات</em>. <br> الرجاء التحقق من <strong>السنة</strong> و<strong>قسم الاستبيان</strong>"
+    },
+    "institutions": {
+      "file.exceedsSize": "حجم الملف يتجاوز الحد الأقصى المسموح به وهو 1.5 ميغابايت",
+      "file.invalidType": "نوع ملف غير صالح. يسمح فقط بـ JPEG وPNG وGIF."
     }
   },
-  "footer": "© 2024 آيريكس"
+  "footer": "© 2024 IREX"
 }

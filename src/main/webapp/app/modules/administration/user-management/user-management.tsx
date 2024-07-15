@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button, Table, Badge } from 'reactstrap';
-import { Translate, TextFormat, JhiPagination, JhiItemCount, getPaginationState } from 'react-jhipster';
+import { Translate, TextFormat, JhiPagination, JhiItemCount, getPaginationState, translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faSort, faSortUp, faSortDown } from '@fortawesome/free-solid-svg-icons';
 
-import { APP_DATE_FORMAT, AUTHORITIES, ROLE_DISPLAY_NAMES } from 'app/config/constants';
+import { APP_DATE_FORMAT, AUTHORITIES } from 'app/config/constants';
 import { ASC, DESC, ITEMS_PER_PAGE, SORT } from 'app/shared/util/pagination.constants';
 import { overridePaginationStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { getUsersAsAdmin, updateUser } from './user-management.reducer';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { toast } from 'react-toastify';
+import { getRoleDisplayName } from 'app/shared/util/display-constants';
 
 
 export const UserManagement = () => {
@@ -109,7 +110,7 @@ export const UserManagement = () => {
 
   useEffect(() => {
     if (resetPasswordSuccess) {
-      toast.success('Password reset successfully');
+      toast.success(translate('userManagement.resetPasswordSuccess'));
     }
   }, [resetPasswordSuccess]);
 
@@ -142,7 +143,7 @@ export const UserManagement = () => {
   return (
     <div className="table-responsive">
         <h1 className="bordered" id="user-management-page-heading" data-cy="userManagementPageHeading">
-          <Translate contentKey="userManagement.home.title">Users</Translate>
+          <Translate contentKey="userManagement.home.title" />
         </h1>
         <div className="spacer20"/>
 
@@ -159,20 +160,20 @@ export const UserManagement = () => {
         <thead>
           <tr>
             <th className="hand" onClick={sort('firstName')}>
-              <Translate contentKey="userManagement.name">Name</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('firstName')} />
+              <Translate contentKey="userManagement.name" /> <FontAwesomeIcon icon={getSortIconByFieldName('firstName')} />
             </th>
             <th className="hand" onClick={sort('login')}>
-              <Translate contentKey="userManagement.login">Login</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('login')} />
+              <Translate contentKey="userManagement.login" /> <FontAwesomeIcon icon={getSortIconByFieldName('login')} />
             </th>
             {/* <th className="hand" onClick={sort('email')}>
               <Translate contentKey="userManagement.email">Email</Translate> <FontAwesomeIcon icon={getSortIconByFieldName('email')} />
             </th> */}
             <th>
-              Status
+            <Translate contentKey="userManagement.status" />
             </th>
 
             <th>
-              <Translate contentKey="userManagement.profiles">Profiles</Translate>
+              <Translate contentKey="userManagement.profiles" />
             </th>
 
             <th style={{width: 200}} />
@@ -188,7 +189,7 @@ export const UserManagement = () => {
               <td>
                 <div className={`table-status pointer ${user.activated ? 'activated' : 'deactivated'}`} onClick={toggleActive(user)}>
                   <span className="status-circle"></span>
-                  <span className='f-size-085'>{user.activated ? 'Activated' : 'Deactivated'}</span>
+                  <span className='f-size-085'>{user.activated ? translate('userManagement.activated') : translate('userManagement.deactivated')}</span>
                 </div>
               </td>
 
@@ -197,7 +198,7 @@ export const UserManagement = () => {
                   ? user.authorities.map((authority, j) => (
                       <div key={`user-auth-${i}-${j}`}>
                         <span className={`table-badge ${getBadgeColor(authority)}`}>
-                          {ROLE_DISPLAY_NAMES[authority]}
+                          {getRoleDisplayName(authority)}
                         </span>
                       </div>
                     ))
@@ -209,18 +210,18 @@ export const UserManagement = () => {
                                   
                   <span className='pointer view' onClick={() => navigateTo(`${user.login}`)}> 
                     <img src="/content/images/icons/eye-icon.svg" alt="view icon"/> 
-                    <Translate contentKey="entity.action.view">View</Translate>
+                    <Translate contentKey="entity.action.view" />
                   </span>
 
                   <span className='pointer edit' onClick={() => navigateTo(`${user.login}/edit`)}> 
                     <img src="/content/images/icons/pencil-icon.svg" alt="edit icon"/> 
-                    <Translate contentKey="entity.action.edit">Edit</Translate>
+                    <Translate contentKey="entity.action.edit" />
                   </span>
 
                   {isTvetAdmin === false &&
                       <span className='pointer delete' onClick={() => navigateTo(`${user.login}/delete`)}>
                         <img src="/content/images/icons/times-circle-icon.svg" alt="delete icon"/>
-                        <Translate contentKey="entity.action.delete">Delete</Translate>
+                        <Translate contentKey="entity.action.delete" />
                       </span>
                     }
                 
