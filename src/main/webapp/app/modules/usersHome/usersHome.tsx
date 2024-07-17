@@ -18,6 +18,7 @@ import Settings from "app/modules/account/settings/settings";
 import Charts from 'app/modules/visualizations/charts';
 import Tables from 'app/modules/visualizations/tables';
 import SyncConfiguration from '../syncConfiguration';
+import { set } from 'lodash';
 
 export const UsersHome = () => {
   const [currentRoute, setCurrentRoute] = useState('/');
@@ -33,12 +34,17 @@ export const UsersHome = () => {
   const toggleVisualization = () => setIsOpenVisualization(!isOpenVisualization);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (pageLocation.pathname.indexOf('visualizations') > 0) setIsOpenVisualization(true);
+  }, []);
   
   
   const handleClose = () => {
     setShowModal(false);
     navigate('/');
   };
+
   const {from} = pageLocation.state || {from: {pathname: '/', search: pageLocation.search}};
   const isSuperAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.ADMIN]));
   const isAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]));
@@ -76,6 +82,16 @@ export const UsersHome = () => {
             </NavItem>
             }
 
+            {(isSuperAdmin || isValidator ) &&
+              <NavItem className={pageLocation.pathname.indexOf('validation') > 0 ? 'active' : ''}>
+                <NavLink to="validation">
+                <span className="icon dv-icon"/>
+                <img src="/content/images/icons/data-validation-icon.svg" alt="data validation icon"/>
+                <Translate contentKey="global.menu.datavalidation"/>
+              </NavLink>
+            </NavItem>
+            }
+
             {(!isUser) &&
             <NavItem>
               <NavLink to="#" onClick={toggleVisualization} >
@@ -96,16 +112,6 @@ export const UsersHome = () => {
                   </NavItem>
                 </Nav>
               </Collapse>
-            </NavItem>
-            }
-
-            {(isSuperAdmin || isValidator ) &&
-              <NavItem className={pageLocation.pathname.indexOf('validation') > 0 ? 'active' : ''}>
-                <NavLink to="validation">
-                <span className="icon dv-icon"/>
-                <img src="/content/images/icons/data-validation-icon.svg" alt="data validation icon"/>
-                <Translate contentKey="global.menu.datavalidation"/>
-              </NavLink>
             </NavItem>
             }
 

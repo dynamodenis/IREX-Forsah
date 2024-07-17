@@ -4,6 +4,7 @@ import { Translate } from "react-jhipster";
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import ReviewTemplate from "./tables/review-template";
 import BandingCriteria from "./tables/banding-criteria";
+import InstitutionReport from "./reports/institution-report";
 
 export const Tables = () => {
   
@@ -15,6 +16,7 @@ export const Tables = () => {
           <Tab><Translate contentKey="irexForsahApp.tables.scoringMatrix.title"/></Tab>
           <Tab><Translate contentKey="irexForsahApp.tables.bandingCriteria.title"/></Tab>
           <Tab><Translate contentKey="irexForsahApp.tables.reviewTemplate.title"/></Tab>
+          <Tab><Translate contentKey="irexForsahApp.tables.institutionReport.title"/></Tab>
         </TabList>
 
         <TabPanel>
@@ -27,6 +29,10 @@ export const Tables = () => {
 
         <TabPanel>
           <ReviewTemplate />
+        </TabPanel>
+
+        <TabPanel>
+          <InstitutionReport />
         </TabPanel>
       </Tabs>
 
