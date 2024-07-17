@@ -38,6 +38,17 @@
           "recommendedStakeholders": "Recommended Stakeholders for consultation",
           "recommendedDocumentation": "Recommended Documentation"
         }
+      },
+      "institutionReport": {
+        "title": "Institution Report",
+        "institution": "Institution",
+        "information": "Information",
+        "matrixData": "Scoring matrix data",
+        "sectionData": "Section comparison data",
+        "subSectionData": "Subsection comparison data",
+        "institutionData": "Institution data",
+        "clickToDownload": "Click the button to download the report",
+        "download": "Download PDF"
       }
     }
   }

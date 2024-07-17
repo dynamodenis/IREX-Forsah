@@ -38,6 +38,17 @@
             "recommendedStakeholders": "أصحاب المصلحة الموصى بالتشاور معهم",
             "recommendedDocumentation": "الوثائق الموصى بها"
           }
+        },
+        "institutionReport": {
+          "title": "تقرير المؤسسة",
+          "institution": "المؤسسة",
+          "information": "المعلومات",
+          "matrixData": "بيانات مصفوفة التقييم",
+          "sectionData": "بيانات مقارنة القسم",
+          "subSectionData": "بيانات مقارنة القسم الفرعي",
+          "institutionData": "بيانات المؤسسة",
+          "clickToDownload": "انقر على الزر لتنزيل التقرير",
+          "download": "تنزيل PDF"
         }
       }
     }
