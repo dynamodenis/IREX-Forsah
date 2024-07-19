@@ -20,7 +20,7 @@ const apiUrl = 'api/data-visualization/table';
 export const getScoringMatrix = createAsyncThunk(
   'charts/fetch_scoring_matrix',
   async (filter: IFilter) => {
-    return axios.post<ITableScoringMatrix>(`${apiUrl}/scoring-matrix`, filter);
+    return axios.post<ITableScoringMatrix[]>(`${apiUrl}/scoring-matrix`, filter);
   }
 );
 
@@ -29,14 +29,16 @@ export const tableScoringMatrixSlice = createSlice({
     builder
       .addCase(getScoringMatrix.fulfilled, (state, action) => {
         state.loading = false;
-        state.entity = action.payload.data;
+        state.entities = action.payload ? action.payload.data : [];
+        state.entity = action.payload ? action.payload.data[0] : {};
+        state.errorMessage = '';
       })
       .addCase(getScoringMatrix.pending, state => {
         state.loading = true;
       })
       .addCase(getScoringMatrix.rejected, (state, action) => {
         state.loading = false;
-        state.errorMessage = action.error.message;
+        state.errorMessage = (action.error.message && action.error.message != '') ? action.error.message : 'error';
       });
   },
   initialState,

@@ -40,7 +40,7 @@
           }
         },
         "institutionReport": {
-          "title": "تقرير المؤسسة",
+          "title": "تقرير التقييم",
           "institution": "المؤسسة",
           "information": "المعلومات",
           "matrixData": "بيانات مصفوفة التقييم",
@@ -48,7 +48,9 @@
           "subSectionData": "بيانات مقارنة القسم الفرعي",
           "institutionData": "بيانات المؤسسة",
           "clickToDownload": "انقر على الزر لتنزيل التقرير",
-          "download": "تنزيل PDF"
+          "download": "تنزيل PDF",
+          "preparingPdf": "جارٍ تحضير PDF...",
+          "errorYearSelection": "يرجى اختيار سنة واحدة فقط"
         }
       }
     }

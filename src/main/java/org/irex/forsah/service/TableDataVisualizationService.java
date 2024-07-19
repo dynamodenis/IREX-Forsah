@@ -29,8 +29,10 @@ public class TableDataVisualizationService {
 
     //public ReplyService() {}
 
-    public ScoringMatrixDTO findScoringMatrix(Integer pInstitutionId, List<Integer> pYears) {
-        ScoringMatrixDTO scoringMatrix = new ScoringMatrixDTO();
+    public List<ScoringMatrixDTO> findScoringMatrix(List<Integer> pInstitutionIds, List<Integer> pYears) {
+        List<ScoringMatrixDTO> scoringMatrixList = new ArrayList<ScoringMatrixDTO>();
+
+        ScoringMatrixDTO scoringMatrix;
         List<ScoringMatrixRowProjection> result = replyDetailsRepository.findScoringMatrixRows();
         List<String> xPaths = new ArrayList<String>();
         List<Long> surveyIds = new ArrayList<Long>();
@@ -39,28 +41,37 @@ public class TableDataVisualizationService {
 
         String xPathSources = "{" + String.join(",", xPaths) + "}";
 
-        List<ScoringMatrixRepliesInstiProjection> replies = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(pInstitutionId, pYears, xPathSources, surveyIds);
+        for (Integer institutionId : pInstitutionIds) {
+            scoringMatrix = new ScoringMatrixDTO();
+            List<ScoringMatrixRepliesInstiProjection> repliesByInstitution = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(institutionId, pYears, xPathSources, surveyIds);
 
-        List<ScoringMatrixRowDTO> scoringMatrixRows = new ArrayList<ScoringMatrixRowDTO>();
-        for (ScoringMatrixRowProjection scoringMatrixProjection : result) {
-            ScoringMatrixRowDTO scoringMatrixDTO = new ScoringMatrixRowDTO(scoringMatrixProjection.getSection(),
-                    scoringMatrixProjection.getSubSection(), 
-                    scoringMatrixProjection.getCriteria(),
-                    scoringMatrixProjection.getObjective());
+            // #region Institution data
+            String institutionName = repliesByInstitution.get(0).getInstitutionName();
+            scoringMatrix.addInstitution(institutionId.longValue(), institutionName);
+            // #endregion
+            
+            List<ScoringMatrixRowDTO> scoringMatrixRows = new ArrayList<ScoringMatrixRowDTO>();
+            for (ScoringMatrixRowProjection scoringMatrixProjection : result) {
+                ScoringMatrixRowDTO scoringMatrixDTO = new ScoringMatrixRowDTO(scoringMatrixProjection.getSection(),
+                        scoringMatrixProjection.getSubSection(), 
+                        scoringMatrixProjection.getCriteria(),
+                        scoringMatrixProjection.getObjective());
 
-            for (ScoringMatrixRepliesInstiProjection reply : replies) {
-                if (reply.getXPathSource().equals(scoringMatrixProjection.getKoboXPath())) {
-                    scoringMatrixDTO.setScore(reply.getScore());
-                    scoringMatrixDTO.setCapacityBuilding(reply.getCapacityBuilding());
-                    scoringMatrixDTO.setFacilitatorComments(reply.getFacilitatorComments());
+                for (ScoringMatrixRepliesInstiProjection reply : repliesByInstitution) {
+                    if (reply.getXPathSource().equals(scoringMatrixProjection.getKoboXPath())) {
+                        scoringMatrixDTO.setScore(reply.getScore());
+                        scoringMatrixDTO.setCapacityBuilding(reply.getCapacityBuilding());
+                        scoringMatrixDTO.setFacilitatorComments(reply.getFacilitatorComments());
+                    }
                 }
+                scoringMatrixRows.add(scoringMatrixDTO);
             }
-            scoringMatrixRows.add(scoringMatrixDTO);
+
+            scoringMatrix.setRows(scoringMatrixRows);
+            scoringMatrixList.add(scoringMatrix);
         }
 
-        scoringMatrix.setRows(scoringMatrixRows);
-
-        return scoringMatrix;
+        return scoringMatrixList;
     }
 
     private void getSurveysAndXPaths(List<ScoringMatrixRowProjection> pScoringMatrixProjList, List<Long> surveyIds, List<String> xPaths) {
