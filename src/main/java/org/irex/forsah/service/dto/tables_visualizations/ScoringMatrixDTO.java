@@ -41,12 +41,18 @@ public class ScoringMatrixDTO implements Serializable {
     }
 
     public void addInstitution(InstitutionsDTO pInstitution) {
+        if (this.institutions == null) {
+            this.institutions = new ArrayList<InstitutionsDTO>();
+        }
         if (!containsInstitution(pInstitution.getId())) {
             this.institutions.add(pInstitution);
         }
     }
 
     public void addInstitution(Long pId, String pName) {
+        if (this.institutions == null) {
+            this.institutions = new ArrayList<InstitutionsDTO>();
+        }
         if (!containsInstitution(pId)) {
             this.institutions.add(new InstitutionsDTO(pId, pName));
         }        
