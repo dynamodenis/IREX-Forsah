@@ -3,6 +3,7 @@ package org.irex.forsah.repository;
 import java.util.List;
 import java.util.Optional;
 import org.irex.forsah.domain.Survey;
+import org.irex.forsah.repository.projections.SurveyItemListProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
@@ -74,5 +75,14 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         "   std.year, std.id, r.reviewComment, s.sectionNumber, s.type " + 
         " ORDER BY std.year ASC, s.sectionNumber ASC, s.type DESC ")
     List<UserSurveyProjection> findAllSurveys();
+
+    @Query(value =
+        """
+        SELECT srv.id, srv.name, srv.type, srv.activated, srv.section_number as sectionNumber, ins.id as institutionId, ins.name as institutionName, ins.acronym as institutionAcronym
+        FROM surveys srv
+        JOIN public.rel_surveys__institution rsi on srv.id = rsi.surveys_id
+        JOIN public.institutions ins on rsi.institution_id = ins.id
+        """, nativeQuery = true)
+    List<SurveyItemListProjection> findAllToList();
 
 }

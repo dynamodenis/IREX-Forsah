@@ -2,8 +2,10 @@ package org.irex.forsah.service;
 
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserSurveyProjection;
+import org.irex.forsah.repository.projections.SurveyItemListProjection;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.dto.UserSurveyDTO;
+import org.irex.forsah.service.dto.tables_visualizations.InstitutionsDTO;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -43,6 +45,7 @@ import org.irex.forsah.service.dto.KoboSurveyDeploymentDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.SurveyDeleteableResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
+import org.irex.forsah.service.dto.SurveyItemListDTO;
 import org.irex.forsah.service.utils.StringUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
@@ -863,6 +866,37 @@ public class SurveyService {
     public List<Survey> getAllSurveys() {
         return surveyRepository.findAll();
     }
+
+    public List<SurveyItemListDTO> getAllSurveysList() {
+    Map<Long, SurveyItemListDTO> surveyMap = new HashMap<>();
+
+    List<SurveyItemListProjection> projections = surveyRepository.findAllToList();
+    
+    for (SurveyItemListProjection projection : projections) {
+        SurveyItemListDTO dto = surveyMap.get(projection.getId());
+        
+        if (dto == null) {
+            dto = new SurveyItemListDTO();
+            dto.setId(projection.getId());
+            dto.setName(projection.getName());
+            dto.setType(projection.getType());
+            dto.setSectionNumber(projection.getSectionNumber());
+            dto.setActivated(projection.isActivated());
+            dto.setInstitutions(new ArrayList<>());
+            surveyMap.put(projection.getId(), dto);
+        }
+        
+        InstitutionsDTO institution = new InstitutionsDTO();
+        institution.setId(projection.getInstitutionId());
+        institution.setName(projection.getInstitutionName());
+        institution.setAcronym(projection.getInstitutionAcronym());
+        dto.getInstitutions().add(institution);
+    }
+
+    List<SurveyItemListDTO> result = new ArrayList<SurveyItemListDTO>(surveyMap.values());
+    return result;
+}
+
 
     public List<String> getAllTypes() {
         return SurveyTypeConstants.ALL_TYPES;

@@ -5,6 +5,7 @@ public class InstitutionsDTO implements Serializable {
 
     private Long id;
     private String name;
+    private String acronym;
 
     // Constructors
     public InstitutionsDTO() {
@@ -13,6 +14,12 @@ public class InstitutionsDTO implements Serializable {
     public InstitutionsDTO(Long id, String name) {
         this.id = id;
         this.name = name;
+    }
+
+    public InstitutionsDTO(Long id, String name, String acronym) {
+        this.id = id;
+        this.name = name;
+        this.acronym = acronym;
     }
 
     public Long getId() {
@@ -29,5 +36,13 @@ public class InstitutionsDTO implements Serializable {
 
     public void setName(String name) {
         this.name = name;
+    }
+
+    public String getAcronym() {
+        return acronym;
+    }
+
+    public void setAcronym(String acronym) {
+        this.acronym = acronym;
     }
 }
