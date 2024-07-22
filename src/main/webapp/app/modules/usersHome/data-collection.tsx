@@ -33,6 +33,7 @@ export const DataCollection = () => {
   const [surveyOpened, setSurveyOpened] = useState([]);
   const [todoIdSelected, setTodoIdSelected] = useState(0);
   const [todoUrlSelected, setTodoUrlSelected] = useState("");
+  const [surveySelectedOpened, setSurveySelectedOpened] = useState(false);
 
   const [modalCommentIsOpen, setModalCommentIsOpen] = useState(false);
   const [modalDataSelected, setModalDataSelected] = useState("");
@@ -117,6 +118,7 @@ export const DataCollection = () => {
 
   const checkTodoIsAvailableToBeAnswered = (surveyToDoId, url) => {
     dispatch(checkIsAvailableToBeAnswered(surveyToDoId));
+    setSurveySelectedOpened(false);
     setTodoUrlSelected(String(url));
     setTodoIdSelected(Number(surveyToDoId));
   };
@@ -133,8 +135,11 @@ export const DataCollection = () => {
   }, [isAvailableToBeAnswered, loading]);
   
   const openSurvey = () => {
+    if (surveySelectedOpened) return;
+    
     setSurveyOpened([...surveyOpened, todoIdSelected]);
     window.open(todoUrlSelected, '_blank');
+    setSurveySelectedOpened(true);
   }
 
   const callGetTempLinkEdit = (surveyKoboId, replyKoboId) => {
