@@ -38,7 +38,7 @@ import org.irex.forsah.repository.SurveyVersionRepository;
 import org.irex.forsah.repository.QuestionOptionRepository;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyRepository;
-import org.irex.forsah.service.dto.InstitutionDTO;
+import org.irex.forsah.service.dto.InstitutionMiniDTO;
 import org.irex.forsah.service.dto.KoboQuestionChoiceDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
@@ -888,7 +888,7 @@ public class SurveyService {
                 surveyMap.put(projection.getId(), dto);
             }
             
-            InstitutionDTO institution = new InstitutionDTO();
+            InstitutionMiniDTO institution = new InstitutionMiniDTO();
             institution.setId(projection.getInstitutionId());
             institution.setName(projection.getInstitutionName());
             institution.setAcronym(projection.getInstitutionAcronym());
@@ -913,7 +913,7 @@ public class SurveyService {
         result.setInstitutions(new ArrayList<>());
 
         for (SurveyProjection projection : projections) {
-            InstitutionDTO institution = new InstitutionDTO();
+            InstitutionMiniDTO institution = new InstitutionMiniDTO();
             institution.setId(projection.getInstitutionId());
             institution.setName(projection.getInstitutionName());
             institution.setAcronym(projection.getInstitutionAcronym());

@@ -9,7 +9,7 @@ public class SurveyItemListDTO implements Serializable {
     private String type;
     private Integer sectionNumber;
     private boolean activated;
-    private List<InstitutionDTO> institutions;
+    private List<InstitutionMiniDTO> institutions;
 
     // Constructors
     public SurveyItemListDTO() {
@@ -57,11 +57,11 @@ public class SurveyItemListDTO implements Serializable {
         this.activated = activated;
     }
 
-    public List<InstitutionDTO> getInstitutions() {
+    public List<InstitutionMiniDTO> getInstitutions() {
         return institutions;
     }
 
-    public void setInstitutions(List<InstitutionDTO> institutions) {
+    public void setInstitutions(List<InstitutionMiniDTO> institutions) {
         this.institutions = institutions;
     }
 }

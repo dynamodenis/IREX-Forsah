@@ -4,6 +4,7 @@ import { ASC } from 'app/shared/util/pagination.constants';
 import { cleanEntity } from 'app/shared/util/entity-utils';
 import { IQueryParams, createEntitySlice, EntityState, serializeAxiosError } from 'app/shared/reducers/reducer.utils';
 import { IInstitution, defaultValue } from 'app/shared/model/institution.model';
+import { IInstitutionItemList } from 'app/shared/model/institutionItemList.model';
 
 interface ExtendedEntityState<T> extends EntityState<T> {
   institutionsByUser: ReadonlyArray<T>;
@@ -48,8 +49,8 @@ export const getEntities = createAsyncThunk(
     'institution/fetch_entity_list_by_userRol_to_listpage', 
     async (login: string) => {
       userLogin = login;
-      const requestUrl = `${apiUrl}/all-by-user-rol/${login}`;
-      return axios.get<IInstitution[]>(requestUrl);
+      const requestUrl = `${apiUrl}/all-by-user-rol-to-list/${login}`;
+      return axios.get<IInstitutionItemList[]>(requestUrl);
   });
 
 export const getEntitiesByUser = createAsyncThunk(

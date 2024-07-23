@@ -8,7 +8,7 @@ import { ASC, DESC, SORT } from 'app/shared/util/pagination.constants';
 import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
-import { getEntities } from './institution.reducer';
+import { getEntitiesToListPage } from './institution.reducer';
 import {hasAnyAuthority} from "app/shared/auth/private-route";
 import {AUTHORITIES} from "app/config/constants";
 
@@ -43,21 +43,9 @@ export const Institution = () => {
     //   }),
     // );
     if (account && account.login) {
-      dispatch(getEntities(account.login));
+      dispatch(getEntitiesToListPage(account.login));
     }
   };
-
-  // const sortEntities = () => {
-  //   getAllEntities();
-  //   const endURL = `?sort=${sortState.sort},${sortState.order}`;
-  //   if (pageLocation.search !== endURL) {
-  //     navigate(`${pageLocation.pathname}${endURL}`);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   sortEntities();
-  // }, [sortState.order, sortState.sort]);
 
   const sort = p => () => {
     setSortState({
@@ -68,7 +56,6 @@ export const Institution = () => {
   };
 
   const handleSyncList = () => {
-    // sortEntities();
     getAllEntities();
   };
 
@@ -151,7 +138,7 @@ export const Institution = () => {
                   </td>
                   <td className='background-f5'>{institution.name}</td>
                   <td>{institution.acronym}</td>
-                  <td className='background-f5'>{institution.region?.name} {institution.governorate ? ' | ' + institution.governorate.name : ''}</td>
+                  <td className='background-f5'>{institution.regionName}{institution.governorateName ? ' | ' + institution.governorateName : ''}</td>
                   <td>{institution.comment}</td>
 
                   <td className="table-buttons-column background-f2">

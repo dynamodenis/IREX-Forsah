@@ -79,10 +79,11 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
 
     @Query(value =
         """
-        SELECT srv.id, srv.name, srv.type, srv.activated, srv.section_number as sectionNumber, ins.id as institutionId, ins.name as institutionName, ins.acronym as institutionAcronym
+        SELECT srv.id, srv.name, srv.type, srv.activated, srv.section_number as sectionNumber, ins.id as institutionId, 
+            ins.name as institutionName, ins.acronym as institutionAcronym
         FROM surveys srv
-        JOIN rel_surveys__institution rsi on srv.id = rsi.surveys_id
-        JOIN institutions ins on rsi.institution_id = ins.id
+            JOIN rel_surveys__institution rsi on srv.id = rsi.surveys_id
+            JOIN institutions ins on rsi.institution_id = ins.id
         """, nativeQuery = true)
     List<SurveyItemListProjection> findAllToList();
 
@@ -91,8 +92,8 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         SELECT srv.id, srv.name, srv.type, srv.activated, srv.section_number as sectionNumber, srv.id_code as idCode, srv.public_link as publicLink,
             ins.id as institutionId, ins.name as institutionName, ins.acronym as institutionAcronym
         FROM surveys srv
-            JOIN public.rel_surveys__institution rsi on srv.id = rsi.surveys_id
-            JOIN public.institutions ins on rsi.institution_id = ins.id
+            JOIN rel_surveys__institution rsi on srv.id = rsi.surveys_id
+            JOIN institutions ins on rsi.institution_id = ins.id
         WHERE srv.id = :surveyId
         """, nativeQuery = true)
         List<SurveyProjection> findOneById(@Param("surveyId") Long surveyId);

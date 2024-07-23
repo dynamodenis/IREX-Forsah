@@ -4,20 +4,20 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.irex.forsah.service.dto.InstitutionDTO;
+import org.irex.forsah.service.dto.InstitutionMiniDTO;
 
 public class ScoringMatrixDTO implements Serializable {
     
-    private List<InstitutionDTO> institutions;
+    private List<InstitutionMiniDTO> institutions;
     private List<ScoringMatrixRowDTO> rows;
 
     // Constructors
     public ScoringMatrixDTO() {
         rows = new ArrayList<ScoringMatrixRowDTO>();
-        institutions = new ArrayList<InstitutionDTO>();
+        institutions = new ArrayList<InstitutionMiniDTO>();
     }
 
-    public ScoringMatrixDTO(List<ScoringMatrixRowDTO> pRows, List<InstitutionDTO> pInstitutions) {
+    public ScoringMatrixDTO(List<ScoringMatrixRowDTO> pRows, List<InstitutionMiniDTO> pInstitutions) {
         this.rows = pRows;
         this.institutions = pInstitutions;
     }
@@ -34,17 +34,17 @@ public class ScoringMatrixDTO implements Serializable {
         this.rows = pRows;
     }
 
-    public List<InstitutionDTO> getInstitutions() {
+    public List<InstitutionMiniDTO> getInstitutions() {
         return this.institutions;
     }
 
-    public void setInstitutions(List<InstitutionDTO> pInstitutions) {
+    public void setInstitutions(List<InstitutionMiniDTO> pInstitutions) {
         this.institutions = pInstitutions;
     }
 
-    public void addInstitution(InstitutionDTO pInstitution) {
+    public void addInstitution(InstitutionMiniDTO pInstitution) {
         if (this.institutions == null) {
-            this.institutions = new ArrayList<InstitutionDTO>();
+            this.institutions = new ArrayList<InstitutionMiniDTO>();
         }
         if (!containsInstitution(pInstitution.getId())) {
             this.institutions.add(pInstitution);
@@ -53,15 +53,15 @@ public class ScoringMatrixDTO implements Serializable {
 
     public void addInstitution(Long pId, String pName) {
         if (this.institutions == null) {
-            this.institutions = new ArrayList<InstitutionDTO>();
+            this.institutions = new ArrayList<InstitutionMiniDTO>();
         }
         if (!containsInstitution(pId)) {
-            this.institutions.add(new InstitutionDTO(pId, pName));
+            this.institutions.add(new InstitutionMiniDTO(pId, pName));
         }        
     }
 
     private boolean containsInstitution(Long pId) {
-        for (InstitutionDTO inst : this.institutions) {
+        for (InstitutionMiniDTO inst : this.institutions) {
             if (inst.getId().equals(pId)) {
                 return true;
             }
