@@ -1,7 +1,6 @@
 package org.irex.forsah.service.dto;
 import java.io.Serializable;
 import java.util.List;
-import org.irex.forsah.service.dto.tables_visualizations.InstitutionsDTO;
 
 public class SurveyItemListDTO implements Serializable {
 
@@ -10,7 +9,7 @@ public class SurveyItemListDTO implements Serializable {
     private String type;
     private Integer sectionNumber;
     private boolean activated;
-    private List<InstitutionsDTO> institutions;
+    private List<InstitutionDTO> institutions;
 
     // Constructors
     public SurveyItemListDTO() {
@@ -58,11 +57,11 @@ public class SurveyItemListDTO implements Serializable {
         this.activated = activated;
     }
 
-    public List<InstitutionsDTO> getInstitutions() {
+    public List<InstitutionDTO> getInstitutions() {
         return institutions;
     }
 
-    public void setInstitutions(List<InstitutionsDTO> institutions) {
+    public void setInstitutions(List<InstitutionDTO> institutions) {
         this.institutions = institutions;
     }
 }

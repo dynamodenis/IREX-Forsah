@@ -26,16 +26,38 @@ let userLogin = '';
 
 // Actions
 
-export const getEntities = createAsyncThunk('institution/fetch_entity_list_by_userRol', async (login: string) => {
-  userLogin = login;
-  const requestUrl = `${apiUrl}/all-by-user-rol/${login}`;
-  return axios.get<IInstitution[]>(requestUrl);
-});
+export const getEntities = createAsyncThunk(
+  'institution/fetch_entity_list_by_userRol', 
+  async (login: string) => {
+    userLogin = login;
+    const requestUrl = `${apiUrl}/all-by-user-rol/${login}`;
+    return axios.get<IInstitution[]>(requestUrl);
+  });
 
-export const getEntitiesByUser = createAsyncThunk('institution/fetch_entity_list_by_username', async (login: string) => {
-  const requestUrl = `${apiUrl}/all-by-user/${login}`;
-  return axios.get<IInstitution[]>(requestUrl);
-});
+  
+  export const getEntitiesToListBox = createAsyncThunk(
+    'institution/fetch_entity_list_by_userRol_to_listbox', 
+    async (login: string) => {
+      userLogin = login;
+      const requestUrl = `${apiUrl}/all-by-user-rol/${login}`;
+      return axios.get<IInstitution[]>(requestUrl);
+  });
+
+  // new
+  export const getEntitiesToListPage = createAsyncThunk(
+    'institution/fetch_entity_list_by_userRol_to_listpage', 
+    async (login: string) => {
+      userLogin = login;
+      const requestUrl = `${apiUrl}/all-by-user-rol/${login}`;
+      return axios.get<IInstitution[]>(requestUrl);
+  });
+
+export const getEntitiesByUser = createAsyncThunk(
+  'institution/fetch_entity_list_by_username', 
+  async (login: string) => {
+    const requestUrl = `${apiUrl}/all-by-user/${login}`;
+    return axios.get<IInstitution[]>(requestUrl);
+  });
 
 export const getEntity = createAsyncThunk(
   'institution/fetch_entity',
@@ -61,7 +83,7 @@ export const createEntity = createAsyncThunk(
       },
     });
 
-    thunkAPI.dispatch(getEntities(userLogin));
+    thunkAPI.dispatch(getEntitiesToListPage(userLogin));
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -84,7 +106,7 @@ export const updateEntity = createAsyncThunk(
       },
     });
 
-    thunkAPI.dispatch(getEntities(userLogin));
+    thunkAPI.dispatch(getEntitiesToListPage(userLogin));
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -94,7 +116,7 @@ export const partialUpdateEntity = createAsyncThunk(
   'institution/partial_update_entity',
   async (entity: IInstitution, thunkAPI) => {
     const result = await axios.patch<IInstitution>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities(userLogin));
+    thunkAPI.dispatch(getEntitiesToListPage(userLogin));
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -105,7 +127,7 @@ export const deleteEntity = createAsyncThunk(
   async ({ id, login }: { id: string | number; login: string }, thunkAPI) => {
     const requestUrl = `${apiUrl}/${id}`;
     const result = await axios.delete<IInstitution>(requestUrl);
-    thunkAPI.dispatch(getEntities(login));
+    thunkAPI.dispatch(getEntitiesToListPage(login));
     return result;
   },
   { serializeError: serializeAxiosError },
@@ -127,7 +149,7 @@ export const InstitutionSlice = createEntitySlice({
         state.updateSuccess = true;
         state.entity = {};
       })
-      .addMatcher(isFulfilled(getEntities), (state, action) => {
+      .addMatcher(isFulfilled(getEntities, getEntitiesToListBox, getEntitiesToListPage), (state, action) => {
         return {
           ...state,
           loading: false,
@@ -147,7 +169,7 @@ export const InstitutionSlice = createEntitySlice({
         state.updateSuccess = true;
         state.entity = action.payload.data;
       })
-      .addMatcher(isPending(getEntities, getEntity, getEntitiesByUser), state => {
+      .addMatcher(isPending(getEntities, getEntity, getEntitiesByUser, getEntitiesToListBox, getEntitiesToListPage), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.loading = true;

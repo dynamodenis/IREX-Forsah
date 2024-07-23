@@ -1,22 +1,22 @@
-package org.irex.forsah.service.dto.tables_visualizations;
+package org.irex.forsah.service.dto;
 import java.io.Serializable;
 
-public class InstitutionsDTO implements Serializable {
+public class InstitutionDTO implements Serializable {
 
     private Long id;
     private String name;
     private String acronym;
 
     // Constructors
-    public InstitutionsDTO() {
+    public InstitutionDTO() {
     }
 
-    public InstitutionsDTO(Long id, String name) {
+    public InstitutionDTO(Long id, String name) {
         this.id = id;
         this.name = name;
     }
 
-    public InstitutionsDTO(Long id, String name, String acronym) {
+    public InstitutionDTO(Long id, String name, String acronym) {
         this.id = id;
         this.name = name;
         this.acronym = acronym;

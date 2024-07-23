@@ -3,6 +3,7 @@ package org.irex.forsah.repository;
 import java.util.List;
 import java.util.Optional;
 import org.irex.forsah.domain.Institution;
+import org.irex.forsah.repository.projections.InstitutionProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
@@ -36,4 +37,14 @@ public interface InstitutionRepository extends InstitutionRepositoryWithBagRelat
         "INNER JOIN ins.users ru " +
         "WHERE ru.id = :userId")
     List<Institution> findByUser(@Param("userId") Long userId);
+
+    @Query("SELECT ins.id as id, ins.name as name, ins.acronym as acronym " +
+        "FROM Institution ins " +
+        "INNER JOIN ins.users ru " +
+        "WHERE ru.id = :userId")
+    List<InstitutionProjection> findAllByUser(@Param("userId") Long userId);
+
+    @Query("SELECT ins.id as id, ins.name as name, ins.acronym as acronym " +
+        "FROM Institution ins ")
+    List<InstitutionProjection> findAllDTO();
 }

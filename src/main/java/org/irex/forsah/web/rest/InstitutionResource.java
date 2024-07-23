@@ -15,6 +15,7 @@ import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.ProgramLevelRepository;
 import org.irex.forsah.repository.RegionRepository;
 import org.irex.forsah.service.InstitutionService;
+import org.irex.forsah.service.dto.InstitutionDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -246,10 +247,7 @@ public class InstitutionResource {
     }
 
     @GetMapping("/all-by-user-rol/{username}")
-    public List<Institution> getAllInstitutionsByUserRol(
-        @RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload,
-        @PathVariable("username") String username
-    ) {
+    public List<InstitutionDTO> getAllInstitutionsByUserRol(@PathVariable("username") String username) {
         return institutionService.getInstitutionsByUserRol(username);
     }
 

@@ -18,6 +18,7 @@ import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.SurveyService;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.SurveyDTO;
 import org.irex.forsah.service.dto.SurveyDeleteableResponseDTO;
 import org.irex.forsah.service.dto.SurveyItemListDTO;
 import org.irex.forsah.service.dto.UserSurveyDTO;
@@ -207,10 +208,11 @@ public class SurveyResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the survey, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<Survey> getSurvey(@PathVariable("id") Long id) {
+    public ResponseEntity<SurveyDTO> getSurvey(@PathVariable("id") Long id) {
         log.debug("REST request to get Survey : {}", id);
-        Optional<Survey> survey = surveyRepository.findOneWithEagerRelationships(id);
-        return ResponseUtil.wrapOrNotFound(survey);
+        SurveyDTO survey = surveyService.getOneById(id);
+        Optional<SurveyDTO> optionalSurvey = Optional.ofNullable(survey);
+        return ResponseUtil.wrapOrNotFound(optionalSurvey);
     }
 
 
