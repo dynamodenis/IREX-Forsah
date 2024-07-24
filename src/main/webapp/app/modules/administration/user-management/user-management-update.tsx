@@ -6,7 +6,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { locales, languages } from 'app/config/translation';
 import { getUser, getRoles, updateUser, createUser, reset, resetPassword } from './user-management.reducer';
-import { getEntities as getInstitutions, getEntitiesByUser as getInstitutionsByUser} from 'app/entities/institution/institution.reducer';
+import { getEntitiesToListBox as getInstitutions, getEntitiesByUser as getInstitutionsByUser} from 'app/entities/institution/institution.reducer';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 import { AUTHORITIES } from 'app/config/constants';
 import DualListbox from 'app/shared/components/DualListbox';

@@ -26,6 +26,7 @@ const apiUrl = 'api/surveys';
 // Actions
 
 export const getEntities = createAsyncThunk('survey/fetch_entity_list', async () => {
+  console.log('getEntities starts at: ' + new Date().toISOString());
   const requestUrl = `${apiUrl}`;
   return axios.get<ISurvey[]>(requestUrl);
 });
@@ -130,6 +131,7 @@ export const SurveySlice = createEntitySlice({
       })
       .addMatcher(isFulfilled(getEntities), (state, action) => {
         const { data } = action.payload;
+        console.log('getEntities ends at: ' + new Date().toISOString());
 
         return {
           ...state,

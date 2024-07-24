@@ -4,11 +4,21 @@ import org.irex.forsah.domain.Authority;
 import org.irex.forsah.domain.Institution;
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.InstitutionRepository;
+import org.irex.forsah.repository.SurveyToDoRepository;
+import org.irex.forsah.repository.projections.InstitutionItemListProjection;
+import org.irex.forsah.repository.projections.InstitutionProjection;
 import org.irex.forsah.security.AuthoritiesConstants;
+import org.irex.forsah.service.dto.InstitutionDeleteableResponseDTO;
+import org.irex.forsah.service.dto.InstitutionItemListDTO;
+import org.irex.forsah.service.dto.InstitutionMiniDTO;
+import org.irex.forsah.service.dto.SurveyInstitutionDTO;
+import org.irex.forsah.service.dto.UserInstitutionDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+
+import jakarta.transaction.Transactional;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -28,15 +38,24 @@ public class InstitutionService {
 
     private final InstitutionRepository institutionRepository;
     private final UserService userService;
+    private final SurveyService surveyService;
+    private final SurveyToDoRepository surveyToDoRepository;
+    private final ReplyService replyService;
 
     public InstitutionService(InstitutionRepository institutionRepository,
-                              UserService userService) {
+                              UserService userService,
+                              SurveyService surveyService,
+                              SurveyToDoRepository surveyToDoRepository,
+                              ReplyService replyService) {
         this.institutionRepository = institutionRepository;
         this.userService = userService;
+        this.surveyService = surveyService;
+        this.surveyToDoRepository = surveyToDoRepository;
+        this.replyService = replyService;
     }
 
-    public List<Institution> getInstitutionsByUserRol(final String pUserName) {
-        List<Institution> result = new ArrayList<Institution>();
+    public List<InstitutionMiniDTO> getInstitutionsByUserRol(final String pUserName) {
+        List<InstitutionMiniDTO> result = new ArrayList<InstitutionMiniDTO>();
         Optional<User> userOptional = userService.getUserWithAuthoritiesByLogin(pUserName);
         boolean isAdmin = false;
         boolean isTvetAdmin = false;
@@ -56,10 +75,16 @@ public class InstitutionService {
                 }
             }
 
+            List<InstitutionProjection> projections = new ArrayList<InstitutionProjection>();
             if (isAdmin || isIrexAdmin) {
-                result = institutionRepository.findAll();
+                projections = institutionRepository.findAllDTO();
             } else if (isTvetAdmin) {
-                result = institutionRepository.findByUser(user.getId());
+                projections = institutionRepository.findAllByUser(user.getId());
+            }
+
+            for (InstitutionProjection projection : projections) {
+                InstitutionMiniDTO dto = new InstitutionMiniDTO(projection.getId(), projection.getName(), projection.getAcronym());
+                result.add(dto);
             }
         }
 
@@ -83,6 +108,53 @@ public class InstitutionService {
         return result;
     }
 
+    public List<InstitutionItemListDTO> getAllInstitutionsToList(final String pUserName) {
+        List<InstitutionItemListDTO> result = new ArrayList<InstitutionItemListDTO>();
+        Optional<User> userOptional = userService.getUserWithAuthoritiesByLogin(pUserName);
+        boolean isAdmin = false;
+        boolean isTvetAdmin = false;
+        boolean isIrexAdmin = false;
+
+        if (userOptional.isPresent()) {
+            User user = userOptional.orElseThrow(() -> new RuntimeException("User not found"));
+
+            Set<Authority> authorities = user.getAuthorities();
+            for (Authority authority : authorities) {
+                if (authority.getName().equals(AuthoritiesConstants.ADMIN)) {
+                    isAdmin = true;
+                } else if (authority.getName().equals(AuthoritiesConstants.TVET_ADMIN)) {
+                    isTvetAdmin = true;
+                } else if (authority.getName().equals(AuthoritiesConstants.IREX_ADMIN)) {
+                    isIrexAdmin = true;
+                }
+            }
+
+            List<InstitutionItemListProjection> projections = new ArrayList<InstitutionItemListProjection>();
+            if (isAdmin || isIrexAdmin) {
+                projections = institutionRepository.findAllToList();;
+            } else if (isTvetAdmin) {
+                projections = institutionRepository.findAllToListByUser(user.getId());
+            }
+        
+            for (InstitutionItemListProjection projection : projections) {
+                InstitutionItemListDTO dto = new InstitutionItemListDTO();
+                dto.setId(projection.getId());
+                dto.setName(projection.getName());
+                dto.setAcronym(projection.getAcronym());
+                dto.setComment(projection.getComment());
+                dto.setLogo(projection.getLogo());
+                dto.setRegionName(projection.getRegionName());
+                dto.setGovernorateName(projection.getGovernorateName());
+
+                result.add(dto);
+            }
+        }
+
+
+        
+        return result;        
+    }
+
 
     public Institution saveInstitution(Institution pInstitution, MultipartFile pLogoFile) throws IOException {
         if (pLogoFile != null) {
@@ -90,4 +162,43 @@ public class InstitutionService {
         }
         return institutionRepository.save(pInstitution);
     }
+
+    public InstitutionDeleteableResponseDTO isDeleteable(long pInstitutionId) {
+        InstitutionDeleteableResponseDTO response = new InstitutionDeleteableResponseDTO(false);
+        response.setRepliesCount(institutionRepository.countRepliesByInstitution(pInstitutionId));
+        response.setSurveysToDoCount(surveyToDoRepository.countAllByInstitutionId(pInstitutionId));
+        
+        List<UserInstitutionDTO> users = userService.getAllByInstitution(pInstitutionId);
+        for (UserInstitutionDTO user : users) {
+            response.addUser(user.getFirstName() + " " + user.getLastName());
+        }
+
+        List<SurveyInstitutionDTO> surveys = surveyService.getAllByInstitution(pInstitutionId);
+        for (SurveyInstitutionDTO survey : surveys) {
+            response.addSurvey(survey.getSurveyName());
+        }
+
+        if (response.getUsers().size() == 0 && response.getSurveys().size() == 0 && 
+            response.getRepliesCount() == 0 && response.getSurveysToDoCount() == 0) {
+            return new InstitutionDeleteableResponseDTO(true);
+        }
+
+        return response;
+    }
+     
+    @Transactional
+    public void deleteInstitution(long pInstitutionId) {
+        try {
+            institutionRepository.deleteLinksWithSurveys(pInstitutionId);
+            institutionRepository.deleteLinksWithUsers(pInstitutionId);
+            institutionRepository.deleteLinksWithAvailableFacilities(pInstitutionId);
+            institutionRepository.deleteLinksWithTrainingPrograms(pInstitutionId);
+            surveyToDoRepository.deleteAllByInstitution(pInstitutionId);
+            replyService.deleteAllByInstitution(pInstitutionId);
+            institutionRepository.deleteById(pInstitutionId);
+        } catch (Exception e) {
+            throw new RuntimeException("Error occurred while deleting the Instituion", e);
+        }
+    }
+     
 }

@@ -7,7 +7,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { extractIdsAsObj, mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
-import { getEntities as getInstitutions } from 'app/entities/institution/institution.reducer';
+import { getEntitiesToListBox as getInstitutions } from 'app/entities/institution/institution.reducer';
 import { getEntity, updateEntity, getAllTypes } from './survey.reducer';
 import DualListbox from 'app/shared/components/DualListbox';
 import { ListboxItem, transformToListboxItems } from 'app/shared/util/ListboxItem';

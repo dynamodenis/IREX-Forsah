@@ -12,11 +12,11 @@ import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.AuthorityRepository;
 import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.UserRepository;
-import org.irex.forsah.security.AuthoritiesConstants;
+import org.irex.forsah.repository.projections.UserInstitutionProjection;
 import org.irex.forsah.security.SecurityUtils;
 import org.irex.forsah.service.dto.AdminUserDTO;
 import org.irex.forsah.service.dto.UserDTO;
-import org.irex.forsah.service.dto.UserSurveyDTO;
+import org.irex.forsah.service.dto.UserInstitutionDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.CacheManager;
@@ -379,5 +379,24 @@ public class UserService{
         if (user.getEmail() != null) {
             Objects.requireNonNull(cacheManager.getCache(UserRepository.USERS_BY_EMAIL_CACHE)).evict(user.getEmail());
         }
+    }
+
+    public List<UserInstitutionDTO> getAllByInstitution(Long institutionId) {
+        List<UserInstitutionDTO> users = new ArrayList<>();
+
+        List<UserInstitutionProjection> projections = userRepository.findAllByInstitution(institutionId);
+
+        for (UserInstitutionProjection projection : projections) {
+            UserInstitutionDTO dto = new UserInstitutionDTO();
+            dto.setId(projection.getId());
+            dto.setLogin(projection.getLogin());
+            dto.setFirstName(projection.getFirstName());
+            dto.setLastName(projection.getLastName());
+            dto.setEmail(projection.getEmail());
+            dto.setInstitutionId(projection.getInstitutionId());
+            users.add(dto);
+        }
+
+        return users;
     }
 }

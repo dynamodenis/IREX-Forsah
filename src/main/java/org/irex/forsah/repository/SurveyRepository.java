@@ -3,6 +3,9 @@ package org.irex.forsah.repository;
 import java.util.List;
 import java.util.Optional;
 import org.irex.forsah.domain.Survey;
+import org.irex.forsah.repository.projections.SurveyInstitutionProjection;
+import org.irex.forsah.repository.projections.SurveyItemListProjection;
+import org.irex.forsah.repository.projections.SurveyProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.*;
@@ -74,5 +77,35 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
         "   std.year, std.id, r.reviewComment, s.sectionNumber, s.type " + 
         " ORDER BY std.year ASC, s.sectionNumber ASC, s.type DESC ")
     List<UserSurveyProjection> findAllSurveys();
+
+    @Query(value =
+        """
+        SELECT srv.id, srv.name, srv.type, srv.activated, srv.section_number as sectionNumber, ins.id as institutionId, 
+            ins.name as institutionName, ins.acronym as institutionAcronym
+        FROM surveys srv
+            JOIN rel_surveys__institution rsi on srv.id = rsi.surveys_id
+            JOIN institutions ins on rsi.institution_id = ins.id
+        """, nativeQuery = true)
+    List<SurveyItemListProjection> findAllToList();
+
+    @Query(value =
+        """
+        SELECT srv.id, srv.name, srv.type, srv.activated, srv.section_number as sectionNumber, srv.id_code as idCode, srv.public_link as publicLink,
+            ins.id as institutionId, ins.name as institutionName, ins.acronym as institutionAcronym
+        FROM surveys srv
+            JOIN rel_surveys__institution rsi on srv.id = rsi.surveys_id
+            JOIN institutions ins on rsi.institution_id = ins.id
+        WHERE srv.id = :surveyId
+        """, nativeQuery = true)
+    List<SurveyProjection> findOneById(@Param("surveyId") Long surveyId);
+
+    @Query(value =
+        """
+        SELECT s.id as surveyId, s.name as surveyName, rsi.institution_id as institutionId
+        FROM surveys s
+            INNER JOIN rel_surveys__institution rsi on s.id = rsi.surveys_id
+        WHERE rsi.institution_id = :institutionId
+        """, nativeQuery = true)
+    List<SurveyInstitutionProjection> findAllByInstitution(@Param("institutionId") Long institutionId); 
 
 }

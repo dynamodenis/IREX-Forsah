@@ -113,4 +113,14 @@ public interface SurveyToDoRepository extends JpaRepository<SurveyToDo, Long>, J
                                                                       @Param("pSurveySection") Integer pSurveySection,
                                                                       @Param("pSurveyType") String pSurveyType);
 
+       @Query("SELECT COUNT(std) " +
+       " FROM SurveyToDo std " +
+       " WHERE std.institution.id = :pInstitutionId ")
+       Long countAllByInstitutionId(@Param("pInstitutionId") Long pInstitutionId);
+
+       @Modifying
+       @Transactional
+       @Query("DELETE FROM SurveyToDo s WHERE s.institution.id = :pInstitutionId")
+       void deleteAllByInstitution(@Param("pInstitutionId") Long pInstitutionId);
+
 }

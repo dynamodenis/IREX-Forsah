@@ -2,6 +2,9 @@ package org.irex.forsah.service;
 
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserSurveyProjection;
+import org.irex.forsah.repository.projections.SurveyInstitutionProjection;
+import org.irex.forsah.repository.projections.SurveyItemListProjection;
+import org.irex.forsah.repository.projections.SurveyProjection;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -36,13 +39,17 @@ import org.irex.forsah.repository.SurveyVersionRepository;
 import org.irex.forsah.repository.QuestionOptionRepository;
 import org.irex.forsah.repository.QuestionRepository;
 import org.irex.forsah.repository.ReplyRepository;
+import org.irex.forsah.service.dto.InstitutionMiniDTO;
 import org.irex.forsah.service.dto.KoboQuestionChoiceDTO;
 import org.irex.forsah.service.dto.KoboQuestionStructureDTO;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
 import org.irex.forsah.service.dto.KoboSurveyDeploymentDataDTO;
 import org.irex.forsah.service.dto.RESTServResponseDTO;
+import org.irex.forsah.service.dto.SurveyDTO;
 import org.irex.forsah.service.dto.SurveyDeleteableResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
+import org.irex.forsah.service.dto.SurveyInstitutionDTO;
+import org.irex.forsah.service.dto.SurveyItemListDTO;
 import org.irex.forsah.service.utils.StringUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
@@ -864,6 +871,61 @@ public class SurveyService {
         return surveyRepository.findAll();
     }
 
+    public List<SurveyItemListDTO> getAllSurveysList() {
+        Map<Long, SurveyItemListDTO> surveyMap = new HashMap<>();
+
+        List<SurveyItemListProjection> projections = surveyRepository.findAllToList();
+        
+        for (SurveyItemListProjection projection : projections) {
+            SurveyItemListDTO dto = surveyMap.get(projection.getId());
+            
+            if (dto == null) {
+                dto = new SurveyItemListDTO();
+                dto.setId(projection.getId());
+                dto.setName(projection.getName());
+                dto.setType(projection.getType());
+                dto.setSectionNumber(projection.getSectionNumber());
+                dto.setActivated(projection.isActivated());
+                dto.setInstitutions(new ArrayList<>());
+                surveyMap.put(projection.getId(), dto);
+            }
+            
+            InstitutionMiniDTO institution = new InstitutionMiniDTO();
+            institution.setId(projection.getInstitutionId());
+            institution.setName(projection.getInstitutionName());
+            institution.setAcronym(projection.getInstitutionAcronym());
+            dto.getInstitutions().add(institution);
+        }
+
+        List<SurveyItemListDTO> result = new ArrayList<SurveyItemListDTO>(surveyMap.values());
+        return result;
+    }
+
+    public SurveyDTO getOneById(Long pId) {
+        SurveyDTO result = new SurveyDTO();
+        List<SurveyProjection> projections = surveyRepository.findOneById(pId);
+
+        result.setId(projections.get(0).getId());
+        result.setName(projections.get(0).getName());
+        result.setType(projections.get(0).getType());
+        result.setSectionNumber(projections.get(0).getSectionNumber());
+        result.setActivated(projections.get(0).isActivated());
+        result.setIdCode(projections.get(0).getIdCode());
+        result.setPublicLink(projections.get(0).getPublicLink());
+        result.setInstitutions(new ArrayList<>());
+
+        for (SurveyProjection projection : projections) {
+            InstitutionMiniDTO institution = new InstitutionMiniDTO();
+            institution.setId(projection.getInstitutionId());
+            institution.setName(projection.getInstitutionName());
+            institution.setAcronym(projection.getInstitutionAcronym());
+            result.addInstitution(institution);
+        }
+
+        return result;
+    }
+
+
     public List<String> getAllTypes() {
         return SurveyTypeConstants.ALL_TYPES;
     }
@@ -906,5 +968,20 @@ public class SurveyService {
         } catch (Exception e) {
             throw new RuntimeException("Error occurred while deleting the survey", e);
         }
+    }
+
+    public List<SurveyInstitutionDTO> getAllByInstitution(long pInstitutionId) {
+        List<SurveyInstitutionDTO> result = new ArrayList<SurveyInstitutionDTO>();
+        List<SurveyInstitutionProjection> projections = surveyRepository.findAllByInstitution(pInstitutionId);
+
+        for (SurveyInstitutionProjection projection : projections) {
+            SurveyInstitutionDTO dto = new SurveyInstitutionDTO();
+            dto.setSurveyId(projection.getSurveyId());
+            dto.setSurveyName(projection.getSurveyName());
+            dto.setInstitutionId(projection.getInstitutionId());
+            result.add(dto);
+        }
+
+        return result;
     }
 }

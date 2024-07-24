@@ -18,7 +18,9 @@ import org.irex.forsah.repository.UserRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.SurveyService;
 import org.irex.forsah.service.dto.KoboSurveyBasicDataDTO;
+import org.irex.forsah.service.dto.SurveyDTO;
 import org.irex.forsah.service.dto.SurveyDeleteableResponseDTO;
+import org.irex.forsah.service.dto.SurveyItemListDTO;
 import org.irex.forsah.service.dto.UserSurveyDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
 import org.slf4j.Logger;
@@ -186,19 +188,14 @@ public class SurveyResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and the list of surveys in body.
      */
     @GetMapping("")
-    public List<Survey> getAllSurveys(@RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload) {
+    public List<SurveyItemListDTO> getAllSurveys(@RequestParam(name = "eagerload", required = false, defaultValue = "true") boolean eagerload) {
         log.debug("REST request to get all Surveys");
-        List<Survey> surveys;
-        if (eagerload) {
-            surveys = surveyRepository.findAllWithEagerRelationships();
-        } else {
-            surveys = surveyRepository.findAll();
-        }
+        List<SurveyItemListDTO> surveys = surveyService.getAllSurveysList();
 
         surveys = surveys.stream().sorted(
-            Comparator.comparing(Survey::isActivated, Comparator.nullsLast(Comparator.reverseOrder()))
-            .thenComparing(Comparator.comparing(Survey::getSectionNumber, Comparator.nullsLast(Comparator.naturalOrder())))
-            .thenComparing(Comparator.comparing(Survey::getType, Comparator.nullsLast(Comparator.reverseOrder())))
+            Comparator.comparing(SurveyItemListDTO::isActivated, Comparator.nullsLast(Comparator.reverseOrder()))
+            .thenComparing(Comparator.comparing(SurveyItemListDTO::getSectionNumber, Comparator.nullsLast(Comparator.naturalOrder())))
+            .thenComparing(Comparator.comparing(SurveyItemListDTO::getType, Comparator.nullsLast(Comparator.reverseOrder())))
         ).collect(Collectors.toList());
 
         return surveys;
@@ -211,10 +208,11 @@ public class SurveyResource {
      * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the survey, or with status {@code 404 (Not Found)}.
      */
     @GetMapping("/{id}")
-    public ResponseEntity<Survey> getSurvey(@PathVariable("id") Long id) {
+    public ResponseEntity<SurveyDTO> getSurvey(@PathVariable("id") Long id) {
         log.debug("REST request to get Survey : {}", id);
-        Optional<Survey> survey = surveyRepository.findOneWithEagerRelationships(id);
-        return ResponseUtil.wrapOrNotFound(survey);
+        SurveyDTO survey = surveyService.getOneById(id);
+        Optional<SurveyDTO> optionalSurvey = Optional.ofNullable(survey);
+        return ResponseUtil.wrapOrNotFound(optionalSurvey);
     }
 
 
