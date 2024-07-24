@@ -3,6 +3,7 @@ package org.irex.forsah.repository;
 import java.util.List;
 import java.util.Optional;
 import org.irex.forsah.domain.Survey;
+import org.irex.forsah.repository.projections.SurveyInstitutionProjection;
 import org.irex.forsah.repository.projections.SurveyItemListProjection;
 import org.irex.forsah.repository.projections.SurveyProjection;
 import org.springframework.data.domain.Page;
@@ -96,6 +97,15 @@ public interface SurveyRepository extends SurveyRepositoryWithBagRelationships, 
             JOIN institutions ins on rsi.institution_id = ins.id
         WHERE srv.id = :surveyId
         """, nativeQuery = true)
-        List<SurveyProjection> findOneById(@Param("surveyId") Long surveyId);
+    List<SurveyProjection> findOneById(@Param("surveyId") Long surveyId);
+
+    @Query(value =
+        """
+        SELECT s.id as surveyId, s.name as surveyName, rsi.institution_id as institutionId
+        FROM surveys s
+            INNER JOIN rel_surveys__institution rsi on s.id = rsi.surveys_id
+        WHERE rsi.institution_id = :institutionId
+        """, nativeQuery = true)
+    List<SurveyInstitutionProjection> findAllByInstitution(@Param("institutionId") Long institutionId); 
 
 }

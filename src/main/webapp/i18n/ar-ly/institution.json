@@ -69,6 +69,18 @@
           "exceedsSize": "يتجاوز حجم الملف الحد الأقصى المسموح به وهو 1.5 ميغابايت",
           "invalidType": "نوع ملف غير صالح. يُسمح فقط بـ JPEG وPNG وGIF."
         }
+      },
+      "deleteModal": {
+        "title": "حذف المؤسسة",
+        "areYouSure": "هل أنت متأكد أنك تريد حذف المؤسسة '<strong>{{ institutionName }}</strong>'؟",
+        "wantDelete": "نعم، أريد الحذف",
+        "hasLinkedItems": "هذه المؤسسة لديها العناصر المرتبطة التالية: <br /><br />",
+        "hasUsers": "<em><strong>المستخدمون</strong></em>: {{ users }} <br /><br />",
+        "hasSurveys": "<em><strong>الاستبيانات</strong></em>: {{ surveys }} <br /><br />",
+        "hasReplies": "<em><strong>الردود</strong></em>: لديها {{ repliesCount }} ردود مرتبطة <br /><br />",
+        "hasSurveysToDo": "<em><strong>الاستبيانات الواجب إجراؤها</strong></em>: لديها {{ surveysToDoCount }} استبيانات يجب إجراؤها تم إنشاؤها <br /><br />",
+        "questionWantDelete": "هل تريد حذف المؤسسة وروابطها؟",
+        "isSafe": "لن تقوم بحذف المستخدمين أو الاستبيانات أو أي عنصر، فقط الرابط إلى المؤسسة المحددة."
       }
     },
     "surveyToDos": {

@@ -1,14 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Button, Table } from 'reactstrap';
+import { Alert, Button, Label, Modal, ModalBody, ModalFooter, ModalHeader, Table } from 'reactstrap';
 import { Translate, getSortState, translate } from 'react-jhipster';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faSort, faSortUp, faSortDown, faCheckSquare } from '@fortawesome/free-solid-svg-icons';
+import { faSort, faSortUp, faSortDown, faCheckSquare, faLightbulb, faShield } from '@fortawesome/free-solid-svg-icons';
 import { ASC, DESC, SORT } from 'app/shared/util/pagination.constants';
 import { overrideSortStateWithQueryParams } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
-import { getEntitiesToListPage } from './institution.reducer';
+import { getEntitiesToListPage, checkIsDeleatable, deleteEntity } from './institution.reducer';
 import {hasAnyAuthority} from "app/shared/auth/private-route";
 import {AUTHORITIES} from "app/config/constants";
 
@@ -24,6 +24,8 @@ export const Institution = () => {
   const loading = useAppSelector(state => state.institution.loading);
   const account = useAppSelector(state => state.authentication.account);
 
+  const institutionDeleteable = useAppSelector(state => state.institution.isDeleteableResponse);
+
   const {from} = pageLocation.state || {from: {pathname: '/', search: pageLocation.search}};
   const isAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities,
     [AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN]));
@@ -37,11 +39,6 @@ export const Institution = () => {
   }, [account]);
 
   const getAllEntities = () => {
-    // dispatch(
-    //   getEntities({
-    //     sort: `${sortState.sort},${sortState.order}`,
-    //   }),
-    // );
     if (account && account.login) {
       dispatch(getEntitiesToListPage(account.login));
     }
@@ -72,6 +69,83 @@ export const Institution = () => {
   const navigateTo = (value) => {
     navigate(value);
   };
+
+   //#region Delete Survey
+   const [institutionSelectedToDelete, setInstitutionSelectedToDelete] = useState(null);
+   const [deleteModalIsOpen, setDeleteModalIsOpen] = useState(false);
+   const [modalAreYouSure, setModalAreYouSure] = useState('');
+   const [modalHaveItemsLinked, setModalHaveItemsLinked] = useState(''); // modalToDosPending
+ 
+   const checkIsDeletable = (institution) => {
+     setModalAreYouSure('');
+     setModalHaveItemsLinked('');
+     setInstitutionSelectedToDelete(institution);
+     dispatch(checkIsDeleatable(institution.id));
+   }
+ 
+   useEffect(() => {
+     if (institutionDeleteable && institutionSelectedToDelete) {
+        if (!institutionDeleteable.isDeleteable) {
+          let usersLinked = "";
+          if (institutionDeleteable.users.length > 0) {
+            institutionDeleteable.users.forEach((user) => {
+              usersLinked += `<br /> - ${user}`;
+            });
+          }
+
+          let surveysLinked = "";
+          if (institutionDeleteable.surveys.length > 0) {
+            surveysLinked += "<br />";
+            institutionDeleteable.surveys.forEach((survey) => {
+              surveysLinked += `[${survey}]  `;
+            });
+          }
+ 
+          let translation = translate(`irexForsahApp.institution.deleteModal.hasLinkedItems`);
+          let message = translation.props.dangerouslySetInnerHTML.__html;
+          if (usersLinked != "") {
+            translation = translate(`irexForsahApp.institution.deleteModal.hasUsers`, { users: usersLinked });
+            message += translation.props.dangerouslySetInnerHTML.__html;
+          }
+          if (surveysLinked != "") {
+            translation = translate(`irexForsahApp.institution.deleteModal.hasSurveys`, { surveys: surveysLinked });
+            message += translation.props.dangerouslySetInnerHTML.__html;
+          }
+          if (institutionDeleteable.repliesCount > 0) {
+            translation = translate(`irexForsahApp.institution.deleteModal.hasReplies`, { repliesCount: institutionDeleteable.repliesCount });
+            message += translation.props.dangerouslySetInnerHTML.__html;
+          }
+          if (institutionDeleteable.surveysToDoCount > 0) {
+            translation = translate(`irexForsahApp.institution.deleteModal.hasSurveysToDo`, { surveysToDoCount: institutionDeleteable.surveysToDoCount });
+            message += translation.props.dangerouslySetInnerHTML.__html;
+          }
+          translation = translate(`irexForsahApp.institution.deleteModal.questionWantDelete`);
+          message += translation;
+
+          setModalHaveItemsLinked(message);
+        }
+ 
+        const institutionName = institutionSelectedToDelete.name ? institutionSelectedToDelete.name : '';
+        const areYouSureHTML = translate(`irexForsahApp.institution.deleteModal.areYouSure`, { institutionName: institutionName });
+        setModalAreYouSure(areYouSureHTML.props.dangerouslySetInnerHTML.__html);
+        setDeleteModalIsOpen(true);       
+     }
+   }, [institutionDeleteable]);
+ 
+   const handleCloseDeleteModal = () => {
+     setModalAreYouSure('');
+     setModalHaveItemsLinked('');
+     setInstitutionSelectedToDelete(null);
+     setDeleteModalIsOpen(false);
+   }
+ 
+   const confirmDelete = () => {
+     dispatch(deleteEntity({id: institutionSelectedToDelete.id, login: account.login}));
+     setInstitutionSelectedToDelete(null);
+     setDeleteModalIsOpen(false);
+   }
+ 
+   //#endregion
 
   return (
     <div>
@@ -160,7 +234,7 @@ export const Institution = () => {
                     </span>
 
                     {isAdmin &&
-                      <span className='pointer delete' onClick={() => (window.location.href = `/institution/${institution.id}/delete`)}>
+                      <span className='pointer delete' onClick={() => checkIsDeletable(institution)}>
                         <img src="/content/images/icons/times-circle-icon.svg" alt="delete icon"/>
                         <Translate contentKey="entity.action.delete">Delete</Translate>
                       </span>
@@ -180,6 +254,41 @@ export const Institution = () => {
           )
         )}
       </div>
+
+
+      <Modal isOpen={deleteModalIsOpen} backdrop={true} size='lg'>
+        <ModalHeader className='text-rejected'>
+          <span className="status rejected" /> {' '}
+          <Translate contentKey="irexForsahApp.institution.deleteModal.title"/>
+        </ModalHeader>
+        <ModalBody>
+          <p><Label dangerouslySetInnerHTML={{ __html: modalAreYouSure }} /></p>
+          {
+            modalHaveItemsLinked && modalHaveItemsLinked.length > 0 &&
+            <>
+              <Alert color="secondary">
+                <div dangerouslySetInnerHTML={{ __html: modalHaveItemsLinked }} />
+              </Alert>
+
+              <Alert color='info' className='f-size-08' style={{marginBottom: 0}}>
+                <FontAwesomeIcon icon={faShield} />{' '}
+                <Translate contentKey="irexForsahApp.institution.deleteModal.isSafe"/>
+              </Alert>
+            </>
+          }
+        </ModalBody>
+
+        <ModalFooter className="justify-content-between">
+          <Button color="danger" onClick={confirmDelete}>
+            <Translate contentKey='irexForsahApp.institution.deleteModal.wantDelete'/>
+          </Button>
+
+          <Button color="secondary" onClick={handleCloseDeleteModal}>
+            <Translate contentKey="irexForsahApp.institution.cancel"/>
+          </Button>
+        </ModalFooter>
+      </Modal>
+
     </div>
   );
 };

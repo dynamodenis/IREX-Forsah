@@ -11,6 +11,8 @@ import org.springframework.data.jpa.repository.*;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import jakarta.transaction.Transactional;
+
 /**
  * Spring Data JPA repository for the Institution entity.
  *
@@ -68,4 +70,48 @@ public interface InstitutionRepository extends InstitutionRepositoryWithBagRelat
         WHERE riu.user_id = :userId
         """, nativeQuery = true)
     List<InstitutionItemListProjection> findAllToListByUser(@Param("userId") Long userId);
+
+    @Query(value = 
+        """
+        SELECT count(1) FROM replies WHERE institution_id = :pInstitutionId
+        """, nativeQuery = true)
+    Long countRepliesByInstitution(@Param("pInstitutionId") Long pInstitutionId);
+
+    
+        
+    //#region DELETEs
+    @Modifying
+    @Transactional
+    @Query(value = 
+        """
+        DELETE FROM rel_surveys__institution WHERE institution_id = :pInstitutionId
+        """, nativeQuery = true)
+    void deleteLinksWithSurveys(@Param("pInstitutionId") Long pInstitutionId);
+
+    @Modifying
+    @Transactional
+    @Query(value = 
+        """
+        DELETE FROM rel_institutions__user WHERE institutions_id = :pInstitutionId
+        """, nativeQuery = true)
+    void deleteLinksWithUsers(@Param("pInstitutionId") Long pInstitutionId);
+
+    @Modifying
+    @Transactional
+    @Query(value = 
+        """
+        DELETE FROM rel_institutions__available_facilitie WHERE institutions_id = :pInstitutionId
+        """, nativeQuery = true)
+    void deleteLinksWithAvailableFacilities(@Param("pInstitutionId") Long pInstitutionId);
+
+    @Modifying
+    @Transactional
+    @Query(value = 
+        """
+        DELETE FROM rel_institutions__training_program_economic_sector WHERE institutions_id = :pInstitutionId
+        """, nativeQuery = true)
+    void deleteLinksWithTrainingPrograms(@Param("pInstitutionId") Long pInstitutionId);
+
+    //#endregion
+     
 }

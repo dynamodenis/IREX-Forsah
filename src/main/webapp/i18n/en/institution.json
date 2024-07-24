@@ -69,6 +69,18 @@
           "exceedsSize": "File size exceeds the maximum limit of 1.5MB",
           "invalidType": "Invalid file type. Only JPEG, PNG, and GIF are allowed."
         }
+      },
+      "deleteModal": {
+        "title": "Delete Institution",
+        "areYouSure": "Are you sure you want to delete the '<strong>{{ institutionName }}</strong>' institution?",
+        "wantDelete": "Yes, I want to delete",
+        "hasLinkedItems": "This institution has the following linked items: <br /><br />",
+        "hasUsers": "<em><strong>Users</strong></em>: {{ users }} <br /><br />",
+        "hasSurveys": "<em><strong>Surveys</strong></em>: {{ surveys }} <br /><br />",
+        "hasReplies": "<em><strong>Replies</strong></em>: It has {{ repliesCount }} replies linked <br /><br />",
+        "hasSurveysToDo": "<em><strong>Surveys ToDo</strong></em>: It has {{ surveysToDoCount }} surveys to do created <br /><br />",
+        "questionWantDelete": "Do you want to delete the institution and the its links?",
+        "isSafe": "You will not delete users or surveys or any item, only the link to the selected institution."
       }
     },
     "surveyToDos": {

@@ -14,7 +14,9 @@ import org.irex.forsah.repository.AccreditationBodyRepository;
 import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.ProgramLevelRepository;
 import org.irex.forsah.repository.RegionRepository;
+import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.InstitutionService;
+import org.irex.forsah.service.dto.InstitutionDeleteableResponseDTO;
 import org.irex.forsah.service.dto.InstitutionItemListDTO;
 import org.irex.forsah.service.dto.InstitutionMiniDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
@@ -22,6 +24,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -278,6 +281,17 @@ public class InstitutionResource {
         return ResponseUtil.wrapOrNotFound(institution);
     }
 
+    
+    @GetMapping("/is-deleteable/{id}")
+    public ResponseEntity<InstitutionDeleteableResponseDTO> checkInstitutionDeleteable(@PathVariable("id") Long id) {
+        Optional<Institution> institution = institutionRepository.findById(id);
+        if (institution.isPresent()) {
+            return ResponseEntity.ok().body(institutionService.isDeleteable(id));
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     /**
      * {@code DELETE  /institutions/:id} : delete the "id" institution.
      *
@@ -285,12 +299,18 @@ public class InstitutionResource {
      * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
      */
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAnyAuthority('" + AuthoritiesConstants.ADMIN + "', '" + AuthoritiesConstants.IREX_ADMIN +"', '" + AuthoritiesConstants.TVET_ADMIN + "')")
     public ResponseEntity<Void> deleteInstitution(@PathVariable("id") Long id) {
         log.debug("REST request to delete Institution : {}", id);
-        institutionRepository.deleteById(id);
-        return ResponseEntity
+
+        try {
+            institutionService.deleteInstitution(id);
+            return ResponseEntity
             .noContent()
             .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
             .build();
+        } catch (Exception e) {
+            throw new BadRequestAlertException("This institution cannot be deleted", ENTITY_NAME, "institution.not.deleteable");
+        }  
     }
 }

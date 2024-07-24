@@ -2,6 +2,7 @@ package org.irex.forsah.service;
 
 import org.irex.forsah.domain.User;
 import org.irex.forsah.repository.UserSurveyProjection;
+import org.irex.forsah.repository.projections.SurveyInstitutionProjection;
 import org.irex.forsah.repository.projections.SurveyItemListProjection;
 import org.irex.forsah.repository.projections.SurveyProjection;
 import org.irex.forsah.security.AuthoritiesConstants;
@@ -47,6 +48,7 @@ import org.irex.forsah.service.dto.RESTServResponseDTO;
 import org.irex.forsah.service.dto.SurveyDTO;
 import org.irex.forsah.service.dto.SurveyDeleteableResponseDTO;
 import org.irex.forsah.service.dto.SurveyFromKoboDTO;
+import org.irex.forsah.service.dto.SurveyInstitutionDTO;
 import org.irex.forsah.service.dto.SurveyItemListDTO;
 import org.irex.forsah.service.utils.StringUtil;
 import org.springframework.stereotype.Service;
@@ -966,5 +968,20 @@ public class SurveyService {
         } catch (Exception e) {
             throw new RuntimeException("Error occurred while deleting the survey", e);
         }
+    }
+
+    public List<SurveyInstitutionDTO> getAllByInstitution(long pInstitutionId) {
+        List<SurveyInstitutionDTO> result = new ArrayList<SurveyInstitutionDTO>();
+        List<SurveyInstitutionProjection> projections = surveyRepository.findAllByInstitution(pInstitutionId);
+
+        for (SurveyInstitutionProjection projection : projections) {
+            SurveyInstitutionDTO dto = new SurveyInstitutionDTO();
+            dto.setSurveyId(projection.getSurveyId());
+            dto.setSurveyName(projection.getSurveyName());
+            dto.setInstitutionId(projection.getInstitutionId());
+            result.add(dto);
+        }
+
+        return result;
     }
 }

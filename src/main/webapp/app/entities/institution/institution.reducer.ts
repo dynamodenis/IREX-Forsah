@@ -5,10 +5,12 @@ import { cleanEntity } from 'app/shared/util/entity-utils';
 import { IQueryParams, createEntitySlice, EntityState, serializeAxiosError } from 'app/shared/reducers/reducer.utils';
 import { IInstitution, defaultValue } from 'app/shared/model/institution.model';
 import { IInstitutionItemList } from 'app/shared/model/institutionItemList.model';
+import { IInstitutionDeleteableResponse } from 'app/shared/model/institution-deleteable-response.model';
 
 interface ExtendedEntityState<T> extends EntityState<T> {
   institutionsByUser: ReadonlyArray<T>;
   institutionsByUserLoading: boolean;
+  isDeleteableResponse?: IInstitutionDeleteableResponse;
 }
 
 const initialState: ExtendedEntityState<IInstitution> = {
@@ -44,7 +46,7 @@ export const getEntities = createAsyncThunk(
       return axios.get<IInstitution[]>(requestUrl);
   });
 
-  // new
+  
   export const getEntitiesToListPage = createAsyncThunk(
     'institution/fetch_entity_list_by_userRol_to_listpage', 
     async (login: string) => {
@@ -123,6 +125,15 @@ export const partialUpdateEntity = createAsyncThunk(
   { serializeError: serializeAxiosError },
 );
 
+export const checkIsDeleatable = createAsyncThunk(
+  'institution/check_is_deletable',
+  async (id: string | number) => {
+    const requestUrl = `${apiUrl}/is-deleteable/${id}`;
+    return axios.get<IInstitutionDeleteableResponse>(requestUrl);
+  },
+  { serializeError: serializeAxiosError },
+);
+
 export const deleteEntity = createAsyncThunk(
   'institution/delete_entity',
   async ({ id, login }: { id: string | number; login: string }, thunkAPI) => {
@@ -180,6 +191,12 @@ export const InstitutionSlice = createEntitySlice({
         state.errorMessage = null;
         state.updateSuccess = false;
         state.updating = true;
+      })
+      .addMatcher(isPending(checkIsDeleatable), state => {
+        state.isDeleteableResponse = null;
+      })
+      .addMatcher(isFulfilled(checkIsDeleatable), (state, action) => {
+        state.isDeleteableResponse = action.payload.data
       });
   },
 });

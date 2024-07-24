@@ -617,4 +617,14 @@ public class ReplyService {
         return replyRepository.allBySurveyId(pSurveyId);
     }
 
+
+    public void deleteAllByInstitution(long pInstitutionId) {
+        List<Reply> relpies = replyRepository.allByInstitutionId(pInstitutionId);
+        for (Reply reply : relpies) {
+            replyDetailsRepository.deleteByReplyId(reply.getId());
+            replyAttachmentRepository.deleteByReplyId(reply.getId());
+            replyRepository.delete(reply);
+        }
+    }
+
 }
