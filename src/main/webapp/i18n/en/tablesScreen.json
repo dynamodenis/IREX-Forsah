@@ -50,7 +50,10 @@
         "clickToDownload": "Click the button to download the report",
         "download": "Download PDF",
         "preparingPdf": "Preparing PDF...",
-        "errorYearSelection": "Please select only one year"
+        "errorYearSelection": "Please select only one year",
+        "noData": "No data found",
+        "institutionsSelected": "Institutions selected:",
+        "institutionsWithouData": "There are Institutions selected without data, so they will not be included in the report. Those are:"
       }
     }
   }

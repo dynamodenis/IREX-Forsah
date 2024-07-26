@@ -45,32 +45,33 @@ public class TableDataVisualizationService {
             scoringMatrix = new ScoringMatrixDTO();
             List<ScoringMatrixRepliesInstiProjection> repliesByInstitution = replyDetailsRepository.findScoringMatrixRepliesByInstitutions(institutionId, pYears, xPathSources, surveyIds);
 
-            // #region Institution data
-            String institutionName = repliesByInstitution.get(0).getInstitutionName();
-            scoringMatrix.addInstitution(institutionId.longValue(), institutionName);
-            // #endregion
-            
-            List<ScoringMatrixRowDTO> scoringMatrixRows = new ArrayList<ScoringMatrixRowDTO>();
-            for (ScoringMatrixRowProjection scoringMatrixProjection : result) {
-                ScoringMatrixRowDTO scoringMatrixDTO = new ScoringMatrixRowDTO(scoringMatrixProjection.getSection(),
-                        scoringMatrixProjection.getSubSection(), 
-                        scoringMatrixProjection.getCriteria(),
-                        scoringMatrixProjection.getObjective());
+            if (!repliesByInstitution.isEmpty()) {
+                // #region Institution data
+                String institutionName = repliesByInstitution.get(0).getInstitutionName();
+                scoringMatrix.addInstitution(institutionId.longValue(), institutionName);
+                // #endregion
+                
+                List<ScoringMatrixRowDTO> scoringMatrixRows = new ArrayList<ScoringMatrixRowDTO>();
+                for (ScoringMatrixRowProjection scoringMatrixProjection : result) {
+                    ScoringMatrixRowDTO scoringMatrixDTO = new ScoringMatrixRowDTO(scoringMatrixProjection.getSection(),
+                            scoringMatrixProjection.getSubSection(), 
+                            scoringMatrixProjection.getCriteria(),
+                            scoringMatrixProjection.getObjective());
 
-                for (ScoringMatrixRepliesInstiProjection reply : repliesByInstitution) {
-                    if (reply.getXPathSource().equals(scoringMatrixProjection.getKoboXPath())) {
-                        scoringMatrixDTO.setScore(reply.getScore());
-                        scoringMatrixDTO.setCapacityBuilding(reply.getCapacityBuilding());
-                        scoringMatrixDTO.setFacilitatorComments(reply.getFacilitatorComments());
+                    for (ScoringMatrixRepliesInstiProjection reply : repliesByInstitution) {
+                        if (reply.getXPathSource().equals(scoringMatrixProjection.getKoboXPath())) {
+                            scoringMatrixDTO.setScore(reply.getScore());
+                            scoringMatrixDTO.setCapacityBuilding(reply.getCapacityBuilding());
+                            scoringMatrixDTO.setFacilitatorComments(reply.getFacilitatorComments());
+                        }
                     }
+                    scoringMatrixRows.add(scoringMatrixDTO);
                 }
-                scoringMatrixRows.add(scoringMatrixDTO);
+
+                scoringMatrix.setRows(scoringMatrixRows);
+                scoringMatrixList.add(scoringMatrix);
             }
-
-            scoringMatrix.setRows(scoringMatrixRows);
-            scoringMatrixList.add(scoringMatrix);
         }
-
         return scoringMatrixList;
     }
 

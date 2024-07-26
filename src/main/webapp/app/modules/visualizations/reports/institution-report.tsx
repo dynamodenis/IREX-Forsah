@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useState } from "react";
 import { getScoringMatrix } from "../tables/table-scoring-matrix-reducer";
 import {Translate, translate} from 'react-jhipster';
 import { useAppDispatch, useAppSelector } from "app/config/store";
-import { Alert, Button, Col, Row } from "reactstrap";
+import { Alert, Button, Card, CardBody, CardHeader, Col, Row } from "reactstrap";
 import Filter from "app/shared/filter/filter-component";
-import { faCheck, faCircleExclamation, faDownload, faGear, faHand, faRefresh, faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faCircleExclamation, faDownload, faGear, faHand, faRefresh, faTimes, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import * as echarts from 'echarts/core';
@@ -23,6 +23,9 @@ interface InstitutionData {
   scoringMatrix: any | null;
   radarChartData: any | null;
   barChartData: any | null;
+  scoringMatrixDone: boolean;
+  radarChartDataDone: boolean;
+  barChartDataDone: boolean;
 }
 
 
@@ -67,6 +70,8 @@ export const InstitutionReport = () => {
   const [yearSelected, setYearSelected] = useState('');
 
   const [listInstitutionsData, setListInstitutionsData] = useState<InstitutionData[]>([]);
+  const [canBePrinted, setCanBePrinted] = useState(false);
+  const [institutionsSelectedWithoutData, setInstitutionsSelectedWithoutData] = useState<string>('');
 
   const columns = useMemo(
     () => [
@@ -125,6 +130,7 @@ export const InstitutionReport = () => {
             return {
               ...stateItem,
               scoringMatrix: scoringData.rows,
+              scoringMatrixDone: true
             };
           }
           return stateItem;
@@ -149,6 +155,7 @@ export const InstitutionReport = () => {
             return {
               ...stateItem,
               radarChartData: chartDataURL,
+              radarChartDataDone: true
             };
           }
           return stateItem;
@@ -181,7 +188,8 @@ export const InstitutionReport = () => {
             const chartDataURL = generateChartImage(barChartOption);
             return {
               ...stateItem,
-              barChartData: chartDataURL
+              barChartData: chartDataURL,
+              barChartDataDone: true
             };
           }
           return stateItem;
@@ -392,184 +400,204 @@ export const InstitutionReport = () => {
 
   const buildPdfContent = () => {
     let pdfContent = [];
+    let acronyms = [];
+    let institutionSelected = '';
+    let firstInstitution = true;
 
-    listInstitutionsData.forEach((institutionData, index) => {
-      const { tableHeaders, groupedData } = getTableData(institutionData.scoringMatrix);
+    listInstitutionsData.forEach((institutionData) => {
+      if (institutionData.scoringMatrix != null && institutionData.radarChartData != null && institutionData.barChartData != null) {
+        const { tableHeaders, groupedData } = getTableData(institutionData.scoringMatrix);
 
-      if (index == 0) pdfContent.push({ text: institutionData.institution.name, style: 'institutionName', margin: [0, 40, 0, 0], currentInstitutionName: institutionData.institution.name });
-      else pdfContent.push({ text: institutionData.institution.name, style: 'institutionName', margin: [0, 40, 0, 0], pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
-      
-      pdfContent.push({ text: `(${institutionData.institution.acronym})`, style: 'subHeader', currentInstitutionName: institutionData.institution.name });
-      pdfContent.push({ text: `${translate('irexForsahApp.tables.institutionReport.information')}`, style: 'subheaderWithMargin', currentInstitutionName: institutionData.institution.name });
+        institutionSelected = institutionData.institution.name;
+        if (firstInstitution) pdfContent.push({ text: institutionData.institution.name, style: 'institutionName', margin: [0, 40, 0, 0], currentInstitutionName: institutionData.institution.name });
+        else pdfContent.push({ text: institutionData.institution.name, style: 'institutionName', margin: [0, 40, 0, 0], pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
+        
+        firstInstitution = false;
 
-      pdfContent.push({ text: `${institutionData.institution.address}`, style: 'bold', currentInstitutionName: institutionData.institution.name });
-      pdfContent.push({ 
-        text: `${institutionData.institution.region.name}${(institutionData.institution.governorate ? ', ' + institutionData.institution.governorate.name : '')}`, 
-        margin: [0, 0, 0, 20], 
-        currentInstitutionName: institutionData.institution.name
-      });
+        pdfContent.push({ text: `(${institutionData.institution.acronym})`, style: 'subHeader', currentInstitutionName: institutionData.institution.name });
+        acronyms.push(institutionData.institution.acronym);
 
-      pdfContent.push({ columns: [
-          {
-            stack: [
-              { text: `${translate('irexForsahApp.dataValidation.infoTitles.contactName')}`, style: 'bold' },
-              `${institutionData.institution.focalPointName}`
-            ]
-          },
-          {
-            stack: [
-              { text: `${translate('irexForsahApp.dataValidation.infoTitles.contactNumber')}`, style: 'bold' },
-              `${institutionData.institution.telephone} / ${institutionData.institution.mobilePhone} / ${institutionData.institution.email}`,
-            ]
-          }
-        ], 
-        margin: [0, 0, 0, 20], 
-        currentInstitutionName: institutionData.institution.name
-      });
+        pdfContent.push({ text: `${translate('irexForsahApp.tables.institutionReport.information')}`, style: 'subheaderWithMargin', currentInstitutionName: institutionData.institution.name });
 
-      pdfContent.push({ columns: [
-          {
-            stack: [
-              { text: `${translate('irexForsahApp.institution.accreditationBody')}`, style: 'bold' },
-              `${institutionData.institution.accreditationBody.name}`
-            ]
-          },
-          {
-            stack: [
-              { text: `${translate('irexForsahApp.institution.programLevel')}`, style: 'bold' },
-              `${institutionData.institution.programLevel.name}`,
-            ]
-          }
-        ], 
-        margin: [0, 0, 0, 20], 
-        currentInstitutionName: institutionData.institution.name
-      });
+        pdfContent.push({ text: `${institutionData.institution.address}`, style: 'bold', currentInstitutionName: institutionData.institution.name });
+        pdfContent.push({ 
+          text: `${institutionData.institution.region.name}${(institutionData.institution.governorate ? ', ' + institutionData.institution.governorate.name : '')}`, 
+          margin: [0, 0, 0, 20], 
+          currentInstitutionName: institutionData.institution.name
+        });
 
-      pdfContent.push({ text: `${translate('visualisation.charts.subSectionComparison')}`, style: 'header', pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
-      pdfContent.push({ image: institutionData.radarChartData, width: 900, margin: [0, 50, 0, 0], alignment: 'center', currentInstitutionName: institutionData.institution.name});
+        pdfContent.push({ columns: [
+            {
+              stack: [
+                { text: `${translate('irexForsahApp.dataValidation.infoTitles.contactName')}`, style: 'bold' },
+                `${institutionData.institution.focalPointName}`
+              ]
+            },
+            {
+              stack: [
+                { text: `${translate('irexForsahApp.dataValidation.infoTitles.contactNumber')}`, style: 'bold' },
+                `${institutionData.institution.telephone} / ${institutionData.institution.mobilePhone} / ${institutionData.institution.email}`,
+              ]
+            }
+          ], 
+          margin: [0, 0, 0, 20], 
+          currentInstitutionName: institutionData.institution.name
+        });
 
-      pdfContent.push({ text: `${translate('visualisation.charts.sectionComparison')}`, style: 'header', pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
-      pdfContent.push({ image: institutionData.barChartData, width: 900, margin: [0, 50, 0, 0], alignment: 'center', currentInstitutionName: institutionData.institution.name});
+        pdfContent.push({ columns: [
+            {
+              stack: [
+                { text: `${translate('irexForsahApp.institution.accreditationBody')}`, style: 'bold' },
+                `${institutionData.institution.accreditationBody.name}`
+              ]
+            },
+            {
+              stack: [
+                { text: `${translate('irexForsahApp.institution.programLevel')}`, style: 'bold' },
+                `${institutionData.institution.programLevel.name}`,
+              ]
+            }
+          ], 
+          margin: [0, 0, 0, 20], 
+          currentInstitutionName: institutionData.institution.name
+        });
 
-      pdfContent.push({ text: `${translate('irexForsahApp.tables.scoringMatrix.title')}`, style: 'header', margin: [0, 10, 0, 10], pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
-      pdfContent.push({
-        //layout: 'lightHorizontalLines',
-        table: {
-            headerRows: 1,
-            widths: [70, '*', '*', '*', 40, '*', '*'],
-            body: [
-                tableHeaders,
-                ...groupedData
-            ]
-        }, 
-        currentInstitutionName: institutionData.institution.name
-      });
+        pdfContent.push({ text: `${translate('visualisation.charts.subSectionComparison')}`, style: 'header', pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
+        pdfContent.push({ image: institutionData.radarChartData, width: 900, margin: [0, 50, 0, 0], alignment: 'center', currentInstitutionName: institutionData.institution.name});
+
+        pdfContent.push({ text: `${translate('visualisation.charts.sectionComparison')}`, style: 'header', pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
+        pdfContent.push({ image: institutionData.barChartData, width: 900, margin: [0, 50, 0, 0], alignment: 'center', currentInstitutionName: institutionData.institution.name});
+
+        pdfContent.push({ text: `${translate('irexForsahApp.tables.scoringMatrix.title')}`, style: 'header', margin: [0, 10, 0, 10], pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
+        pdfContent.push({
+          //layout: 'lightHorizontalLines',
+          table: {
+              headerRows: 1,
+              widths: [70, '*', '*', '*', 40, '*', '*'],
+              body: [
+                  tableHeaders,
+                  ...groupedData
+              ]
+          }, 
+          currentInstitutionName: institutionData.institution.name
+        });
+      }
 
     });
 
-    return pdfContent;
+    const response = {
+      pdfContent,
+      acronyms,
+      institutionSelected
+    };
+    return response;
   };
   
   const printPDF = () => {
     setPreparingPdf(true);
-    const pdfContent = buildPdfContent();
+    const {pdfContent, acronyms, institutionSelected} = buildPdfContent();
 
-    let institutionNames = '';
-    if (listInstitutionsData.length > 1) {
-      institutionNames = listInstitutionsData.map(institutionData => institutionData.institution.acronym).join(' - ');
-    }
+    console.log(pdfContent);
+    console.log(acronyms);
+    console.log(institutionSelected);
 
-    const today = new Date();
-    const footerDate = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}-${today.getFullYear()}`; // MM-dd-yyyy
-
-    const docDefinition = {
-      pageOrientation: 'landscape',
-      pageMargins: 40,  
-      header: function(currentPage) {
-        var currentInstitution = "";
-        for(var i = 0; i < docDefinition.content.length; i++){
-            if(docDefinition.content[i].currentInstitutionName && currentPage >= docDefinition.content[i].positions[0].pageNumber){
-                currentInstitution = docDefinition.content[i].currentInstitutionName;
-            }
-        }
-        return {
-            columns: [
-              { text: `${translate('irexForsahApp.tables.institutionReport.title')}`, alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
-              { text: currentInstitution + ' | ' + yearSelected, alignment: 'right', margin: [0, 13, 40, 0], style: 'footer'}
-            ]
-        };
-      },     
-      footer: function(currentPage, pageCount) {
-        return {
-          columns: [
-            { text: footerDate, alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
-            { text: institutionNames, alignment: 'center', margin: [0, 13, 0, 0], style: 'footer'},
-            { text: currentPage.toString() + ' / ' + pageCount, alignment: 'right', margin: [0, 13, 40, 0], style: 'footer'}
-          ]
-        };
-      },
-      content: pdfContent,
-      styles: {  
-        institutionName: {
-          fontSize: 27,
-          bold: true,
-          color: '#19494b'
-        },
-        header: {
-          fontSize: 20,
-          bold: true,
-          color: '#19494b'
-        },
-        subheader: {
-          fontSize: 15,
-          bold: true,
-          italics: true
-        },          
-        subheaderWithMargin: {
-          fontSize: 15,
-          bold: true,
-          margin: [0, 40, 0, 5],
-          color: '#19494b'
-        },          
-        tableHeader: {
-          fontSize: 15,
-          bold: true,
-          color: '#fafafa',
-          fillColor: '#19494b',
-          margin: [0, 10, 0, 0]
-        },
-        group1: {
-          fontSize: 13,
-          bold: true,
-          italics: true,
-          color: '#19494b'
-        },
-        group2: {
-          bold: true,
-          italics: true,
-          color: '#19494b'
-        },
-        smallText: {
-          fontSize: 10
-        },
-        footer: {
-          fontSize: 7,
-          bold: true,
-          italics: true,
-          color: '#7f8fa4'
-        },
-        bold: {
-          bold: true
-        }
+    if (pdfContent.length > 0) {
+      let institutionsAcronyms = '';
+      if (acronyms.length > 1) {
+        institutionsAcronyms = acronyms.map(acronym => acronym).join(' - ');
       }
-    };
 
-    const ymdDate = today.toISOString().split('T')[0]; // YYYY-MM-DD
-    const pdfInstName = (institutionNames === '') ? listInstitutionsData[0].institution.name : institutionNames;
-    pdfMake.createPdf(docDefinition)
-           .download(`AssessmentReport-${ymdDate} - ${pdfInstName} - ${yearSelected}.pdf`, 
-                      function() { setPreparingPdf(false); });
-    
+      const today = new Date();
+      const footerDate = `${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}-${today.getFullYear()}`; // MM-dd-yyyy
+
+      const docDefinition = {
+        pageOrientation: 'landscape',
+        pageMargins: 40,  
+        header: function(currentPage) {
+          var currentInstitution = "";
+          for(var i = 0; i < docDefinition.content.length; i++){
+              if(docDefinition.content[i].currentInstitutionName && currentPage >= docDefinition.content[i].positions[0].pageNumber){
+                  currentInstitution = docDefinition.content[i].currentInstitutionName;
+              }
+          }
+          return {
+              columns: [
+                { text: `${translate('irexForsahApp.tables.institutionReport.title')}`, alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
+                { text: currentInstitution + ' | ' + yearSelected, alignment: 'right', margin: [0, 13, 40, 0], style: 'footer'}
+              ]
+          };
+        },     
+        footer: function(currentPage, pageCount) {
+          return {
+            columns: [
+              { text: footerDate, alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
+              { text: institutionsAcronyms, alignment: 'center', margin: [0, 13, 0, 0], style: 'footer'},
+              { text: currentPage.toString() + ' / ' + pageCount, alignment: 'right', margin: [0, 13, 40, 0], style: 'footer'}
+            ]
+          };
+        },
+        content: pdfContent,
+        styles: {  
+          institutionName: {
+            fontSize: 27,
+            bold: true,
+            color: '#19494b'
+          },
+          header: {
+            fontSize: 20,
+            bold: true,
+            color: '#19494b'
+          },
+          subheader: {
+            fontSize: 15,
+            bold: true,
+            italics: true
+          },          
+          subheaderWithMargin: {
+            fontSize: 15,
+            bold: true,
+            margin: [0, 40, 0, 5],
+            color: '#19494b'
+          },          
+          tableHeader: {
+            fontSize: 15,
+            bold: true,
+            color: '#fafafa',
+            fillColor: '#19494b',
+            margin: [0, 10, 0, 0]
+          },
+          group1: {
+            fontSize: 13,
+            bold: true,
+            italics: true,
+            color: '#19494b'
+          },
+          group2: {
+            bold: true,
+            italics: true,
+            color: '#19494b'
+          },
+          smallText: {
+            fontSize: 10
+          },
+          footer: {
+            fontSize: 7,
+            bold: true,
+            italics: true,
+            color: '#7f8fa4'
+          },
+          bold: {
+            bold: true
+          }
+        }
+      };
+
+      const ymdDate = today.toISOString().split('T')[0]; // YYYY-MM-DD
+      const pdfInstName = (institutionsAcronyms === '') ? institutionSelected : institutionsAcronyms;
+      pdfMake.createPdf(docDefinition)
+            .download(`AssessmentReport-${ymdDate} - ${pdfInstName} - ${yearSelected}.pdf`, 
+                        function() { setPreparingPdf(false); });
+    }
   }
 
 
@@ -584,10 +612,15 @@ export const InstitutionReport = () => {
           scoringMatrix: null,
           radarChartData: null,
           barChartData: null,
+          scoringMatrixDone: false,
+          radarChartDataDone: false,
+          barChartDataDone: false
         }
         listInitialInstitutionData.push(initialInstitutionData);
       });
       setListInstitutionsData(listInitialInstitutionData);
+      setInstitutionsSelectedWithoutData('');
+      setCanBePrinted(false);
 
       dispatch(getScoringMatrix(filter));
       dispatch(getRadarData(filter));
@@ -600,6 +633,54 @@ export const InstitutionReport = () => {
       
       setYearSelected(filter.selectedYears[0].toString());
     }
+  }
+
+  const getScoringMatrixAlertColor = () => {
+    if (scoringMatrixError != '') return 'danger';
+    else {
+      if (loadingScoringMatrix) return 'info';
+      else {
+        if (!scoringMatrixData || !scoringMatrixData.rows || scoringMatrixData.rows.length == 0) return 'warning';
+        else return 'success';
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (
+      scoringMatrixData && scoringMatrixData.rows && scoringMatrixData.rows.length > 0 &&
+      radarSeries && radarSeries.length > 0 &&
+      barChart.series && barChart.series.length > 0 &&
+      yearSelected &&
+      !showYearAlert && 
+      !loadingScoringMatrix && 
+      scoringMatrixError === '' && 
+      !radarLoading && 
+      !barLoading
+    ) {
+      listInstitutionsData.forEach(institutionData => {
+        if (!institutionData.scoringMatrixDone || !institutionData.radarChartDataDone || !institutionData.barChartDataDone) {
+          setCanBePrinted(false);
+          return;
+        }
+      });
+      setCanBePrinted(true);
+      checkInstitutionsData();
+    }
+  }, [scoringMatrixData, radarSeries, yearSelected, showYearAlert, loadingScoringMatrix, scoringMatrixError, radarLoading, barLoading, listInstitutionsData]);
+  
+
+  const checkInstitutionsData = () => {
+    let institutionsWithoutData = '';
+    listInstitutionsData.forEach(institutionData => {
+      if (institutionData.scoringMatrix == null || institutionData.radarChartData == null || institutionData.barChartData == null) {
+        institutionsWithoutData += institutionData.institution.name + ' | ';
+      }
+    });
+    if (institutionsWithoutData !== '') {
+      institutionsWithoutData = institutionsWithoutData.substring(0, institutionsWithoutData.length - 3);
+    }
+    setInstitutionsSelectedWithoutData(institutionsWithoutData);
   }
 
   return (
@@ -624,81 +705,159 @@ export const InstitutionReport = () => {
       <div style={{height: '100%'}}>
 
         { yearSelected && !showYearAlert && (
-          <Row>
-            <Col>
-              <Alert color='success'>
-                <div className="justify-content-between" style={{display: 'flex'}}>
-                  <span><Translate contentKey="irexForsahApp.tables.institutionReport.institutionData" /></span>
-                  <FontAwesomeIcon icon={faCheck} size="xl" />
-                </div>
-              </Alert>
-            </Col>
 
-            <Col>
-              <Alert color={scoringMatrixError == '' ? (loadingScoringMatrix ? 'info' : 'success') : 'danger'}>
-                <div className="justify-content-between" style={{display: 'flex'}}>
-                  <span><Translate contentKey="irexForsahApp.tables.institutionReport.matrixData" /></span>
+          <Card className="my-2" style={{width: '100%'}}>
+            <CardHeader>
+              Report for {yearSelected}
+            </CardHeader>
+
+            <CardBody>
+              <Row>
+                <div className='table-column-tags'>
+                  <span><Translate contentKey="irexForsahApp.tables.institutionReport.institutionsSelected" />{' '}</span>
                   {
-                    scoringMatrixError == '' ? (
-                    loadingScoringMatrix ? 
-                    ( <FontAwesomeIcon icon={faRefresh} spin size="xl" /> ) : 
-                    ( <FontAwesomeIcon icon={faCheck} size="xl" /> )
-                    ) : ( <FontAwesomeIcon icon={faTimes} size="xl" /> )
+                    listInstitutionsData.map((val, j) => (
+                      <span key={j} className='table-tag'>
+                        {val.institution.name}
+                      </span>
+                    ))
                   }
                 </div>
-              </Alert>
-            </Col>
+              </Row>
 
-            <Col>
-              <Alert color={radarLoading ? 'info' : 'success'}>
-                <div className="justify-content-between" style={{display: 'flex'}}>
-                  <span><Translate contentKey="irexForsahApp.tables.institutionReport.subSectionData" /></span>
-                  {
-                    radarLoading ? 
-                    ( <FontAwesomeIcon icon={faRefresh} spin size="xl" /> ) : 
-                    ( <FontAwesomeIcon icon={faCheck} size="xl" /> )
-                  }
-                </div>
-              </Alert>
-            </Col>
+              <Row style={{marginTop: 10}}>
+                <Col>
+                  <Alert color='success'>
+                    <div className="justify-content-between" style={{display: 'flex'}}>
+                      <span><Translate contentKey="irexForsahApp.tables.institutionReport.institutionData" /></span>
+                      <FontAwesomeIcon icon={faCheck} size="xl" />
+                    </div>
+                  </Alert>
+                </Col>
 
-            <Col>
-              <Alert color={barLoading ? 'info' : 'success'}>
-                <div className="justify-content-between" style={{display: 'flex'}}>
-                  <span><Translate contentKey="irexForsahApp.tables.institutionReport.sectionData" /></span>
-                  {
-                    barLoading ? 
-                    ( <FontAwesomeIcon icon={faRefresh} spin size="xl" /> ) : 
-                    ( <FontAwesomeIcon icon={faCheck} size="xl" /> )
+                <Col>
+                  <Alert color={getScoringMatrixAlertColor()}>
+                    <div className="justify-content-between" style={{display: 'flex'}}>
+                      <span><Translate contentKey="irexForsahApp.tables.institutionReport.matrixData" /></span>
+                      {
+                        scoringMatrixError != '' ? ( <FontAwesomeIcon icon={faTimes} size="xl" /> ) : (
+                          loadingScoringMatrix ? 
+                          ( <FontAwesomeIcon icon={faRefresh} spin size="xl" /> ) : (
+                            !scoringMatrixData || !scoringMatrixData.rows || scoringMatrixData.rows.length == 0 ? 
+                            ( <FontAwesomeIcon icon={faTriangleExclamation} size="xl" /> ) : 
+                            ( <FontAwesomeIcon icon={faCheck} size="xl" /> )
+                          )                      
+                        )
+                      }
+                    </div> 
+                    {
+                      !loadingScoringMatrix && scoringMatrixError == '' && (
+                        !scoringMatrixData || !scoringMatrixData.rows || scoringMatrixData.rows.length == 0 
+                      ) && (
+                        <span className="f-size-08">
+                          <strong><em>
+                            <Translate contentKey="irexForsahApp.tables.institutionReport.noData" />
+                          </em></strong>
+                        </span>
+                      )
+                    }
+                  </Alert>
+                  
+                </Col>
+
+                <Col>
+                  <Alert color={radarLoading ? 'info' : (radarSeries && radarSeries.length > 0 ? 'success' : 'warning')}>
+                    <div className="justify-content-between" style={{display: 'flex'}}>
+                      <span><Translate contentKey="irexForsahApp.tables.institutionReport.subSectionData" /></span>
+                      {
+                        radarLoading ? 
+                        ( <FontAwesomeIcon icon={faRefresh} spin size="xl" /> ) : 
+                        ( radarSeries && radarSeries.length > 0 ? <FontAwesomeIcon icon={faCheck} size="xl" /> : <FontAwesomeIcon icon={faTriangleExclamation} size="xl" /> )
+                      }
+                    </div>
+                    {
+                      !radarLoading && (!radarSeries || radarSeries.length == 0) && (
+                        <span className="f-size-08">
+                          <strong><em>
+                            <Translate contentKey="irexForsahApp.tables.institutionReport.noData" />
+                          </em></strong>
+                        </span>
+                      )
+                    }
+                  </Alert>
+                </Col>
+              
+                <Col>
+                  <Alert color={barLoading ? 'info' : (barChart.series && barChart.series.length > 0 ? 'success' : 'warning')}>
+                    <div className="justify-content-between" style={{display: 'flex'}}>
+                      <span><Translate contentKey="irexForsahApp.tables.institutionReport.sectionData" /></span>
+                      {
+                        barLoading ? 
+                        ( <FontAwesomeIcon icon={faRefresh} spin size="xl" /> ) : 
+                        ( barChart.series && barChart.series.length > 0 ? <FontAwesomeIcon icon={faCheck} size="xl" /> : <FontAwesomeIcon icon={faTriangleExclamation} size="xl" /> )
+                      }
+                    </div>
+                    {
+                      !barLoading && ( !barChart.series || barChart.series.length == 0) && (
+                        <span className="f-size-08">
+                          <strong><em>
+                            <Translate contentKey="irexForsahApp.tables.institutionReport.noData" />
+                          </em></strong>
+                        </span>
+                      )
+                    }
+                  </Alert>
+                </Col>
+              </Row>
+
+              { institutionsSelectedWithoutData !== '' && (
+                <Row>
+                  <div>
+                    <Alert color='warning'>
+                      <FontAwesomeIcon icon={faTriangleExclamation} />{' '}
+                      <span className="f-size-085">
+                      <Translate contentKey="irexForsahApp.tables.institutionReport.institutionsWithouData" />{' '}
+                        <strong> { institutionsSelectedWithoutData } </strong>
+                      </span>
+                    </Alert>
+                  </div>
+                </Row>
+                )
+              }
+              
+
+              { canBePrinted && (
+                <div style={{textAlign: 'center', marginTop: 20}}>
+
+                  <Row><span><Translate contentKey="irexForsahApp.tables.institutionReport.clickToDownload" /> </span></Row>
+                  
+                  <Button color="primary" onClick={printPDF} style={{marginTop: 5}} disabled={preparingPdf}>              
+                    {
+                    preparingPdf ? (
+                      <>
+                        <Translate contentKey="irexForsahApp.tables.institutionReport.preparingPdf" />                  
+                      </>
+                    ) : (
+                      <>
+                        <FontAwesomeIcon icon={faDownload} /> {' '}
+                        <Translate contentKey="irexForsahApp.tables.institutionReport.download" />
+                      </>
+                    )
                   }
+                  </Button>
                 </div>
-              </Alert>
-            </Col>
-          </Row>
+              ) }
+
+            </CardBody>
+
+          </Card>
+
+
+
+          
         )}
 
-        { scoringMatrixData && scoringMatrixData.rows && scoringMatrixData.rows.length > 0 &&
-          radarSeries && radarSeries.length > 0 && yearSelected && !showYearAlert && 
-          !loadingScoringMatrix && scoringMatrixError == '' && !radarLoading && !barLoading && (
-          <div style={{textAlign: 'center', marginTop: 20}}>
-            <Row><span><Translate contentKey="irexForsahApp.tables.institutionReport.clickToDownload" /> </span></Row>
-            
-            <Button color="primary" onClick={printPDF} style={{marginTop: 5}} disabled={preparingPdf}>              
-              {
-              preparingPdf ? (
-                <>
-                  <Translate contentKey="irexForsahApp.tables.institutionReport.preparingPdf" />                  
-                </>
-              ) : (
-                <>
-                  <FontAwesomeIcon icon={faDownload} /> {' '}
-                  <Translate contentKey="irexForsahApp.tables.institutionReport.download" />
-                </>
-              )
-            }
-            </Button>
-          </div>
-        ) }
+        
         
       </div>
     </div>
