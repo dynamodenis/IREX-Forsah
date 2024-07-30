@@ -180,7 +180,6 @@ export const AssessmentReport = () => {
           selectedYears
         };
 
-        console.log(new Date(), ' getScoringMatrix');
         dispatch(getScoringMatrix(filter));
         dispatch(getRadarData(filter));
         dispatch(getBarData(filter));
@@ -552,14 +551,34 @@ export const AssessmentReport = () => {
         pdfContent.push({ text: `(${institutionData.institution.acronym})`, style: 'subHeader', currentInstitutionName: institutionData.institution.name });
         acronyms.push(institutionData.institution.acronym);
 
-        pdfContent.push({ text: `${translate('irexForsahApp.tables.institutionReport.information')}`, style: 'subheaderWithMargin', currentInstitutionName: institutionData.institution.name });
-
-        pdfContent.push({ text: `${institutionData.institution.address}`, style: 'bold', currentInstitutionName: institutionData.institution.name });
-        pdfContent.push({ 
-          text: `${institutionData.institution.region.name}${(institutionData.institution.governorate ? ', ' + institutionData.institution.governorate.name : '')}`, 
+        
+        let image = {};
+        if (institutionData.institution.logo) {
+          image = {
+            image: 'data:image/jpeg;base64,' + institutionData.institution.logo,
+            fit: [200, 200],
+            alignment: 'left', 
+            currentInstitutionName: institutionData.institution.name
+          };
+        }
+        
+        pdfContent.push({ columns: [
+            {
+              stack: [
+                { text: `${translate('irexForsahApp.tables.institutionReport.information')}`, style: 'subheaderWithMargin', currentInstitutionName: institutionData.institution.name },
+                { text: `${institutionData.institution.address}`, style: 'bold', currentInstitutionName: institutionData.institution.name },
+                { text: `${institutionData.institution.region.name}${(institutionData.institution.governorate ? ', ' + institutionData.institution.governorate.name : '')}`, 
+                  margin: [0, 0, 0, 20], currentInstitutionName: institutionData.institution.name
+                }
+              ]
+            },
+            image
+          ], 
           margin: [0, 0, 0, 20], 
           currentInstitutionName: institutionData.institution.name
         });
+     
+        
 
         pdfContent.push({ columns: [
             {
