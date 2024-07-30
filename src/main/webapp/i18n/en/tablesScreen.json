@@ -52,8 +52,9 @@
         "preparingPdf": "Preparing PDF...",
         "errorYearSelection": "Please select only one year",
         "noData": "No data found",
-        "institutionsSelected": "Institutions selected:",
-        "institutionsWithouData": "There are Institutions selected without data, so they will not be included in the report. Those are:"
+        "institutionsSelected": "Institutions selected with all sections approved:",
+        "institutionsWithouData": "There are Institutions selected without data, so they will not be included in the report. Those are:",
+        "institutionsWithouAllSectionsApproved": "There are selected institutions without all sections approved for {{ yearSelected }}, so they will not be included in the report. Those are:"
       }
     }
   }

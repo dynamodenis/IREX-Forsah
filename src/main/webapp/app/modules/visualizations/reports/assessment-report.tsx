@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { getScoringMatrix } from "../tables/table-scoring-matrix-reducer";
+import { checkAllInsitutionFormsAreApproved, assessmentReportSlice } from "../reports/assessment-report-reducer";
 import {Translate, translate} from 'react-jhipster';
 import { useAppDispatch, useAppSelector } from "app/config/store";
 import { Alert, Button, Card, CardBody, CardHeader, Col, Row } from "reactstrap";
 import Filter from "app/shared/filter/filter-component";
-import { faCheck, faCircleExclamation, faDownload, faGear, faHand, faRefresh, faTimes, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
+import { faCheck, faCircleExclamation, faDownload, faRefresh, faTimes, faTriangleExclamation } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import * as echarts from 'echarts/core';
@@ -16,9 +17,12 @@ import { getBarData } from "app/modules/charts/bar-chart-reducer";
 
 import pdfMake from 'pdfmake/build/pdfmake';
 import pdfFonts from 'pdfmake/build/vfs_fonts';
+import { ICheckInstitutionHasAllSectionsApproved } from "app/shared/model/check-inst-has-all-forms-approved.model";
+import { IInstitutionHasAllSectionsApproved } from "app/shared/model/institution-has-all-sections-approved.model";
+import LoadingSpinner from "app/shared/components/LoadingSpinner";
 pdfMake.vfs = pdfFonts.pdfMake.vfs;
 
-interface InstitutionData {
+interface AssessmentData {
   institution: any;
   scoringMatrix: any | null;
   radarChartData: any | null;
@@ -29,7 +33,7 @@ interface InstitutionData {
 }
 
 
-export const InstitutionReport = () => {
+export const AssessmentReport = () => {
   const dispatch = useAppDispatch();
 
   echarts.use([
@@ -57,6 +61,8 @@ export const InstitutionReport = () => {
   const institutions = useAppSelector((state) => state.filterSlice.institutions);
   const years = useAppSelector((state) => state.filterSlice.years);
 
+  const institutionsFormsApproved: IInstitutionHasAllSectionsApproved[] = useAppSelector((state) => state.assessmentReportReducer.entities);
+
   const [preparingPdf, setPreparingPdf] = useState(false);
   const [showYearAlert, setShowYearAlert] = useState(false);
 
@@ -69,9 +75,12 @@ export const InstitutionReport = () => {
   
   const [yearSelected, setYearSelected] = useState('');
 
-  const [listInstitutionsData, setListInstitutionsData] = useState<InstitutionData[]>([]);
+  const [listInstitutionsData, setListInstitutionsData] = useState<AssessmentData[]>([]);
   const [canBePrinted, setCanBePrinted] = useState(false);
   const [institutionsSelectedWithoutData, setInstitutionsSelectedWithoutData] = useState<string>('');
+  const [institutionsSelectedWithoutFormsApproved, setInstitutionsSelectedWithoutFormsApproved] = useState<string>('');
+  const [thereAreInstiSelectedWithFormsApproved, setThereAreInstiSelectedWithFormsApproved] = useState(false);
+  const [pageInitialized, setPageInitialized] = useState(false);
 
   const columns = useMemo(
     () => [
@@ -106,6 +115,20 @@ export const InstitutionReport = () => {
     ],[]
   );
 
+  const initStates = () => {
+    setListInstitutionsData([]);
+    setInstitutionsSelectedWithoutData('');
+    setCanBePrinted(false);
+    setThereAreInstiSelectedWithFormsApproved(false);
+    setInstitutionsSelectedWithoutFormsApproved('');
+  }
+
+  useEffect(() => {
+    dispatch(assessmentReportSlice.actions.reset());
+    initStates();
+    setPageInitialized(true);
+  }, []);
+
 
   useEffect(() => {
     setReportFilterState(prevState => ({
@@ -115,6 +138,59 @@ export const InstitutionReport = () => {
     }));
   }, [institutions, years]);
 
+  useEffect(() => {
+    if (pageInitialized && institutionsFormsApproved && institutionsFormsApproved.length > 0) {
+      let selectedInstitutions: number[] = []; 
+      let selectedYears = reportFilterState.selectedYears;
+      let institutionsWithoutFormsApproved = '';
+      let currentInstitution: number;
+
+      let listInitialInstitutionData: AssessmentData[] = [];
+      
+      for (let i = 0; i < institutionsFormsApproved.length; i++) {
+          currentInstitution = institutionsFormsApproved[i].institutionId;
+          const institution = reportFilterState.institutions.find(i => i.id === currentInstitution);
+        if (institutionsFormsApproved[i].hasAllSectionsApproved) {
+          selectedInstitutions.push(currentInstitution);
+          const initialInstitutionData = {
+            institution,
+            scoringMatrix: null,
+            radarChartData: null,
+            barChartData: null,
+            scoringMatrixDone: false,
+            radarChartDataDone: false,
+            barChartDataDone: false
+          }
+          listInitialInstitutionData.push(initialInstitutionData);
+        } else {          
+          institutionsWithoutFormsApproved += institution.name + ' | ';
+        }
+      }
+
+      if (institutionsWithoutFormsApproved !== '') {
+        institutionsWithoutFormsApproved = institutionsWithoutFormsApproved.substring(0, institutionsWithoutFormsApproved.length - 3);
+      }
+      setInstitutionsSelectedWithoutFormsApproved(institutionsWithoutFormsApproved);
+
+      if (selectedInstitutions.length > 0) {
+        setListInstitutionsData(listInitialInstitutionData);
+        setThereAreInstiSelectedWithFormsApproved(true);
+        const filter = {
+          selectedInstitutions,
+          selectedYears
+        };
+
+        console.log(new Date(), ' getScoringMatrix');
+        dispatch(getScoringMatrix(filter));
+        dispatch(getRadarData(filter));
+        dispatch(getBarData(filter));
+      }
+
+    } else {
+      initStates();
+    }
+
+  }, [institutionsFormsApproved]);
 
   useEffect(() => {
     if (listScoringMatrixData && listScoringMatrixData.length > 0) {
@@ -196,6 +272,43 @@ export const InstitutionReport = () => {
         }));
     }
   },[barChart]);
+
+  useEffect(() => {
+    if (
+      scoringMatrixData && scoringMatrixData.rows && scoringMatrixData.rows.length > 0 &&
+      radarSeries && radarSeries.length > 0 &&
+      barChart.series && barChart.series.length > 0 &&
+      yearSelected &&
+      !showYearAlert && 
+      !loadingScoringMatrix && 
+      scoringMatrixError === '' && 
+      !radarLoading && 
+      !barLoading
+    ) {
+      listInstitutionsData.forEach(institutionData => {
+        if (!institutionData.scoringMatrixDone || !institutionData.radarChartDataDone || !institutionData.barChartDataDone) {
+          setCanBePrinted(false);
+          return;
+        }
+      });
+      setCanBePrinted(true);
+      checkInstitutionsData();
+    }
+  }, [scoringMatrixData, radarSeries, yearSelected, showYearAlert, loadingScoringMatrix, scoringMatrixError, radarLoading, barLoading, listInstitutionsData]);
+  
+
+  const checkInstitutionsData = () => {
+    let institutionsWithoutData = '';
+    listInstitutionsData.forEach(institutionData => {
+      if (institutionData.scoringMatrix == null || institutionData.radarChartData == null || institutionData.barChartData == null) {
+        institutionsWithoutData += institutionData.institution.name + ' | ';
+      }
+    });
+    if (institutionsWithoutData !== '') {
+      institutionsWithoutData = institutionsWithoutData.substring(0, institutionsWithoutData.length - 3);
+    }
+    setInstitutionsSelectedWithoutData(institutionsWithoutData);
+  }
 
   const getBarChartOption = (pBarChartSeries, pXData) => {
     const seriesDataValues = extractDataValues(pBarChartSeries);
@@ -315,6 +428,28 @@ export const InstitutionReport = () => {
     return chartDataURL;
   }; 
   
+  const handleFilterChange = (filter: { selectedInstitutions: number[]; selectedYears: number[] }) => {
+    setShowYearAlert(filter.selectedYears.length > 1 && filter.selectedInstitutions.length > 0);
+    if (filter.selectedInstitutions.length > 0 && filter.selectedYears.length == 1) {
+      let checkInstitutionsFormsStatus: ICheckInstitutionHasAllSectionsApproved = {
+        year: filter.selectedYears[0],
+        institutionsIds: filter.selectedInstitutions
+      };
+
+      setInstitutionsSelectedWithoutData('');
+      setInstitutionsSelectedWithoutFormsApproved('');
+      setThereAreInstiSelectedWithFormsApproved(false);
+      setCanBePrinted(false);
+      setReportFilterState({
+        ...filter,
+        institutions: reportFilterState.institutions,
+        years: reportFilterState.years
+      });
+      setYearSelected(filter.selectedYears[0].toString());
+
+      dispatch(checkAllInsitutionFormsAreApproved(checkInstitutionsFormsStatus));
+    }
+  };
 
   const getTableData = (rows) => {
     
@@ -497,10 +632,6 @@ export const InstitutionReport = () => {
     setPreparingPdf(true);
     const {pdfContent, acronyms, institutionSelected} = buildPdfContent();
 
-    console.log(pdfContent);
-    console.log(acronyms);
-    console.log(institutionSelected);
-
     if (pdfContent.length > 0) {
       let institutionsAcronyms = '';
       if (acronyms.length > 1) {
@@ -515,8 +646,9 @@ export const InstitutionReport = () => {
         pageMargins: 40,  
         header: function(currentPage) {
           var currentInstitution = "";
-          for(var i = 0; i < docDefinition.content.length; i++){
-              if(docDefinition.content[i].currentInstitutionName && currentPage >= docDefinition.content[i].positions[0].pageNumber){
+          for(var i = 0; i < docDefinition.content.length; i++) {
+              if (docDefinition.content[i] && docDefinition.content[i].positions[0] && docDefinition.content[i].positions[0].pageNumber &&
+                 docDefinition.content[i].currentInstitutionName && currentPage >= docDefinition.content[i].positions[0].pageNumber) {
                   currentInstitution = docDefinition.content[i].currentInstitutionName;
               }
           }
@@ -601,39 +733,9 @@ export const InstitutionReport = () => {
   }
 
 
-  const handleFilterChange = (filter: { selectedInstitutions: number[]; selectedYears: number[] }) => {
-    setShowYearAlert(filter.selectedYears.length > 1 && filter.selectedInstitutions.length > 0);
-    if (filter.selectedInstitutions.length > 0 && filter.selectedYears.length == 1) {
-      let listInitialInstitutionData: InstitutionData[] = [];
-      filter.selectedInstitutions.forEach(institutionId => {
-        const institution = reportFilterState.institutions.find(i => i.id === institutionId);
-        const initialInstitutionData = {
-          institution,
-          scoringMatrix: null,
-          radarChartData: null,
-          barChartData: null,
-          scoringMatrixDone: false,
-          radarChartDataDone: false,
-          barChartDataDone: false
-        }
-        listInitialInstitutionData.push(initialInstitutionData);
-      });
-      setListInstitutionsData(listInitialInstitutionData);
-      setInstitutionsSelectedWithoutData('');
-      setCanBePrinted(false);
+  
 
-      dispatch(getScoringMatrix(filter));
-      dispatch(getRadarData(filter));
-      dispatch(getBarData(filter));
-      setReportFilterState({
-        ...filter,
-        institutions: reportFilterState.institutions,
-        years: reportFilterState.years
-      });      
-      
-      setYearSelected(filter.selectedYears[0].toString());
-    }
-  }
+  
 
   const getScoringMatrixAlertColor = () => {
     if (scoringMatrixError != '') return 'danger';
@@ -646,42 +748,9 @@ export const InstitutionReport = () => {
     }
   }
 
-  useEffect(() => {
-    if (
-      scoringMatrixData && scoringMatrixData.rows && scoringMatrixData.rows.length > 0 &&
-      radarSeries && radarSeries.length > 0 &&
-      barChart.series && barChart.series.length > 0 &&
-      yearSelected &&
-      !showYearAlert && 
-      !loadingScoringMatrix && 
-      scoringMatrixError === '' && 
-      !radarLoading && 
-      !barLoading
-    ) {
-      listInstitutionsData.forEach(institutionData => {
-        if (!institutionData.scoringMatrixDone || !institutionData.radarChartDataDone || !institutionData.barChartDataDone) {
-          setCanBePrinted(false);
-          return;
-        }
-      });
-      setCanBePrinted(true);
-      checkInstitutionsData();
-    }
-  }, [scoringMatrixData, radarSeries, yearSelected, showYearAlert, loadingScoringMatrix, scoringMatrixError, radarLoading, barLoading, listInstitutionsData]);
   
 
-  const checkInstitutionsData = () => {
-    let institutionsWithoutData = '';
-    listInstitutionsData.forEach(institutionData => {
-      if (institutionData.scoringMatrix == null || institutionData.radarChartData == null || institutionData.barChartData == null) {
-        institutionsWithoutData += institutionData.institution.name + ' | ';
-      }
-    });
-    if (institutionsWithoutData !== '') {
-      institutionsWithoutData = institutionsWithoutData.substring(0, institutionsWithoutData.length - 3);
-    }
-    setInstitutionsSelectedWithoutData(institutionsWithoutData);
-  }
+  
 
   return (
 
@@ -690,6 +759,8 @@ export const InstitutionReport = () => {
         <Filter handleFilterChange={handleFilterChange} filterState={reportFilterState}
           maxInstitutions={6} useDefaults={false}/>
       </div>
+
+      { (loadingScoringMatrix || radarLoading || barLoading) && ( <LoadingSpinner />) }
 
       {showYearAlert && (
         <Alert color='warning'>
@@ -702,9 +773,23 @@ export const InstitutionReport = () => {
 
       <div className="spacer20"/>
 
+      {institutionsSelectedWithoutFormsApproved != '' && (
+        <Alert color='warning'>
+          <div>
+            <FontAwesomeIcon icon={faTriangleExclamation}/> {' '}
+            <span>
+              <Translate contentKey="irexForsahApp.tables.institutionReport.institutionsWithouAllSectionsApproved" interpolate={{yearSelected: yearSelected}} />{' '}
+              <strong> { institutionsSelectedWithoutFormsApproved } </strong>
+            </span>
+          </div>
+        </Alert>
+      )}
+
+      <div className="spacer20"/>
+
       <div style={{height: '100%'}}>
 
-        { yearSelected && !showYearAlert && (
+        { yearSelected && !showYearAlert && thereAreInstiSelectedWithFormsApproved && (
 
           <Card className="my-2" style={{width: '100%'}}>
             <CardHeader>
@@ -833,23 +918,18 @@ export const InstitutionReport = () => {
                   
                   <Button color="primary" onClick={printPDF} style={{marginTop: 5}} disabled={preparingPdf}>              
                     {
-                    preparingPdf ? (
-                      <>
-                        <Translate contentKey="irexForsahApp.tables.institutionReport.preparingPdf" />                  
-                      </>
-                    ) : (
-                      <>
-                        <FontAwesomeIcon icon={faDownload} /> {' '}
-                        <Translate contentKey="irexForsahApp.tables.institutionReport.download" />
-                      </>
-                    )
-                  }
+                      preparingPdf ? ( <Translate contentKey="irexForsahApp.tables.institutionReport.preparingPdf" /> ) : (
+                        <>
+                          <FontAwesomeIcon icon={faDownload} /> {' '}
+                          <Translate contentKey="irexForsahApp.tables.institutionReport.download" />
+                        </>
+                      )
+                    }
                   </Button>
                 </div>
               ) }
 
             </CardBody>
-
           </Card>
 
 
@@ -864,4 +944,4 @@ export const InstitutionReport = () => {
   );
 };
 
-export default InstitutionReport;
+export default AssessmentReport;
