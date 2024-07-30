@@ -17,6 +17,7 @@ import org.irex.forsah.repository.RegionRepository;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.InstitutionService;
 import org.irex.forsah.service.dto.InstitutionDeleteableResponseDTO;
+import org.irex.forsah.service.dto.InstitutionHasAllSectionsApprovedDTO;
 import org.irex.forsah.service.dto.InstitutionItemListDTO;
 import org.irex.forsah.service.dto.InstitutionMiniDTO;
 import org.irex.forsah.web.rest.errors.BadRequestAlertException;
@@ -313,4 +314,30 @@ public class InstitutionResource {
             throw new BadRequestAlertException("This institution cannot be deleted", ENTITY_NAME, "institution.not.deleteable");
         }  
     }
+
+    @PostMapping("/check-all-forms-approved-by-year")
+    public ResponseEntity<List<InstitutionHasAllSectionsApprovedDTO>> checkAllFormsAreApprovedByYear(
+            @RequestBody FormApprovalRequest request) {
+        List<InstitutionHasAllSectionsApprovedDTO> response = institutionService.checkAllFormsByYearAreApproved(request.getInstitutionsIds(), request.getYear());
+        return ResponseEntity.ok(response);
+    }
+
+    private static class FormApprovalRequest {
+        private int year;
+        private List<Long> institutionsIds;
+
+        //#region Getters
+        public int getYear() {
+            return year;
+        }
+
+        public List<Long> getInstitutionsIds() {
+            return institutionsIds;
+        }
+        //#endregion
+    }
+
+
 }
+
+

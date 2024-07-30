@@ -50,7 +50,12 @@
           "clickToDownload": "انقر على الزر لتنزيل التقرير",
           "download": "تنزيل PDF",
           "preparingPdf": "جارٍ تحضير PDF...",
-          "errorYearSelection": "يرجى اختيار سنة واحدة فقط"
+          "errorYearSelection": "يرجى اختيار سنة واحدة فقط",
+          "noData": "لم يتم العثور على بيانات",
+          "institutionsSelected": "المؤسسات المحددة التي تمت الموافقة على جميع الأقسام:",
+          "institutionsWithouData": "هناك مؤسسات محددة بدون بيانات، لذلك لن يتم تضمينها في التقرير. تلك هي:",
+          "institutionsWithouAllSectionsApproved": "هناك مؤسسات محددة لم تتم الموافقة على جميع الأقسام الخاصة بها لعام {{ yearSelected }}, لذلك لن يتم تضمينها في التقرير. تلك هي:"
+
         }
       }
     }

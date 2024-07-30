@@ -17,6 +17,7 @@ import filterSlice from "app/shared/filter/filter-component-reducer";
 import tableScoringMatrixReducer from 'app/modules/visualizations/tables/table-scoring-matrix-reducer';
 import tableReviewTemplateReducer from 'app/modules/visualizations/tables/table-review-template-reducer';
 import tableBandingCriteriaSlice from 'app/modules/visualizations/tables/table-banding-criteria-reducer';
+import assessmentReportReducer from 'app/modules/visualizations/reports/assessment-report-reducer';
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
 
 const rootReducer: ReducersMapObject = {
@@ -36,6 +37,7 @@ const rootReducer: ReducersMapObject = {
   tableScoringMatrixReducer,
   tableReviewTemplateReducer,
   tableBandingCriteriaSlice,
+  assessmentReportReducer,
   /* jhipster-needle-add-reducer-combine - JHipster will add reducer here */
   ...entitiesReducers,
 };

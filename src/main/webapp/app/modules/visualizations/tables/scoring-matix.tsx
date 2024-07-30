@@ -87,8 +87,7 @@ export const ScoringMatrix = () => {
   }, [institutions, years]);
 
   useEffect(() => {
-    if (!loading && scoringMatrixData.rows) {
-
+    if (!loading && scoringMatrixData && scoringMatrixData.rows) {
       const rowsAux = scoringMatrixData.rows.map((row, index) => {
         return {
             ...row,
@@ -96,6 +95,8 @@ export const ScoringMatrix = () => {
           }
       });
       setScoringMatrix(rowsAux);
+    } else if (scoringMatrixData === undefined) {
+      setScoringMatrix([]);
     }
   }, [loading, scoringMatrixData, columns]);
 

@@ -5,9 +5,15 @@ import {Tab, Tabs, TabList, TabPanel} from 'react-tabs';
 import {Translate} from "react-jhipster";
 import 'react-tabs/style/react-tabs.css';
 import ErrorBoundary from "app/shared/error/error-boundary";
-import InstitutionReport from "./reports/institution-report";
+import AssessmentReport from "./reports/assessment-report";
+import { useAppSelector } from "app/config/store";
+import { hasAnyAuthority } from "app/shared/auth/private-route";
+import { AUTHORITIES } from "app/config/constants";
 
 const Charts = () => {
+  const isAdmin = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.ADMIN, AUTHORITIES.IREX_ADMIN, AUTHORITIES.TVET_ADMIN]));
+  const isValidator = useAppSelector(state => hasAnyAuthority(state.authentication.account.authorities, [AUTHORITIES.VALIDATOR]));
+
   return (
     <ErrorBoundary>
       <div>
@@ -15,7 +21,9 @@ const Charts = () => {
           <TabList>
             <Tab><Translate contentKey="visualisation.charts.subSectionComparison"/></Tab>
             <Tab><Translate contentKey="visualisation.charts.sectionComparison"/></Tab>
-            <Tab><Translate contentKey="irexForsahApp.tables.institutionReport.title"/></Tab>
+            {
+              (isAdmin || isValidator) && <Tab><Translate contentKey="irexForsahApp.tables.institutionReport.title"/></Tab>
+            } 
           </TabList>
 
           <TabPanel>
@@ -26,9 +34,13 @@ const Charts = () => {
             <Barchart/>
           </TabPanel>
 
-          <TabPanel>
-            <InstitutionReport />
-          </TabPanel>
+          {
+            (isAdmin || isValidator) && (
+              <TabPanel>
+                <AssessmentReport />
+              </TabPanel>
+            )
+          }
 
         </Tabs>
       </div>

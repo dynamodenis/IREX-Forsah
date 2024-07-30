@@ -7,8 +7,10 @@ import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.SurveyToDoRepository;
 import org.irex.forsah.repository.projections.InstitutionItemListProjection;
 import org.irex.forsah.repository.projections.InstitutionProjection;
+import org.irex.forsah.repository.projections.SurveyToDoBasicProjection;
 import org.irex.forsah.security.AuthoritiesConstants;
 import org.irex.forsah.service.dto.InstitutionDeleteableResponseDTO;
+import org.irex.forsah.service.dto.InstitutionHasAllSectionsApprovedDTO;
 import org.irex.forsah.service.dto.InstitutionItemListDTO;
 import org.irex.forsah.service.dto.InstitutionMiniDTO;
 import org.irex.forsah.service.dto.SurveyInstitutionDTO;
@@ -199,6 +201,34 @@ public class InstitutionService {
         } catch (Exception e) {
             throw new RuntimeException("Error occurred while deleting the Instituion", e);
         }
+    }
+
+    /*
+     * Check if all forms of each institution for year received are approved
+     * To do this, we can check the status of the forms of type data_analysis to all sections (1-5)
+     */
+    public List<InstitutionHasAllSectionsApprovedDTO> checkAllFormsByYearAreApproved(List<Long> pInstitutionIds, int pYear) {
+        List<InstitutionHasAllSectionsApprovedDTO> response = new ArrayList<InstitutionHasAllSectionsApprovedDTO>();
+        Boolean sectionsStatus[];
+        Integer sectionNumber = 0;
+        for (Long institutionId : pInstitutionIds) {
+            InstitutionHasAllSectionsApprovedDTO dto = new InstitutionHasAllSectionsApprovedDTO(false, institutionId, pYear);
+            sectionsStatus = new Boolean[]{null, false, false, false, false, false};
+
+            List<SurveyToDoBasicProjection> projections = surveyToDoRepository.findAllDataAnalysisApproveByInstitutionAndYear(institutionId, pYear);
+
+            if (projections.size() == 5) {
+                for (SurveyToDoBasicProjection projection : projections) {
+                    sectionNumber = projection.getSurveySectionNumber();
+                    if (sectionNumber > 0 && sectionNumber < 6) {
+                        sectionsStatus[sectionNumber] = true;
+                    }
+                }
+                dto.setHasAllSectionsApproved(sectionsStatus[1] && sectionsStatus[2] && sectionsStatus[3] && sectionsStatus[4] && sectionsStatus[5]);
+            }
+            response.add(dto);
+        }
+        return response;
     }
      
 }
