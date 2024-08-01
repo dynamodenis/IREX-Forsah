@@ -4,12 +4,11 @@ import {Translate, translate} from 'react-jhipster';
 import {useAppSelector, useAppDispatch} from "app/config/store";
 import {Row, Collapse, Button, Badge, Modal, ModalHeader, ModalBody, Label, Alert, ModalFooter, Col} from 'reactstrap';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import {getUserSurveys, userHomeSlice, getTempEditLink, getTempViewLink, checkIsAvailableToBeAnswered} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
+import {getUserSurveys, getTempEditLink, getTempViewLink, checkIsAvailableToBeAnswered} from "app/modules/usersHome/user-home.reducer"; // Import Bootstrap CSS
 import {SURVEYTODO_STATUS, SURVEY_STATUS_COLORS} from 'app/config/constants';
 import LoadingSpinner from 'app/shared/components/LoadingSpinner';
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
 import {faComment, faCircleXmark} from '@fortawesome/free-solid-svg-icons';
-import { toast } from 'react-toastify';
 import { getSurveyTodoStatusDisplay } from 'app/shared/util/display-constants';
 
 export const DataCollection = () => {
@@ -218,12 +217,6 @@ export const DataCollection = () => {
           </h1>
 
           <div className="spacer20"/>
-          <div className="d-flex justify-content-end">
-            <Button className="me-2" color="info" onClick={searchSurveys} disabled={loading}>
-              <FontAwesomeIcon icon="sync" spin={loading}/>{' '}
-              <Translate contentKey="irexForsahApp.institution.home.refreshListLabel" />
-            </Button>
-          </div>
 
           {loading && <LoadingSpinner/>}
           {loadingLink &&
@@ -236,6 +229,13 @@ export const DataCollection = () => {
               </p>
             </div>
           </Row>
+
+          <div className="d-flex justify-content-end mt-3">
+            <Button className="me-2" color="info" onClick={searchSurveys} disabled={loading}>
+              <FontAwesomeIcon icon="sync" spin={loading}/>{' '}
+              <Translate contentKey="irexForsahApp.institution.home.refreshListLabel" />
+            </Button>
+          </div>
 
           {Object.entries(surveysByInstitution).map(([institution, surveys], index) => (
             <div key={institution} className="card survey-card my-3 mb-2">
