@@ -35,25 +35,6 @@ h1 {
 }
 
 
-.btn-outline-success-listbox {
-  border: 1px solid $dark-vivid-green !important;
-  color: $dark-vivid-green !important;
-  &:hover{
-    background-color: $dark-vivid-green !important;
-    border: 1px solid $dark-vivid-green !important;
-    color: #fff !important;
-  }
-}
-
-.btn-outline-danger-listbox {
-  border: 1px solid $rejected !important;
-  color: $rejected !important;
-  &:hover{
-    background-color: $rejected !important;
-    border: 1px solid $rejected !important;
-    color: #fff !important;
-  }
-}
 
 // Login form
 #login-form-wrapper {
@@ -944,8 +925,123 @@ Read only styles - End
 
 
 
+ 
+/* -----------------------------------------------------
+          DualListBox custom component - START
+ ----------------------------------------------------- */
+.options-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  height: 150px;
+  overflow-y: auto;
+  border: 1px solid #ccc;
+  padding: 10px;
+  background-color: #f8f9fa;
+  align-content: flex-start;
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  border-radius: 2px;
+  user-select: none;
+  font-size: 11px;
+  position: relative;
+}
+
+.option-item:hover {
+  background-color: #c3e6cb;
+}
+
+.item-text {
+  margin: 3px 0px 3px 6px;
+}
+
+.action-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  height: 22px !important;
+  width: 22px !important;
+}
+
+.dual-listbox-column {
+  width: 100%;
+}
+
+.dual-listbox-column > label {
+  font-size: smaller;
+}
+
+/* Specific styles for available items */
+.options-available::-webkit-scrollbar {
+  width: 8px;
+  background-color: transparent;
+}
+
+.options-available::-webkit-scrollbar-thumb {
+  background-color: $light-blue;
+  border-radius: 10px;
+}
+
+.option-available-item {
+  border: 1px solid $medium-blue;
+  background-color: #d7e9fd;
+}
+
+.option-available-item .action-area {
+  color: #5a88ad;
+}
+
+.option-available-item .action-area:hover {
+  color: #253f55;
+}
+
+.option-available-item:hover {
+  background-color: $light-blue;
+}
+
+/* Specific styles for selected items */
+.options-selected::-webkit-scrollbar {
+  width: 8px;
+  background-color: transparent;
+}
+
+.options-selected::-webkit-scrollbar-thumb {
+  background-color: #c3e6cb;
+  border-radius: 10px;
+}
+
+.option-selected-item {
+  border: 1px solid #098B8E;
+  background-color: #D7EDED;
+}
+
+.option-selected-item .action-area {
+  color: #888;
+}
+
+.option-selected-item .action-area:hover {
+  color: #333;
+}
+
+.option-selected-item:hover {
+  background-color: #c3e6cb;
+}
+
+/* -----------------------------------------------------
+          DualListBox custom component - END
+ ----------------------------------------------------- */
+
+
 .pointer {
   cursor: pointer !important;
+}
+
+.mb-2rem {
+  margin-bottom: 2rem !important;
 }
 
 .mb-3 {
