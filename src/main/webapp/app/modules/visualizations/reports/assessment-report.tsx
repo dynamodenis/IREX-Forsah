@@ -538,6 +538,9 @@ export const AssessmentReport = () => {
     let institutionSelected = '';
     let firstInstitution = true;
 
+    let institutionLogoObj = {};
+    let institutionLogo = '';
+
     listInstitutionsData.forEach((institutionData) => {
       if (institutionData.scoringMatrix != null && institutionData.radarChartData != null && institutionData.barChartData != null) {
         const { tableHeaders, groupedData } = getTableData(institutionData.scoringMatrix);
@@ -552,14 +555,17 @@ export const AssessmentReport = () => {
         acronyms.push(institutionData.institution.acronym);
 
         
-        let image = {};
+        institutionLogoObj = {};
+        institutionLogo = '';
         if (institutionData.institution.logo) {
-          image = {
+          institutionLogoObj = {
             image: 'data:image/jpeg;base64,' + institutionData.institution.logo,
             fit: [200, 200],
             alignment: 'left', 
             currentInstitutionName: institutionData.institution.name
           };
+
+          institutionLogo = 'data:image/jpeg;base64,' + institutionData.institution.logo;
         }
         
         pdfContent.push({ columns: [
@@ -572,7 +578,7 @@ export const AssessmentReport = () => {
                 }
               ]
             },
-            image
+            institutionLogoObj
           ], 
           margin: [0, 0, 0, 20], 
           currentInstitutionName: institutionData.institution.name
@@ -616,13 +622,13 @@ export const AssessmentReport = () => {
           currentInstitutionName: institutionData.institution.name
         });
 
-        pdfContent.push({ text: `${translate('visualisation.charts.subSectionComparison')}`, style: 'header', pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
-        pdfContent.push({ image: institutionData.radarChartData, width: 900, margin: [0, 50, 0, 0], alignment: 'center', currentInstitutionName: institutionData.institution.name});
+        pdfContent.push({ text: `${translate('visualisation.charts.subSectionComparison')}`, style: 'header', pageBreak: 'before', currentInstitutionName: institutionData.institution.name, currentLogo: institutionLogo });
+        pdfContent.push({ image: institutionData.radarChartData, width: 900, margin: [0, 50, 0, 0], alignment: 'center', currentInstitutionName: institutionData.institution.name, currentLogo: institutionLogo});
 
-        pdfContent.push({ text: `${translate('visualisation.charts.sectionComparison')}`, style: 'header', pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
-        pdfContent.push({ image: institutionData.barChartData, width: 900, margin: [0, 50, 0, 0], alignment: 'center', currentInstitutionName: institutionData.institution.name});
+        pdfContent.push({ text: `${translate('visualisation.charts.sectionComparison')}`, style: 'header', pageBreak: 'before', currentInstitutionName: institutionData.institution.name, currentLogo: institutionLogo });
+        pdfContent.push({ image: institutionData.barChartData, width: 900, margin: [0, 50, 0, 0], alignment: 'center', currentInstitutionName: institutionData.institution.name, currentLogo: institutionLogo});
 
-        pdfContent.push({ text: `${translate('irexForsahApp.tables.scoringMatrix.title')}`, style: 'header', margin: [0, 10, 0, 10], pageBreak: 'before', currentInstitutionName: institutionData.institution.name });
+        pdfContent.push({ text: `${translate('irexForsahApp.tables.scoringMatrix.title')}`, style: 'header', margin: [0, 10, 0, 10], pageBreak: 'before', currentInstitutionName: institutionData.institution.name, currentLogo: institutionLogo });
         pdfContent.push({
           //layout: 'lightHorizontalLines',
           table: {
@@ -633,7 +639,8 @@ export const AssessmentReport = () => {
                   ...groupedData
               ]
           }, 
-          currentInstitutionName: institutionData.institution.name
+          currentInstitutionName: institutionData.institution.name,
+          currentLogo: institutionLogo
         });
       }
 
@@ -664,19 +671,45 @@ export const AssessmentReport = () => {
         pageOrientation: 'landscape',
         pageMargins: 40,  
         header: function(currentPage) {
-          var currentInstitution = "";
-          for(var i = 0; i < docDefinition.content.length; i++) {
+          let currentInstitution = "";
+          let currentInstitutionLogo = {};
+          let headerResult = {};
+          for(let i = 0; i < docDefinition.content.length; i++) {
               if (docDefinition.content[i] && docDefinition.content[i].positions[0] && docDefinition.content[i].positions[0].pageNumber &&
                  docDefinition.content[i].currentInstitutionName && currentPage >= docDefinition.content[i].positions[0].pageNumber) {
                   currentInstitution = docDefinition.content[i].currentInstitutionName;
+
+                  if (docDefinition.content[i].currentLogo) {
+                    currentInstitutionLogo = {
+                      image: docDefinition.content[i].currentLogo,
+                      fit: [25, 25],
+                      alignment: 'right',
+                      margin: [0, 10, 20, 0]
+                    };
+                  } else {
+                    currentInstitutionLogo = {};
+                  }
               }
           }
-          return {
+
+          if (Object.keys(currentInstitutionLogo).length === 0) {
+            headerResult = {
               columns: [
                 { text: `${translate('irexForsahApp.tables.institutionReport.title')}`, alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
-                { text: currentInstitution + ' | ' + yearSelected, alignment: 'right', margin: [0, 13, 40, 0], style: 'footer'}
+                { text: yearSelected + ' | ' + currentInstitution, alignment: 'right', margin: [0, 13, 40, 0], style: 'footer'}
               ]
-          };
+            }
+          } else {
+            headerResult = {
+              columns: [
+                { text: `${translate('irexForsahApp.tables.institutionReport.title')}`, alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
+                { text: yearSelected + ' | ' + currentInstitution, alignment: 'center', margin: [0, 13, 0, 0], style: 'footer'},
+                currentInstitutionLogo
+              ]
+            }
+          }
+
+          return headerResult;          
         },     
         footer: function(currentPage, pageCount) {
           return {
