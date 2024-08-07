@@ -34,7 +34,7 @@ export const ScoringMatrix = () => {
   });
 
   const [scoringMatrix, setScoringMatrix] = useState([]);
-  const [institutionSelected, setInstitutionSelected] = useState('');
+  const [institutionSelected, setInstitutionSelected] = useState(null);
   const [yearSelected, setYearSelected] = useState('');
 
   const columns = useMemo(
@@ -244,16 +244,36 @@ export const ScoringMatrix = () => {
     const docDefinition = {
       pageOrientation: 'landscape',
       pageMargins: 40,
-      header: {
-        columns: [
-          { text: `${translate('irexForsahApp.tables.scoringMatrix.title')}`, alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
-          { text: institutionSelected + ' | ' + yearSelected, alignment: 'right', margin: [0, 13, 40, 0], style: 'footer'}
-        ]
-      },        
+      header: function() {
+        let headerResult = {};
+        if (institutionSelected.logo) {
+          headerResult = {
+            columns: [
+              { text: institutionSelected.name + ' | ' + yearSelected, alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
+              {
+                image: 'data:image/jpeg;base64,' + institutionSelected.logo,
+                fit: [25, 25],
+                alignment: 'right',
+                margin: [0, 10, 20, 0]
+              }
+            ]
+          }
+        } else {
+          headerResult = { 
+            text: institutionSelected.name + ' | ' + yearSelected, 
+            alignment: 'left', 
+            margin: [40, 13, 0, 0], 
+            style: 'footer'
+          }
+        }
+
+        return headerResult;        
+      },       
       footer: function(currentPage, pageCount) {
         return {
           columns: [
-            { text: currentPage.toString() + ' / ' + pageCount, alignment: 'right', margin: [0, 0, 40, 0], style: 'footer'}
+            { text: 'Scoring Matrix', alignment: 'left', margin: [40, 13, 0, 0], style: 'footer'},
+            { text: currentPage.toString() + ' / ' + pageCount, alignment: 'right', margin: [0, 13, 40, 0], style: 'footer'}
           ]
         };
       },
@@ -293,16 +313,17 @@ export const ScoringMatrix = () => {
               fontSize: 10
           },
           footer: {
-              fontSize: 9,
-              bold: true,
-              italics: true
+            fontSize: 7,
+            bold: true,
+            italics: true,
+            color: '#7f8fa4'
           }
       }
     };
 
     const today = new Date();
     const formattedDate = today.toISOString().split('T')[0]; // YYYY-MM-DD
-    pdfMake.createPdf(docDefinition).download(`${institutionSelected} - ${yearSelected} - ScoringMatrix-${formattedDate}.pdf`);
+    pdfMake.createPdf(docDefinition).download(`${institutionSelected.name} - ${yearSelected} - ScoringMatrix-${formattedDate}.pdf`);
   }
 
 
@@ -318,7 +339,7 @@ export const ScoringMatrix = () => {
         years: tableSMFilterState.years
       });
       const institution = tableSMFilterState.institutions.find(i => i.id === filter.selectedInstitutions[0]);
-      setInstitutionSelected((institution && institution.name ? institution.name : ''));
+      setInstitutionSelected((institution ? institution : null));
       setYearSelected(filter.selectedYears[0].toString());
     }
   }
