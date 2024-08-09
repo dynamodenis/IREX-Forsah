@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Step 1: Remove the foreign key relationship -->
+    <changeSet id="20240809174502-1" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <foreignKeyConstraintExists foreignKeyName="fk_questions__indicator_id"/>
+        </preConditions>
+
+        <dropForeignKeyConstraint baseTableName="questions" constraintName="fk_questions__indicator_id"/>
+    </changeSet>
+
+    <!-- Step 2: Remove the indicator_id column from the table questions -->
+    <changeSet id="20240809174502-2" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <columnExists tableName="questions" columnName="indicator_id"/>
+        </preConditions>
+
+        <dropColumn tableName="questions" columnName="indicator_id"/>
+    </changeSet>
+
+    <!-- Step 3: Delete the indicator table -->
+    <changeSet id="20240809174502-3" author="drossi">
+        <preConditions onFail="MARK_RAN">
+            <tableExists tableName="indicators"/>
+        </preConditions>
+
+        <dropTable tableName="indicators"/>
+    </changeSet>
+
+</databaseChangeLog>

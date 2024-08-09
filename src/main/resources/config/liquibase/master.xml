@@ -68,4 +68,5 @@
     <include file="/config/liquibase/changelog/20240617170624_added_entity_SyncConfiguration.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20240618161107_change_institution_logo_type.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20240718150822_change_institution_acronym_unique.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240809174502_Delete_indicators.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>
