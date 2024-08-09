@@ -50,9 +50,6 @@ const EntitiesMenu = () => {
       <MenuItem icon="asterisk" to="/survey-version">
         <Translate contentKey="global.menu.entities.surveyVersion" />
       </MenuItem>
-      <MenuItem icon="asterisk" to="/indicator">
-        <Translate contentKey="global.menu.entities.indicator" />
-      </MenuItem>
       <MenuItem icon="asterisk" to="/reply-attachment">
         <Translate contentKey="global.menu.entities.replyAttachment" />
       </MenuItem>

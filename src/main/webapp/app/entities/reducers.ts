@@ -4,7 +4,6 @@ import reply from 'app/entities/reply/reply.reducer';
 import replyDetails from 'app/entities/reply-details/reply-details.reducer';
 import institution from 'app/entities/institution/institution.reducer';
 import surveyVersion from 'app/entities/survey-version/survey-version.reducer';
-import indicator from 'app/entities/indicator/indicator.reducer';
 import replyAttachment from 'app/entities/reply-attachment/reply-attachment.reducer';
 import questionOption from 'app/entities/question-option/question-option.reducer';
 import surveyToDo from 'app/entities/institution/survey-to-do/surveyToDo.reducer';
@@ -26,7 +25,6 @@ const entitiesReducers = {
   replyDetails,
   institution,
   surveyVersion,
-  indicator,
   replyAttachment,
   questionOption,
   surveyToDo,

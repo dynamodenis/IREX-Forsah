@@ -9,9 +9,6 @@ import { mapIdList } from 'app/shared/util/entity-utils';
 import { useAppDispatch, useAppSelector } from 'app/config/store';
 
 import { ISurvey } from 'app/shared/model/survey.model';
-// import { getEntities as getSurveys } from 'app/entities/survey/survey.reducer';
-import { IIndicator } from 'app/shared/model/indicator.model';
-import { getEntities as getIndicators } from 'app/entities/indicator/indicator.reducer';
 import { IQuestion } from 'app/shared/model/question.model';
 import { getEntity, updateEntity, createEntity, reset } from './question.reducer';
 
@@ -23,8 +20,7 @@ export const QuestionUpdate = () => {
   const { id } = useParams<'id'>();
   const isNew = id === undefined;
 
-  // const surveys = useAppSelector(state => state.survey.entities);
-  const indicators = useAppSelector(state => state.indicator.entities);
+
   const questionEntity = useAppSelector(state => state.question.entity);
   const loading = useAppSelector(state => state.question.loading);
   const updating = useAppSelector(state => state.question.updating);
@@ -40,9 +36,6 @@ export const QuestionUpdate = () => {
     } else {
       dispatch(getEntity(id));
     }
-
-    // dispatch(getSurveys({}));
-    dispatch(getIndicators({}));
   }, []);
 
   useEffect(() => {
@@ -60,9 +53,7 @@ export const QuestionUpdate = () => {
     const entity = {
       ...questionEntity,
       ...values,
-      // survey: surveys.find(it => it.id.toString() === values.survey.toString()),
       survey: { id: questionEntity.survey?.id },
-      indicator: indicators.find(it => it.id.toString() === values.indicator.toString()),
     };
 
     if (isNew) {
@@ -77,8 +68,7 @@ export const QuestionUpdate = () => {
       ? {}
       : {
           ...questionEntity,
-          survey: questionEntity?.survey?.name,
-          indicator: questionEntity?.indicator?.id,
+          survey: questionEntity?.survey?.name
         };
 
   return (
@@ -172,21 +162,6 @@ export const QuestionUpdate = () => {
               <FormText>
                 <Translate contentKey="entity.validation.required">This field is required.</Translate>
               </FormText>
-              <ValidatedField
-                id="question-indicator"
-                name="indicator"
-                data-cy="indicator"
-                label={translate('irexForsahApp.question.indicator')}
-                type="select"
-              >
-                {indicators
-                  ? indicators.map(otherEntity => (
-                      <option value={otherEntity.id} key={otherEntity.id}>
-                        {otherEntity.id}
-                      </option>
-                    ))
-                  : null}
-              </ValidatedField>
               <Button tag={Link} id="cancel-save" data-cy="entityCreateCancelButton" to="/question" replace color="info">
                 <FontAwesomeIcon icon="arrow-left" />
                 &nbsp;

@@ -17,7 +17,6 @@
     <include file="config/liquibase/changelog/20240109192124_added_entity_ReplyDetails.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_Institution.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_SurveyVersion.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109191624_added_entity_Indicator.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_ReplyAttachment.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_QuestionOption.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_SurveyToDo.xml" relativeToChangelogFile="false"/>

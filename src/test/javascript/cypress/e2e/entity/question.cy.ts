@@ -48,11 +48,6 @@ describe('Question e2e test', () => {
       body: [survey],
     });
 
-    cy.intercept('GET', '/api/indicators', {
-      statusCode: 200,
-      body: [],
-    });
-
     cy.intercept('GET', '/api/question-options', {
       statusCode: 200,
       body: [],

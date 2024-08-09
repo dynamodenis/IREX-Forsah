@@ -49,9 +49,6 @@ public class Question implements Serializable {
     @JsonIgnoreProperties(value = { "institutions" }, allowSetters = true)
     private Survey survey;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    private Indicator indicator;
-
     @OneToMany(fetch = FetchType.EAGER, mappedBy = "question")
     @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
     @JsonIgnoreProperties(value = { "question" }, allowSetters = true)
@@ -134,19 +131,6 @@ public class Question implements Serializable {
 
     public Question survey(Survey survey) {
         this.setSurvey(survey);
-        return this;
-    }
-
-    public Indicator getIndicator() {
-        return this.indicator;
-    }
-
-    public void setIndicator(Indicator indicator) {
-        this.indicator = indicator;
-    }
-
-    public Question indicator(Indicator indicator) {
-        this.setIndicator(indicator);
         return this;
     }
 

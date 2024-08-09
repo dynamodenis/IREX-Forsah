@@ -106,9 +106,6 @@ export const Question = () => {
                 <th>
                   <Translate contentKey="irexForsahApp.question.survey">Survey</Translate> <FontAwesomeIcon icon="sort" />
                 </th>
-                <th>
-                  <Translate contentKey="irexForsahApp.question.indicator">Indicator</Translate> <FontAwesomeIcon icon="sort" />
-                </th>
                 <th />
               </tr>
             </thead>
@@ -125,7 +122,6 @@ export const Question = () => {
                   <td>{question.koboXPath}</td>
                   <td>{question.koboName}</td>
                   <td>{question.survey ? <Link to={`/survey/${question.survey.id}`}>{question.survey.name}</Link> : ''}</td>
-                  <td>{question.indicator ? <Link to={`/indicator/${question.indicator.id}`}>{question.indicator.id}</Link> : ''}</td>
                   <td className="text-end">
                     <div className="btn-group flex-btn-group-container">
                       <Button tag={Link} to={`/question/${question.id}`} color="info" size="sm" data-cy="entityDetailsButton">

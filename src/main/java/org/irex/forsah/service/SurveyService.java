@@ -905,6 +905,10 @@ public class SurveyService {
         SurveyDTO result = new SurveyDTO();
         List<SurveyProjection> projections = surveyRepository.findOneById(pId);
 
+        if (projections.isEmpty()) {
+            return null;
+        }
+
         result.setId(projections.get(0).getId());
         result.setName(projections.get(0).getName());
         result.setType(projections.get(0).getType());

@@ -7,19 +7,16 @@
         Added the constraints for entity Question.
     -->
     <changeSet id="20240109191824-2" author="jhipster">
+        <validCheckSum>9:c98733ccacd913281ac5c948e503a4c5</validCheckSum>
+
+        <preConditions onFail="MARK_RAN">
+        </preConditions>
 
         <addForeignKeyConstraint baseColumnNames="survey_id"
                                  baseTableName="questions"
                                  constraintName="fk_questions__survey_id"
                                  referencedColumnNames="id"
                                  referencedTableName="surveys"
-                                 />
-
-        <addForeignKeyConstraint baseColumnNames="indicator_id"
-                                 baseTableName="questions"
-                                 constraintName="fk_questions__indicator_id"
-                                 referencedColumnNames="id"
-                                 referencedTableName="indicators"
                                  />
     </changeSet>
 </databaseChangeLog>
