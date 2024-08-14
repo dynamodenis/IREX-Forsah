@@ -38,107 +38,107 @@ public class ReplyAttachmentResource {
         this.replyAttachmentRepository = replyAttachmentRepository;
     }
 
-    /**
-     * {@code POST  /reply-attachments} : Create a new replyAttachment.
-     *
-     * @param replyAttachment the replyAttachment to create.
-     * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new replyAttachment, or with status {@code 400 (Bad Request)} if the replyAttachment has already an ID.
-     * @throws URISyntaxException if the Location URI syntax is incorrect.
-     */
-    @PostMapping("")
-    public ResponseEntity<ReplyAttachment> createReplyAttachment(@RequestBody ReplyAttachment replyAttachment) throws URISyntaxException {
-        log.debug("REST request to save ReplyAttachment : {}", replyAttachment);
-        if (replyAttachment.getId() != null) {
-            throw new BadRequestAlertException("A new replyAttachment cannot already have an ID", ENTITY_NAME, "idexists");
-        }
-        ReplyAttachment result = replyAttachmentRepository.save(replyAttachment);
-        return ResponseEntity
-            .created(new URI("/api/reply-attachments/" + result.getId()))
-            .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
-            .body(result);
-    }
+    // /**
+    //  * {@code POST  /reply-attachments} : Create a new replyAttachment.
+    //  *
+    //  * @param replyAttachment the replyAttachment to create.
+    //  * @return the {@link ResponseEntity} with status {@code 201 (Created)} and with body the new replyAttachment, or with status {@code 400 (Bad Request)} if the replyAttachment has already an ID.
+    //  * @throws URISyntaxException if the Location URI syntax is incorrect.
+    //  */
+    // @PostMapping("")
+    // public ResponseEntity<ReplyAttachment> createReplyAttachment(@RequestBody ReplyAttachment replyAttachment) throws URISyntaxException {
+    //     log.debug("REST request to save ReplyAttachment : {}", replyAttachment);
+    //     if (replyAttachment.getId() != null) {
+    //         throw new BadRequestAlertException("A new replyAttachment cannot already have an ID", ENTITY_NAME, "idexists");
+    //     }
+    //     ReplyAttachment result = replyAttachmentRepository.save(replyAttachment);
+    //     return ResponseEntity
+    //         .created(new URI("/api/reply-attachments/" + result.getId()))
+    //         .headers(HeaderUtil.createEntityCreationAlert(applicationName, true, ENTITY_NAME, result.getId().toString()))
+    //         .body(result);
+    // }
 
-    /**
-     * {@code PUT  /reply-attachments/:id} : Updates an existing replyAttachment.
-     *
-     * @param id the id of the replyAttachment to save.
-     * @param replyAttachment the replyAttachment to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated replyAttachment,
-     * or with status {@code 400 (Bad Request)} if the replyAttachment is not valid,
-     * or with status {@code 500 (Internal Server Error)} if the replyAttachment couldn't be updated.
-     * @throws URISyntaxException if the Location URI syntax is incorrect.
-     */
-    @PutMapping("/{id}")
-    public ResponseEntity<ReplyAttachment> updateReplyAttachment(
-        @PathVariable(value = "id", required = false) final Long id,
-        @RequestBody ReplyAttachment replyAttachment
-    ) throws URISyntaxException {
-        log.debug("REST request to update ReplyAttachment : {}, {}", id, replyAttachment);
-        if (replyAttachment.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
-        }
-        if (!Objects.equals(id, replyAttachment.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
-        }
+    // /**
+    //  * {@code PUT  /reply-attachments/:id} : Updates an existing replyAttachment.
+    //  *
+    //  * @param id the id of the replyAttachment to save.
+    //  * @param replyAttachment the replyAttachment to update.
+    //  * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated replyAttachment,
+    //  * or with status {@code 400 (Bad Request)} if the replyAttachment is not valid,
+    //  * or with status {@code 500 (Internal Server Error)} if the replyAttachment couldn't be updated.
+    //  * @throws URISyntaxException if the Location URI syntax is incorrect.
+    //  */
+    // @PutMapping("/{id}")
+    // public ResponseEntity<ReplyAttachment> updateReplyAttachment(
+    //     @PathVariable(value = "id", required = false) final Long id,
+    //     @RequestBody ReplyAttachment replyAttachment
+    // ) throws URISyntaxException {
+    //     log.debug("REST request to update ReplyAttachment : {}, {}", id, replyAttachment);
+    //     if (replyAttachment.getId() == null) {
+    //         throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+    //     }
+    //     if (!Objects.equals(id, replyAttachment.getId())) {
+    //         throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+    //     }
 
-        if (!replyAttachmentRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+    //     if (!replyAttachmentRepository.existsById(id)) {
+    //         throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+    //     }
 
-        ReplyAttachment result = replyAttachmentRepository.save(replyAttachment);
-        return ResponseEntity
-            .ok()
-            .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, replyAttachment.getId().toString()))
-            .body(result);
-    }
+    //     ReplyAttachment result = replyAttachmentRepository.save(replyAttachment);
+    //     return ResponseEntity
+    //         .ok()
+    //         .headers(HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, replyAttachment.getId().toString()))
+    //         .body(result);
+    // }
 
-    /**
-     * {@code PATCH  /reply-attachments/:id} : Partial updates given fields of an existing replyAttachment, field will ignore if it is null
-     *
-     * @param id the id of the replyAttachment to save.
-     * @param replyAttachment the replyAttachment to update.
-     * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated replyAttachment,
-     * or with status {@code 400 (Bad Request)} if the replyAttachment is not valid,
-     * or with status {@code 404 (Not Found)} if the replyAttachment is not found,
-     * or with status {@code 500 (Internal Server Error)} if the replyAttachment couldn't be updated.
-     * @throws URISyntaxException if the Location URI syntax is incorrect.
-     */
-    @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
-    public ResponseEntity<ReplyAttachment> partialUpdateReplyAttachment(
-        @PathVariable(value = "id", required = false) final Long id,
-        @RequestBody ReplyAttachment replyAttachment
-    ) throws URISyntaxException {
-        log.debug("REST request to partial update ReplyAttachment partially : {}, {}", id, replyAttachment);
-        if (replyAttachment.getId() == null) {
-            throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
-        }
-        if (!Objects.equals(id, replyAttachment.getId())) {
-            throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
-        }
+    // /**
+    //  * {@code PATCH  /reply-attachments/:id} : Partial updates given fields of an existing replyAttachment, field will ignore if it is null
+    //  *
+    //  * @param id the id of the replyAttachment to save.
+    //  * @param replyAttachment the replyAttachment to update.
+    //  * @return the {@link ResponseEntity} with status {@code 200 (OK)} and with body the updated replyAttachment,
+    //  * or with status {@code 400 (Bad Request)} if the replyAttachment is not valid,
+    //  * or with status {@code 404 (Not Found)} if the replyAttachment is not found,
+    //  * or with status {@code 500 (Internal Server Error)} if the replyAttachment couldn't be updated.
+    //  * @throws URISyntaxException if the Location URI syntax is incorrect.
+    //  */
+    // @PatchMapping(value = "/{id}", consumes = { "application/json", "application/merge-patch+json" })
+    // public ResponseEntity<ReplyAttachment> partialUpdateReplyAttachment(
+    //     @PathVariable(value = "id", required = false) final Long id,
+    //     @RequestBody ReplyAttachment replyAttachment
+    // ) throws URISyntaxException {
+    //     log.debug("REST request to partial update ReplyAttachment partially : {}, {}", id, replyAttachment);
+    //     if (replyAttachment.getId() == null) {
+    //         throw new BadRequestAlertException("Invalid id", ENTITY_NAME, "idnull");
+    //     }
+    //     if (!Objects.equals(id, replyAttachment.getId())) {
+    //         throw new BadRequestAlertException("Invalid ID", ENTITY_NAME, "idinvalid");
+    //     }
 
-        if (!replyAttachmentRepository.existsById(id)) {
-            throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
-        }
+    //     if (!replyAttachmentRepository.existsById(id)) {
+    //         throw new BadRequestAlertException("Entity not found", ENTITY_NAME, "idnotfound");
+    //     }
 
-        Optional<ReplyAttachment> result = replyAttachmentRepository
-            .findById(replyAttachment.getId())
-            .map(existingReplyAttachment -> {
-                if (replyAttachment.getFileName() != null) {
-                    existingReplyAttachment.setFileName(replyAttachment.getFileName());
-                }
-                if (replyAttachment.getUrl() != null) {
-                    existingReplyAttachment.setUrl(replyAttachment.getUrl());
-                }
+    //     Optional<ReplyAttachment> result = replyAttachmentRepository
+    //         .findById(replyAttachment.getId())
+    //         .map(existingReplyAttachment -> {
+    //             if (replyAttachment.getFileName() != null) {
+    //                 existingReplyAttachment.setFileName(replyAttachment.getFileName());
+    //             }
+    //             if (replyAttachment.getUrl() != null) {
+    //                 existingReplyAttachment.setUrl(replyAttachment.getUrl());
+    //             }
 
-                return existingReplyAttachment;
-            })
-            .map(replyAttachmentRepository::save);
+    //             return existingReplyAttachment;
+    //         })
+    //         .map(replyAttachmentRepository::save);
 
-        return ResponseUtil.wrapOrNotFound(
-            result,
-            HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, replyAttachment.getId().toString())
-        );
-    }
+    //     return ResponseUtil.wrapOrNotFound(
+    //         result,
+    //         HeaderUtil.createEntityUpdateAlert(applicationName, true, ENTITY_NAME, replyAttachment.getId().toString())
+    //     );
+    // }
 
     /**
      * {@code GET  /reply-attachments} : get all the replyAttachments.
@@ -164,19 +164,19 @@ public class ReplyAttachmentResource {
         return ResponseUtil.wrapOrNotFound(replyAttachment);
     }
 
-    /**
-     * {@code DELETE  /reply-attachments/:id} : delete the "id" replyAttachment.
-     *
-     * @param id the id of the replyAttachment to delete.
-     * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
-     */
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteReplyAttachment(@PathVariable("id") Long id) {
-        log.debug("REST request to delete ReplyAttachment : {}", id);
-        replyAttachmentRepository.deleteById(id);
-        return ResponseEntity
-            .noContent()
-            .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
-            .build();
-    }
+    // /**
+    //  * {@code DELETE  /reply-attachments/:id} : delete the "id" replyAttachment.
+    //  *
+    //  * @param id the id of the replyAttachment to delete.
+    //  * @return the {@link ResponseEntity} with status {@code 204 (NO_CONTENT)}.
+    //  */
+    // @DeleteMapping("/{id}")
+    // public ResponseEntity<Void> deleteReplyAttachment(@PathVariable("id") Long id) {
+    //     log.debug("REST request to delete ReplyAttachment : {}", id);
+    //     replyAttachmentRepository.deleteById(id);
+    //     return ResponseEntity
+    //         .noContent()
+    //         .headers(HeaderUtil.createEntityDeletionAlert(applicationName, true, ENTITY_NAME, id.toString()))
+    //         .build();
+    // }
 }

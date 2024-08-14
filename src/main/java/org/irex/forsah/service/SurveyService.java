@@ -260,7 +260,7 @@ public class SurveyService {
                 }
                 List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
                 survey = saveNewSurvey(surveyStructure, attachmentsStructure);
-                surveysSaved++;
+                if (survey != null) surveysSaved++;
             }
 
             surveysProcessed++;
@@ -572,6 +572,10 @@ public class SurveyService {
     public Survey saveNewSurvey(SurveyFromKoboDTO pSurveyStructure, List<KoboQuestionStructureDTO> pAttachmentsStructure) {
         Survey tmpSurvey = new Survey();
         Survey newSurvey = new Survey();
+
+        if (pSurveyStructure == null || pSurveyStructure.getSurveyId() == null || pSurveyStructure.getName() == null) {
+            return null;
+        }
 
         //region - Survey
         tmpSurvey.setIdCode(pSurveyStructure.getSurveyId());
@@ -920,10 +924,12 @@ public class SurveyService {
 
         for (SurveyProjection projection : projections) {
             InstitutionMiniDTO institution = new InstitutionMiniDTO();
-            institution.setId(projection.getInstitutionId());
-            institution.setName(projection.getInstitutionName());
-            institution.setAcronym(projection.getInstitutionAcronym());
-            result.addInstitution(institution);
+            if (projection.getInstitutionId() != null) {
+                institution.setId(projection.getInstitutionId());
+                institution.setName(projection.getInstitutionName());
+                institution.setAcronym(projection.getInstitutionAcronym());
+                result.addInstitution(institution);
+            }
         }
 
         return result;

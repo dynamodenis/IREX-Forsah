@@ -426,6 +426,11 @@ public class ReplyService {
             List<KoboQuestionStructureDTO> attachmentsStructure = deploymentDataDTO != null ? deploymentDataDTO.getAttachments() : null;
 
             survey = surveyService.saveNewSurvey(surveyStructure, attachmentsStructure);
+            if (survey == null) {
+                totalRepliesWithError++;
+                response = new ResponseDTO("An error has occurred on surveyService.saveNewSurvey() method ", null, true);
+                return response;
+            }
         } else {
             survey = optionalSurvey.get();
             Optional<SurveyVersion> srvVersion = surveyService.getSurveyVersionByVersion(replyFromKoboDTO.getSurveyVersion());
