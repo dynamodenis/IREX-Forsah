@@ -19,6 +19,7 @@ import org.irex.forsah.domain.Region;
 import org.irex.forsah.repository.GovernorateRepository;
 import org.irex.forsah.repository.InstitutionRepository;
 import org.irex.forsah.repository.RegionRepository;
+import org.irex.forsah.security.AuthoritiesConstants;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,7 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 @IntegrationTest
 @ExtendWith(MockitoExtension.class)
 @AutoConfigureMockMvc
-@WithMockUser
+@WithMockUser(authorities = AuthoritiesConstants.ADMIN)
 class InstitutionResourceIT {
 
     private static final String DEFAULT_NAME = "AAAAAAAAAA";

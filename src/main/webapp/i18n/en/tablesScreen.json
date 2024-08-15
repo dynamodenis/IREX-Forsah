@@ -19,7 +19,8 @@
           "capacityBuilding": "Capacity Building",
           "facilitatorComments": "Facilitator Comments"
         },
-        "noResponses": "No responses found for this row."        
+        "noResponses": "No responses found for this row.",
+        "dataSelected": "Below is showed the scoring matrix for the institution <strong>{{ institutionSelected }}</strong> for the year <strong>{{ yearSelected }}</strong>."
       },
       "bandingCriteria": {
         "title": "Banding Criteria",

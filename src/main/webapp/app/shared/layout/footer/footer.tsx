@@ -9,7 +9,7 @@ const Footer = () => (
     <Row className="w-75 mx-auto">
       <Col md="6">
         <p className="pt-3">
-          <Translate contentKey="footer">2024 Irex</Translate>
+          <Translate contentKey="footer">{new Date().getFullYear().toString()} Irex</Translate>
         </p>
       </Col>
       <Col md="6">

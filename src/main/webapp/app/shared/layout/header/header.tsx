@@ -10,6 +10,7 @@ import {Home, Brand, UsersHome} from './header-components';
 import { AdminMenu, EntitiesMenu, AccountMenu, LocaleMenu } from '../menus';
 import { useAppDispatch } from 'app/config/store';
 import { setLocale } from 'app/shared/reducers/locale';
+import { useAppSelector } from 'app/config/store';
 
 export interface IHeaderProps {
   isAuthenticated: boolean;
@@ -27,6 +28,7 @@ const Header = (props: IHeaderProps) => {
   useEffect(() => document.querySelector('html').setAttribute('dir', isRTL(Storage.session.get('locale')) ? 'rtl' : 'ltr'));
 
   const dispatch = useAppDispatch();
+  const account = useAppSelector(state => state.authentication.account);
 
   const handleLocaleChange = event => {
     const langKey = event.target.value;
@@ -45,6 +47,15 @@ const Header = (props: IHeaderProps) => {
       <Navbar data-cy="navbar" light expand="md" fixed="top" className="jh-navbar">
         <NavbarToggler aria-label="Menu" onClick={toggleMenu} />
         <Brand />
+        {
+          account?.login ? (
+            <span className='user-on-header'>
+              <Translate contentKey='home.welcome' />
+              <br /> <em>{account.firstName} {account.lastName}</em>
+            </span>
+            
+          ) : null
+        }
       </Navbar>
     </div>
   );

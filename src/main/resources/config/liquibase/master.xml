@@ -17,7 +17,6 @@
     <include file="config/liquibase/changelog/20240109192124_added_entity_ReplyDetails.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_Institution.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_SurveyVersion.xml" relativeToChangelogFile="false"/>
-    <include file="config/liquibase/changelog/20240109191624_added_entity_Indicator.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_ReplyAttachment.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_QuestionOption.xml" relativeToChangelogFile="false"/>
     <include file="config/liquibase/changelog/20240109191524_added_entity_SurveyToDo.xml" relativeToChangelogFile="false"/>
@@ -69,4 +68,6 @@
     <include file="/config/liquibase/changelog/20240617170624_added_entity_SyncConfiguration.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20240618161107_change_institution_logo_type.xml" relativeToChangelogFile="false"/>
     <include file="/config/liquibase/changelog/20240718150822_change_institution_acronym_unique.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240809174502_Delete_indicators.xml" relativeToChangelogFile="false"/>
+    <include file="/config/liquibase/changelog/20240814150815_Delete_columns_unused.xml" relativeToChangelogFile="false"/>
 </databaseChangeLog>

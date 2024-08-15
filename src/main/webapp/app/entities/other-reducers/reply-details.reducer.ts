@@ -32,46 +32,46 @@ export const getEntity = createAsyncThunk(
   { serializeError: serializeAxiosError },
 );
 
-export const createEntity = createAsyncThunk(
-  'replyDetails/create_entity',
-  async (entity: IReplyDetails, thunkAPI) => {
-    const result = await axios.post<IReplyDetails>(apiUrl, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
-    return result;
-  },
-  { serializeError: serializeAxiosError },
-);
+// export const createEntity = createAsyncThunk(
+//   'replyDetails/create_entity',
+//   async (entity: IReplyDetails, thunkAPI) => {
+//     const result = await axios.post<IReplyDetails>(apiUrl, cleanEntity(entity));
+//     thunkAPI.dispatch(getEntities({}));
+//     return result;
+//   },
+//   { serializeError: serializeAxiosError },
+// );
 
-export const updateEntity = createAsyncThunk(
-  'replyDetails/update_entity',
-  async (entity: IReplyDetails, thunkAPI) => {
-    const result = await axios.put<IReplyDetails>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
-    return result;
-  },
-  { serializeError: serializeAxiosError },
-);
+// export const updateEntity = createAsyncThunk(
+//   'replyDetails/update_entity',
+//   async (entity: IReplyDetails, thunkAPI) => {
+//     const result = await axios.put<IReplyDetails>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
+//     thunkAPI.dispatch(getEntities({}));
+//     return result;
+//   },
+//   { serializeError: serializeAxiosError },
+// );
 
-export const partialUpdateEntity = createAsyncThunk(
-  'replyDetails/partial_update_entity',
-  async (entity: IReplyDetails, thunkAPI) => {
-    const result = await axios.patch<IReplyDetails>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
-    thunkAPI.dispatch(getEntities({}));
-    return result;
-  },
-  { serializeError: serializeAxiosError },
-);
+// export const partialUpdateEntity = createAsyncThunk(
+//   'replyDetails/partial_update_entity',
+//   async (entity: IReplyDetails, thunkAPI) => {
+//     const result = await axios.patch<IReplyDetails>(`${apiUrl}/${entity.id}`, cleanEntity(entity));
+//     thunkAPI.dispatch(getEntities({}));
+//     return result;
+//   },
+//   { serializeError: serializeAxiosError },
+// );
 
-export const deleteEntity = createAsyncThunk(
-  'replyDetails/delete_entity',
-  async (id: string | number, thunkAPI) => {
-    const requestUrl = `${apiUrl}/${id}`;
-    const result = await axios.delete<IReplyDetails>(requestUrl);
-    thunkAPI.dispatch(getEntities({}));
-    return result;
-  },
-  { serializeError: serializeAxiosError },
-);
+// export const deleteEntity = createAsyncThunk(
+//   'replyDetails/delete_entity',
+//   async (id: string | number, thunkAPI) => {
+//     const requestUrl = `${apiUrl}/${id}`;
+//     const result = await axios.delete<IReplyDetails>(requestUrl);
+//     thunkAPI.dispatch(getEntities({}));
+//     return result;
+//   },
+//   { serializeError: serializeAxiosError },
+// );
 
 // slice
 
@@ -84,11 +84,11 @@ export const ReplyDetailsSlice = createEntitySlice({
         state.loading = false;
         state.entity = action.payload.data;
       })
-      .addCase(deleteEntity.fulfilled, state => {
-        state.updating = false;
-        state.updateSuccess = true;
-        state.entity = {};
-      })
+      // .addCase(deleteEntity.fulfilled, state => {
+      //   state.updating = false;
+      //   state.updateSuccess = true;
+      //   state.entity = {};
+      // })
       .addMatcher(isFulfilled(getEntities), (state, action) => {
         const { data } = action.payload;
 
@@ -105,22 +105,23 @@ export const ReplyDetailsSlice = createEntitySlice({
           }),
         };
       })
-      .addMatcher(isFulfilled(createEntity, updateEntity, partialUpdateEntity), (state, action) => {
-        state.updating = false;
-        state.loading = false;
-        state.updateSuccess = true;
-        state.entity = action.payload.data;
-      })
+      // .addMatcher(isFulfilled(createEntity, updateEntity, partialUpdateEntity), (state, action) => {
+      //   state.updating = false;
+      //   state.loading = false;
+      //   state.updateSuccess = true;
+      //   state.entity = action.payload.data;
+      // })
       .addMatcher(isPending(getEntities, getEntity), state => {
         state.errorMessage = null;
         state.updateSuccess = false;
         state.loading = true;
       })
-      .addMatcher(isPending(createEntity, updateEntity, partialUpdateEntity, deleteEntity), state => {
-        state.errorMessage = null;
-        state.updateSuccess = false;
-        state.updating = true;
-      });
+      // .addMatcher(isPending(createEntity, updateEntity, partialUpdateEntity, deleteEntity), state => {
+      //   state.errorMessage = null;
+      //   state.updateSuccess = false;
+      //   state.updating = true;
+      // })
+      ;
   },
 });
 

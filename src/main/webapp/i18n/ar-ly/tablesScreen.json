@@ -19,7 +19,8 @@
             "capacityBuilding": "بناء القدرات",
             "facilitatorComments": "تعليقات الميسر"
           },
-          "noResponses": "لم يتم العثور على ردود لهذه الصف."
+          "noResponses": "لم يتم العثور على ردود لهذه الصف.",
+          "dataSelected": "فيما يلي عرض لمصفوفة التقييم للمؤسسة <strong>{{ institutionSelected }}</strong> للسنة <strong>{{ yearSelected }}</strong>."
         },
         "bandingCriteria": {
           "title": "معايير التصنيف",

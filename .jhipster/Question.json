@@ -34,12 +34,6 @@
       "relationshipValidateRules": "required"
     },
     {
-      "otherEntityName": "indicator",
-      "relationshipName": "indicator",
-      "relationshipSide": "left",
-      "relationshipType": "many-to-one"
-    },
-    {
       "otherEntityName": "questionOption",
       "otherEntityRelationshipName": "question",
       "relationshipName": "questionOption",

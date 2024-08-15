@@ -1,12 +1,11 @@
 import survey from 'app/entities/survey/survey.reducer';
-import question from 'app/entities/question/question.reducer';
-import reply from 'app/entities/reply/reply.reducer';
-import replyDetails from 'app/entities/reply-details/reply-details.reducer';
+import question from 'app/entities/other-reducers/question.reducer';
+import reply from 'app/entities/other-reducers/reply.reducer';
+import replyDetails from 'app/entities/other-reducers/reply-details.reducer';
 import institution from 'app/entities/institution/institution.reducer';
-import surveyVersion from 'app/entities/survey-version/survey-version.reducer';
-import indicator from 'app/entities/indicator/indicator.reducer';
-import replyAttachment from 'app/entities/reply-attachment/reply-attachment.reducer';
-import questionOption from 'app/entities/question-option/question-option.reducer';
+import surveyVersion from 'app/entities/other-reducers/survey-version.reducer';
+import replyAttachment from 'app/entities/other-reducers/reply-attachment.reducer';
+import questionOption from 'app/entities/other-reducers/question-option.reducer';
 import surveyToDo from 'app/entities/institution/survey-to-do/surveyToDo.reducer';
 import userHomeSlice from "app/modules/usersHome/user-home.reducer";
 /* jhipster-needle-add-reducer-import - JHipster will add reducer here */
@@ -26,7 +25,6 @@ const entitiesReducers = {
   replyDetails,
   institution,
   surveyVersion,
-  indicator,
   replyAttachment,
   questionOption,
   surveyToDo,

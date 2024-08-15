@@ -1035,6 +1035,16 @@ Read only styles - End
           DualListBox custom component - END
  ----------------------------------------------------- */
 
+ .user-on-header {
+  font-size: 0.8rem !important;
+  color: #8d8d8d;
+  text-align: right;
+}
+
+.user-on-header em {
+  font-weight: 600;
+}
+
 
 .pointer {
   cursor: pointer !important;

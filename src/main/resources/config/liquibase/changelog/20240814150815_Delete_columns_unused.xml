@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<databaseChangeLog
+    xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- Step 1: Remove responsible_user_id column from institutions table -->
+    <changeSet id="20240814150815-1" author="drossi">
+        <preConditions onFail="CONTINUE">
+            <tableExists tableName="institutions"/>
+            <columnExists tableName="institutions" columnName="responsible_user_id"/>
+        </preConditions>
+
+        <dropColumn tableName="institutions" columnName="responsible_user_id"/>
+    </changeSet>
+
+    <!-- Step 2: Remove institution_id column from surveys table -->
+    <changeSet id="20240814150815-2" author="drossi">
+        <preConditions onFail="CONTINUE">
+            <tableExists tableName="surveys"/>
+            <columnExists tableName="surveys" columnName="institution_id"/>
+        </preConditions>
+
+        <dropColumn tableName="surveys" columnName="institution_id"/>
+    </changeSet>
+
+</databaseChangeLog>
