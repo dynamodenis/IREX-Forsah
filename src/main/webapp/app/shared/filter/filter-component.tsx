@@ -99,6 +99,21 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
     });
   };
 
+  const getInstitutionsOptions = () => {
+    if (maxInstitutions && maxInstitutions == 1) {
+      return institutions.map(institution => ({value: institution, label: institution.name}));
+    } else {
+      return [
+        {
+          value: {id: 'all'},
+          label: translate('global.selectAll')
+        },
+        ...institutions.map(institution => ({value: institution, label: institution.name}))
+      ];
+    }
+    
+  }
+
   return (
     <div>
       <div className="filter-container">
@@ -108,17 +123,11 @@ const FilterComponent: React.FC<FilterComponentProps> = ({
             key={pendingInstitutions.join(',')}
             isMulti
             name="institutions"
-            options={[
-              {
-                value: {id: 'all'},
-                label: translate('global.selectAll')
-              },
-              ...institutions.map(institution => ({value: institution, label: institution.name}))
-            ]}
+            options={getInstitutionsOptions()}
             value={pendingInstitutions.includes('all') ? [{
               value: {id: 'all'},
               label: translate('global.selectAll')
-            },
+              },
               ...institutions.map(institution => ({
                 value: institution,
                 label: institution.name

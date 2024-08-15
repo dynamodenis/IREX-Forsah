@@ -17,6 +17,7 @@
       "follow": "تابع @jhipster على تويتر"
     },
     "like": "إذا أعجبك JHipster، لا تنسَ إعطائنا نجمة على",
-    "github": "GitHub"
+    "github": "GitHub",
+    "welcome": "مرحبًا، "
   }
 }

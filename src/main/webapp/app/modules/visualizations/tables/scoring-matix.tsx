@@ -6,7 +6,7 @@ import {Translate, translate} from 'react-jhipster';
 import {useAppDispatch, useAppSelector} from "app/config/store";
 import LoadingSpinner from "app/shared/components/LoadingSpinner";
 import { Box } from "@mui/material";
-import { Button } from "reactstrap";
+import { Alert, Button } from "reactstrap";
 import Filter from "app/shared/filter/filter-component";
 import { faDownload } from "@fortawesome/free-solid-svg-icons";
 
@@ -355,7 +355,22 @@ export const ScoringMatrix = () => {
       <div className="spacer20"/>
 
       <div style={{height: '100%'}}>
-        { loading ? ( <LoadingSpinner /> ) : ( <MaterialReactTable table={table} /> ) }
+        { loading ? ( <LoadingSpinner /> ) : ( 
+          <>
+            { institutionSelected && institutionSelected.name && yearSelected && (
+              <Alert color='info'>
+                <div className="f-size-08">              
+                  <Translate contentKey="irexForsahApp.tables.scoringMatrix.dataSelected" 
+                    interpolate={{institutionSelected: institutionSelected.name, yearSelected: yearSelected}} />
+                </div>
+              </Alert>
+              )
+            }            
+
+            <MaterialReactTable table={table} /> 
+          </>
+          
+        ) }
       </div>
     </div>
   );

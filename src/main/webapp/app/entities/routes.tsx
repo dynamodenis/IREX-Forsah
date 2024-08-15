@@ -27,14 +27,6 @@ export default () => {
             </PrivateRoute>
           }
         />
-
-        {/* <Route path="question/*" element={<Question />} />
-        <Route path="reply/*" element={<Reply />} />
-        <Route path="reply-details/*" element={<ReplyDetails />} />
-        <Route path="survey-version/*" element={<SurveyVersion />} />
-        <Route path="reply-attachment/*" element={<ReplyAttachment />} />
-        <Route path="question-option/*" element={<QuestionOption />} /> */}
-        {/* jhipster-needle-add-route-path - JHipster will add routes here */}
       </ErrorBoundaryRoutes>
     </div>
   );
